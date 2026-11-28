@@ -1283,7 +1283,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261127b';
+var APP_VER='20261128a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -7151,6 +7151,11 @@ async function dayVon(im){
   // fetch bên trong) trước khi bất kỳ cú bấm nào kịp khoá được nút.
   var bDV=im?$('btnDayVon'):null; if(bDV) bDV.disabled=true;
   try{
+    /* 28/11/2026: không có bản gốc thì KHÔNG lưu cả bảng lên Sheet (sẽ ghi đè ô người khác vừa sửa bằng số cũ) — kéo lại bảng từ Sheet trước. */
+    if(get('vonver','') && (!GIA_GOC||!Object.keys(GIA_GOC).length)){
+      DAYVON_LOI='máy này chưa có bản bảng giá gốc từ Sheet — đang tải lại bảng giá, sửa xong lại nếu vừa sửa gì';
+      VON_CHO_DAY=false; set('giaok',''); try{ await keoDon(0) }catch(eK){}
+      bao('giaMsg','⚠ Máy này vừa tải lại bảng giá mới nhất từ Sheet (bản trong máy đã cũ). Nếu anh vừa sửa ô nào trong vài giây trước thì kiểm lại ô đó.','wa'); return }
     danhDauSua_();
     try{ await gopNeuMayKhacVuaLuu_() }catch(eG){}   // máy kia vừa lưu → gộp từng ô thay vì hỏi/ghi đè
     b=goiVon();
@@ -7179,7 +7184,10 @@ async function dayVon(im){
 /* Nhận bản đầy đủ từ máy quản lý kia — giá bán, tên, đơn vị, quy đổi, giá vốn,
    hàng ngừng bán, hàng mới. Tất cả. Đây là chỗ điện thoại và máy bàn khớp nhau. */
 function napVonTuSheet(ds,ver){
-  if(!ver||(ver===get('vonver','')&&ver===get('giaok',''))) return;   // giaok: bảng giá của bản này đã THẬT SỰ ghi được vào máy
+  /* 28/11/2026: máy không còn "bản gốc" (GIA_GOC — bị xoá khi bộ nhớ đầy) thì không biết ô nào mình sửa, ô nào chỉ là bản cũ
+     → luôn lấy lại nguyên bảng từ Sheet. Trước đây máy đó lưu đè cả bảng cũ lên Sheet (26/11: 22 món đổi nhóm, bàn cào móng về "Khác"). */
+  var coGoc=GIA_GOC&&Object.keys(GIA_GOC).length;
+  if(!ver||(coGoc&&ver===get('vonver','')&&ver===get('giaok',''))) return;   // giaok: bảng giá của bản này đã THẬT SỰ ghi được vào máy
   if(VON_CHO_DAY) return;   // máy này còn sửa chưa gửi lên — gửi xong mới nhận, khỏi bị đè mất
   var them=0, sua=0, doi=[], coTrongSheet={};
   ds.forEach(function(x){
@@ -8459,6 +8467,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261128a', ngay:'28/11/2026', ten:'Máy giữ bảng giá cũ không còn ghi đè lên Sheet',
+  vaPhieu:[],
+  muc:[['sua','Máy quản lý bị đầy bộ nhớ trình duyệt từng lưu đè cả bảng giá cũ lên Sheet (26/11: bàn cào móng và 20 món khác về sai nhóm). Nay máy nào không còn bản gốc để so thì tự tải lại bảng giá từ Sheet trước, không bao giờ ghi đè ô người khác vừa sửa.']]},
  {ban:'20261127b', ngay:'27/11/2026', ten:'F5 không còn quay về bảng giá cũ',
   vaPhieu:[],
   muc:[['sua','Bộ nhớ trình duyệt đầy làm bảng giá trong máy đứng ở bản cũ (vd 2 mã Pawtiful cũ của nhân viên) dù Sheet đã đúng. Nay máy tự kéo lại bảng giá từ Sheet nếu lần lưu vào máy bị hỏng.']]},
