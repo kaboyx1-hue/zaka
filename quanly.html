@@ -1283,7 +1283,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261128a';
+var APP_VER='20261130a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -5586,8 +5586,14 @@ function moPL_(){ PL={ten:($('gq').value||'').trim(), nhom:NHOM[0], brand:'', ds
   vePL_(); $('plErr').innerHTML=''; $('dlgPL').showModal(); setTimeout(function(){ var o=$('plTen'); if(o) o.focus() },50) }
 var PL_PRE={'CÁT VỆ SINH':'CAT','THỨC ĂN':'TA','THÚ NHỎ':'TN','PHỤ KIỆN':'PK','CHĂM SÓC':'CS','KHÁC':'KH'};
 function plToHop_(){ var r=[[]]; PL.ds.forEach(function(p){ if(!p.gt.length) return; var n=[]; r.forEach(function(a){ p.gt.forEach(function(g){ n.push(a.concat(g)) }) }); r=n }); return r.filter(function(a){return a.length}) }
-function plSku_(n){ var pre=PL_PRE[PL.nhom]||'KH', m=0; Object.keys(GIA).forEach(function(k){ var x=k.match(new RegExp('^'+pre+'-(\\d+)')); if(x) m=Math.max(m,parseInt(x[1])) });
-  var o=[]; for(var i=1;i<=n;i++) o.push(pre+'-'+('000'+(m+i)).slice(-4)); return o }
+/* 30/11/2026 SỰ CỐ: mã tự cấp lấy "số lớn nhất trong bảng giá + 1" — nhưng mã cũ đã đổi sang mã Shopee (TA-0943…0946 → S2PET…) không còn
+   trong bảng giá, chỉ còn trong ALIAS. Món mới (Pate Meo cá ngừ + cá mòi) được cấp đúng TA-0943 = mã cũ của Hạt S2 V1 → máy chủ quy
+   về S2PET.V1, món mới biến mất. Nay mã tự cấp bỏ qua mọi mã đã từng dùng (bảng giá, mã cũ trong ALIAS, mã đích của ALIAS). */
+function skuMoi_(pre,n){ var dung={}, m=0, al=ALIAS||{};
+  Object.keys(GIA).concat(Object.keys(al)).concat(Object.keys(al).map(function(k){ return al[k] })).forEach(function(k){ dung[k]=1;
+    var x=String(k).match(new RegExp('^'+pre+'-(\\d+)$')); if(x) m=Math.max(m,parseInt(x[1])) });
+  var o=[]; while(o.length<n){ m++; var s=pre+'-'+('000'+m).slice(-4); if(!dung[s]) o.push(s) } return o }
+function plSku_(n){ return skuMoi_(PL_PRE[PL.nhom]||'KH', n) }
 function plTenDu_(a){ return (PL.ten||'').trim()+' - '+a.join(' - ') }
 function plDong_(k){ return PL.rieng[k]||(PL.rieng[k]={dv:PL.chung.dv,gb:PL.chung.gb,von:PL.chung.von,vat:PL.chung.vat}) }
 function plThemGT_(i,o){ var v=(o.value||'').trim(); if(!v) return; if(PL.ds[i].gt.indexOf(v)<0) PL.ds[i].gt.push(v); o.value=''; vePL_(); var e=document.querySelectorAll('#plThan .plThem')[i]; if(e) e.focus() }
@@ -6528,9 +6534,7 @@ function luuSP(){
   var t=$('spTen').value.trim(), gb=n2($('spGb').value);
   if(!t||!gb){bao('spErr','Cần đủ tên và giá bán','er');return}
   var pre={'CÁT VỆ SINH':'CAT','THỨC ĂN':'TA','THÚ NHỎ':'TN','PHỤ KIỆN':'PK','CHĂM SÓC':'CS','KHÁC':'KH'}[$('spNhom').value];
-  var n=0; Object.keys(GIA).forEach(function(k){var m=k.match(new RegExp('^'+pre+'-(\\d+)'));
-    if(m)n=Math.max(n,parseInt(m[1]))});
-  var sku=pre+'-'+('000'+(n+1)).slice(-4);
+  var sku=skuMoi_(pre,1)[0];
   GIA[sku]={sku:sku,ten:t,brand:$('spBrand').value.trim(),nhom:$('spNhom').value,
             dvt:$('spDvt').value.trim()||'Cái',gb:gb,von:n2($('spVon').value)||null,
             vat:$('spNhom').value==='THỨC ĂN'?0:null};
@@ -8467,6 +8471,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261130a', ngay:'30/11/2026', ten:'Thêm sản phẩm mới không còn bị mất',
+  vaPhieu:[],
+  muc:[['sua','Thêm sản phẩm mới (kể cả "+ Nhiều phân loại") từng được cấp trùng mã cũ của một món đã đổi sang mã Shopee (vd TA-0943 = mã cũ của Hạt S2 V1) nên món mới bị nhập vào món kia và biến mất. Nay mã mới luôn bỏ qua mọi mã đã từng dùng.']]},
  {ban:'20261128a', ngay:'28/11/2026', ten:'Máy giữ bảng giá cũ không còn ghi đè lên Sheet',
   vaPhieu:[],
   muc:[['sua','Máy quản lý bị đầy bộ nhớ trình duyệt từng lưu đè cả bảng giá cũ lên Sheet (26/11: bàn cào móng và 20 món khác về sai nhóm). Nay máy nào không còn bản gốc để so thì tự tải lại bảng giá từ Sheet trước, không bao giờ ghi đè ô người khác vừa sửa.']]},
