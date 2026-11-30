@@ -933,6 +933,7 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
         <button class="btn2" onclick="moSaoLuu_()">🗄 Bản sao lưu</button></div></details></div>
     </div>
     <div id="gnChip" class="gnChips"></div>
+    <div id="thChip" class="gnChips" style="align-items:center"></div>
     <div class="bgLoc"><div class="ttBar" id="ttBar"></div><span id="banChip"></span><span class="sm" id="gcnt"></span></div>
     <div id="dsGia" style="margin-top:6px;max-height:60vh;overflow:auto"></div>
     <div id="ggChonBar" style="display:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto;z-index:50;padding:10px 12px;flex-wrap:wrap;
@@ -1283,7 +1284,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261130a';
+var APP_VER='20261130b';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -4866,10 +4867,11 @@ function veGia(){
   if(bd){ bd.style.display=soNgung?'':'none'; bd.textContent='Xoá hẳn '+soNgung+' hàng ngừng bán' }
   var all=tatca.filter(locTT_); veTTBar_(tatca);
   if(LOCQD) all=all.filter(function(p){return LOCQD.indexOf(p.sku)>=0});
-  veChipNhom_(all); veChipBan_(all);
+  veChipNhom_(all); veChipBan_(all); veChipTH_(all);
   var locN=Object.keys(LOC_NHOM);
   var ds=all.filter(function(p){
     if(LOC_BAN && mucBan_(p.sku)!==LOC_BAN) return false;
+    if(!locTH_(p)) return false;
     if(locN.length){ if(!LOC_NHOM[p.nhom||'KHÁC']) return false }
     else if(nh&&p.nhom!==nh)return false;
     return khop_(p.ten+' '+(p.brand||'')+' '+p.sku+' '+maShopee_(p.sku)+(maShopee_(p.sku)?' shopee':'')+' '+spId_(p.sku)+' '+maCuCua_(p.sku).join(' '),q)});
@@ -5440,6 +5442,23 @@ function veChipNhom_(ds){
     ns.map(function(n){ return '<button class="gnC'+(LOC_NHOM[n]?' on':'')+'" style="--cn:'+mauNhom_(n)+'" onclick="locNhom_(\''+esc(n)+'\')">'+
       '<span class="gnD" title="Đổi màu nhóm" onclick="event.stopPropagation();moMau_(this,\''+esc(n)+'\')"></span>'+esc(n)+' <i>'+(dem[n]||0)+'</i></button>' }).join('');
 }
+/* ═══ LỌC THEO THƯƠNG HIỆU — 30/11/2026 chủ "làm đi" (demo YVaNphHWShRLipwaMWbHGx). '' = tất cả, '__' = món chưa có thương hiệu.
+   So không phân biệt hoa thường/dấu cách thừa (Reflex = REFLEX). Dùng chung với lọc nhóm, ô tìm, trạng thái. */
+var LOC_TH='';
+function thKhoa_(b){ return String(b||'').trim().replace(/\s+/g,' ').toLowerCase() }
+function locTH_(p){ if(!LOC_TH) return true; var k=thKhoa_(p.brand); return LOC_TH==='__'?!k:k===LOC_TH }
+function veChipTH_(ds){
+  var el=$('thChip'); if(!el) return;
+  var dem={}, ten={}, chua=0;
+  ds.forEach(function(p){ var k=thKhoa_(p.brand); if(!k){ chua++; return } dem[k]=(dem[k]||0)+1; ten[k]=ten[k]||String(p.brand).trim() });
+  var ks=Object.keys(dem).sort(function(a,b){ return dem[b]-dem[a]||a.localeCompare(b) });
+  var opt='<option value="">Tất cả thương hiệu ('+ks.length+')</option><option value="__"'+(LOC_TH==='__'?' selected':'')+'>Chưa có thương hiệu ('+chua+')</option>'+
+    ks.slice().sort(function(a,b){ return a.localeCompare(b) }).map(function(k){ return '<option value="'+esc(k)+'"'+(LOC_TH===k?' selected':'')+'>'+esc(ten[k])+' ('+dem[k]+')</option>' }).join('');
+  el.innerHTML='<select id="thSel" onchange="locTHChon_(this.value)" style="width:auto;max-width:240px">'+opt+'</select>'+
+    ks.slice(0,12).map(function(k){ return '<button class="gnC'+(LOC_TH===k?' on':'')+'" style="--cn:var(--acc)" data-k="'+esc(k)+'" onclick="locTHBam_(this.dataset.k)">'+esc(ten[k])+' <i>'+dem[k]+'</i></button>' }).join('');
+}
+function locTHChon_(k){ LOC_TH=k||''; giaReset() }
+function locTHBam_(k){ locTHChon_(LOC_TH===k?'':k) }
 function locNhom_(n){ if(LOC_NHOM[n]) delete LOC_NHOM[n]; else LOC_NHOM[n]=1; $('gn').value=''; $('gq').value=''; giaReset() }   // 23/11/2026 chủ: chuyển nhóm thì xoá từ khoá đang tìm
 function moMau_(el,n){
   dongMau_();
@@ -6253,6 +6272,7 @@ function loDangLoc_(){
     .filter(locTT_)
     .filter(function(p){ if(LOCQD) return LOCQD.indexOf(p.sku)>=0; return true })
     .filter(function(p){
+      if(!locTH_(p)) return false;
       var locN=Object.keys(LOC_NHOM);
       if(locN.length){ if(!LOC_NHOM[p.nhom||'KHÁC']) return false }
       else if(nh&&p.nhom!==nh) return false;
@@ -8471,6 +8491,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261130b', ngay:'30/11/2026', ten:'Lọc bảng giá theo thương hiệu',
+  vaPhieu:[],
+  muc:[['moi','Bảng giá có hàng chọn thương hiệu ngay dưới các nút nhóm: ô chọn đủ mọi thương hiệu (kèm số món, có dòng "Chưa có thương hiệu") và 12 nút thương hiệu nhiều món nhất. Dùng chung được với lọc nhóm, ô tìm và Sửa hàng loạt.']]},
  {ban:'20261130a', ngay:'30/11/2026', ten:'Thêm sản phẩm mới không còn bị mất',
   vaPhieu:[],
   muc:[['sua','Thêm sản phẩm mới (kể cả "+ Nhiều phân loại") từng được cấp trùng mã cũ của một món đã đổi sang mã Shopee (vd TA-0943 = mã cũ của Hạt S2 V1) nên món mới bị nhập vào món kia và biến mất. Nay mã mới luôn bỏ qua mọi mã đã từng dùng.']]},
