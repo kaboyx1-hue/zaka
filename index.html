@@ -1025,7 +1025,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261126d';
+var APP_VER='20261202a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1842,7 +1842,8 @@ async function dongBo(im){
     VER.kt=v.kt||'';
 
     if(v.nv!==VER.nv){ if(await taiNV(v.nv)) doi.push('danh sách nhân viên') }
-    if(v.bg!==VER.bg){ var k=await taiGia(v.bg); if(k) doi.push(k) }
+    if(v.bg!==VER.bg||get('bgngung',null)===null){ var k=await taiGia(v.bg); if(k) doi.push(k) }
+    guiBanLaiCho_();
     if(v.kh!==VER.kh){ if(await taiKH(v.kh)) doi.push('danh bạ khách') }
     if(v.gr!==VER.gr){ if(await taiGR(v.gr)) doi.push('giá riêng khách') }
     if(v.ship!==VER.ship){ if(await taiShip()) doi.push('danh sách shipper') }
@@ -2281,6 +2282,48 @@ async function nhanKhaiTruong(kt){
 }
 
 /* ══════════ NHẬN BẢNG GIÁ TỪ MÁY CHỦ ══════════ */
+function spTuMay_(p){ return {sku:String(p.sku),nhom:p.nhom||'KHÁC',brand:p.brand||'',ten:p.ten||String(p.sku),
+  dvt:p.dvt||'',gb:Number(p.gb)||0,qd_dv:p.qd_dv||'',qd_sl:Number(p.qd_sl)||0,qd_gb:Number(p.qd_gb)||0} }
+/* 02/12/2026 chủ: "thực tế hàng có mới bán được, cho phép bán lại luôn" — món ngừng bán hiện xám khi tìm (danh sách máy chủ gửi kèm
+   bảng giá, không có giá vốn); bấm "Bán lại" là món vào bảng giá máy này + vào giỏ NGAY, báo máy chủ mở bán cho mọi máy.
+   Mất mạng thì vẫn bán được, yêu cầu nằm hàng đợi 'banlaicho' tự gửi lại ở vòng đồng bộ sau. */
+function spNgungKhop_(q){
+  if(!q) return [];
+  var co={}; SP.forEach(function(p){ co[p.sku]=1 });
+  return (get('bgngung',[])||[]).filter(function(p){ return !co[p.sku] && (!LOC||p.nhom===LOC) &&
+    String(q).split(/\s+/).every(function(w){ return kd(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku)).indexOf(w)>=0 }) }).slice(0,10);
+}
+function veNgung_(p){
+  return '<div class="sp" style="opacity:.75;border-style:dashed"><div class="sp3"><div class="sp-ten">'+(p.brand?'<div class="br">'+esc(p.brand)+'</div>':'')+
+    '<div class="n">'+esc(p.ten)+'</div><span class="tag" style="background:var(--line);color:var(--tx)">Ngừng bán</span></div>'+
+    '<div class="sp-sku">'+esc(p.sku)+'<br>'+esc(p.nhom)+'</div><div class="sp-gia opts" style="margin-top:0">'+
+    '<button class="opt" style="font-weight:700" onclick="banLai_(\''+esc(p.sku)+'\')">↺ Bán lại món này<b>'+tien(p.gb)+'</b><small>giá cũ · bỏ vào giỏ luôn</small></button></div></div></div>';
+}
+async function banLai_(sku){
+  var ds=get('bgngung',[])||[], p=ds.filter(function(x){ return x.sku===sku })[0]; if(!p) return;
+  SP=[p].concat(SP); var b=get('bgsp',[])||[]; if(!b.some(function(x){ return x.sku===sku })){ b.push(p); set('bgsp',b) }
+  set('bgngung',ds.filter(function(x){ return x.sku!==sku }));
+  var cho=get('banlaicho',[])||[]; if(cho.indexOf(sku)<0) cho.push(sku); set('banlaicho',cho);
+  them(sku,0); timSP();
+  bao('newMsg','<b>Đã mở bán lại "'+esc(p.ten)+'"</b> và bỏ vào giỏ. Các máy khác cũng sẽ thấy món này.','ok');
+  guiBanLaiCho_();
+}
+var DANG_BANLAI=false;
+async function guiBanLaiCho_(){
+  var cho=get('banlaicho',[])||[]; if(!cho.length||DANG_BANLAI||!MK_PHIEN) return;
+  var url=CFG.url||URL_DRIVE; if(!url) return;
+  DANG_BANLAI=true;
+  try{
+    for(var i=0;i<cho.length;i++){
+      var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'banlai',sku:cho[i]});
+      if(!kq.doc) break;                                   // mất mạng / gửi mù: giữ lại, vòng sau gửi tiếp
+      var j=kq.j||{};
+      if(!j.ok && j.gop) bao('newMsg','Món '+esc(cho[i])+' đã được chủ gộp vào mã <b>'+esc(j.gop)+'</b> — lần sau chọn món đó.','wa');
+      if(j.ok||j.gop||/Không còn/.test(j.loi||'')){ var c2=get('banlaicho',[])||[]; set('banlaicho',c2.filter(function(x){ return x!==cho[i] })) }
+    }
+  }finally{ DANG_BANLAI=false }
+}
+
 var DANGGIA=false;
 function veBG(){
   var e=$('hBG'); if(!e) return;
@@ -2292,13 +2335,10 @@ function veBG(){
     : 'Chưa nhận bản nào từ máy chủ — đang dùng bảng giá kèm sẵn trong file ('+SP.length.toLocaleString('vi-VN')+' mặt hàng).';
 }
 async function taiGia(ver){
-  var j=await hoi('bg=1&ver='+encodeURIComponent(VER.bg||''));
+  var j=await hoi('bg=1&ver='+encodeURIComponent(get('bgngung',null)===null?'':(VER.bg||'')));
   if(!j.ok||!j.moi) return '';
-  var b=(j.bang||[]).filter(function(p){return p&&p.sku}).map(function(p){
-    return {sku:String(p.sku),nhom:p.nhom||'KHÁC',brand:p.brand||'',ten:p.ten||String(p.sku),
-            dvt:p.dvt||'',gb:Number(p.gb)||0,qd_dv:p.qd_dv||'',
-            qd_sl:Number(p.qd_sl)||0,qd_gb:Number(p.qd_gb)||0};
-  });
+  if(j.ngung) set('bgngung',(j.ngung||[]).map(spTuMay_));
+  var b=(j.bang||[]).filter(function(p){return p&&p.sku}).map(spTuMay_);
   if(!b.length) return '';
 
   // ── SO BẢNG CŨ VỚI BẢNG MỚI ──
@@ -2856,11 +2896,13 @@ function timSP(){
   $('cnt').innerHTML = kq.length
     ? 'Hiện <b>'+Math.min(kq.length,SLIM).toLocaleString('vi-VN')+'</b> / <b>'+kq.length.toLocaleString('vi-VN')+'</b> sản phẩm'
     : '';
+  if(!kq.length && spNgungKhop_(q).length){ $('kq').innerHTML=spNgungKhop_(q).map(veNgung_).join(''); return }
   if(!kq.length){
     $('kq').innerHTML='<div class="empty">Không tìm thấy'+(LOC?' trong nhóm <b>'+esc(LOC)+'</b>':'')+'.<br>'+
       (LOC?'<button class="opt" style="margin-top:8px" onclick="datLoc(\'\')">Tìm trong tất cả nhóm</button><br>':'')+
       '<span class="sm">Hoặc bấm nút <b style="color:var(--ok)">+</b> để thêm sản phẩm mới.</span></div>';return}
   var k=khHienTai(), ltMap=(k&&k.sdt)?giaLanTruocMap_(k.sdt):{};
+  var kqNg=spNgungKhop_(q);
   $('kq').innerHTML=kq.slice(0,SLIM).map(function(p){
     var gr=k&&k.gia&&k.gia[p.sku]&&k.gia[p.sku].het>=today()?k.gia[p.sku]:null;
     var giaCu=gr?0:(ltMap[p.sku]||0), tuLS=giaCu>0&&giaCu!==p.gb;
@@ -2893,7 +2935,8 @@ function timSP(){
   (kq.length>SLIM
     ? '<div style="display:flex;gap:7px;padding:6px 2px 2px">'+
       '<button class="opt" style="flex:1;text-align:center" onclick="spThem(0)">Xem thêm 60 · còn '+(kq.length-SLIM).toLocaleString('vi-VN')+'</button>'+
-      '<button class="opt" style="flex:1;text-align:center" onclick="spThem(1)">Xem tất cả</button></div>' : '');
+      '<button class="opt" style="flex:1;text-align:center" onclick="spThem(1)">Xem tất cả</button></div>' : '')+
+  (kqNg.length?'<div class="sm" style="margin:10px 2px 4px">Món ngừng bán khớp — bấm để bán lại:</div>'+kqNg.map(veNgung_).join(''):'');
 }
 $('q').addEventListener('input',function(){SLIM=30;timSP()});
 
@@ -5904,6 +5947,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261202a', ngay:'02/12/2026', ten:'Tự mở bán lại món ngừng bán',
+  vaPhieu:[],
+  muc:[['moi','Tìm món mà món đó đang ngừng bán: món hiện xám có nút "↺ Bán lại món này". Bấm là món vào giỏ ngay với giá cũ, không phải chờ chủ, và các máy khác cũng thấy món này lại.']]},
  {ban:'20261126d', ngay:'26/11/2026', ten:'Tìm hàng bằng mã cũ hoặc ID Shopee',
   vaPhieu:[],
   muc:[['moi','Ô tìm khi lên đơn: gõ tên, mã mới, mã cũ (vd TA-0193) hoặc ID sản phẩm Shopee đều ra đúng món.']]},
