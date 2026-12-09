@@ -1285,7 +1285,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261209b';
+var APP_VER='20261209c';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -1801,6 +1801,7 @@ function deXuatGiaRieng_(grCu){
   var co={}, homNay=ngayCong_(0);
   (grCu||[]).forEach(function(g){
     var sdt=String(g.sdt||'').trim(), sku=String(g.sku||'').trim();
+    if(Number(g.tusl)>1) return;   // 09/12/2026: dòng giá theo tải (từ n túi) không phải giá riêng thường
     if(sdt&&sku&&String(g.het||'')>=homNay) co[sdt+'|'+sku]=Number(g.gia)||0;
   });
   var gom={};
@@ -6879,9 +6880,10 @@ async function gopKH_(){
     // 2) giá riêng: chép sang số giữ lại
     var gr=[], nGr=0;
     try{ var g=await (await fetch(QCFG.url+'?gr=1&key='+encodeURIComponent(QCFG.key))).json();
-      if(g&&g.ok&&g.ds){ var giu={}; g.ds.forEach(function(x){ if(chuanSdt_(x.sdt)===G.k) giu[x.sku]=x });
-        g.ds.forEach(function(x){ if(chuanSdt_(x.sdt)!==P.k) return; var c=giu[x.sku]; if(c && String(c.luc||'')>=String(x.luc||'')) return;
-          gr.push({sdt:G.sdt,sku:x.sku,ten:x.ten||'',gia:x.gia,luc:x.luc,het:x.het,nv:'QUAN LY'}) });
+      if(g&&g.ok&&g.ds){ var giu={}, kg=function(x){ return x.sku+'|'+(Number(x.tusl)>1?Number(x.tusl):1) };   // 09/12: giá túi và giá theo tải là 2 dòng
+        g.ds.forEach(function(x){ if(chuanSdt_(x.sdt)===G.k) giu[kg(x)]=x });
+        g.ds.forEach(function(x){ if(chuanSdt_(x.sdt)!==P.k) return; var c=giu[kg(x)]; if(c && String(c.luc||'')>=String(x.luc||'')) return;
+          gr.push({sdt:G.sdt,sku:x.sku,tusl:Number(x.tusl)>1?Number(x.tusl):'',ten:x.ten||'',gia:x.gia,luc:x.luc,het:x.het,nv:'QUAN LY'}) });
         if(gr.length){ var jg=JSON.parse(await (await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
           body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'giarieng',gr:gr})})).text()); if(jg.ok) nGr=gr.length } } }catch(eG){}
     // 3) danh bạ: xoá số bỏ
@@ -8573,6 +8575,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261209c', ngay:'09/12/2026', ten:'Giá riêng theo tải',
+  vaPhieu:[],
+  muc:[['moi','Giá riêng của khách giờ phân biệt giá túi và giá theo tải (từ 7 túi) — gộp 2 khách chép đủ cả hai, không gộp nhầm làm một.']]},
  {ban:'20261209b', ngay:'09/12/2026', ten:'Mã Shopee theo thời điểm',
   vaPhieu:[],
   muc:[['moi','Bảng giá → bấm nút Shopee của một món: mỗi món giữ được nhiều mã Shopee, mỗi mã có từ ngày / đến ngày (để trống = đang dùng) và từ khoá. Mã cũ không bị xoá nên đơn Shopee cũ vẫn đọc ra đúng món; SKU hiện ra là mã đang dùng hôm nay. Đã nạp sẵn 237 mã lấy từ đơn Shopee 12/10–11/11.']]},

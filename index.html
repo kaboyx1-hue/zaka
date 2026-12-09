@@ -1025,7 +1025,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261209a';
+var APP_VER='20261209b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1975,8 +1975,9 @@ async function taiGR(ver){
   if(!j.ok||!j.moi) return false;
   gopSdtMat0_();
   (j.ds||[]).forEach(function(g){
-    var sdt=sdtCo0_(g.sdt), sku=String(g.sku||'').trim();
+    var sdt=sdtCo0_(g.sdt), sku=String(g.sku||'').trim(), n=Number(g.tusl)||1;
     if(!sdt||!sku) return;
+    if(n>1) sku=sku+'@'+n;   // 09/12/2026: giá riêng theo tải (từ n đv lẻ) — khoá riêng, xem grTai_
     KH[sdt]=KH[sdt]||{sdt:sdt,ten:'',gia:{}}; KH[sdt].gia=KH[sdt].gia||{};
     var cu=KH[sdt].gia[sku];
     var luc=ngayVN_(g.luc), het=ngayVN_(g.het);
@@ -2243,15 +2244,16 @@ async function dayGiaRieng(){
   var ds=[];
   Object.keys(KH).forEach(function(s){
     var g=KH[s].gia||{};
-    Object.keys(g).forEach(function(sku){
-      if(!g[sku].canDay) return;
-      ds.push({sdt:s,sku:sku,ten:(tenSP(sku)||''),gia:g[sku].gia,luc:g[sku].luc,het:g[sku].het,nv:CFG.ten});
+    Object.keys(g).forEach(function(kh){
+      if(!g[kh].canDay) return;
+      var sku=kh.split('@')[0], n=Number(kh.split('@')[1])||1;
+      ds.push({sdt:s,sku:sku,tusl:n>1?n:'',_k:kh,ten:(tenSP(sku)||''),gia:g[kh].gia,luc:g[kh].luc,het:g[kh].het,nv:CFG.ten});
     });
   });
   if(!ds.length) return;
   var kq=await guiGoi(CFG.url||URL_DRIVE,{may:CFG.ma,nv:CFG.ten,hanhdong:'giarieng',gr:ds});
   if(kq.doc&&kq.j&&kq.j.ok){
-    ds.forEach(function(x){ if(KH[x.sdt]&&KH[x.sdt].gia[x.sku]) delete KH[x.sdt].gia[x.sku].canDay });
+    ds.forEach(function(x){ if(KH[x.sdt]&&KH[x.sdt].gia[x._k]) delete KH[x.sdt].gia[x._k].canDay });
     set('kh',KH); if(kq.j.ver){VER.gr=kq.j.ver; set('ver',VER)}
   }
 }
@@ -2839,8 +2841,8 @@ function lichSuKH(sdt){
   veThuTam(sdt);
   var gr=Object.keys(k.gia||{}).filter(function(x){return k.gia[x].het>=today()});
   $('kDs').innerHTML=(gr.length?'<div class="hd" style="background:#2a2440"><b style="color:var(--pur)">Giá riêng đang có hiệu lực</b>'+
-      gr.map(function(x){var p=SP.filter(function(y){return y.sku===x})[0];
-        return '<div class="sm">• '+esc(p?p.ten:x)+' — <b style="color:var(--pur)">'+tien(k.gia[x].gia)+
+      gr.map(function(x){var a=x.split('@'),n=Number(a[1])||1,p=SP.filter(function(y){return y.sku===a[0]})[0];
+        return '<div class="sm">• '+esc(p?p.ten:a[0])+(n>1?' <b>(khi mua từ '+n+' '+esc(dvLe_(a[0]))+' — '+tien(Math.round(k.gia[x].gia*n))+'/'+n+')</b>':'')+' — <b style="color:var(--pur)">'+tien(Math.round(k.gia[x].gia))+
         '</b> (hết hạn '+k.gia[x].het.split('-').reverse().join('/')+')</div>'}).join('')+'</div>':'')+
     (ds.length?ds.map(function(d){
       return '<div class="hd"><div class="h1"><b>'+esc(d.ma)+'</b><span>'+tien(d.tong)+'</span></div>'+
@@ -3039,7 +3041,24 @@ function dvLe_(sku){ var p=SP.filter(function(x){return x.sku===sku})[0]; var u=
   return u?u.replace(/^1\s*(?=\D)/,''):'đơn vị lẻ' }
 function slSo_(v){ var n=parseFloat(String(v==null?'':v).replace(',','.')); return isFinite(n)?Math.round(n*1000)/1000:0 }
 function slSet(i,v){GIO[i].sl=slSo_(v)>0?slSo_(v):1;veLai()}
-function giaSet(i,v){GIO[i].gia=so(v);veLai()}
+function giaSet(i,v){GIO[i].gia=so(v);GIO[i].tay=true;veLai()}
+/* 09/12/2026 chủ: "quy đổi giá riêng của tải thành giá túi, sau đó nhớ, đến khi cần thì quy đổi ngược lại giá thành tải vẫn đúng"
+   + "khách mua ít hơn số lượng lúc đầu ... phải quay về giá bán lẻ niêm yết" + "nhân viên chỉnh giá rẻ hơn thì vẫn được overwrite".
+   Giá riêng theo tải nằm ở KH.gia["sku@n"] = giá 1 đv lẻ (giữ số lẻ) — chỉ áp khi dòng đủ n đv lẻ (sl × hs ≥ n).
+   Thiếu thì trả về giá lúc bỏ vào giỏ (giá riêng túi / giá lẻ niêm yết). Dòng nhân viên đã sửa tay (g.tay) không đụng. */
+function grTai_(k,sku){
+  if(!k||!k.gia) return null; var tot=null;
+  Object.keys(k.gia).forEach(function(kh){ var a=kh.split('@'); if(a.length!==2||a[0]!==sku) return;
+    var x=k.gia[kh], n=Number(a[1])||0; if(n>1&&x.het>=today()&&(!tot||n<tot.n)) tot={n:n,gia:Number(x.gia)||0} });
+  return tot&&tot.gia>0?tot:null;
+}
+function apGiaTai_(g,k){
+  if(g.tay) return;
+  if(g.gia0===undefined){ g.gia0=g.gia; g.goc0=g.goc }
+  var t=grTai_(k,g.sku);
+  if(t&&g.sl*(g.hs||1)>=t.n){ var v=Math.round(t.gia*(g.hs||1)); g.gia=v; g.goc=v; g.tuTai=t.n }
+  else if(g.tuTai){ g.gia=g.gia0; g.goc=g.goc0; delete g.tuTai }
+}
 
 function veLai(){ try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
   setTimeout(veGio,0) }
@@ -3100,6 +3119,7 @@ function doiCo_(i,sku2){
 }
 function veGio(){
   try{ if(!DH||!Object.keys(DH).length) dhLai_() }catch(e){ DH={} }   // veGio chạy lúc mở trang, trước dòng khai báo DH
+  if(!SUA){ var kTai=khHienTai(); GIO.forEach(function(g){ apGiaTai_(g,kTai) }) }
   luuGio(); veTabNhap();
   var ship=so($('ship').value), giam=so($('giam').value);
   if(!GIO.length){
@@ -3119,6 +3139,7 @@ function veGio(){
         return '<button class="opt" style="padding:3px 9px;font-size:12px'+(x.sku===g.sku?';background:var(--acc,#A86A33);color:#fff':'')+'" onclick="doiCo_('+i+',\''+x.sku+'\')">'+dhNhan_(x.kl)+'</button>' }).join('')+'</div>':'')+
       (bang>0&&g.gia!==bang?'<div class="gbBot'+(g.gia>bang?' cao':'')+'">Giá bảng '+soVN_(bang)+'/'+esc(String(g.dv).toLowerCase())+' → '+
         (g.gia<bang?'giảm '+soVN_((bang-g.gia)*g.sl):'cao hơn '+soVN_((g.gia-bang)*g.sl))+'</div>':'')+
+      (g.tuTai?'<span class="tag kh">Giá riêng theo tải (từ '+g.tuTai+' '+esc(dvLe_(g.sku))+')</span>':'')+
       (doi?'<span class="tag qd">đã sửa giá — sẽ nhớ cho khách này</span>':'')+
       '</div><button class="del" onclick="xoa('+i+')">&times;</button></div><div class="qty">'+
       '<button onclick="sl('+i+',-1)">−</button>'+
@@ -3414,7 +3435,11 @@ function luu(){
       }
     }
     GIO.forEach(function(g){
-      if(g.hs>1) return;
+      if(g.tuTai&&!g.tay){ var kt=g.sku+'@'+g.tuTai; if(k.gia[kt]) k.gia[kt]={gia:k.gia[kt].gia,luc:today(),het:addD(today(),HAN),canDay:true}; return }
+      if(g.hs>1){
+        var kq=g.sku+'@'+g.hs;   // bán theo tải với giá khác bảng → nhớ thành giá 1 đv lẻ, chỉ áp khi đủ hs đv lẻ
+        if(g.gia!==g.goc||(k.gia[kq]&&k.gia[kq].het>=today())) k.gia[kq]={gia:g.gia/g.hs,luc:today(),het:addD(today(),HAN),canDay:true};
+        return }
       /* GHI ĐÈ giá riêng mỗi khi bán — sửa 10/09/2026 theo yêu cầu của chủ:
          "ghi đè nếu giá lần này thay đổi so với lần trước để dùng cho đơn
          tương lai". Nhớ khi giá khác bảng giá, khi đã từng nhớ (để cập nhật
@@ -3907,7 +3932,8 @@ function edLuu(){
   // gia sua tay -> nho lai cho khach, gia han 90 ngay
   var k=KH[d.sdt];
   if(k){ k.gia=k.gia||{};
-    ED.dong.forEach(function(x){ if(x.hs>1)return;
+    ED.dong.forEach(function(x){ if(x.hs>1){ var kq=x.sku+'@'+x.hs;
+        if(x.gia!==x.goc) k.gia[kq]={gia:x.gia/x.hs,luc:today(),het:addD(today(),HAN),canDay:true}; return }
       if(x.gia!==x.goc||(k.gia[x.sku]&&k.gia[x.sku].het>=today()))
         k.gia[x.sku]={gia:x.gia,luc:today(),het:addD(today(),HAN),canDay:true} });
     set('kh',KH) }
@@ -5954,6 +5980,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261209b', ngay:'09/12/2026', ten:'Giá riêng theo tải',
+  vaPhieu:[],
+  muc:[['moi','Cát CITYCAT 8L và Cát nhật 8L bán theo tải giờ là đơn vị <b>Tải</b> của chính túi lẻ (bấm nút Tải 7 / Tải 6). Giá riêng theo tải của khách vẫn còn: chọn Tải, hoặc bỏ đủ 7 túi (Cát nhật 6 túi) là tự ra giá riêng tải — dòng ghi <b>Giá riêng theo tải</b>. Mua ít hơn thì về giá riêng túi (nếu có) hoặc giá lẻ niêm yết. Sửa tay giá vẫn được như cũ.']]},
  {ban:'20261209a', ngay:'09/12/2026', ten:'Món dùng chung một SKU',
   vaPhieu:[],
   muc:[['moi','Một số món dùng chung 1 SKU (vd mã 10 có 3 món). Gõ mã đó sẽ hiện đủ các món kèm dòng báo màu vàng — xem kỹ <b>tên</b> rồi mới chọn. Trong giỏ, món dùng chung SKU có ghi SKU cạnh đơn vị.']]},
