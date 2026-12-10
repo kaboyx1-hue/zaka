@@ -11,6 +11,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>ZAKA — Bán hàng</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
 /* ══ BẢNG MÀU — ĐỒNG BỘ 09/09/2026 ══
    Dùng CHUNG một bộ với máy quản lý (quanly.html): tối = "Xanh rêu", sáng =
@@ -29,16 +30,16 @@
      --vien           file này (và cả quanly.html) đã lỡ dùng var(--vien) ở
                       vài chỗ mà chưa bao giờ khai báo, nên viền đó không hề
                       hiện ra. Nay trỏ về --line cho đúng ý ban đầu. ══ */
-:root{--bg:#0F1713;--bg2:#141F19;--card:#182420;--c2:#1F2F28;--line:#2C4239;--tx:#E4EFE8;--tx2:#93AC9E;
---acc:#5FC896;--acc2:#7FAEDD;--brand:#1F5B44;--brandTx:#EAF8EF;
---ok:#57D49B;--warn:#E7B75C;--bad:#E68B72;--pur:#A6A6EA;--info:#6FA9DE;
---okBg:#16301F;--badBg:#2E1E19;--warnBg:#2E2618;--purBg:#1F2140;--infoBg:#152C3C;
---vien:#2C4239;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(95,200,150,.4)}
-body.sang{--bg:#F8F4EA;--bg2:#F2EBD9;--card:#FFFDF8;--c2:#F3EAD6;--line:#E7DAB9;--tx:#4A3B28;--tx2:#8D7C5C;
---acc:#BE8A55;--acc2:#C98098;--brand:#9C6636;--brandTx:#FFF8EC;
---ok:#4C8F58;--warn:#C2790F;--bad:#BC5A3C;--pur:#8A62A8;--info:#3E76A6;
---okBg:#E5F0E2;--badBg:#F6E2DA;--warnBg:#F7EAD0;--purBg:#EEE4F3;--infoBg:#E3EDF5;
---vien:#E7DAB9;--shadow:0 10px 26px -16px rgba(120,90,40,.20);--btnGlow:0 6px 16px -8px rgba(190,138,85,.38)}
+:root{--bg:#0e1712;--bg2:#121d17;--card:#16221b;--c2:#1d2b22;--line:#2a3d31;--tx:#eef2e8;--tx2:#9bb0a1;
+--acc:#7cc287;--acc2:#e3c27e;--brand:#2c6e45;--brandTx:#f4f8ef;
+--ok:#7cc287;--warn:#e3c27e;--bad:#E68B72;--pur:#A6A6EA;--info:#6FA9DE;
+--okBg:#1f3527;--badBg:#2E1E19;--warnBg:#3a3020;--purBg:#1F2140;--infoBg:#152C3C;
+--vien:#2a3d31;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(124,194,135,.35)}
+body.sang{--bg:#f2f4ee;--bg2:#e8ede3;--card:#ffffff;--c2:#f1f4ec;--line:#dfe5dc;--tx:#1c2a21;--tx2:#617467;
+--acc:#2f7a4a;--acc2:#9a6f22;--brand:#2f7a4a;--brandTx:#ffffff;
+--ok:#2f7a4a;--warn:#9a6f22;--bad:#BC5A3C;--pur:#8A62A8;--info:#3E76A6;
+--okBg:#e4f0e5;--badBg:#F6E2DA;--warnBg:#f6edd8;--purBg:#EEE4F3;--infoBg:#E3EDF5;
+--vien:#dfe5dc;--shadow:0 10px 26px -16px rgba(30,60,40,.20);--btnGlow:0 6px 16px -8px rgba(47,122,74,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* SỬA 09/09/2026: chặn cử chỉ vuốt-lùi-trang (edge-swipe-back) của trình duyệt.
    Sidebar mới có nút nằm sát mép trái màn hình (bố cục dọc ≥761px) — một cú
@@ -46,7 +47,7 @@ body.sang{--bg:#F8F4EA;--bg2:#F2EBD9;--card:#FFFDF8;--c2:#F3EAD6;--line:#E7DAB9;
    trang trước", khiến cả trang tải lại và app bị đưa về tab mặc định (trông
    như "văng về trang chủ"). overscroll-behavior-x:none tắt hẳn cử chỉ này. */
 html{overscroll-behavior-x:none}
-body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+body{margin:0;font:15px/1.55 "Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;
   color:var(--tx);overscroll-behavior-x:none}
 .hide{display:none!important}
@@ -220,7 +221,7 @@ main{padding:13px;padding-bottom:120px;max-width:900px;margin:0 auto}
 h2{font-size:15px;margin:0 0 10px}
 .srow{display:flex;gap:8px}.srow input{flex:1}
 .plus{background:var(--ok);color:#04241a;font-weight:700;font-size:20px;line-height:1;padding:0 16px;flex:none}
-#kqBox{max-height:326px;overflow-y:auto;margin-top:9px;border:1px solid var(--line);border-radius:11px;padding:8px;background:#141d27}
+#kqBox{max-height:max(326px,calc(100vh - 230px));overflow-y:auto;margin-top:9px;border:1px solid var(--line);border-radius:11px;padding:8px;background:var(--bg2)}
 #kqBox::-webkit-scrollbar{width:9px}#kqBox::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
 #timBar{position:sticky;top:0;z-index:15;background:var(--card);
   margin:-14px -14px 0;padding:14px 14px 4px;border-radius:14px 14px 0 0}
@@ -246,7 +247,7 @@ h2{font-size:15px;margin:0 0 10px}
 /* Bố cục 3 vùng cho mỗi thẻ sản phẩm — trái tên, giữa SKU/nhóm, phải giá */
 .sp3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sp3 .sp-ten{flex:1 1 140px;min-width:0}
-.sp3 .sp-sku{flex:0 0 auto;width:118px;font-size:11.5px;color:var(--tx2);line-height:1.3}
+.sp3 .sp-sku{flex:0 0 auto;width:70px;font-size:11.5px;color:var(--tx2);line-height:1.3}
 .sp3 .sp-gia{flex:0 0 auto}
 .opts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
 .opt{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:8px 12px;font-size:13px;border-radius:9px;text-align:left}
@@ -1025,7 +1026,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261209b';
+var APP_VER='20261210a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -2296,7 +2297,7 @@ function spNgungKhop_(q){
     String(q).split(/\s+/).every(function(w){ return kd(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku)).indexOf(w)>=0 }) }).slice(0,10);
 }
 function veNgung_(p){
-  return '<div class="sp" style="opacity:.75;border-style:dashed"><div class="sp3"><div class="sp-ten">'+(p.brand?'<div class="br">'+esc(p.brand)+'</div>':'')+
+  return '<div class="sp" style="opacity:.75;border-style:dashed"><div class="sp3"><div class="sp-ten">'+(p.nhom?'<div class="br">'+esc(p.nhom)+'</div>':'')+
     '<div class="n">'+esc(p.ten)+'</div><span class="tag" style="background:var(--line);color:var(--tx)">Ngừng bán</span></div>'+
     '<div class="sp-sku">'+esc(p.sku)+'<br>'+esc(p.nhom)+'</div><div class="sp-gia opts" style="margin-top:0">'+
     '<button class="opt" style="font-weight:700" onclick="banLai_(\''+esc(p.sku)+'\')">↺ Bán lại món này<b>'+tien(p.gb)+'</b><small>giá cũ · bỏ vào giỏ luôn</small></button></div></div></div>';
@@ -2918,7 +2919,7 @@ function timSP(){
     var gle=gr?gr.gia:(tuLS?giaCu:p.gb);
     var h='<div class="sp"><div class="sp3">'+
       '<div class="sp-ten">'+
-      (p.brand?'<div class="br">'+esc(p.brand)+'</div>':'')+
+      (p.nhom?'<div class="br">'+esc(p.nhom)+'</div>':'')+
       '<div class="n">'+esc(p.ten)+'</div>'+
       (gr?'<span class="tag kh">Giá riêng</span>':(tuLS?'<span class="tag ls">Giá lần trước</span>':''))+
       (p.choDuyet
@@ -2926,7 +2927,7 @@ function timSP(){
           'title="Chủ chưa duyệt món này nên chưa bán được">⏳ CHỜ CHỦ DUYỆT</span>'
         :(p.moi?'<span class="tag moi">hàng mới</span>':''))+
       '</div>'+
-      '<div class="sp-sku">'+esc(skuHienNV_(p.sku))+'<br>'+esc(p.nhom)+'</div>'+
+      '<div class="sp-sku">'+esc(skuHienNV_(p.sku))+'</div>'+
       '<div class="sp-gia opts" style="margin-top:0">'+
       ((p.choDuyet && !CHO_BAN_CHUA_DUYET)
         ?'<button class="opt" style="opacity:.55;border-style:dashed" '+
@@ -5980,6 +5981,10 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261210a', ngay:'10/12/2026', ten:'Giao diện xanh rừng',
+  vaPhieu:[],
+  muc:[['moi','Đổi màu giao diện sang <b>xanh rừng + vàng</b>, chữ mới dễ đọc hơn (cả chế độ sáng lẫn tối).'],
+       ['moi','Ô chọn sản phẩm: chữ nhỏ trên tên món giờ là <b>nhóm hàng</b> (tên hãng đã có trong tên món); khung danh sách cao hơn, xem được nhiều món một lượt.']]},
  {ban:'20261209b', ngay:'09/12/2026', ten:'Giá riêng theo tải',
   vaPhieu:[],
   muc:[['moi','Cát CITYCAT 8L và Cát nhật 8L bán theo tải giờ là đơn vị <b>Tải</b> của chính túi lẻ (bấm nút Tải 7 / Tải 6). Giá riêng theo tải của khách vẫn còn: chọn Tải, hoặc bỏ đủ 7 túi (Cát nhật 6 túi) là tự ra giá riêng tải — dòng ghi <b>Giá riêng theo tải</b>. Mua ít hơn thì về giá riêng túi (nếu có) hoặc giá lẻ niêm yết. Sửa tay giá vẫn được như cũ.']]},
