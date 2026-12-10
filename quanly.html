@@ -4583,9 +4583,10 @@ async function baoHuy(ds){
   }catch(e){ return {ok:false,loi:'không nối được Sheet ('+e.message+')'} }
 }
 var maDangSua=null;
+var VON_KHOA='';
 function moVon(ma){
   var d=SO.filter(function(x){return x.ma===ma})[0]; if(!d)return;
-  maDangSua=ma;
+  maDangSua=ma; VON_KHOA=d.dong.map(function(x){return x.sku+'|'+x.dv}).join('\n');   // 10/12: ô nhập theo vị trí dòng
   /* SỬA 10/09/2026 — phiếu 28 & 29 của chủ.
      Chủ nói đúng: nút ghi "Lưu — chỉ đơn này" trong khi ý chủ là điền một chỗ
      rồi mọi chỗ khác ăn theo. Nay bảng này nói thẳng cái sẽ xảy ra, và cho chủ
@@ -4625,6 +4626,11 @@ function demDonThieuVon_(sku){
 }
 function luuVon(){
   var d=SO.filter(function(x){return x.ma===maDangSua})[0]; if(!d)return;
+  /* 10/12/2026 (V19): đơn vừa được nhân viên thêm/bớt/đổi món trong lúc khung này mở → ô nhập theo vị trí dòng sẽ ghi
+     nhầm giá vốn sang món khác. Báo và mở lại khung với danh sách món mới. */
+  if(d.dong.map(function(x){return x.sku+'|'+x.dv}).join('\n')!==VON_KHOA){
+    alert('Đơn '+maHien_(d.ma)+' vừa được sửa (thêm/bớt/đổi món) trong lúc anh đang điền giá vốn.\n\nKhung sẽ mở lại theo danh sách món mới — anh điền lại giá vốn.');
+    $('dlgVon').close(); moVon(d.ma); return }
   var ly=$('vLyDo').value.trim();
   if(!ly){bao('vErr','Phải ghi lý do — để sau này còn tra lại','er');return}
   var cu=d.von, von=0, doi=[];

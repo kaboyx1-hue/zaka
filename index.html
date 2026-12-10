@@ -3944,10 +3944,12 @@ function edHuy(){ var ma=ED.ma, pg=ED.tuPG; ED=null;
   veLaiNeuDangNo(); }
 /* 10/12/2026 chủ: đang mở Sửa đơn mà máy khác vừa sửa đơn đó → trước khi lưu phải báo ai sửa lúc mấy giờ, sửa gì;
    người sau chọn mở lại bản mới hoặc xác nhận lần nữa mới lưu đè. Trả true nếu được lưu tiếp. */
+function lsMoi_(d,goc){
+  return (d.lichSu||[]).filter(function(l){return (l.lan||0)>(goc||0)}).map(function(l){
+    return '• '+((l.nguoi||l.luc)?(l.nguoi||'')+(l.luc?' lúc '+l.luc:'')+': ':'')+(l.td||[]).join('; ') }).join('\n')||'(không đọc được nội dung)' }
 function edVaCham_(d){
   if(!((d.sualan||0)>(ED.goc||0))) return true;
-  var moi=(d.lichSu||[]).filter(function(l){return (l.lan||0)>(ED.goc||0)}).map(function(l){
-    return '• '+((l.nguoi||l.luc)?(l.nguoi||'')+(l.luc?' lúc '+l.luc:'')+': ':'')+(l.td||[]).join('; ') }).join('\n')||'(không đọc được nội dung)';
+  var moi=lsMoi_(d,ED.goc);
   if(confirm('Đơn '+d.ma+' VỪA ĐƯỢC SỬA sau khi bạn mở khung này:\n'+moi+
     '\n\nOK = mở lại khung sửa với bản mới nhất (đã có thay đổi trên), bạn sửa lại phần của mình.\nHuỷ = chọn cách khác.')){
     var ma=ED.ma, pg=ED.tuPG; ED=null; suaTaiCho(ma,pg); return false }
@@ -4439,7 +4441,8 @@ function veGiaoDoTab_(){
 }
 function moGiaoDot(ma){
   var d=getDon(ma); if(!d) return;
-  GD={ma:ma, sl:d.dong.map(function(x){return conLaiDialog(d,x)}), doi:d.dong.map(function(){return null})};
+  GD={ma:ma, sl:d.dong.map(function(x){return conLaiDialog(d,x)}), doi:d.dong.map(function(){return null}),
+      khoa:d.dong.map(khoaDong), goc:d.sualan||0};   // 10/12 (V19): nhớ món theo mã + số lần sửa lúc mở
   $('gdBang').style.display='none';
   $('gdBtnTungPhan').textContent='✏️ Giao từng phần';
   $('gdShipper').value=d.nguoiGiao||'';
@@ -4524,6 +4527,20 @@ function chonDoiSP(sku){
 }
 function luuGiaoDot(){
   var d=getDon(GD.ma); if(!d) return;
+  /* 10/12/2026 (V19): trước đây số lượng giao ghi theo VỊ TRÍ dòng — trong lúc khung mở mà máy khác thêm/bớt món thì
+     số giao rơi nhầm sang món khác. Nay khớp theo mã món; món đổi hẳn thì mở lại khung; chỉ có người khác sửa thì hỏi lại. */
+  var kh=d.dong.map(khoaDong);
+  if(kh.join('\n')!==GD.khoa.join('\n')){
+    var cung=kh.length===GD.khoa.length && kh.every(function(k){return GD.khoa.indexOf(k)>=0});
+    if(!cung){ alert('Đơn '+d.ma+' vừa được sửa (thêm/bớt/đổi món) trong lúc bạn đang ghi giao đợt:\n'+lsMoi_(d,GD.goc)+
+        '\n\nKhung sẽ mở lại theo danh sách món mới — bạn nhập lại số giao.'); moGiaoDot(d.ma); return }
+    GD.sl=kh.map(function(k){return GD.sl[GD.khoa.indexOf(k)]}); GD.doi=kh.map(function(k){return GD.doi[GD.khoa.indexOf(k)]}); GD.khoa=kh;
+  }
+  if((d.sualan||0)>GD.goc){
+    if(!confirm('Đơn '+d.ma+' VỪA ĐƯỢC SỬA sau khi bạn mở khung giao đợt:\n'+lsMoi_(d,GD.goc)+
+      '\n\nOK = vẫn ghi đợt giao này (số giao đã khớp đúng từng món).\nHuỷ = xem lại trước.')){ GD.goc=d.sualan||0; veGiaoDot(); return }
+  }
+  GD.sl=GD.sl.map(function(n,i){ return Math.max(0,Math.min(Number(n)||0,conLaiDialog(d,d.dong[i]))) });
   var t=GD.sl.reduce(function(a,b){return a+(b||0)},0);
   var coDoi=GD.doi.some(Boolean);
   if(!t&&!coDoi){ alert('Đợt này chưa nhập số lượng giao nào, cũng không đổi sản phẩm nào.'); return }
