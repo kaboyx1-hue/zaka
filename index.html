@@ -1716,7 +1716,8 @@ async function dayLen(im,lanHai){
         ship:d.ship,giam:d.giam,phiChanh:d.phiChanh||0,shipShop:d.shipShop||0,nguoiGiao:d.nguoiGiao||'',tong:d.tong,sualan:d.sualan||0,gc:d.ghichu||'',
         tt:d.tt||'CHUA',ttHt:d.ttHt||'',tkNhan:d.tkNhan||'',daTra:d.daTra||0,inLan:d.inLan||0,inLuc:d.inLuc||'',
         tgGiao:tgGiaoCua(d),daGiao:d.daGiao||null,dot:d.dot||null,
-        ls:(d.lichSu||[]).map(function(x){return '[Lan '+x.lan+' - '+x.luc+' - '+x.nguoi+'] '+x.td.join('; ')}).join(' || '),
+        goc:d.goc==null?undefined:d.goc,
+        ls:(d.lichSu||[]).map(lsChuoi_).join(' || '),
         dong:d.dong}})});
 
     if(kq.mang===false){
@@ -1751,17 +1752,19 @@ async function dayLen(im,lanHai){
       // dưới). Cách đúng: bỏ hẳn bản sửa dở của máy này, ép tải lại bản thật
       // từ Sheet ngay (sualan=-1 để chắc chắn thắng mọi so sánh sualan ở
       // taiDon()), và báo rõ cho người dùng biết để họ kiểm tra/sửa lại.
-      var dsVC=[];
+      var dsVC=[], dsMat=[];
       kq.j.vaCham.forEach(function(x){
         var d=getDon(x.ma); if(!d) return;
-        d.sualan=-1; d.day=true; d.suaSauDay=false;
+        var mat=(d.lichSu||[]).filter(function(l){return d.goc!=null&&(l.lan||0)>d.goc}).map(function(l){return (l.td||[]).join('; ')}).join(' · ');
+        if(mat) dsMat.push(x.ma+': '+mat);
+        delete d.goc; d.sualan=-1; d.day=true; d.suaSauDay=false;
         if(ED&&ED.ma===x.ma){ ED=null; CHO_VE_LAI=false }
         dsVC.push(x.ma);
       });
       set('don',DON); veDon(); vePG(); dem();
       if(dsVC.length) bao('outMsg','<b>'+dsVC.length+' đơn vừa bị người khác sửa cùng lúc</b> nên Sheet KHÔNG lưu bản sửa vừa rồi — '+
         'đã tự tải lại bản mới nhất: <b>'+dsVC.map(esc).join(', ')+'</b>.<br>'+
-        '<span class="sm">Vui lòng mở lại đơn kiểm tra, sửa lại nếu ý sửa của anh/chị vẫn còn cần thiết.</span>','er');
+        '<span class="sm">Vui lòng mở lại đơn kiểm tra, sửa lại nếu ý sửa của anh/chị vẫn còn cần thiết.</span>'+(dsMat.length?'<br><span class="sm">Phần anh/chị đã sửa mà chưa lưu được (làm lại nếu vẫn cần): <b>'+dsMat.map(esc).join('<br>')+'</b></span>':''),'er');
       taiDon().then(function(){ veDon(); vePG(); dem() });
       // Dừng ở đây: gói đã bị Sheet từ chối (ok:false) và phần va chạm đã được
       // xử lý xong ở trên rồi — KHÔNG để đoạn "ok===false" bên dưới ghi đè mất
@@ -1797,7 +1800,7 @@ async function dayLen(im,lanHai){
         '<br><span class="sm">Chưa chắc Sheet đã nhận nên đơn vẫn còn trong hàng đợi, máy sẽ tự gửi lại — mở trang NHAT_KY trong Sheet để kiểm chứng ngay nếu cần chắc chắn.</span>','wa');
       return;
     }
-    ds.forEach(function(d){d.day=true;d.suaSauDay=false;d.dayLuc=nowStr()});
+    ds.forEach(function(d){d.day=true;d.suaSauDay=false;delete d.goc;d.dayLuc=nowStr()});
     set('don',DON); dem(); veOut(); veDon(); vePG();
     if(kq.j && kq.j.ok){
       var j=kq.j;
@@ -2201,7 +2204,13 @@ async function taiDon(){
     d.ghichu=d.gc||''; d.day=true; d.suaSauDay=false; d.tuSheet=true;
     d.lichSu=cu?cu.lichSu:doiLS(d.ls);
     if(!cu){ DON.push(d); them++ }
+    else if((d.sualan||0)>(cu.sualan||0) && (!cu.day||cu.suaSauDay) && cu.goc!=null){
+      /* 10/12/2026 — máy này có bản sửa CHƯA GỬI mà máy khác đã sửa đơn đó: trước đây thay bằng bản Sheet → bản sửa của
+         máy này mất im lặng. Giữ lại để dayLen gửi kèm goc; máy chủ thấy va chạm → trả vaCham → máy này báo rõ người
+         dùng phải sửa lại gì rồi mới tải bản mới. */
+    }
     else if((d.sualan||0)>(cu.sualan||0)){
+      d.lichSu=doiLS(d.ls);   // bản Sheet mới hơn: lịch sử theo Sheet (có cả lần sửa của máy khác)
       /* 10/12/2026 — máy này vừa bấm "Đã thu" mà chưa gửi được, máy khác lại sửa đơn (người giao, phí chành…):
          trước đây thay cả đơn bằng bản Sheet → mất luôn lần thu và cờ chờ gửi, đơn quay về "chưa thu".
          Giữ phần thu tiền của máy này lại để dayTT() gửi lên. */
@@ -2227,8 +2236,9 @@ async function taiDon(){
       if(d.ngayDayDu && cu.ngayDayDu!==d.ngayDayDu) cu.ngayDayDu=d.ngayDayDu;
       // Máy khác vừa thu tiền hoặc in phiếu → theo cho kịp
       if((d.inLan||0)>(cu.inLan||0)){ cu.inLan=d.inLan; cu.inLuc=d.inLuc; capnhat++ }
-      if(!cu.ttChuaDay && String(d.tt||'CHUA')!==String(cu.tt||'CHUA')){
-        cu.tt=d.tt; cu.ttHt=d.ttHt||''; cu.daTra=Number(d.daTra)||0; capnhat++;
+      // 10/12/2026: so cả số tiền đã trả + hình thức (trước chỉ so trạng thái: máy khác sửa "đã trả" mà vẫn DA/COC thì máy này không nhận)
+      if(!cu.ttChuaDay && (String(d.tt||'CHUA')!==String(cu.tt||'CHUA') || (Number(d.daTra)||0)!==(Number(cu.daTra)||0) || (d.ttHt||'')!==(cu.ttHt||''))){
+        cu.tt=d.tt; cu.ttHt=d.ttHt||''; cu.daTra=Number(d.daTra)||0; if(d.tkNhan!==undefined) cu.tkNhan=d.tkNhan||''; capnhat++;
       }
     }
   });
@@ -2246,9 +2256,15 @@ async function taiDon(){
   }
   return true;
 }
+/* 10/12/2026: tăng số lần sửa ở MỌI chỗ sửa đơn. goc = số lần sửa của bản trên máy chủ mà máy này sửa tiếp — gửi kèm để
+   máy chủ biết có người khác lưu chen giữa (va chạm) dù máy này chưa kịp kéo bản mới. Xoá goc khi gửi xong. */
+function tangLan_(d){ if(d.goc==null) d.goc=d.sualan||0; d.sualan=(d.sualan||0)+1; d.lichSu=d.lichSu||[] }
+function lsChuoi_(x){ return x.tho||('[Lan '+x.lan+' - '+x.luc+' - '+x.nguoi+'] '+x.td.join('; ')) }
+/* Đọc lịch sử sửa từ Sheet ra đúng lần/lúc/người (trước chỉ đánh số lại, mất người sửa; gửi lại thì bị bọc thêm 1 lớp). */
 function doiLS(t){
   if(!t) return [];
-  return String(t).split('||').map(function(x,i){return {lan:i+1,luc:'',nguoi:'',td:[x.trim()]}});
+  return String(t).split('||').map(function(x,i){ x=x.trim(); var m=x.match(/^\[Lan (\d+) - (.*?) - (.*?)\] ([\s\S]*)$/);
+    return m?{lan:Number(m[1]),luc:m[2],nguoi:m[3],td:m[4].split('; '),tho:x}:{lan:i+1,luc:'',nguoi:'',td:[x],tho:x} });
 }
 
 async function dayKhach(){
@@ -3407,7 +3423,7 @@ function luu(){
       if(o.dong.length!==dong.length) td.push('Số dòng hàng: '+o.dong.length+' → '+dong.length);
       o.khach=ten;o.sdt=sdt;o.kenh=kenh;o.ship=ship;o.giam=giam;o.phiChanh=phiChanh;o.shipShop=shipShop;o.ghichu=$('ghichu').value.trim();
       o.sl=ts;o.tienHang=hang;o.tong=hang+ship-giam;o.dong=dong;
-      o.sualan=(o.sualan||0)+1;o.lichSu=o.lichSu||[];
+      tangLan_(o);
       o.lichSu.push({lan:o.sualan,luc:nowStr(),nguoi:CFG.ten,td:td.length?td:['(chỉnh sửa nhỏ)']});
       if(o.xuat)o.guiLai=true;
       o.suaSauDay=true;   // BAT BUOC — khong co dong nay thi don da sua se KHONG BAO GIO duoc gui lai
@@ -3984,7 +4000,7 @@ function edLuu(){
   d.sl=ts; d.tienHang=hang; d.ship=ED.ship; d.giam=ED.giam; d.phiChanh=ED.phiChanh; d.shipShop=ED.shipShop;
   d.tong=hang+ED.ship-ED.giam; d.sdt=ED.sdt||d.sdt; d.khach=ED.ten||d.khach; d.dc=ED.dc||''; d.ghichu=(ED.gc||'').trim();
   if(KH[d.sdt]&&d.dc){KH[d.sdt].dc=d.dc;KH[d.sdt].canDay=true}
-  d.sualan=(d.sualan||0)+1; d.lichSu=d.lichSu||[];
+  tangLan_(d);
   d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:td.length?td:['(chỉnh sửa nhỏ)']});
   if(d.xuat)d.guiLai=true;
   if(d.day)d.suaSauDay=true;
@@ -4382,7 +4398,7 @@ function luuSuaTT(){
   /* 22/10/2026 — máy chủ giờ GIỮ trạng thái thu tiền khi nhận bản sửa đơn (để máy khác gửi bản cũ không
      lật "đã thu" về "chưa thu"). Thu tiền phải đi đúng đường thanhtoan → đánh dấu chờ gửi + dayTT() bên dưới. */
   d.ttChuaDay=true;
-  d.sualan=(d.sualan||0)+1; d.lichSu=d.lichSu||[];
+  tangLan_(d);
   d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:td});
   if(d.xuat) d.guiLai=true;
   set('don',DON);
@@ -4562,7 +4578,7 @@ function luuGiaoDot(){
   }
   d.tgGiao=tgGiaoCua(d);
   td.unshift('Giao đợt '+soDot+': '+t+' món · còn lại '+(tongDat(d)-tongDaGiao(d))+' món');
-  d.sualan=(d.sualan||0)+1; d.lichSu=d.lichSu||[];
+  tangLan_(d);
   d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:td});
   if(d.xuat) d.guiLai=true;
   d.day=false; d.suaSauDay=true;
@@ -4977,7 +4993,7 @@ function ganShipper(ma,ten){
     set('shipperGanDay',ds);
     veShipperList();
   }
-  d.sualan=(d.sualan||0)+1; d.lichSu=d.lichSu||[];
+  tangLan_(d);
   d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:['Người giao: '+(ten||'(bỏ trống)')]});
   if(d.xuat) d.guiLai=true;
   /* SỬA 23/09/2026 — thiếu dòng này: đơn ĐÃ gửi lên Sheet (d.day) mà đổi người giao
@@ -5144,13 +5160,13 @@ function xacNhanThuTienNhanh(){
      lịch sử, đánh dấu gửi lại để Sheet nhận. */
   var chanh=so($('ttNhanhChanh').value);
   if(chanh!==(d.phiChanh||0)){
-    d.lichSu=d.lichSu||[]; d.sualan=(d.sualan||0)+1;
+    tangLan_(d);
     d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:['Phí giao chành: '+tien(d.phiChanh||0)+' → '+tien(chanh)]});
     d.phiChanh=chanh; if(d.xuat) d.guiLai=true; if(d.day) d.suaSauDay=true; set('don',DON);
   }
   var shipShop=so($('ttNhanhShipShop').value);   // 28/10/2026 chủ: ship/thuê xe ngoài shop trả — trước NV ghi tạm vào phí chành
   if(shipShop!==(d.shipShop||0)){
-    d.lichSu=d.lichSu||[]; d.sualan=(d.sualan||0)+1;
+    tangLan_(d);
     d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:['Ship shop chịu: '+tien(d.shipShop||0)+' → '+tien(shipShop)]});
     d.shipShop=shipShop; if(d.xuat) d.guiLai=true; if(d.day) d.suaSauDay=true; set('don',DON);
   }
@@ -6045,7 +6061,9 @@ var CAP_NHAT=[
        ['sua','"Giá lần trước" lấy đúng lần mua gần nhất (trước có lúc lấy nhầm lần cũ, vd 28/11 thay vì 10/12).'],
        ['sua','Quà tặng giá 0 (Catlife) không còn bị nhớ thành giá riêng 0đ.'],
        ['moi','Sửa đơn đã thu mà tổng tiền đổi: máy hỏi khách đã trả đủ chưa — chưa đủ thì phần thiếu hiện ở Công nợ.'],
-       ['moi','Đang mở Sửa đơn mà người khác vừa sửa đơn đó: máy báo ai sửa lúc mấy giờ, sửa gì, hỏi lại trước khi lưu.']]},
+       ['moi','Đang mở Sửa đơn mà người khác vừa sửa đơn đó: máy báo ai sửa lúc mấy giờ, sửa gì, hỏi lại trước khi lưu.'],
+       ['sua','Hai người sửa cùng một đơn mà máy chưa kịp nhận bản của người kia: máy chủ không cho ghi đè, báo rõ phần cần sửa lại.'],
+       ['sua','Lịch sử sửa đơn hiện đủ cả lần sửa của máy khác (ai, lúc nào); máy khác sửa số tiền đã trả thì máy này nhận theo.']]},
  {ban:'20261210c', ngay:'10/12/2026', ten:'Sửa đơn dễ nhìn, tìm món đúng dấu',
   vaPhieu:[],
   muc:[['sua','Sửa đơn: <b>đơn vị</b> (Gói, Bao…) nằm ngay sau ô số lượng, không còn lẫn dưới tên món.'],

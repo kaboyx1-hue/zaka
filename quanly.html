@@ -4845,6 +4845,7 @@ async function luuSuaDon(){
 
   var goiDon={ma:d.ma, ngay:ngayMoi, iso:isoMoi, kenh:d.kenh, sdt:sdt, khach:khach, dc:dc,
     ship:ship, giam:giam, phiChanh:phiChanh, shipShop:shipShop, nguoiGiao:d.nguoiGiao||'', tong:tong, sualan:sualanMoi, gc:gc,
+    goc:d.sualan||0,   // 10/12/2026: máy chủ so — có ai lưu chen sau bản này thì trả vaCham, không ghi đè
     tt:thu?thu[0]:(d.tt||'CHUA'), ttHt:d.ttHt||'', tkNhan:d.tkNhan||'', daTra:thu?thu[1]:(d.daTra||0),
     inLan:d.inLan||0, inLuc:d.inLuc||'', bgv:d.bgv||'', tgGiao:d.tgGiao||'DU', daGiao:d.daGiao||null, dot:d.dot||null,
     ls:lsMoi.join(' || '),
@@ -4867,9 +4868,11 @@ async function luuSuaDon(){
       bao('inMsg','Đã lưu sửa đơn <b>'+esc(maXong)+'</b> — '+td.length+' thay đổi.','ok');
     } else if(j.vaCham && j.vaCham.length){
       $('dlgSuaDon').close(); var maVC=goiDon.ma; EDQL=null;
+      await keoDon(0);   // kéo trước, báo sau — kéo về tự hiện "Nhận N đơn" sẽ đè mất câu báo
       bao('inMsg','<b>Đơn '+esc(maVC)+' vừa được sửa cùng lúc</b> (nhân viên hoặc máy quản lý khác) — '+
-        'bản sửa của chủ KHÔNG được lưu, để tránh ghi đè mất bản kia. Đang tải lại bản mới nhất từ Sheet…','er');
-      await keoDon(0);
+        'bản sửa của chủ KHÔNG được lưu, để tránh ghi đè mất bản kia. Đã tải lại bản mới nhất từ Sheet.'+
+        ((j.vaCham[0].moi||[]).length?'<br><span class="sm">Lần sửa chen vào: '+j.vaCham[0].moi.map(esc).join('<br>')+'</span>':'')+
+        '<br><span class="sm">Phần chủ vừa sửa (làm lại nếu vẫn cần): '+esc(td.join('; '))+'</span>','er');
     } else if(j.dungMa && j.dungMa.length){
       // Không nên xảy ra khi sửa đơn cũ (đơn cũ luôn sualan>0) — chỉ phòng hờ, không tự xử lý.
       $('sdErr').innerHTML='<div class="msg er">Có xung đột mã đơn bất thường khi lưu — đóng lại, mở lại đơn rồi thử sửa lại.</div>';
