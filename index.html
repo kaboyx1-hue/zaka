@@ -1971,10 +1971,10 @@ async function taiKH(ver){
   (j.ds||[]).forEach(function(k){
     var sdt=sdtCo0_(k.sdt); if(!sdt) return;
     KH[sdt]=KH[sdt]||{sdt:sdt,gia:{}};
-    KH[sdt].ten=k.ten||KH[sdt].ten; KH[sdt].kenh=k.kenh||KH[sdt].kenh;
-    KH[sdt].dc=k.dc||KH[sdt].dc; KH[sdt].dongBo=true;
-    // may nao dang go do (canDay) thi giu ban tai cho, khong de Sheet de len
+    // may nao dang go do (canDay) thi giu ban tai cho, khong de Sheet de len — 10/12/2026: ca ten/kenh/dia chi (truoc chi giu thu/lh)
     if(!KH[sdt].canDay){
+      KH[sdt].ten=k.ten||KH[sdt].ten; KH[sdt].kenh=k.kenh||KH[sdt].kenh;
+      KH[sdt].dc=k.dc||KH[sdt].dc; KH[sdt].dongBo=true;
       if(k.thu!==undefined&&k.thu!=='') KH[sdt].thu=String(k.thu);
       if(k.lh !==undefined&&k.lh !=='') KH[sdt].lh =String(k.lh);
     }
@@ -1994,6 +1994,7 @@ async function taiGR(ver){
     var cu=KH[sdt].gia[sku];
     var luc=ngayVN_(g.luc), het=ngayVN_(g.het);
     if(!(Number(g.gia)>0)) return;   // 10/12/2026: giá riêng 0đ (quà tặng Catlife bị nhớ nhầm) không dùng
+    if(cu && cu.canDay) return;      // 10/12/2026: giá riêng máy này vừa đặt mà chưa gửi — giữ, không để bản Sheet đè
     if(!cu || luc>=ngayVN_(cu.luc))
       KH[sdt].gia[sku]={gia:Number(g.gia)||0,luc:luc,het:het,dongBo:true};
   });
@@ -2274,7 +2275,8 @@ async function dayKhach(){
     kh:cho.map(function(s){var k=KH[s];
       return {sdt:s,ten:k.ten,kenh:k.kenh,dc:k.dc,thu:k.thu||'',lh:k.lh||''}})});
   if(kq.doc&&kq.j&&kq.j.ok){ cho.forEach(function(s){delete KH[s].canDay}); set('kh',KH);
-    if(kq.j.ver) {VER.kh=kq.j.ver; set('ver',VER)} }
+    /* 10/12/2026 (V16): KHÔNG nhảy VER.kh lên số máy chủ trả về — số đó gồm cả thay đổi máy khác vừa lưu mà máy này chưa
+       kéo; nhảy lên là bỏ lỡ luôn. Để nguyên: lần hỏi kế tiếp thấy khác số → kéo cả bảng (gồm bản của chính máy này). */ }
 }
 
 async function dayGiaRieng(){
@@ -2291,7 +2293,7 @@ async function dayGiaRieng(){
   var kq=await guiGoi(CFG.url||URL_DRIVE,{may:CFG.ma,nv:CFG.ten,hanhdong:'giarieng',gr:ds});
   if(kq.doc&&kq.j&&kq.j.ok){
     ds.forEach(function(x){ if(KH[x.sdt]&&KH[x.sdt].gia[x._k]) delete KH[x.sdt].gia[x._k].canDay });
-    set('kh',KH); if(kq.j.ver){VER.gr=kq.j.ver; set('ver',VER)}
+    set('kh',KH);   // 10/12 (V16): không nhảy VER.gr — xem dayKhach
   }
 }
 function tenSP(sku){ var p=SP.filter(function(x){return x.sku===sku})[0]; return p?p.ten:'' }
