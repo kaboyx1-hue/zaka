@@ -4731,7 +4731,7 @@ function moSuaDon(ma){
   var d=SO.filter(function(x){return x.ma===ma})[0]; if(!d)return;
   if(d.huy){ alert('Đơn đã huỷ, không sửa được. Muốn sửa thì phải khôi phục lại trước (chưa có nút này).'); return }
   if(!QCFG.url||!QCFG.key){ alert('Cần link và mật khẩu quản lý ở tab Nạp đơn trước.'); return }
-  EDQL={ma:d.ma, dong:d.dong.map(function(x){
+  EDQL={ma:d.ma, goc:d.sualan||0, dong:d.dong.map(function(x){
     return {sku:x.sku,ten:x.ten,brand:x.brand||'',dv:x.dv,hs:x.hs||1,sl:x.sl,gia:x.gia}})};
   $('sdMa').textContent=d.ma;
   $('sdInfo').innerHTML='Ngày: '+esc(d.ngay)+' · Số lần sửa hiện tại: <b>'+(d.sualan||0)+'</b>'+
@@ -4777,10 +4777,35 @@ function tinhLaiSuaDon(){
   var ship=n2($('sdShip').value), giam=n2($('sdGiam').value);
   $('sdTong').innerHTML='Tiền hàng: <b>'+tien(hang)+'</b> · Tổng đơn sau khi lưu: <b style="color:var(--ok)">'+tien(hang+ship-giam)+'</b>';
 }
+/* 10/12/2026 chủ: đang mở Sửa đơn mà nhân viên/máy khác vừa sửa đơn đó → báo ai sửa lúc mấy giờ, sửa gì;
+   chọn mở lại bản mới hoặc xác nhận lần nữa mới lưu đè. Trả true nếu được lưu tiếp. */
+function sdVaCham_(d){
+  if(!((d.sualan||0)>(EDQL.goc||0))) return true;
+  var moi=String(d.ls||'').split('||').map(function(x){return x.trim()}).filter(function(x){
+    var m=x.match(/^\[Lan (\d+)/); return m&&Number(m[1])>(EDQL.goc||0) }).map(function(x){return '• '+x}).join('\n')||'(không đọc được nội dung)';
+  if(confirm('Đơn '+d.ma+' VỪA ĐƯỢC SỬA sau khi anh mở khung này:\n'+moi+
+    '\n\nOK = mở lại khung sửa với bản mới nhất (đã có thay đổi trên), anh sửa lại phần của mình.\nHuỷ = chọn cách khác.')){
+    var ma=EDQL.ma; $('dlgSuaDon').close(); EDQL=null; moSuaDon(ma); return false }
+  return confirm('Vẫn lưu bản của anh?\n\nThay đổi ở trên sẽ bị GHI ĐÈ bằng nội dung khung sửa.\nOK = lưu đè.  Huỷ = quay lại khung sửa.');
+}
+/* 10/12/2026 chủ: đơn đã thu mà sửa làm đổi tổng tiền — hỏi khách đã trả đủ theo đơn mới chưa (cùng luật máy nhân viên). */
+function sdThuSauSua_(d,tongMoi){
+  if((d.tt||'CHUA')!=='DA'||d.huy) return null;
+  var da=Number(d.daTra)||Number(d.tong)||0; if(tongMoi===da) return null;
+  if(tongMoi>da){
+    if(confirm('Đơn này ĐÃ THU '+tien(da)+'. Tổng mới '+tien(tongMoi)+' (thêm '+tien(tongMoi-da)+').\n\nOK = khách đã trả đủ '+tien(tongMoi)+'.\nHuỷ = khách còn nợ '+tien(tongMoi-da)+' (hiện ở Công nợ).'))
+      return ['DA',tongMoi,'Thu tiền: khách trả đủ theo tổng mới '+tien(tongMoi)];
+    return ['COC',da,'Thu tiền: đã thu '+tien(da)+', còn thiếu '+tien(tongMoi-da)];
+  }
+  if(confirm('Đơn này ĐÃ THU '+tien(da)+'. Tổng mới '+tien(tongMoi)+' (bớt '+tien(da-tongMoi)+').\n\nOK = đã trả lại khách '+tien(da-tongMoi)+' (hoặc trừ vào đơn sau).\nHuỷ = chưa trả lại, ghi khách đang dư '+tien(da-tongMoi)+'.'))
+    return ['DA',tongMoi,'Thu tiền: đã trả lại khách '+tien(da-tongMoi)];
+  return ['DA',da,'Thu tiền: khách đang dư '+tien(da-tongMoi)+' (chưa trả lại)'];
+}
 async function luuSuaDon(){
   if(!EDQL)return;
   var d=SO.filter(function(x){return x.ma===EDQL.ma})[0];
   if(!d){ $('dlgSuaDon').close(); EDQL=null; return }
+  if(!sdVaCham_(d)) return;
   if(!EDQL.dong.length){ $('sdErr').innerHTML='<div class="msg er">Đơn phải có ít nhất 1 sản phẩm.</div>'; return }
   var khach=$('sdKhach').value.trim(), sdt=$('sdSdt').value.trim(), dc=$('sdDc').value.trim(), gc=$('sdGc').value.trim();
   if(!khach){ $('sdErr').innerHTML='<div class="msg er">Phải có tên khách.</div>'; return }
@@ -4812,6 +4837,7 @@ async function luuSuaDon(){
     ngayMoi=vn(isoMoi)+(String(d.ngay||'').match(/ \d{1,2}:\d{2}.*$/)||[''])[0];
   }
   if(!td.length){ $('dlgSuaDon').close(); EDQL=null; return } // không đổi gì thì khỏi tốn 1 lần sửa
+  var thu=sdThuSauSua_(d,tong); if(thu) td.push(thu[2]);
 
   var sualanMoi=(d.sualan||0)+1;
   var lsCu=d.ls?String(d.ls).split('||').map(function(x){return x.trim()}).filter(Boolean):[];
@@ -4819,7 +4845,7 @@ async function luuSuaDon(){
 
   var goiDon={ma:d.ma, ngay:ngayMoi, iso:isoMoi, kenh:d.kenh, sdt:sdt, khach:khach, dc:dc,
     ship:ship, giam:giam, phiChanh:phiChanh, shipShop:shipShop, nguoiGiao:d.nguoiGiao||'', tong:tong, sualan:sualanMoi, gc:gc,
-    tt:d.tt||'CHUA', ttHt:d.ttHt||'', tkNhan:d.tkNhan||'', daTra:d.daTra||0,
+    tt:thu?thu[0]:(d.tt||'CHUA'), ttHt:d.ttHt||'', tkNhan:d.tkNhan||'', daTra:thu?thu[1]:(d.daTra||0),
     inLan:d.inLan||0, inLuc:d.inLuc||'', bgv:d.bgv||'', tgGiao:d.tgGiao||'DU', daGiao:d.daGiao||null, dot:d.dot||null,
     ls:lsMoi.join(' || '),
     dong:EDQL.dong.map(function(x){return {sku:x.sku,ten:x.ten,brand:x.brand||'',dv:x.dv,hs:x.hs||1,sl:x.sl,gia:x.gia,thanhTien:x.sl*x.gia}})};
@@ -4833,6 +4859,9 @@ async function luuSuaDon(){
       body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUẢN LÝ',hanhdong:'gui',don:[goiDon]})});
     var j=JSON.parse(await r.text());
     if(j.ok){
+      // máy chủ giữ thanh toán trên Sheet khi nhận bản sửa → đổi thu tiền phải đi đường thanhtoan
+      if(thu){ try{ await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUẢN LÝ',hanhdong:'thanhtoan',tt:[{ma:goiDon.ma,tt:thu[0],ttHt:d.ttHt||'',daTra:thu[1]}]})}) }catch(e){} }
       $('dlgSuaDon').close(); var maXong=goiDon.ma; EDQL=null;
       await keoDon(0);
       bao('inMsg','Đã lưu sửa đơn <b>'+esc(maXong)+'</b> — '+td.length+' thay đổi.','ok');
@@ -8605,7 +8634,8 @@ function ksTaiVe(){
 var CAP_NHAT=[
  {ban:'20261210a', ngay:'10/12/2026', ten:'Vốn đúng cho đơn bán theo tải/thùng/bao đã gộp mã',
   vaPhieu:[],
-  muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.']]},
+  muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.'],
+       ['moi','Sửa đơn đã thu mà tổng tiền đổi: hỏi khách đã trả đủ chưa. Đang mở Sửa đơn mà nhân viên vừa sửa đơn đó: báo ai sửa lúc mấy giờ, hỏi lại trước khi lưu.']]},
  {ban:'20261209c', ngay:'09/12/2026', ten:'Giá riêng theo tải',
   vaPhieu:[],
   muc:[['moi','Giá riêng của khách giờ phân biệt giá túi và giá theo tải (từ 7 túi) — gộp 2 khách chép đủ cả hai, không gộp nhầm làm một.']]},

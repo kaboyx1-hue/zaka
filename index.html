@@ -1335,6 +1335,7 @@ var MK_PHIEN='', DANG_DN=false;
   Object.keys(KH).forEach(function(s){ var g=KH[s].gia||{};   // ngày giá riêng cũ dạng ISO → ngày VN
     Object.keys(g).forEach(function(k){ g[k].luc=ngayVN_(g[k].luc); g[k].het=ngayVN_(g[k].het) }) });
   gopSdtMat0_();                        // 12/11/2026: khoá SĐT mất số 0 gộp ngay khi mở app
+  boGiaRieng0_();
   set('kh',KH); set('seedv',SEEDV);
   BG=get('bg',BG);
   var tai=get('bgsp',null);              // bang gia may chu phat xuong
@@ -1989,11 +1990,18 @@ async function taiGR(ver){
     KH[sdt]=KH[sdt]||{sdt:sdt,ten:'',gia:{}}; KH[sdt].gia=KH[sdt].gia||{};
     var cu=KH[sdt].gia[sku];
     var luc=ngayVN_(g.luc), het=ngayVN_(g.het);
+    if(!(Number(g.gia)>0)) return;   // 10/12/2026: giá riêng 0đ (quà tặng Catlife bị nhớ nhầm) không dùng
     if(!cu || luc>=ngayVN_(cu.luc))
       KH[sdt].gia[sku]={gia:Number(g.gia)||0,luc:luc,het:het,dongBo:true};
   });
-  set('kh',KH); VER.gr=ver||j.ver||''; return true;
+  boGiaRieng0_(); set('kh',KH); VER.gr=ver||j.ver||''; return true;
 }
+/* 10/12/2026 — quà tặng (giá 0) từng bị nhớ thành "giá riêng 0đ" (666 dòng Catlife) → khách mua Catlife thật bị điền 0đ.
+   Giá riêng ≤ 0 không bao giờ là giá thật: bỏ khỏi máy. */
+function boGiaRieng0_(){
+  var n=0; Object.keys(KH).forEach(function(s){ var g=KH[s]&&KH[s].gia; if(!g) return;
+    Object.keys(g).forEach(function(k){ if(!(Number(g[k]&&g[k].gia)>0)){ delete g[k]; n++ } }) });
+  if(n) set('kh',KH); return n }
 
 /* ══════════════════════════════════════════════════════════════════
    SẢN PHẨM MỚI DÙNG CHUNG GIỮA CÁC MÁY NHÂN VIÊN — thêm 05/09/2026
@@ -3455,6 +3463,7 @@ function luu(){
       }
     }
     GIO.forEach(function(g){
+      if(!(Number(g.gia)>0)) return;   // quà tặng / giá 0 không nhớ thành giá riêng
       if(g.tuTai&&!g.tay){ var kt=g.sku+'@'+g.tuTai; if(k.gia[kt]) k.gia[kt]={gia:k.gia[kt].gia,luc:today(),het:addD(today(),HAN),canDay:true}; return }
       if(g.hs>1){
         var kq=g.sku+'@'+g.hs;   // bán theo tải với giá khác bảng → nhớ thành giá 1 đv lẻ, chỉ áp khi đủ hs đv lẻ
@@ -3815,7 +3824,7 @@ function suaTaiCho(ma,tuPG){
     var boxCu=oFormSua();
     if(boxCu){boxCu.classList.add('hide');boxCu.innerHTML=''}
   }
-  ED={ma:ma,ship:d.ship||0,giam:d.giam||0,phiChanh:d.phiChanh||0,shipShop:d.shipShop||0,sdt:d.sdt,ten:d.khach,kenh:d.kenh,dc:d.dc||'',gc:d.ghichu||'',
+  ED={ma:ma,goc:d.sualan||0,ship:d.ship||0,giam:d.giam||0,phiChanh:d.phiChanh||0,shipShop:d.shipShop||0,sdt:d.sdt,ten:d.khach,kenh:d.kenh,dc:d.dc||'',gc:d.ghichu||'',
       dong:d.dong.map(function(x){return {sku:x.sku,ten:x.ten,brand:x.brand,dv:x.dv,hs:x.hs,sl:x.sl,gia:x.gia,goc:x.gia}})};
   ED.tuPG=!!tuPG;
   if(tuPG){vePG(true)} veEdit();
@@ -3917,9 +3926,37 @@ function edHuy(){ var ma=ED.ma, pg=ED.tuPG; ED=null;
   if(pg){vePG();veLaiNeuDangNo();return}
   var b=$('ct_'+ma); if(b){b.classList.add('hide');b.innerHTML=''}
   veLaiNeuDangNo(); }
+/* 10/12/2026 chủ: đang mở Sửa đơn mà máy khác vừa sửa đơn đó → trước khi lưu phải báo ai sửa lúc mấy giờ, sửa gì;
+   người sau chọn mở lại bản mới hoặc xác nhận lần nữa mới lưu đè. Trả true nếu được lưu tiếp. */
+function edVaCham_(d){
+  if(!((d.sualan||0)>(ED.goc||0))) return true;
+  var moi=(d.lichSu||[]).filter(function(l){return (l.lan||0)>(ED.goc||0)}).map(function(l){
+    return '• '+((l.nguoi||l.luc)?(l.nguoi||'')+(l.luc?' lúc '+l.luc:'')+': ':'')+(l.td||[]).join('; ') }).join('\n')||'(không đọc được nội dung)';
+  if(confirm('Đơn '+d.ma+' VỪA ĐƯỢC SỬA sau khi bạn mở khung này:\n'+moi+
+    '\n\nOK = mở lại khung sửa với bản mới nhất (đã có thay đổi trên), bạn sửa lại phần của mình.\nHuỷ = chọn cách khác.')){
+    var ma=ED.ma, pg=ED.tuPG; ED=null; suaTaiCho(ma,pg); return false }
+  if(!confirm('Vẫn lưu bản của bạn?\n\nThay đổi ở trên sẽ bị GHI ĐÈ bằng nội dung khung sửa của bạn.\nOK = lưu đè.  Huỷ = quay lại khung sửa.')) return false;
+  return true;
+}
+/* 10/12/2026 chủ: đơn đã thu mà sửa làm đổi tổng tiền — có thể khách đã trả đủ theo đơn mới (sạch), có thể chưa.
+   Hỏi người sửa; chưa đủ thì đơn về "cọc một phần" để phần thiếu hiện ở Công nợ. Trả [tt,daTra,dòng lịch sử] hoặc null. */
+function thuSauSua_(d,tongMoi){
+  if((d.tt||'CHUA')!=='DA'||d.huy) return null;
+  var da=Number(d.daTra)||Number(d.tong)||0; if(tongMoi===da) return null;
+  if(tongMoi>da){
+    if(confirm('Đơn này ĐÃ THU '+tien(da)+'. Tổng mới '+tien(tongMoi)+' (thêm '+tien(tongMoi-da)+').\n\nOK = khách đã trả đủ '+tien(tongMoi)+'.\nHuỷ = khách còn nợ '+tien(tongMoi-da)+' (hiện ở Công nợ).'))
+      return ['DA',tongMoi,'Thu tiền: khách trả đủ theo tổng mới '+tien(tongMoi)];
+    return ['COC',da,'Thu tiền: đã thu '+tien(da)+', còn thiếu '+tien(tongMoi-da)];
+  }
+  if(confirm('Đơn này ĐÃ THU '+tien(da)+'. Tổng mới '+tien(tongMoi)+' (bớt '+tien(da-tongMoi)+').\n\nOK = đã trả lại khách '+tien(da-tongMoi)+' (hoặc trừ vào đơn sau).\nHuỷ = chưa trả lại, ghi khách đang dư '+tien(da-tongMoi)+'.'))
+    return ['DA',tongMoi,'Thu tiền: đã trả lại khách '+tien(da-tongMoi)];
+  return ['DA',da,'Thu tiền: khách đang dư '+tien(da-tongMoi)+' (chưa trả lại)'];
+}
 function edLuu(){
   var d=DON.filter(function(x){return x.ma===ED.ma})[0]; if(!d){ED=null;return}
+  if(!edVaCham_(d)) return;
   var hang=0,ts=0; ED.dong.forEach(function(x){hang+=x.gia*x.sl;ts+=x.sl});
+  var thu=thuSauSua_(d,hang+ED.ship-ED.giam);
   var td=[];
   function key(x){return x.sku+'|'+x.dv}
   var A={},B={};
@@ -3942,6 +3979,7 @@ function edLuu(){
   if((d.dc||'')!==(ED.dc||'')) td.push('Địa chỉ: '+(d.dc||'(trống)')+' → '+(ED.dc||'(trống)'));
   if((d.ghichu||'')!==(ED.gc||'')) td.push('Ghi chú: '+(d.ghichu||'(trống)')+' → '+(ED.gc||'(trống)'));
   if(d.tong!==hang+ED.ship-ED.giam) td.push('TỔNG ĐƠN: '+tien(d.tong)+' → '+tien(hang+ED.ship-ED.giam));
+  if(thu){ td.push(thu[2]); d.tt=thu[0]; d.daTra=thu[1]; d.ttChuaDay=true }
   d.dong=ED.dong.map(function(x){return {sku:x.sku,ten:x.ten,brand:x.brand,dv:x.dv,hs:x.hs,sl:x.sl,gia:x.gia,thanhTien:x.gia*x.sl}});
   d.sl=ts; d.tienHang=hang; d.ship=ED.ship; d.giam=ED.giam; d.phiChanh=ED.phiChanh; d.shipShop=ED.shipShop;
   d.tong=hang+ED.ship-ED.giam; d.sdt=ED.sdt||d.sdt; d.khach=ED.ten||d.khach; d.dc=ED.dc||''; d.ghichu=(ED.gc||'').trim();
@@ -3953,13 +3991,13 @@ function edLuu(){
   // gia sua tay -> nho lai cho khach, gia han 90 ngay
   var k=KH[d.sdt];
   if(k){ k.gia=k.gia||{};
-    ED.dong.forEach(function(x){ if(x.hs>1){ var kq=x.sku+'@'+x.hs;
+    ED.dong.forEach(function(x){ if(!(Number(x.gia)>0)) return; if(x.hs>1){ var kq=x.sku+'@'+x.hs;
         if(x.gia!==x.goc) k.gia[kq]={gia:x.gia/x.hs,luc:today(),het:addD(today(),HAN),canDay:true}; return }
       if(x.gia!==x.goc||(k.gia[x.sku]&&k.gia[x.sku].het>=today()))
         k.gia[x.sku]={gia:x.gia,luc:today(),het:addD(today(),HAN),canDay:true} });
     set('kh',KH) }
   set('don',DON); var ma=ED.ma, pg=ED.tuPG; ED=null;
-  CHO_VE_LAI=false; veDon(); vePG(); veOut(); veKH(); dem(); dayLen(false);
+  CHO_VE_LAI=false; veDon(); vePG(); veOut(); veKH(); dem(); dayLen(false); dayTT();
   if(pg) bao('pgMsg','Đã cập nhật đơn <b>'+esc(ma)+'</b> — Lịch sử cũng đã đổi theo.','ok');
   bao('listMsg','Đã cập nhật đơn <b>'+esc(ma)+'</b> — '+td.length+' thay đổi được ghi lại'+
       (d.guiLai?'. Sẽ gửi lại ở lần xuất tới.':''),'ok');
@@ -6004,7 +6042,10 @@ var CAP_NHAT=[
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
   vaPhieu:[],
   muc:[['sua','Bấm "Đã thu" lúc mạng lỗi, rồi máy khác sửa đơn đó: máy giữ lần thu và gửi lên khi có mạng, đơn không còn quay về "chưa thu".'],
-       ['sua','"Giá lần trước" lấy đúng lần mua gần nhất (trước có lúc lấy nhầm lần cũ, vd 28/11 thay vì 10/12).']]},
+       ['sua','"Giá lần trước" lấy đúng lần mua gần nhất (trước có lúc lấy nhầm lần cũ, vd 28/11 thay vì 10/12).'],
+       ['sua','Quà tặng giá 0 (Catlife) không còn bị nhớ thành giá riêng 0đ.'],
+       ['moi','Sửa đơn đã thu mà tổng tiền đổi: máy hỏi khách đã trả đủ chưa — chưa đủ thì phần thiếu hiện ở Công nợ.'],
+       ['moi','Đang mở Sửa đơn mà người khác vừa sửa đơn đó: máy báo ai sửa lúc mấy giờ, sửa gì, hỏi lại trước khi lưu.']]},
  {ban:'20261210c', ngay:'10/12/2026', ten:'Sửa đơn dễ nhìn, tìm món đúng dấu',
   vaPhieu:[],
   muc:[['sua','Sửa đơn: <b>đơn vị</b> (Gói, Bao…) nằm ngay sau ô số lượng, không còn lẫn dưới tên món.'],
