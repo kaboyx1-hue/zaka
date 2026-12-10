@@ -434,6 +434,8 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
 .el .nm span{color:var(--tx);opacity:.9;font-size:13px;font-weight:500;display:block;margin-top:2px}
 .el input{width:66px;text-align:center;padding:6px;font-size:13px}
 .el input.g{width:96px;text-align:right}
+.edSL{display:flex;align-items:center;gap:6px}.edDv{font-weight:700;color:var(--acc);white-space:nowrap;display:flex;flex-direction:column;line-height:1.2;font-size:13px}.edDv small{font-weight:400;color:var(--tx2);font-size:11px}
+@media(max-width:480px){.el{flex-wrap:wrap}.el .nm{flex-basis:100%}}
 .el .x{background:none;color:var(--bad);padding:0 4px;font-size:19px;line-height:1}
 .eadd{display:flex;gap:7px;margin:9px 0}
 .eres{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;margin-bottom:9px}
@@ -1027,7 +1029,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261210b';
+var APP_VER='20261210c';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1218,6 +1220,10 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
    trong bảng mã, không phải d + dấu, nên nó nằm nguyên. Người Việt gõ nhanh thì
    gõ "dau", "dong", "duong" — không ai gõ "đ". Nay đổi đ→d, Đ→D trước khi so.
    Ảnh hưởng: mọi ô tìm kiếm trong app đều dễ tìm hơn. */
+/* 10/12/2026 chủ: gõ "gỗ" ra cả "gói" (78 món). Từ nào gõ CÓ DẤU thì so đúng dấu; từ không dấu vẫn so bỏ dấu như cũ. */
+function khopTim_(s,raw){ var q0=String(raw||'').trim().toLowerCase().normalize('NFC'); if(!q0) return true;
+  var co=String(s||'').toLowerCase().normalize('NFC'), khong=kd(s);
+  return q0.split(/\s+/).every(function(w){ var k=kd(w); return w!==k ? co.indexOf(w)>=0 : khong.indexOf(k)>=0 }) }
 function kd(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0111/g,'d').replace(/\u0110/g,'D').toLowerCase()}
 /* ══ TÔ MÀU MÃ ĐƠN THEO MÁY LÊN ĐƠN ══
    Mã đơn dạng "NV01-260907-005" — phần đuôi (ngày-số) chạy tương tự nhau giữa
@@ -2899,7 +2905,7 @@ function timSP(){
   dhLai_();
   var kq0=SP.filter(function(p){
     if(LOC&&p.nhom!==LOC)return false;
-    return !q||String(q).split(/\s+/).every(function(w){ return kd(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku)).indexOf(w)>=0 }) });
+    return !q||khopTim_(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku), $('q').value) });
   // cùng dòng nhiều cỡ → chỉ 1 thẻ, mặc định cỡ nhỏ nhất, các cỡ khác là nút bên dưới
   var daDH={}, kq=[];
   kq0.forEach(function(p){ var d=DH[p.sku]; if(!d){ kq.push(p); return } if(daDH[d.key]) return; daDH[d.key]=1; kq.push(DH_SP[d.ds[0].sku]||p) });
@@ -3840,9 +3846,10 @@ function veEdit(){
   var t=0; ED.dong.forEach(function(x){t+=x.gia*x.sl});
   box.innerHTML='<div class="edt"><h3>Đang sửa đơn '+esc(ED.ma)+'</h3>'+
     ED.dong.map(function(x,i){
-      return '<div class="el"><div class="nm">'+(x.brand?'<span>'+esc(x.brand)+'</span>':'')+esc(x.ten)+
-        '<span>'+esc(x.dv)+(x.hs>1?' (= '+x.hs+' '+esc(dvLe_(x.sku))+')':'')+'</span></div>'+
-        '<input type="text" inputmode="decimal" value="'+x.sl+'" onchange="edSL('+i+',this.value)" title="Số lượng">'+
+      /* 10/12/2026 chủ: đơn vị nằm dưới tên "khó hiểu, thiếu logic" → đơn vị đứng ngay sau ô số lượng */
+      return '<div class="el"><div class="nm">'+esc(x.ten)+'</div>'+
+        '<div class="edSL"><input type="text" inputmode="decimal" value="'+x.sl+'" onchange="edSL('+i+',this.value)" title="Số lượng">'+
+        '<span class="edDv">'+esc(x.dv)+(x.hs>1?'<small>= '+x.hs+' '+esc(dvLe_(x.sku))+'</small>':'')+'</span></div>'+
         '<input class="g" value="'+x.gia.toLocaleString('vi-VN')+'" onchange="edGia('+i+',this.value)" title="Đơn giá">'+
         '<button class="x" onclick="edXoa('+i+')" title="Bỏ dòng">&times;</button></div>'}).join('')+
     '<div class="eadd"><input id="edQ" placeholder="Gõ để thêm sản phẩm vào đơn này…" oninput="edTim()" autocomplete="off"></div>'+
@@ -3874,7 +3881,7 @@ function edTim(){
   if(q.length<2){$('edKQ').innerHTML='';return}
   /* SỬA 24/09/2026 — trước cắt cứng 12 kết quả đầu: gõ "hams" ra >12 loại cát hamster thì món cần
      tìm bị cắt mất, tưởng "không có" (ô lên đơn mới thì hiện đủ). Nay hiện hết + số đếm; khung tự cuộn. */
-  var kq=SP.filter(function(p){return kd(p.ten+' '+(p.brand||'')+' '+p.sku).indexOf(q)>=0});
+  var kq=SP.filter(function(p){return khopTim_(p.ten+' '+(p.brand||'')+' '+p.sku, $('edQ').value)});
   $('edKQ').innerHTML=kq.length?'<div class="sm" style="margin:4px 2px">'+kq.length+' sản phẩm khớp'+(kq.length>8?' — kéo xuống để xem hết, hoặc gõ thêm chữ cho gọn':'')+'</div>'+
     '<div class="eres">'+kq.map(function(p){
     /* SỬA 21/10/2026 — phiếu chị Hằng 30/09: món có 2 phân loại chung mã (Gói lẻ + Bao 25kg) chỉ hiện đơn vị lẻ,
@@ -5982,6 +5989,10 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261210c', ngay:'10/12/2026', ten:'Sửa đơn dễ nhìn, tìm món đúng dấu',
+  vaPhieu:[],
+  muc:[['sua','Sửa đơn: <b>đơn vị</b> (Gói, Bao…) nằm ngay sau ô số lượng, không còn lẫn dưới tên món.'],
+       ['sua','Ô tìm món (Lên đơn và Sửa đơn): gõ <b>có dấu</b> thì chỉ ra đúng chữ đó — gõ "gỗ" không còn lẫn "gói". Gõ không dấu vẫn tìm như cũ.']]},
  {ban:'20261210b', ngay:'10/12/2026', ten:'Trả lại màu chế độ sáng',
   vaPhieu:[],
   muc:[['sua','Chế độ <b>sáng</b> trở lại màu cũ như trước; màu xanh rừng chỉ còn ở chế độ tối.']]},
