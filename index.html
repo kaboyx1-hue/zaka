@@ -1029,7 +1029,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261210c';
+var APP_VER='20261210e';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -2193,7 +2193,12 @@ async function taiDon(){
     d.ghichu=d.gc||''; d.day=true; d.suaSauDay=false; d.tuSheet=true;
     d.lichSu=cu?cu.lichSu:doiLS(d.ls);
     if(!cu){ DON.push(d); them++ }
-    else if((d.sualan||0)>(cu.sualan||0)){ DON[DON.indexOf(cu)]=d; capnhat++ }
+    else if((d.sualan||0)>(cu.sualan||0)){
+      /* 10/12/2026 — máy này vừa bấm "Đã thu" mà chưa gửi được, máy khác lại sửa đơn (người giao, phí chành…):
+         trước đây thay cả đơn bằng bản Sheet → mất luôn lần thu và cờ chờ gửi, đơn quay về "chưa thu".
+         Giữ phần thu tiền của máy này lại để dayTT() gửi lên. */
+      if(cu.ttChuaDay){ d.tt=cu.tt; d.ttHt=cu.ttHt||''; d.daTra=Number(cu.daTra)||0; d.tkNhan=cu.tkNhan||''; d.ttChuaDay=true }
+      DON[DON.indexOf(cu)]=d; capnhat++ }
     else {
       /* NGÀY GIỜ và NGÀY ISO luôn lấy lại theo Sheet — Sheet là bản đúng.
          Hai trường này CHỈ được ghi đúng một lần lúc tạo đơn (capMa/luuDon),
@@ -2974,11 +2979,18 @@ function ssBang_(gia,bang){ if(!(bang>0)||gia===bang) return '';
   return '<small class="gbS">Giá bảng '+soVN_(bang)+' · '+(gia<bang?'<span class="re">giảm '+soVN_(bang-gia):'<span class="cao">cao hơn '+soVN_(gia-bang))+'</span></small>' }
 /* giá lần trước của MỌI món cho 1 khách — một lượt qua DON (ô tìm vẽ nhiều món, không gọi giaLanTruoc_ từng món) */
 var LT_NHO={k:''};
+/* 10/12/2026 — mốc so "lần mua gần nhất": trước so thẳng chuỗi "dd/mm/yyyy" nên 28/11 bị coi mới hơn 10/12.
+   Đổi về yyyy-mm-dd HH:mm rồi mới so. */
+function mocDon_(d){
+  var m=String(d.ngay||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2}):(\d{2}))?/);
+  var ngay=m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):String(d.iso||'').slice(0,10);
+  var gio=m&&m[4]!==undefined?('0'+m[4]).slice(-2)+':'+m[5]:'';
+  return ngay+' '+gio+' '+String(d.ma||'') }
 function giaLanTruocMap_(sdt){
   var khoa=sdt+'|'+DON.length; if(LT_NHO.k===khoa) return LT_NHO.m;
   var tot={};
   DON.forEach(function(d){ if(d.huy||String(d.sdt||'')!==String(sdt)) return;
-    var moc=String(d.ngay||'')+' '+String(d.ma||'');
+    var moc=mocDon_(d);
     (d.dong||[]).forEach(function(x){ if((x.hs||1)>1) return; if(!tot[x.sku]||moc>tot[x.sku].moc) tot[x.sku]={moc:moc,gia:Number(x.gia)||0} }) });
   var m={}; Object.keys(tot).forEach(function(s){ m[s]=tot[s].gia });
   LT_NHO={k:khoa,m:m}; return m }
@@ -2991,7 +3003,7 @@ function giaLanTruoc_(sdt,sku){
     (d.dong||[]).forEach(function(x){
       if(x.sku!==sku) return;
       if((x.hs||1)>1) return;                 // dòng bán quy đổi tính khác, bỏ qua
-      var moc=String(d.ngay||'')+' '+String(d.ma||'');
+      var moc=mocDon_(d);
       if(!tot||moc>tot.moc) tot={moc:moc,gia:Number(x.gia)||0};
     });
   });
@@ -5989,6 +6001,10 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
+  vaPhieu:[],
+  muc:[['sua','Bấm "Đã thu" lúc mạng lỗi, rồi máy khác sửa đơn đó: máy giữ lần thu và gửi lên khi có mạng, đơn không còn quay về "chưa thu".'],
+       ['sua','"Giá lần trước" lấy đúng lần mua gần nhất (trước có lúc lấy nhầm lần cũ, vd 28/11 thay vì 10/12).']]},
  {ban:'20261210c', ngay:'10/12/2026', ten:'Sửa đơn dễ nhìn, tìm món đúng dấu',
   vaPhieu:[],
   muc:[['sua','Sửa đơn: <b>đơn vị</b> (Gói, Bao…) nằm ngay sau ô số lượng, không còn lẫn dưới tên món.'],

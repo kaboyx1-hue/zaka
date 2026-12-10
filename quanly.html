@@ -1285,7 +1285,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261209c';
+var APP_VER='20261210a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -1600,11 +1600,38 @@ function dongBoQuyDoi_(){
   return doi;
 }
 function hsGop_(sku){ var f=1, s=sku, dem=0; while(ALIAS[s] && dem<10){ f*=Number(ALIAS_HS[s])||1; s=ALIAS[s]; dem++ } return f }
+/* 10/12/2026 — mã tải/thùng/bao cũ (CAT-0007 Tải CITYCAT, TA-0184 Tải Neko…) đã gộp vào mã lẻ có ô quy đổi; dòng đơn cũ
+   vẫn mang mã cũ, đơn vị 1. Nhận ra dòng "bán theo tải" bằng đơn giá (≥ trung bình nhân giá lẻ và giá quy đổi; giá 0 thì
+   xem tên đơn vị) → trả số lẻ trong 1 đơn vị lớn, để vốn không bị tính như 1 túi. Mã gộp thường / dòng bán lẻ → 1. */
+function hsQdGop_(x){
+  if(!x||Number(x.hs)>1||!ALIAS[x.sku]||hsGop_(x.sku)!==1) return 1;
+  var p=GIA[skuChinh(x.sku)], n=p?Number(p.qd_sl)||0:0; if(!(n>1)) return 1;
+  var g=Number(x.gia)||0, gb=Number(p.gb)||0, qgb=Number(p.qd_gb)||gb*n;
+  if(g>0) return g>=Math.sqrt(Math.max(gb,1)*Math.max(qgb,1)) ? n : 1;
+  return x.dv && kd(x.dv).trim()===kd(p.qd_dv).trim() ? n : 1;
+}
 function vonDong_(x){
   var p=GIA[skuChinh(x.sku)]; if(!p) return 0;
   var f=hsGop_(x.sku);
-  if(f===1) return x.hs>1 ? (p.qd_von||(p.von||0)*x.hs) : (p.von||0);
+  if(f===1){ var n=hsQdGop_(x);
+    if(n>1) return Number(p.qd_sl)===n && p.qd_von ? p.qd_von : (p.von||0)*n;
+    return x.hs>1 ? (p.qd_von||(p.von||0)*x.hs) : (p.von||0) }
   return (p.von||0)*(x.hs||1)*f;
+}
+/* Một lần cho máy đã tính sai trước bản vá: dòng bán theo tải mà vốn đang < nửa vốn đúng → tính lại dòng đó.
+   Đơn chủ đã sửa vốn tay (d.suaVon) giữ nguyên. */
+function vaVonTaiGop_(){
+  var n=0;
+  SO.forEach(function(d){
+    if(d.huy||d.suaVon) return; var doi=false;
+    (d.dong||[]).forEach(function(x){
+      if(hsQdGop_(x)===1) return; var v=vonDong_(x);
+      if(v>0 && (Number(x.von)||0)<v/2){ x.von=v; x.tongVon=v*x.sl; x.lai=(x.thanhTien||x.gia*x.sl)-v*x.sl; doi=true }
+    });
+    if(doi){ d.von=(d.dong||[]).reduce(function(a,x){return a+(x.von||0)*x.sl},0); d.lai=tinhLaiDon(d,d.von); n++ }
+  });
+  if(n) set('so',SO);
+  return n;
 }
 function skuChinh(sku){
   var s=sku, dem=0;
@@ -3386,6 +3413,7 @@ function napDon(ds,nguon,ct){
     else { d.suaVon=null; SO.push(d); them++; LANNAP.moi.push(d.ma) }
   });
   SO.sort(function(a,b){return (b.iso+b.ma).localeCompare(a.iso+a.ma)});
+  vaVonTaiGop_();
   set('so',SO); set('gia',GIA);
   var tv=Object.keys(thieu); LANNAP.thieu=tv;
   // Sản phẩm nhân viên tự thêm tại quầy (cờ 'moi' gắn lúc tự tạo mục GIA ở trên).
@@ -5810,7 +5838,7 @@ function donVonNgay_(sku,tu,den,ghiDe){
   });
   return ra;
 }
-function vonDongMoi_(x,sku,v){ return skuChinh(x.sku)===sku ? v*(x.hs||1)*hsGop_(x.sku) : (x.von||0) }
+function vonDongMoi_(x,sku,v){ return skuChinh(x.sku)===sku ? v*(x.hs||1)*hsGop_(x.sku)*hsQdGop_(x) : (x.von||0) }
 function hopVonNgay_(p){
   setTimeout(xemVonNgay_,0);   // vẽ lại phần xem trước sau khi bảng giá dựng xong
   return '<div style="border:2px solid var(--acc);border-radius:12px;padding:10px 12px;margin:4px 0">'+
@@ -6721,7 +6749,7 @@ function ksGom_(sku){ var m={};
   SO.forEach(function(d){ if(d.huy) return; var k=chuanSdt_(d.sdt); if(!k) return; var iso=String(d.iso||'');
     (d.dong||[]).forEach(function(x){ if(skuChinh(x.sku)!==sku) return;
       var c=m[k]||(m[k]={k:k,sdt:String(d.sdt||'').trim(),ten:d.khach,kenh:d.kenh,lan:{},sl:0,dt:0,lai:0,cuoi:'',gia:0,dv:''});
-      var hs=Number(x.hs)||1, tt=Number(x.thanhTien)||(Number(x.gia)||0)*(Number(x.sl)||0);
+      var hs=(Number(x.hs)||1)*hsQdGop_(x), tt=Number(x.thanhTien)||(Number(x.gia)||0)*(Number(x.sl)||0);
       c.lan[d.ma]=1; c.sl+=(Number(x.sl)||0)*hs; c.dt+=tt; c.lai+=(typeof x.lai==='number'?x.lai:tt-vonDong_(x)*(Number(x.sl)||0));
       if(iso>=c.cuoi){ c.cuoi=iso; c.gia=Number(x.gia)||0; c.dv=x.dv||''; c.ten=d.khach||c.ten; c.kenh=d.kenh||c.kenh } }) });
   return Object.keys(m).map(function(k){return m[k]}) }
@@ -8575,6 +8603,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261210a', ngay:'10/12/2026', ten:'Vốn đúng cho đơn bán theo tải/thùng/bao đã gộp mã',
+  vaPhieu:[],
+  muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.']]},
  {ban:'20261209c', ngay:'09/12/2026', ten:'Giá riêng theo tải',
   vaPhieu:[],
   muc:[['moi','Giá riêng của khách giờ phân biệt giá túi và giá theo tải (từ 7 túi) — gộp 2 khách chép đủ cả hai, không gộp nhầm làm một.']]},
