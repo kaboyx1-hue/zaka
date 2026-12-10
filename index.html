@@ -2041,7 +2041,7 @@ function napSPCD(){
   });
   // món bị bác thì gỡ khỏi máy này luôn, kể cả món chính máy này tạo ra
   if(Object.keys(bac).length){
-    SP=SP.filter(function(p){ return !bac[p.sku] });
+    SP=SP.filter(function(p){ return !(bac[p.sku] && p.moi) });   // 10/12 (V18): món đang có trong bảng giá chính thức thì không gỡ
     var ds0=get('spmoi',[]).filter(function(p){ return !bac[p.sku] });
     set('spmoi',ds0);
     set('spbac',bac);
