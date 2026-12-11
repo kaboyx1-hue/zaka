@@ -1029,7 +1029,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211a';
+var APP_VER='20261211b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1307,9 +1307,26 @@ function bao(el,t,cl){$(el).innerHTML='<div class="msg '+(cl||'ok')+'">'+t+'</di
    if(el==='cfgMsg'&&$('listMsg'))$('listMsg').innerHTML='';
  },6000)}
 function get(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
-function set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+/* 11/12/2026 (lỗi bộ nhớ đầy): set() trả true/false. Ghi hỏng sổ đơn / bảng giá / khách / giỏ → hiện băng đỏ,
+   không im lặng nữa (trước đây bảng giá ghi hỏng mà máy vẫn ghi "đã nhận" → tải lại trang bán giá cũ). */
+function set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){
+  if(/^(don|bgsp|bg|kh|gio|nhap|huy|dontt)$/.test(k)) baoDay_(k);
+  return false}}
+function baoDay_(k){
+  try{
+    var e=$('bnDay');
+    if(!e){ if(!document.body) return; e=document.createElement('div'); e.id='bnDay';
+      e.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c62828;color:#fff;padding:10px 14px;font-weight:600;font-size:14px;line-height:1.4;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.4)';
+      document.body.appendChild(e) }
+    var ten={don:'sổ đơn',bgsp:'bảng giá',bg:'bảng giá',kh:'danh bạ khách',gio:'giỏ hàng',nhap:'giỏ hàng',huy:'lệnh huỷ',dontt:'tóm tắt khách cũ'}[k]||'dữ liệu';
+    e.innerHTML='⚠ BỘ NHỚ TRÌNH DUYỆT ĐẦY — máy KHÔNG lưu được '+ten+'. Đừng tải lại trang, đừng đóng tab; '+
+      'giữ mạng để đơn lên máy chủ và báo chủ/kỹ sư ngay. '+
+      '<button type="button" onclick="this.parentNode.remove()" style="margin-left:8px;background:#fff;color:#c62828;border:0;border-radius:8px;padding:3px 10px;font-weight:700">Đã hiểu</button>';
+  }catch(_){}
+}
 
 var VER=get('ver',{bg:'',nv:'',kh:'',gr:'',kt:'',don:'',ship:'',tk:'',spcd:''}), DANGDB=false;
+var DTT=get('dontt',null)||{kh:{},n:0,v:0};   // tóm tắt theo khách của các đơn đã cắt khỏi máy (xem gonKhoDon_)
 /* ═══ MÃ ĐĂNG NHẬP CỦA PHIÊN NÀY — thêm 11/09/2026 ═══
    Máy chủ giờ kiểm mã đăng nhập ở MỌI lượt hỏi/gửi (trước đây chỉ kiểm mã
    máy, mà mã máy + link nằm công khai trên mạng). Mã chỉ giữ trong bộ nhớ,
@@ -2263,6 +2280,7 @@ async function taiDon(){
   });
   DON.sort(function(a,b){return String(b.iso+' '+b.ngay+b.ma).localeCompare(String(a.iso+' '+a.ngay+a.ma))});
   LOI_DONGBO=null;   // TRUOC khi ve lai — de dem() thay dung trang thai da het loi
+  gonKhoDon_(true);     // 11/12/2026: vừa có đủ sổ đơn từ máy chủ → dựng lại tóm tắt khách cũ, chỉ giữ 60 ngày + đơn còn việc
   set('don',DON); veDon(); vePG(); veOut(); dem();   // luon luu va ve lai — khong dung dieu kien nua vi neu them=0 nhung DON vua bi reset thi van can cap nhat man hinh
   if(maBiHuyTuXa.length){
     bao('newMsg','<b>Chủ vừa huỷ '+maBiHuyTuXa.length+' đơn:</b> '+maBiHuyTuXa.join(', ')+
@@ -2331,7 +2349,7 @@ async function nhanKhaiTruong(kt){
     'Đồng ý xoá?')){
     bao('newMsg','Chưa xoá. Máy sẽ hỏi lại lần sau.','wa'); return;
   }
-  DON=[]; GIO=[]; HUY=[];
+  DON=[]; GIO=[]; HUY=[]; DTT={kh:{},n:0,v:Date.now()}; set('dontt',DTT);
   Object.keys(KH).forEach(function(s){ KH[s].gia={} });
   set('don',DON); set('gio',null); set('huy',HUY); set('kh',KH); set('demma',{});
   VER.kt=kt; set('ver',VER);
@@ -2413,8 +2431,8 @@ async function taiGia(ver){
   var moiSku={}; b.forEach(function(p){moiSku[p.sku]=1});
   SP.forEach(function(p){ if(!moiSku[p.sku]&&!p.moi) het.push(p) });
 
-  set('bgsp',b);
-  BG={ver:j.ver,luc:nowStr(),so:b.length}; set('bg',BG); VER.bg=ver||j.ver||'';
+  // 11/12/2026: ghi bảng giá hỏng (bộ nhớ đầy) → KHÔNG ghi "đã nhận bản này", để lần sau còn tải lại; vẫn dùng giá mới trong phiên này
+  if(set('bgsp',b)){ BG={ver:j.ver,luc:nowStr(),so:b.length}; if(set('bg',BG)) VER.bg=ver||j.ver||'' }
   var tuThem=get('spmoi',[]);
   SP = tuThem.length ? tuThem.concat(b) : b;
   donSPMoi_();   // xem chú thích ở donSPMoi_ — bỏ bản tạm khi bản chính thức đã về
@@ -2755,6 +2773,8 @@ function dsDiaChi_(sdt){
   var k=KH[sdt]; var ds=dcDong_(k).map(function(c){return {nhan:c.nhan,dc:c.dc,don:0,cuoi:'',moi:1e9}});
   DON.forEach(function(d,i){ if(d.sdt!==sdt||d.huy) return;   // DON xếp đơn mới nhất lên đầu -> i nhỏ = mới hơn (phân định cùng ngày)
     ds.forEach(function(c){ if(c.dc===String(d.dc||'').trim()){ c.don++; if((d.iso||'')>c.cuoi) c.cuoi=d.iso||''; if(i<c.moi) c.moi=i } }) });
+  var cuDc=ttKh_(sdt).dc||{};
+  ds.forEach(function(c){ var a=cuDc[c.dc]; if(a){ c.don+=a[0]; if(a[1]>c.cuoi) c.cuoi=a[1] } });
   return ds.sort(function(a,b){ return (b.cuoi||'').localeCompare(a.cuoi||'') || a.moi-b.moi });
 }
 function dcLuu_(sdt, ds){
@@ -2795,8 +2815,8 @@ function chonChiNhanh_(i){
   if(!CHI_NHANH_DS||!CHI_NHANH_DS[i])return;
   $('dc').value=CHI_NHANH_DS[i].dc; veGio();
 }
-function soLan(sdt){return DON.filter(function(d){return d.sdt===sdt}).length}
-function tongChi(sdt){return DON.filter(function(d){return d.sdt===sdt}).reduce(function(a,d){return a+d.tong},0)}
+function soLan(sdt){return DON.filter(function(d){return d.sdt===sdt}).length+(ttKh_(sdt).n||0)}
+function tongChi(sdt){return DON.filter(function(d){return d.sdt===sdt}).reduce(function(a,d){return a+d.tong},0)+(ttKh_(sdt).t||0)}
 function khHienTai(){ return KH[$('sdt').value.replace(/\D/g,'')] }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -2833,6 +2853,9 @@ function huyHieuKhach_(sdt, ds){
   var cua=(ds||[]).filter(function(d){return chuanSdt_(d.sdt)===chuan && !d.huy});
   var tongChiK=0, dem={};
   cua.forEach(function(d){ tongChiK+=Number(d.tong)||0; var k=d.kenh||'?'; dem[k]=(dem[k]||0)+1 });
+  var soCu=0;
+  if(ds===DON){ var c=ttKh_(sdt); soCu=c.n||0; tongChiK+=c.t||0;     // đơn cũ hơn 60 ngày đã cắt khỏi máy
+    Object.keys(c.kn||{}).forEach(function(k){ dem[k]=(dem[k]||0)+c.kn[k] }) }
   var kenh='', max=0;
   Object.keys(dem).forEach(function(k){ if(dem[k]>max){ max=dem[k]; kenh=k } });
   /* SUA 23/09/2026 — chu bao "da Khach quen sao con la Khach moi nua": "moi"
@@ -2854,10 +2877,10 @@ function huyHieuKhach_(sdt, ds){
     if(tongChiK>=NGUONG_VIP_) dinhBac={loai:'vip',nhan:'VIP'};
     else if(tongChiK>=NGUONG_QUEN_) dinhBac={loai:'quen',nhan:'Khách quen'};
   }
-  if(cua.length<=1 && !dinhBac) mang.push({loai:'moi',nhan:'Khách mới'});
+  if(cua.length+soCu<=1 && !dinhBac) mang.push({loai:'moi',nhan:'Khách mới'});
   if(theKenh) mang.push(theKenh);
   if(dinhBac) mang.push(dinhBac);
-  return {mang:mang,soDon:cua.length,tongChi:tongChiK,kenh:kenh};
+  return {mang:mang,soDon:cua.length+soCu,tongChi:tongChiK,kenh:kenh};
 }
 function huyHieuHTML_(sdt, ds){
   return huyHieuKhach_(sdt,ds).mang.map(function(b){return '<span class="badge '+b.loai+'">'+esc(b.nhan)+'</span>'}).join('');
@@ -2865,15 +2888,17 @@ function huyHieuHTML_(sdt, ds){
 
 function lichSuKH(sdt){
   var k=KH[sdt]||{ten:'Khách lẻ',sdt:sdt};
-  var ds=DON.filter(function(d){return d.sdt===sdt});
+  var ds=DON.filter(function(d){return d.sdt===sdt}), cu=ttKh_(sdt);
   $('kTen').textContent=k.ten||'(chưa có tên)';
   var sp={};
   ds.forEach(function(d){d.dong.forEach(function(x){
     sp[x.ten]=sp[x.ten]||{sl:0,tien:0}; sp[x.ten].sl+=x.sl; sp[x.ten].tien+=x.thanhTien})});
+  Object.keys(cu.sp||{}).forEach(function(s){ var a=cu.sp[s], t=tenSP(s)||s;
+    sp[t]=sp[t]||{sl:0,tien:0}; sp[t].sl+=a[1]; sp[t].tien+=a[2] });
   var top=Object.keys(sp).sort(function(a,b){return sp[b].tien-sp[a].tien}).slice(0,3);
   var dsCN=dsChiNhanh_(k.dc);
   $('kTom').innerHTML=esc(sdt)+(dsCN?'':(k.dc?' · '+esc(k.dc):''))+
-    '<br><b style="color:var(--tx)">'+ds.length+' đơn</b> · tổng chi <b style="color:var(--ok)">'+tien(tongChi(sdt))+'</b>'+
+    '<br><b style="color:var(--tx)">'+(ds.length+(cu.n||0))+' đơn</b>'+(cu.n?' <span class="sm">(gồm '+cu.n+' đơn cũ hơn 60 ngày)</span>':'')+' · tổng chi <b style="color:var(--ok)">'+tien(tongChi(sdt))+'</b>'+
     (top.length?'<br>Hay mua: '+top.map(function(t){return esc(t)+' ('+sp[t].sl+')'}).join(' · '):'')+
     (dsCN?'<div class="sm" style="margin-top:6px"><b>'+dsCN.length+' chi nhánh:</b>'+
       dsCN.map(function(c){return '<div>· <b>'+esc(c.nhan)+'</b> — '+esc(c.dc)+'</div>'}).join('')+'</div>':'');
@@ -3040,12 +3065,114 @@ function mocDon_(d){
   var ngay=m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):String(d.iso||'').slice(0,10);
   var gio=m&&m[4]!==undefined?('0'+m[4]).slice(-2)+':'+m[5]:'';
   return ngay+' '+gio+' '+String(d.ma||'') }
+/* ═══ KHO ĐƠN GỌN — 11/12/2026 (lỗi "bonho", chủ duyệt: máy NV chỉ giữ 60 ngày) ═══
+   Mỗi máy NV từng giữ TOÀN BỘ sổ đơn trong bộ nhớ trình duyệt (~3,9 triệu ký tự, tăng ~1 triệu/tháng, đầy khoảng
+   cuối 01/2027). Nay chỉ giữ đơn 60 ngày gần nhất, CỘNG mọi đơn còn việc dù cũ: còn nợ, giao dở, chưa gửi xong
+   (day/suaSauDay/ttChuaDay/inChuaDay/guiLai), đang mở sửa. Đơn bị cắt được gộp vào DTT = tóm tắt theo khách
+   (số đơn, tổng tiền, kênh, lần mua cuối, địa chỉ, từng gửi chành, theo từng món: số lần, số lượng, tiền, lần cuối
+   + giá, giá lần trước) để huy hiệu / giá lần trước / khách theo món / hỏi thăm vẫn tính trên CẢ lịch sử.
+   Bất biến: DTT chỉ tóm tắt đơn KHÔNG còn trong DON. Mỗi lần kéo đủ sổ từ máy chủ (taiDon) → dựng lại DTT từ đầu.
+   DTT.kh[sdt chuẩn] = {s:sdt gốc, ten, k:kênh cuối, n, t, kn:{kênh:số}, c:ngày cuối, ch, dc:{dc:[số,ngày cuối]},
+     sp:{sku:[lần, sl×hs, tiền, ngày cuối, giá cuối, đv cuối, mốc giá lẻ cuối, giá lẻ cuối]}} */
+var GIU_NGAY=60;
+function ttKh_(sdt){ return DTT.kh[chuanSdt_(sdt)]||{} }
+function giuDon_(d,moc){
+  if(!d||!d.iso||String(d.iso)>=moc) return true;
+  if(!d.day||d.suaSauDay||d.ttChuaDay||d.inChuaDay||d.guiLai) return true;          // chưa gửi xong
+  if(d.ma===SUA||(ED&&ED.ma===d.ma)||d.ma===MA_DANG_SUA_TT||(typeof GD!=='undefined'&&GD&&GD.ma===d.ma)) return true;  // đang mở sửa
+  if(d.huy) return false;
+  if(conThuDon(d)>0) return true;                                                   // còn nợ
+  if(tgGiaoCua(d)==='MOT_PHAN'||(d.dot&&d.dot.length&&tongDaGiao(d)<tongDat(d))) return true;  // giao dở
+  return false;
+}
+function ttThem_(d){
+  if(d.huy||!d.sdt) return;
+  var key=chuanSdt_(d.sdt); if(!key) return;
+  var c=DTT.kh[key]||(DTT.kh[key]={s:d.sdt,ten:'',k:'',n:0,t:0,kn:{},c:'',ch:0,dc:{},sp:{}});
+  var iso=String(d.iso||''), moc=mocDon_(d), da={};
+  c.n++; c.t+=Number(d.tong)||0; var kn=d.kenh||'?'; c.kn[kn]=(c.kn[kn]||0)+1;
+  if(iso>=c.c){ c.c=iso; c.s=d.sdt; c.ten=d.khach||c.ten; c.k=d.kenh||c.k }
+  if((Number(d.phiChanh)||0)>0) c.ch=1;
+  var dc=String(d.dc||'').trim(); if(dc){ var a=c.dc[dc]||(c.dc[dc]=[0,'']); a[0]++; if(iso>a[1]) a[1]=iso }
+  (d.dong||[]).forEach(function(x){ if(!x.sku) return;
+    var s=c.sp[x.sku]||(c.sp[x.sku]=[0,0,0,'',0,'','',0]);
+    if(!da[x.sku]){ da[x.sku]=1; s[0]++ }
+    s[1]+=(Number(x.sl)||0)*(Number(x.hs)||1); s[2]+=Number(x.thanhTien)||(Number(x.gia)||0)*(Number(x.sl)||0);
+    if(iso>=s[3]){ s[3]=iso; s[4]=Number(x.gia)||0; s[5]=x.dv||'' }
+    if((x.hs||1)<=1 && moc>s[6]){ s[6]=moc; s[7]=Number(x.gia)||0 }
+  });
+}
+/* Bộ đếm mã đơn của máy này (capMa) lấy số lớn nhất trong DON — cắt đơn cũ không được làm số lùi lại. */
+function ghiDemMa_(bo){
+  var may=String(CFG.ma||''), so=String(parseInt(may.replace(/\D/g,''),10)||0); if(!may) return;
+  var dem=get('demma',{}), doi=false;
+  bo.forEach(function(d){
+    var m=/^(.*)-(\d{2})\d{4}-(\d+)$/.exec(d.ma||''); if(!m||m[1]!==may||m[3].length<4) return;
+    var x=parseInt(m[3].slice(so.length),10)||0, k='m'+m[2]; if(x>(dem[k]||0)){ dem[k]=x; doi=true }
+  });
+  if(doi) set('demma',dem);
+}
+/* xayLai=true: DON vừa có đủ sổ từ máy chủ (taiDon) → DTT dựng lại từ đầu. Không thì cộng dồn phần vừa cắt. */
+function gonKhoDon_(xayLai){
+  var moc=addD(today(),-GIU_NGAY), giu=[], bo=[];
+  DON.forEach(function(d){ (giuDon_(d,moc)?giu:bo).push(d) });
+  if(!bo.length && !xayLai) return 0;
+  ghiDemMa_(bo);
+  if(xayLai) DTT={kh:{},n:0,v:0};
+  bo.forEach(ttThem_); DTT.n+=bo.length; DTT.v=Date.now();
+  DON=giu;
+  set('don',DON);      // ghi sổ đơn (đã nhỏ lại) TRƯỚC để nhả chỗ, rồi mới ghi tóm tắt
+  set('dontt',DTT);
+  return bo.length;
+}
+setTimeout(function(){ try{ if(gonKhoDon_()){ veDon(); vePG(); dem() } }catch(e){ console.warn('gonKhoDon_',e) } }, 1500);
+setInterval(function(){ try{ if(gonKhoDon_()){ veDon(); vePG(); dem() } }catch(e){} }, 3600e3);
+
+/* Tìm cả đơn cũ hơn (tab Lịch sử): hỏi máy chủ cả sổ đơn, chỉ GIỮ TRONG BỘ NHỚ các đơn khớp ô tìm — không ghi xuống máy.
+   ponytail: máy chủ chưa có cửa lọc theo từ khoá nên vẫn tải cả sổ (vài giây); thêm tham số q= ở Code.js nếu thấy chậm. */
+var CU_TIM=null, CU_Q='';
+function khoiCu_(q){
+  if(!q) return '';
+  if(CU_Q!==q||CU_TIM===null) return '<button class="btn2 mt" style="width:100%;padding:12px" onclick="timDonCu_()">🔎 Tìm cả đơn cũ hơn '+GIU_NGAY+' ngày (hỏi máy chủ)</button>';
+  if(CU_TIM==='dang') return '<div class="card mt"><div class="empty">Đang hỏi máy chủ…</div></div>';
+  if(!Array.isArray(CU_TIM)) return '<div class="card mt"><div class="msg er">Không tìm được đơn cũ: '+esc(CU_TIM.loi||'')+'</div>'+
+    '<button class="btn-nho" onclick="timDonCu_()">Thử lại</button></div>';
+  if(!CU_TIM.length) return '<div class="card mt"><div class="empty">Máy chủ không có đơn cũ nào khác khớp "'+esc(q)+'".</div></div>';
+  return '<div class="card mt"><div class="sm" style="margin-bottom:6px"><b>'+CU_TIM.length+' đơn cũ</b> trên máy chủ khớp "'+esc(q)+'" — chỉ xem, không lưu vào máy.</div>'+
+    CU_TIM.slice(0,100).map(function(d){
+      return '<div style="padding:8px 0;border-top:1px solid var(--line)">'+
+        '<div><b>'+esc(d.khach||'KHÁCH LẺ')+'</b> <span class="sm">'+esc(d.sdt||'')+'</span> <span style="float:right"><b>'+tien(d.tong)+'</b></span></div>'+
+        '<div class="sm">'+maHTML(d.ma)+' · '+esc(/\//.test(String(d.ngay||''))?d.ngay:(String(d.iso||'').split('-').reverse().join('/')+' '+(d.ngay||'')))+(d.kenh?' · '+esc(d.kenh):'')+
+          ' · '+(conThuDon(d)?'<b style="color:var(--warn)">còn thu '+tien(conThuDon(d))+'</b>':'đã thu')+'</div>'+
+        '<div class="sm">'+(d.dong||[]).map(function(x){return esc(x.ten)+' × '+x.sl+' '+esc(x.dv||'')+' · '+tien(x.gia)}).join('<br>')+'</div>'+
+        '<button class="btn-nho" style="margin-top:4px" onclick="datLaiDon(\''+esc(d.ma)+'\')">↻ Đặt lại đơn này</button></div>' }).join('')+
+    (CU_TIM.length>100?'<div class="sm">Còn '+(CU_TIM.length-100)+' đơn nữa — gõ thêm chữ cho hẹp lại.</div>':'')+'</div>';
+}
+async function timDonCu_(){
+  var q=kd(($('fdon')&&$('fdon').value||'').trim()); if(!q) return;
+  CU_Q=q; CU_TIM='dang'; veDon();
+  try{
+    var j=await hoi('don=1');
+    if(!j||!j.ok||!Array.isArray(j.don)) throw new Error((j&&j.loi)||'máy chủ không trả danh sách đơn');
+    var co={}; DON.forEach(function(d){ co[d.ma]=1 });
+    var kq=j.don.filter(function(d){ return d&&d.ma&&!co[d.ma]&&kd(d.ma+maTim_(d.ma)+' '+(d.khach||'')+' '+(d.sdt||'')).indexOf(q)>=0 });
+    kq.forEach(function(d){
+      if(d.iso&&d.iso.length>10) d.iso=d.iso.slice(0,10);
+      if(d.ngay&&String(d.ngay).indexOf('T')>=0){ try{ var dt=new Date(d.ngay); d.ngay=('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2) }catch(e){} }
+    });
+    kq.sort(function(a,b){ return String(b.iso+' '+b.ngay+b.ma).localeCompare(String(a.iso+' '+a.ngay+a.ma)) });
+    if(CU_Q===q) CU_TIM=kq;
+  }catch(e){ if(CU_Q===q) CU_TIM={loi:e.message||String(e)} }
+  veDon();
+}
 function giaLanTruocMap_(sdt){
-  var khoa=sdt+'|'+DON.length; if(LT_NHO.k===khoa) return LT_NHO.m;
+  var khoa=sdt+'|'+DON.length+'|'+DTT.v; if(LT_NHO.k===khoa) return LT_NHO.m;
   var tot={};
   DON.forEach(function(d){ if(d.huy||String(d.sdt||'')!==String(sdt)) return;
     var moc=mocDon_(d);
     (d.dong||[]).forEach(function(x){ if((x.hs||1)>1) return; if(!tot[x.sku]||moc>tot[x.sku].moc) tot[x.sku]={moc:moc,gia:Number(x.gia)||0} }) });
+  var cu=ttKh_(sdt).sp||{};   // giá lần trước trong các đơn đã cắt khỏi máy
+  Object.keys(cu).forEach(function(s){ var a=cu[s]; if(a[6]&&(!tot[s]||a[6]>tot[s].moc)) tot[s]={moc:a[6],gia:a[7]} });
   var m={}; Object.keys(tot).forEach(function(s){ m[s]=tot[s].gia });
   LT_NHO={k:khoa,m:m}; return m }
 function giaLanTruoc_(sdt,sku){
@@ -3061,6 +3188,8 @@ function giaLanTruoc_(sdt,sku){
       if(!tot||moc>tot.moc) tot={moc:moc,gia:Number(x.gia)||0};
     });
   });
+  var a=(ttKh_(sdt).sp||{})[sku];
+  if(a&&a[6]&&(!tot||a[6]>tot.moc)) tot={moc:a[6],gia:a[7]};
   return tot?tot.gia:0;
 }
 function them(sku,dungQD,giaEp){
@@ -3524,7 +3653,7 @@ function luu(){
   veGio(); veDon(); veKH(); veOut(); dem(); dayLen(false);
   /* 02/10/2026 (chủ duyệt demo "In ngay sau khi lưu"): in phiếu / phiếu nhà xe ngay tại chỗ, khỏi qua tab
      Phiếu giao hàng tìm lại. Nút nhà xe nổi màu khi đơn có phí chành hoặc khách từng gửi chành. */
-  var tungChanh=phiChanh>0||DON.some(function(x){return x.ma!==ma&&x.sdt===sdt&&sdt&&(x.phiChanh||0)>0});
+  var tungChanh=phiChanh>0||DON.some(function(x){return x.ma!==ma&&x.sdt===sdt&&sdt&&(x.phiChanh||0)>0})||!!(sdt&&ttKh_(sdt).ch);
   bao('newMsg','Đã lưu đơn <b>'+ma+'</b> · '+tien(hang+ship-giam)+
     (khMoi?'<br>Đã tự thêm <b>'+esc(ten)+'</b> ('+esc(sdt)+') vào danh sách khách — lần sau gõ số là ra.':''),'ok');
   // thanh in nằm riêng (#inNgay) vì bao() tự xoá thông báo sau 6 giây — thanh này giữ tới khi bấm ✕ hoặc lưu đơn kế
@@ -3873,7 +4002,7 @@ function suaTaiCho(ma,tuPG){
    ở trên: không đụng ED/SUA, đơn gốc trên Sheet giữ nguyên 100%). Nhân viên
    chỉ cần chỉnh số lượng rồi Lưu đơn như tạo đơn tay bình thường. */
 function datLaiDon(ma){
-  var d=DON.filter(function(x){return x.ma===ma})[0];
+  var d=DON.filter(function(x){return x.ma===ma})[0]||(Array.isArray(CU_TIM)?CU_TIM.filter(function(x){return x.ma===ma})[0]:null);
   if(!d){ bao('listMsg','Không tìm thấy đơn để đặt lại.','er'); return }
   if(SUA){ alert('Đang sửa đơn '+SUA+'. Bấm "Huỷ sửa" trước khi đặt lại đơn khác.'); return }
   luuGio();   // chốt lại tab đang gõ dở trước khi mở tab mới, khỏi mất dở dang
@@ -4191,7 +4320,7 @@ function veDon(){
         ? 'Không có đơn nào khớp '+lyDo.join(' + ')+'.'+
           (nv?' <a href="#" class="lnk" onclick="document.getElementById(\'locNV\').value=\'\';veDon();return false">bỏ lọc nhân viên</a>':'')
         : 'Chưa có đơn nào')+
-      '</div></div>';
+      '</div></div>'+khoiCu_(q);
     return;
   }
   /* ═══ CHỈ HIỆN MỘT SỐ ĐƠN MỘT LÚC — thêm 10/09/2026 theo phiếu 12 của chủ ═══
@@ -4248,7 +4377,8 @@ function veDon(){
         'Xem thêm 50 đơn nữa (còn '+(tong-ds.length)+')</button>'+
         '<button class="btn-nho mt" style="width:100%" onclick="LS_HIEN=99999;veDon()">Hiện hết '+tong+' đơn</button>'
       : (tong>50?'<div class="sm" style="text-align:center;margin-top:10px;opacity:.6">Hết '+tong+' đơn.'+
-          ' <a href="#" class="lnk" onclick="LS_HIEN=50;veDon();window.scrollTo({top:0});return false">thu lại cho gọn</a></div>':''));
+          ' <a href="#" class="lnk" onclick="LS_HIEN=50;veDon();window.scrollTo({top:0});return false">thu lại cho gọn</a></div>':''))+
+    khoiCu_(q);
   // Tích lại đúng các đơn đã chọn trước khi vẽ lại (xem ghi chú ở đầu hàm).
   if(dangChonInLS.length||dangChonHuy.length){
     [].slice.call(document.querySelectorAll('.ckinls')).forEach(function(c){
@@ -4661,7 +4791,8 @@ var NHAC=get('nhac',{});   // {sdt: 'YYYY-MM-DD'} — an toi ngay nay
 function donGanNhat(sdt){
   var ds=DON.filter(function(d){return d.sdt===sdt&&!d.huy})
             .map(function(d){return d.iso}).sort();
-  return ds.length?ds[ds.length-1]:'';
+  var g=ds.length?ds[ds.length-1]:'', c=ttKh_(sdt).c||'';
+  return c>g?c:g;
 }
 function mocNhac(sdt){ var g=donGanNhat(sdt); return g?addD(g,NHAC_NGAY):'' }
 function canNhac(sdt){
@@ -4761,7 +4892,7 @@ function khChe(c){ KH_CHE=c;
 function ksNgay_(iso){ var a=new Date(String(iso||'').slice(0,10)+'T00:00:00'), b=new Date(today()+'T00:00:00');
   return isNaN(a)?9999:Math.round((b-a)/864e5) }
 function ksGom_(){   // sku -> {ten, kh:{sdt:{...}}}  (dòng bán thùng/bao = cùng sku, nhân hệ số về đơn vị lẻ)
-  var k=DON.length+'|'+(DON[0]&&DON[0].ma)+'|'+(DON[0]&&DON[0].sualan); if(KSP_NHO.k===k) return KSP_NHO.m;
+  var k=DON.length+'|'+(DON[0]&&DON[0].ma)+'|'+(DON[0]&&DON[0].sualan)+'|'+DTT.v; if(KSP_NHO.k===k) return KSP_NHO.m;
   var m={};
   DON.forEach(function(d){ if(d.huy||!d.sdt) return; var iso=String(d.iso||'');
     (d.dong||[]).forEach(function(x){ if(!x.sku) return;
@@ -4771,7 +4902,16 @@ function ksGom_(){   // sku -> {ten, kh:{sdt:{...}}}  (dòng bán thùng/bao = c
       c.lan[d.ma]=1; c.sl+=(Number(x.sl)||0)*(Number(x.hs)||1);
       if(iso>=c.cuoi){ c.cuoi=iso; c.gia=Number(x.gia)||0; c.dv=x.dv||''; c.ten=d.khach||c.ten; c.kenh=d.kenh||c.kenh }
     }) });
+  Object.keys(DTT.kh).forEach(function(kk){ var t=DTT.kh[kk], sdt=t.s||kk;   // đơn cũ hơn 60 ngày đã cắt khỏi máy
+    Object.keys(t.sp||{}).forEach(function(sku){ var a=t.sp[sku];
+      var s=m[sku]||(m[sku]={ten:tenSP(sku)||sku,cuoi:'',kh:{}});
+      if(a[3]>s.cuoi) s.cuoi=a[3];
+      var c=s.kh[sdt]||(s.kh[sdt]={sdt:sdt,ten:t.ten,kenh:t.k,lan:{},sl:0,cuoi:'',gia:0,dv:''});
+      c.lanCu=(c.lanCu||0)+a[0]; c.sl+=a[1];
+      if(a[3]>c.cuoi){ c.cuoi=a[3]; c.gia=a[4]; c.dv=a[5] }
+    }) });
   KSP_NHO={k:k,m:m}; return m }
+function ksLan_(c){ return Object.keys(c.lan).length+(c.lanCu||0) }
 function ksTenSP_(sku,m){ var p=SP.filter(function(x){return x.sku===sku})[0]; return (p&&p.ten)||(m[sku]&&m[sku].ten)||sku }
 function veKhSP(){
   var m=ksGom_(), q=kd(($('fksp').value||'').trim()).split(/\s+/).filter(Boolean);
@@ -4787,7 +4927,7 @@ function veKhSP(){
   var sp=m[KSP.sku]; if(!sp){ $('ksKQ').innerHTML='<div class="empty">Món này chưa có khách nào mua.</div>'; return }
   var dvL=dvLe_(KSP.sku);
   var ds=Object.keys(sp.kh).map(function(s){return sp.kh[s]}).filter(function(c){return !KSP.ky||ksNgay_(c.cuoi)<=KSP.ky});
-  ds.sort(function(a,b){ var la=Object.keys(a.lan).length, lb=Object.keys(b.lan).length;
+  ds.sort(function(a,b){ var la=ksLan_(a), lb=ksLan_(b);
     return KSP.sap==='lan'?lb-la||b.sl-a.sl : KSP.sap==='lau'?a.cuoi.localeCompare(b.cuoi) : b.cuoi.localeCompare(a.cuoi) });
   var tong=0,lau=0; ds.forEach(function(c){ tong+=c.sl; if(ksNgay_(c.cuoi)>45) lau++ });
   KSP.ds=ds.map(function(c){return c.sdt});
@@ -4805,14 +4945,14 @@ function veKhSP(){
       return '<tr><td><a href="#" class="lnk" onclick="lichSuKH(\''+esc(c.sdt)+'\');return false">'+esc((k&&k.ten)||c.ten||c.sdt)+'</a>'+
         (n>45?' <span class="ksTag lau">'+n+' ngày chưa mua lại</span>':n<=7?' <span class="ksTag moi">vừa mua</span>':'')+'</td>'+
         '<td class="ksAn">'+esc(c.sdt)+'</td><td class="ksAn">'+esc(c.kenh||'')+'</td>'+
-        '<td class="r">'+Object.keys(c.lan).length+'</td><td class="r">'+(Math.round(c.sl*100)/100).toLocaleString('vi-VN')+'</td>'+
+        '<td class="r">'+ksLan_(c)+'</td><td class="r">'+(Math.round(c.sl*100)/100).toLocaleString('vi-VN')+'</td>'+
         '<td>'+esc(c.cuoi.split('-').reverse().join('/'))+'<div class="sm">'+tien(c.gia)+'/'+esc(c.dv)+'</div></td>'+
         '<td class="r">'+(l?'<button class="btn-nho" onclick="moLH(\''+esc(c.sdt)+'\')" style="color:var(--pur)">'+esc(l.ten)+(l.mac?' ?':'')+'</button>':'')+'</td></tr>' }).join('')+
     '</table></div>'+
     '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn-nho" onclick="ksChepSdt()">📋 Chép '+ds.length+' số điện thoại</button>'+
     '<span class="sm" id="ksChep"></span></div>'
     :'<div class="empty">Không có khách nào mua món này trong khoảng thời gian đã chọn.</div>')+
-    '<div class="sm" style="margin-top:8px">Chỉ tính đơn có số điện thoại, không tính đơn đã huỷ. Bán theo thùng/bao được đổi ra '+esc(dvL)+'. Danh sách theo các đơn máy này đang có.</div></div>';
+    '<div class="sm" style="margin-top:8px">Chỉ tính đơn có số điện thoại, không tính đơn đã huỷ. Bán theo thùng/bao được đổi ra '+esc(dvL)+'. Tính cả đơn cũ hơn 60 ngày (máy giữ bản tóm tắt).</div></div>';
 }
 function ksChepSdt(){ var t=(KSP.ds||[]).join('\n'); if(!t) return;
   var xong=function(){ $('ksChep').textContent='Đã chép '+KSP.ds.length+' số' };
@@ -6104,6 +6244,11 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211b', ngay:'11/12/2026', ten:'Máy nhẹ bộ nhớ: chỉ giữ đơn 60 ngày',
+  vaPhieu:[],
+  muc:[['sua','Máy chỉ giữ đơn 60 ngày gần nhất cùng mọi đơn còn nợ, giao dở hay chưa gửi xong. Huy hiệu khách, giá lần trước, khách theo món vẫn tính đủ cả lịch sử.'],
+       ['moi','Tab Lịch sử: gõ tìm xong bấm "Tìm cả đơn cũ hơn 60 ngày" để hỏi máy chủ, xem và đặt lại đơn cũ.'],
+       ['sua','Bộ nhớ trình duyệt đầy: hiện băng đỏ ngay, bảng giá lưu hỏng thì máy không đánh dấu đã nhận (lần sau tự tải lại).']]},
  {ban:'20261211a', ngay:'11/12/2026', ten:'Tài khoản nhận tiền và huỷ đơn lên đủ máy chủ',
   vaPhieu:[],
   muc:[['sua','Chọn tài khoản nhận (CK HKD/CK Cty) khi thu tiền: nay lên máy chủ, máy khác và máy quản lý thấy đúng tài khoản.'],
