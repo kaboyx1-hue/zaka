@@ -774,6 +774,85 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
 .kfTimD{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .kfChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kfChip{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--c2)}
 .kfBac{width:100%;border-collapse:collapse;margin:8px 0}.kfBac td,.kfBac th{padding:4px 6px;border-top:1px solid var(--line);text-align:left;font-size:13px}
+
+/* 11/12/2026 — ĐIỆN THOẠI ≤480px: Bảng giá thành THẺ mỗi món (chủ chụp màn điện thoại: bảng 9 cột bị bóp, chữ/nút đè nhau).
+   Chỉ CSS + nhãn data-l trên từng ô; máy tính giữ nguyên bảng. */
+@media(max-width:480px){
+  #dsGia table,#dsGia tbody{display:block;width:100%}
+  #dsGia colgroup,#dsGia tr:first-child:has(th){display:none}
+  #dsGia tr.gnRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;padding:12px 10px 12px 12px;
+    border-left:4px solid var(--cn,var(--line));border-bottom:1px solid var(--line);margin:0}
+  #dsGia tr.gnRow>td{display:block;padding:0;border:0;min-width:0!important;text-align:left;background:none}
+  #dsGia tr.gnRow>td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--tx2);margin-bottom:3px;letter-spacing:.2px}
+  #dsGia tr.gnRow>td:nth-child(1){display:none}
+  #dsGia tr.gnRow>td.gTen{grid-column:1/-1;order:1}
+  #dsGia tr.gnRow>td.gTen input.ten{font-size:15px;font-weight:600;padding:8px!important}
+  #dsGia tr.gnRow>td:nth-child(5){order:2}
+  #dsGia tr.gnRow>td:nth-child(7){order:3;grid-column:span 2}
+  #dsGia tr.gnRow>td:nth-child(8){order:4}
+  #dsGia tr.gnRow>td:nth-child(4){order:5}
+  #dsGia tr.gnRow>td:nth-child(6){order:6;grid-column:span 2}
+  #dsGia tr.gnRow>td:nth-child(9){order:7}
+  #dsGia tr.gnRow>td:nth-child(2){order:8;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  #dsGia tr.gnRow>td:nth-child(2)::before{flex-basis:100%;margin:0}
+  #dsGia tr.gnRow>td:nth-child(2)>div,#dsGia tr.gnRow>td:nth-child(2)>br{flex-basis:100%}
+  #dsGia tr.gnRow>td.ttO{order:9;grid-column:1/-1}
+  #dsGia tr.gnRow input:not([type=checkbox]){width:100%!important;max-width:100%;box-sizing:border-box}
+  #dsGia tr.gnRow input[type=checkbox]{width:22px!important;height:22px;margin:0 0 0 6px;vertical-align:middle}
+  #dsGia tr.gnRow>td:nth-child(4) input{width:calc(100% - 16px)!important}
+  #dsGia tr.gnRow .qd .cau{flex-wrap:wrap}
+  #dsGia tr.gnRow .qd input.so{width:52px!important}
+  #dsGia tr.gnRow .qd input.gia{width:96px!important}
+  #dsGia tr:not(.gnRow){display:block}
+  #dsGia tr:not(.gnRow)>td{display:block;width:100%}
+}
+/* Điện thoại ≤480px: đầu trang 1 dòng (tên máy rút gọn + Cần duyệt + sáng/tối, không nổi đè), nút Kỹ sư nhỏ góc trái, bỏ chữ phiên bản. */
+@media(max-width:480px){
+  header{align-items:center!important;gap:8px!important}
+  header>div:first-child{min-width:0}
+  header>div:first-child>b{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #btnCanDuyet{position:static!important;box-shadow:none!important;padding:8px 10px!important;font-size:13px;white-space:nowrap}
+  #btnSangToi{padding:6px 10px!important;font-size:16px!important}
+  #ksNut{padding:7px 11px;font-size:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #verBadge{display:none}
+  main{padding-bottom:110px}
+}
+/* Điện thoại ≤480px: khung sản phẩm — tên cỡ nằm trên, ô xếp 2 cột; bậc giá — ô nhập vừa màn, khoảng "1 – 2" không rơi dòng. */
+@media(max-width:480px){
+  .kfRow{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px}
+  .kfOs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .kfO{width:auto;min-width:0}
+  .kfBac td,.kfBac th{padding:4px 3px;font-size:12.5px}
+  .kfBac td:first-child{white-space:nowrap}
+  .kfBac td:first-child input{width:46px!important;padding:6px!important}
+  .kfBac td:nth-child(2) input{width:78px!important;padding:6px!important}
+}
+/* Điện thoại ≤480px: Sổ cái thành thẻ mỗi đơn (mã + nhãn trên cùng, khách, ngày · kênh, hàng/vốn/lãi 3 ô). */
+@media(max-width:480px){
+  table.soTbl,table.soTbl tbody{display:block;width:100%}
+  table.soTbl tr:first-child:has(th){display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0}
+  table.soTbl tr:first-child:has(th) th{display:none}
+  table.soTbl tr:first-child:has(th) th.thSap{display:block;padding:4px 0;border:0}
+  table.soTbl tr.soR{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:10px 40px 10px 4px;position:relative;border-bottom:1px solid var(--line)}
+  table.soTbl tr.soR>td{display:block;padding:0;border:0;min-width:0;text-align:left}
+  table.soTbl tr.soR>td:nth-child(1){position:absolute;right:6px;top:10px}
+  table.soTbl tr.soR>td:nth-child(2){grid-column:1/-1;font-weight:600}
+  table.soTbl tr.soR>td:nth-child(5){grid-column:1/-1;order:1}
+  table.soTbl tr.soR>td:nth-child(3){grid-column:span 2;order:2;font-size:12px;color:var(--tx2)}
+  table.soTbl tr.soR>td:nth-child(4){order:3;font-size:12px;color:var(--tx2)}
+  table.soTbl tr.soR>td[data-l]{order:4}
+  table.soTbl tr.soR>td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--tx2)}
+  table.soTbl tr.soR>td:nth-child(9){grid-column:1/-1;order:5}
+  table.soTbl tr.soR>td:nth-child(9):empty{display:none}
+  table.soTbl tr.soR .tag{white-space:nowrap}
+  table.soTbl tr:not(.soR):not(:first-child):not(.hide){display:block}
+  table.soTbl tr:not(.soR):not(:first-child)>td{display:block;width:100%}
+}
+/* Điện thoại: hàng nút lọc kiểu chip (.row bị ép thành cột ở ≤760px) nằm lại thành hàng chip gói dòng. */
+@media(max-width:760px){
+  .row:has(> .chip){flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:6px}
+  .row:has(> .chip)>.chip{width:auto!important}
+}
 </style></head><body>
 <div id="khoa">
   <div class="logoMark">🐾</div>
@@ -4512,10 +4591,10 @@ function veSo(){
   }
   if(!ds.length){$('so').innerHTML=kyBar+bar+'<div class="card"><div class="empty">'+
     (LOCMA?'Không đơn nào trong nhóm này nằm trong sổ cái':(SO.length?'Không có đơn nào khớp bộ lọc đang chọn.':'Sổ cái trống'))+'</div></div>';return}
-  $('so').innerHTML=kyBar+bar+'<div class="card"><div style="overflow-x:auto"><table><tr><th></th><th>Mã đơn</th><th>Ngày</th><th>Kênh</th><th>Khách</th>'+
+  $('so').innerHTML=kyBar+bar+'<div class="card"><div style="overflow-x:auto"><table class="soTbl"><tr><th></th><th>Mã đơn</th><th>Ngày</th><th>Kênh</th><th>Khách</th>'+
     thSap_('tienHang','Hàng')+thSap_('von','Vốn')+thSap_('lai','Lãi')+'<th></th></tr>'+
     ds.map(function(d){
-      return '<tr onclick="ctDon(\''+d.ma+'\')" style="cursor:pointer'+(d.huy?';opacity:.55':'')+'">'+
+      return '<tr class="soR" onclick="ctDon(\''+d.ma+'\')" style="cursor:pointer'+(d.huy?';opacity:.55':'')+'">'+
         '<td onclick="event.stopPropagation()">'+(d.huy?'':'<input type="checkbox" class="ckso" value="'+d.ma+'" onchange="demHuyQL()" style="width:17px;height:17px;accent-color:var(--bad)">')+'</td>'+
         '<td'+(d.huy?' style="text-decoration:line-through"':'')+'>'+esc(maHien_(d.ma))+
         (d.huy?' <span class="tag" style="background:var(--badBg);color:var(--bad)">ĐÃ HUỶ</span>':'')+
@@ -4533,8 +4612,8 @@ function veSo(){
         (d.suaVon?' <span class="tag p">vốn sửa tay</span>':'')+'</td>'+
         '<td>'+esc(d.ngay)+'</td><td>'+esc(d.kenh)+'</td>'+
         '<td>'+esc(d.khach)+huyHieuHTML_(d.sdt,SO)+(d.dc?'<div class="sm">'+esc(String(d.dc).slice(0,42))+'</div>':'')+'</td>'+
-        '<td class="r">'+tien(d.tienHang)+'</td><td class="r">'+(d.huy?'—':tien(d.von))+
-        '</td><td class="r" style="color:'+(d.huy?'var(--tx2)':'var(--ok)')+'">'+(d.huy?'không tính':tien(d.lai))+'</td>'+
+        '<td class="r" data-l="Hàng">'+tien(d.tienHang)+'</td><td class="r" data-l="Vốn">'+(d.huy?'—':tien(d.von))+
+        '</td><td class="r" data-l="Lãi" style="color:'+(d.huy?'var(--tx2)':'var(--ok)')+'">'+(d.huy?'không tính':tien(d.lai))+'</td>'+
         '<td class="r">'+(d.huy?'<span class="sm">'+esc(String(d.huyBoi||''))+'</span>'
           :'')+'</td></tr>'+
         '<tr id="ct_'+d.ma+'" class="hide"><td colspan="9"></td></tr>'
@@ -5130,7 +5209,7 @@ function veGia(){
       return '<tr class="gnRow'+(ttCua_(p)!=='ban'?' ttMo':'')+(TT_CHOP&&TT_CHOP.sku===p.sku?' '+TT_CHOP.cls:'')+'" style="--cn:'+mauNhom_(p.nhom||'KHÁC')+'" data-sku="'+p.sku+'" data-khoa="'+khoa+'" ondragover="event.preventDefault()" ondrop="ggDrop(event,\''+p.sku+'\')">'+
         '<td class="r" draggable="true" ondragstart="ggDragStart(event,\''+p.sku+'\')" '+
           'style="cursor:grab;color:var(--tx2);user-select:none" title="Kéo để đổi thứ tự đứng cùng nhóm">⠿</td>'+
-        '<td>'+esc(skuHien_(p.sku))+' <button class="mini" style="padding:1px 6px" title="Đổi mã SKU" onclick="moDoiSku(\''+p.sku+'\')">✏ Đổi</button>'+
+        '<td data-l="Mã">'+esc(skuHien_(p.sku))+' <button class="mini" style="padding:1px 6px" title="Đổi mã SKU" onclick="moDoiSku(\''+p.sku+'\')">✏ Đổi</button>'+
         (skuHien_(p.sku)!==p.sku?'<div class="sm" style="opacity:.7" title="Mã riêng phần mềm giữ cho món này (giá vốn, giá riêng, đơn cũ bám mã này)">mã máy: '+esc(p.sku)+'</div>':'')+
         (maCuCua_(p.sku).length?'<div class="sm" style="opacity:.7">mã cũ: '+esc(maCuCua_(p.sku).join(', '))+'</div>':'')+
         shopeeTag_(p.sku,MS_NHOM)+
@@ -5138,7 +5217,7 @@ function veGia(){
         (p.gopVao?'<br><span class="tag w" style="color:var(--warn)" title="Chỉ gộp chung giá vốn/báo cáo — giá bán vẫn tính riêng, vẫn bán bình thường cho nhân viên">'+
           (ALIAS_HS[p.sku]&&ALIAS_HS[p.sku]!==1?'quy đổi: 1 '+esc(p.dvt||'')+' = '+ALIAS_HS[p.sku]+' × '+esc(p.gopVao):'đã gộp giá vốn → '+esc(p.gopVao))+'</span>'+
           ' <button class="mini" style="padding:1px 6px" title="Sửa hệ số quy đổi" onclick="suaHsGop(\''+p.sku+'\')">✏ quy đổi</button>':'')+'</td>'+
-        '<td><input class="ten" style="padding:5px" value="'+esc(p.ten)+'" onchange="setF(\''+p.sku+'\',\'ten\',this.value)">'+
+        '<td class="gTen"><input class="ten" style="padding:5px" value="'+esc(p.ten)+'" onchange="setF(\''+p.sku+'\',\'ten\',this.value)">'+
         (p.brand?'<div class="sm" style="color:var(--pur)">'+esc(p.brand)+'</div>':'')+
         nhanBan_(p.sku)+
         (DH_QL[p.sku]?'<div class="sm" style="margin-top:3px;color:var(--tx2)">⇄ Cùng dòng: '+DH_QL[p.sku].ds.map(function(x){ var c=GIA[x.sku]; if(!c) return '';
@@ -5148,22 +5227,22 @@ function veGia(){
           NHOM.map(function(n){return '<option value="'+n+'"'+(p.nhom===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')+
         '</select>'+
         (p.soat?'<div class="sm" style="color:var(--warn)">⚠ giá sỉ cũ sai — đã tắt, cần điền lại</div>':'')+'</td>'+
-        '<td class="sm">1 <input style="width:58px;padding:4px" value="'+esc(p.dvt||'')+'" onchange="setF(\''+p.sku+'\',\'dvt\',this.value)"></td>'+
-        '<td class="r"><input style="width:100px;padding:5px;text-align:right" value="'+(p.gb||'')+
+        '<td class="sm" data-l="Bán lẻ theo">1 <input style="width:58px;padding:4px" value="'+esc(p.dvt||'')+'" onchange="setF(\''+p.sku+'\',\'dvt\',this.value)"></td>'+
+        '<td class="r" data-l="Giá lẻ"><input style="width:100px;padding:5px;text-align:right" value="'+(p.gb||'')+
           '" onchange="setN(\''+p.sku+'\',\'gb\',this.value)"></td>'+
-        '<td>'+oQD(p)+'</td>'+
-        '<td class="r">'+(p.gopVao&&ALIAS_HS[p.sku]&&ALIAS_HS[p.sku]!==1
+        '<td data-l="Quy đổi">'+oQD(p)+'</td>'+
+        '<td class="r" data-l="Giá vốn">'+(p.gopVao&&ALIAS_HS[p.sku]&&ALIAS_HS[p.sku]!==1
           ? '<input readonly style="width:96px;padding:5px;text-align:right;opacity:.75" value="'+(p.von||'')+'" placeholder="chưa có" '+
               'title="Tự tính, sửa giá vốn ở mã gốc">'+
             '<div class="sm" style="color:var(--info)">= '+ALIAS_HS[p.sku]+' × vốn '+esc(p.gopVao)+'</div></td>'
           : '<input style="width:96px;padding:5px;text-align:right'+(xau?';color:var(--bad)':'')+
           '" value="'+(p.von||'')+'" placeholder="chưa có" onchange="setN(\''+p.sku+'\',\'von\',this.value)">'+
           '<div><button class="mini" style="padding:1px 6px;margin-top:3px" title="Đổi giá vốn từ một ngày trong quá khứ, tính lại lãi các đơn từ ngày đó" onclick="moVonNgay(\''+p.sku+'\')">🕘 theo ngày</button></div></td>')+
-        '<td class="r"><input style="width:56px;padding:5px;text-align:right" '+
+        '<td class="r" data-l="VAT %"><input style="width:56px;padding:5px;text-align:right" '+
           'value="'+(p.vat===null||p.vat===undefined?'':p.vat)+'" placeholder="— " title="Để trống = chưa có hoá đơn đầu vào, không tính VAT. Thức ăn tự để 0%." '+
           'onchange="setN(\''+p.sku+'\',\'vat\',this.value)"></td>'+
-        '<td class="r"'+(xau?' style="color:var(--bad)"':'')+'>'+b+'</td>'+
-        '<td class="ttO">'+ttO_(p)+'</td></tr>'+(DOI_SKU===p.sku?'<tr><td colspan="10">'+hopDoiSku_(p)+'</td></tr>':'')+(VON_NGAY===p.sku?'<tr><td colspan="10">'+hopVonNgay_(p)+'</td></tr>':'')
+        '<td class="r" data-l="Biên"'+(xau?' style="color:var(--bad)"':'')+'>'+b+'</td>'+
+        '<td class="ttO" data-l="Trạng thái">'+ttO_(p)+'</td></tr>'+(DOI_SKU===p.sku?'<tr><td colspan="10">'+hopDoiSku_(p)+'</td></tr>':'')+(VON_NGAY===p.sku?'<tr><td colspan="10">'+hopVonNgay_(p)+'</td></tr>':'')
     }).join('')+'</table>'+
     (ds.length>GLIM
       ? '<div style="text-align:center;padding:12px 0;display:flex;gap:8px;justify-content:center">'+
@@ -9053,7 +9132,8 @@ function ksTaiVe(){
 var CAP_NHAT=[
  {ban:'20261211c', ngay:'11/12/2026', ten:'Khung sản phẩm, bậc giá sỉ, đề nghị của nhân viên',
   vaPhieu:[],
-  muc:[['moi','Bảng giá → Công cụ → <b>🧩 Khung sản phẩm</b>: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi). Bấm tên cỡ hoặc ô để sửa; giá thùng/bao tự điền = số gói × giá lẻ, gõ đè được. Thêm vị/cỡ mới máy tự cấp mã và điền sẵn giá theo ô cùng cỡ.'],
+  muc:[['sua','<b>Điện thoại</b>: Bảng giá và Sổ cái hiện thành thẻ từng món/từng đơn (tên đầy đủ, giá, vốn, lãi rõ ràng, không còn bảng bị bóp); đầu trang gọn 1 dòng, nút Cần duyệt không còn nổi đè; nút lọc ở Khách hàng gọn thành hàng; khung sản phẩm xếp ô 2 cột. Máy tính giữ nguyên.'],
+       ['moi','Bảng giá → Công cụ → <b>🧩 Khung sản phẩm</b>: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi). Bấm tên cỡ hoặc ô để sửa; giá thùng/bao tự điền = số gói × giá lẻ, gõ đè được. Thêm vị/cỡ mới máy tự cấp mã và điền sẵn giá theo ô cùng cỡ.'],
        ['moi','Công cụ → <b>📶 Bậc giá sỉ</b>: bảng bậc CITYCAT 8L (tải 7), Bigpaw 8L (tải 6), Men Catlife (13 bậc), quà Catlife theo tải — sửa được, lưu xong máy nhân viên nhận ngay.'],
        ['moi','Hộp <b>Cần duyệt</b> có thêm tab <b>Đề nghị NV</b>: nhân viên đề nghị đổi giá, thêm vị, sửa thông tin, nâng bậc cho đơn; duyệt giá mới là đổi giá cho mọi khách, việc khác anh làm xong bấm "Đã làm xong".'],
        ['moi','Sửa đơn ở Sổ cái mà nhân viên vừa sửa chen: khung sửa tự mở lại với bản mới nhất và báo ngay trong khung (trước câu báo nằm ở tab Nạp đơn, không thấy).']]},
