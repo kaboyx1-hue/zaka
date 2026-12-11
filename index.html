@@ -1029,7 +1029,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261210e';
+var APP_VER='20261211a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3603,7 +3603,8 @@ function xoaDon(ma,tuPG){
   if(ly===null)return;
   ly=ly.trim();
   if(!ly){alert('Phải ghi lý do mới xoá được.');return}
-  var daLen=!!d.day;
+  /* 11/12/2026 (huyma): đơn đã lên Sheet rồi sửa (giao đợt, sửa đơn…) thì d.day=false trong lúc chờ gửi lại — vẫn phải báo Sheet huỷ */
+  var daLen=!!(d.day||d.dayLuc||d.suaSauDay||d.tuSheet);
   DON=DON.filter(function(x){return x.ma!==ma}); set('don',DON);
   if(daLen){ HUY.push({ma:ma,lydo:ly,nv:CFG.ten,luc:nowStr()}); set('huy',HUY); dayHuy(false) }
   if(ED&&ED.ma===ma) ED=null;
@@ -5214,7 +5215,7 @@ async function dayTT(){
   if(!ds.length) return;
   var url=CFG.url||URL_DRIVE; if(!url) return;
   var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'thanhtoan',
-    tt:ds.map(function(d){return {ma:d.ma,tt:d.tt,ttHt:d.ttHt,daTra:d.daTra}})});
+    tt:ds.map(function(d){return {ma:d.ma,tt:d.tt,ttHt:d.ttHt,daTra:d.daTra,tkNhan:d.tkNhan||''}})});   // 11/12/2026 (tk): tài khoản nhận lên Sheet
   if(kq.doc&&kq.j&&kq.j.ok){ ds.forEach(function(d){delete d.ttChuaDay}); set('don',DON) }
 }
 
@@ -6074,6 +6075,10 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211a', ngay:'11/12/2026', ten:'Tài khoản nhận tiền và huỷ đơn lên đủ máy chủ',
+  vaPhieu:[],
+  muc:[['sua','Chọn tài khoản nhận (CK HKD/CK Cty) khi thu tiền: nay lên máy chủ, máy khác và máy quản lý thấy đúng tài khoản.'],
+       ['sua','Huỷ đơn ngay sau khi ghi giao đợt hoặc sửa đơn: máy chủ nhận lệnh huỷ (trước đó đơn có thể sống lại).']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
   vaPhieu:[],
   muc:[['sua','Bấm "Đã thu" lúc mạng lỗi, rồi máy khác sửa đơn đó: máy giữ lần thu và gửi lên khi có mạng, đơn không còn quay về "chưa thu".'],
