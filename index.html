@@ -3213,6 +3213,7 @@ function mucDv_(p){ var M=[{dv:p.dvt,sl:1}]; if(p.qd_sl>1) M.push({dv:p.qd_dv,sl
   qdThem_(p.sku).forEach(function(m){ if(!M.some(function(x){return x.sl===m.sl})) M.push({dv:m.dv,sl:m.sl,gb:m.gb,them:1}) });
   return M.sort(function(a,b){return a.sl-b.sl}) }
 function giaMuc_(p,hs){ if(hs<=1) return p.gb; var m=mucDv_(p).filter(function(x){return x.sl===hs})[0]; return m&&m.gb||p.gb*hs }
+function laQdChinh_(sku,hs){ hs=Number(hs)||1; if(hs<=1) return true; var p=SP.filter(function(x){return x.sku===sku})[0]; return !p||Number(p.qd_sl)===hs }   // hệ số khác ô quy đổi chính = mức thêm (combo)
 function themMuc_(sku,j){ var m=qdThem_(sku)[j]; if(m) them(sku,m) }
 function veBacSi_(R){
   if(!R) return; var B=bacDs_(), ex='';
@@ -3944,6 +3945,7 @@ function luu(){
       if(!(Number(g.gia)>0)) return;   // quà tặng / giá 0 không nhớ thành giá riêng
       if(g.bac&&!g.tay) return;        // giá sỉ theo bậc tải: bảng bậc quyết, không nhớ thành giá riêng
       if(g.tuTai&&!g.tay){ var kt=g.sku+'@'+g.tuTai; if(k.gia[kt]) k.gia[kt]={gia:k.gia[kt].gia,luc:today(),het:addD(today(),HAN),canDay:true}; return }
+      if(g.muc||!laQdChinh_(g.sku,g.hs)) return;   // 12/12: dòng combo (mức quy đổi thêm) chưa có giá riêng theo mức — không nhớ
       if(g.hs>1){
         var kq=g.sku+'@'+g.hs;   // bán theo tải với giá khác bảng → nhớ thành giá 1 đv lẻ, chỉ áp khi đủ hs đv lẻ
         if(g.gia!==g.goc||(k.gia[kq]&&k.gia[kq].het>=today())) k.gia[kq]={gia:g.gia/g.hs,luc:today(),het:addD(today(),HAN),canDay:true};
@@ -4488,7 +4490,7 @@ function edLuu(){
   // gia sua tay -> nho lai cho khach, gia han 90 ngay
   var k=KH[d.sdt];
   if(k){ k.gia=k.gia||{};
-    ED.dong.forEach(function(x){ if(!(Number(x.gia)>0)) return; if(x.hs>1){ var kq=x.sku+'@'+x.hs;
+    ED.dong.forEach(function(x){ if(!(Number(x.gia)>0)) return; if(!laQdChinh_(x.sku,x.hs)) return; if(x.hs>1){ var kq=x.sku+'@'+x.hs;
         if(x.gia!==x.goc) k.gia[kq]={gia:x.gia/x.hs,luc:today(),het:addD(today(),HAN),canDay:true}; return }
       if(x.gia!==x.goc||(k.gia[x.sku]&&k.gia[x.sku].het>=today()))
         k.gia[x.sku]={gia:x.gia,luc:today(),het:addD(today(),HAN),canDay:true} });
