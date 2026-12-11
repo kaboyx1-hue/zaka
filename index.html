@@ -2271,10 +2271,13 @@ function doiLS(t){
 async function dayKhach(){
   var cho=Object.keys(KH).filter(function(s){return KH[s].canDay});
   if(!cho.length) return;
-  var kq=await guiGoi(CFG.url||URL_DRIVE,{may:CFG.ma,nv:CFG.ten,hanhdong:'khach',
-    kh:cho.map(function(s){var k=KH[s];
-      return {sdt:s,ten:k.ten,kenh:k.kenh,dc:k.dc,thu:k.thu||'',lh:k.lh||''}})});
-  if(kq.doc&&kq.j&&kq.j.ok){ cho.forEach(function(s){delete KH[s].canDay}); set('kh',KH);
+  var gui=cho.map(function(s){var k=KH[s];
+      return {sdt:s,ten:k.ten,kenh:k.kenh,dc:k.dc,thu:k.thu||'',lh:k.lh||''}});
+  var kq=await guiGoi(CFG.url||URL_DRIVE,{may:CFG.ma,nv:CFG.ten,hanhdong:'khach',kh:gui});
+  if(kq.doc&&kq.j&&kq.j.ok){
+    /* 11/12/2026 (grngay): trong lúc gửi mà khách vừa được sửa tiếp thì giữ cờ chờ gửi cho bản mới */
+    gui.forEach(function(x){ var k=KH[x.sdt]; if(k&&k.ten===x.ten&&k.kenh===x.kenh&&k.dc===x.dc&&(k.thu||'')===x.thu&&(k.lh||'')===x.lh) delete k.canDay });
+    set('kh',KH);
     /* 10/12/2026 (V16): KHÔNG nhảy VER.kh lên số máy chủ trả về — số đó gồm cả thay đổi máy khác vừa lưu mà máy này chưa
        kéo; nhảy lên là bỏ lỡ luôn. Để nguyên: lần hỏi kế tiếp thấy khác số → kéo cả bảng (gồm bản của chính máy này). */ }
 }
@@ -2292,7 +2295,8 @@ async function dayGiaRieng(){
   if(!ds.length) return;
   var kq=await guiGoi(CFG.url||URL_DRIVE,{may:CFG.ma,nv:CFG.ten,hanhdong:'giarieng',gr:ds});
   if(kq.doc&&kq.j&&kq.j.ok){
-    ds.forEach(function(x){ if(KH[x.sdt]&&KH[x.sdt].gia[x._k]) delete KH[x.sdt].gia[x._k].canDay });
+    ds.forEach(function(x){ var g=KH[x.sdt]&&KH[x.sdt].gia[x._k];
+      if(g&&g.gia===x.gia&&g.luc===x.luc&&g.het===x.het) delete g.canDay });   // 11/12/2026 (grngay): giá gõ mới trong lúc gửi → vẫn chờ gửi
     set('kh',KH);   // 10/12 (V16): không nhảy VER.gr — xem dayKhach
   }
 }
@@ -6078,7 +6082,8 @@ var CAP_NHAT=[
  {ban:'20261211a', ngay:'11/12/2026', ten:'Tài khoản nhận tiền và huỷ đơn lên đủ máy chủ',
   vaPhieu:[],
   muc:[['sua','Chọn tài khoản nhận (CK HKD/CK Cty) khi thu tiền: nay lên máy chủ, máy khác và máy quản lý thấy đúng tài khoản.'],
-       ['sua','Huỷ đơn ngay sau khi ghi giao đợt hoặc sửa đơn: máy chủ nhận lệnh huỷ (trước đó đơn có thể sống lại).']]},
+       ['sua','Huỷ đơn ngay sau khi ghi giao đợt hoặc sửa đơn: máy chủ nhận lệnh huỷ (trước đó đơn có thể sống lại).'],
+       ['sua','Sửa giá riêng hoặc thông tin khách đúng lúc máy đang gửi: bản sửa sau vẫn được gửi lên (trước đó bị bỏ, máy chủ giữ giá cũ).']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
   vaPhieu:[],
   muc:[['sua','Bấm "Đã thu" lúc mạng lỗi, rồi máy khác sửa đơn đó: máy giữ lần thu và gửi lên khi có mạng, đơn không còn quay về "chưa thu".'],
