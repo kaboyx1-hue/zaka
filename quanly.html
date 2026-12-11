@@ -7293,6 +7293,7 @@ function dongHang_(ds){
     a.sort(function(x,y){ return x.kl-y.kl }); a.forEach(function(x){ out[x.sku]={key:k,ds:a} }) });
   return out;
 }
+var GOP_TRUNG_MA=[];
 function gopBangGia_(ds){
   var B=GIA_GOC, R={}, n=0; if(!B) return 0;   // chưa có gốc (máy mới) → giữ cách cũ: bản máy này thắng
   ds.forEach(function(x){ var k=String(x.sku||'').trim(); if(k) R[k]=x });
@@ -7307,19 +7308,37 @@ function gopBangGia_(ds){
     var b=B[k], r=R[k], l=GIA[k];
     if(!l){ if(!b && r){ GIA[k]=dongSheetVaoP_(r,{sku:k}); n++ } return }          // máy kia thêm → thêm; máy này đã xoá → giữ xoá
     if(!r){ if(choXoa && b && (JSON.stringify(chuanP_(l))===JSON.stringify(b) || !GIA_TRUONG.some(function(f){ return suaMoi_(k,f) }))){ delete GIA[k]; n++ } return }   // máy kia xoá, máy này không sửa → xoá theo
-    if(!b) return;                                                              // máy này thêm mới → giữ
+    if(!b){                                                                     // máy này thêm mới → giữ
+      /* 11/12/2026 (luugia): máy kia CŨNG vừa tự cấp đúng mã này cho món KHÁC (2 máy cùng thêm món) → món máy kia giữ mã,
+         món máy này chuyển sang mã trống kế tiếp, không món nào mất */
+      if(kd(r.ten).trim()!==kd(l.ten).trim()){
+        var mm=String(k).match(/^(.*)-(\d+)$/), pre=mm?mm[1]:k, so=0, dung={};
+        [GIA,R,B,ALIAS||{}].forEach(function(m){ Object.keys(m).forEach(function(x){ dung[x]=1;
+          var y=String(x).match(/^(.*)-(\d+)$/); if(y&&y[1]===pre) so=Math.max(so,parseInt(y[2])) }) });
+        var k2; do{ so++; k2=pre+'-'+('000'+so).slice(-4) }while(dung[k2]);
+        GIA[k2]=l; if(l.sku!==undefined) l.sku=k2; GIA[k]=dongSheetVaoP_(r,{sku:k}); n++;
+        GOP_TRUNG_MA.push(k+' → '+k2+' ('+(l.ten||'')+')');
+      }
+      return;
+    }
     var rp=dongSheetVaoP_(r,{sku:k}), rc=chuanP_(rp), lc=chuanP_(l);
     GIA_TRUONG.forEach(function(f){ if(rc[f]!==b[f] && rc[f]!==lc[f] && (lc[f]===b[f] || !suaMoi_(k,f))){ l[f]=rp[f]; n++ } });
   });
   return n;
 }
+/* 11/12/2026 (luugia): không xác minh được bảng máy kia (lỗi mạng, máy chủ trả lỗi) thì NÉM LỖI — dayVon dừng, không lưu đè mù;
+   henDayVon_ tự thử lại sau. Trước đây lỗi bị nuốt và vẫn lưu cả bảng máy này lên Sheet. */
 async function gopNeuMayKhacVuaLuu_(){
   if(!QCFG.url||!QCFG.key) return;
   var r=await fetch(QCFG.url+'?tt=1&may=QUANLY&key='+encodeURIComponent(QCFG.key)); var j=JSON.parse(await r.text());
-  if(!j.ok||!j.ver||!j.ver.von||j.ver.von===VONVER) return;
+  if(!j.ok) throw new Error('chưa kiểm được máy quản lý kia có vừa sửa bảng giá không ('+(j.loi||'máy chủ trả lỗi')+') — sẽ thử lưu lại sau');
+  if(!j.ver||!j.ver.von||j.ver.von===VONVER) return;
   var g=await (await fetch(QCFG.url+'?key='+encodeURIComponent(QCFG.key)+'&tu='+homNayVN_())).json();   // chỉ cần bảng giá, đơn lấy từ hôm nay cho nhẹ
-  if(!g.ok||!g.von) return;
+  if(!g.ok||!g.von) throw new Error('chưa tải được bảng giá máy quản lý kia vừa lưu — sẽ thử lưu lại sau, không ghi đè');
+  GOP_TRUNG_MA=[];
   var n=gopBangGia_(g.von); VERQL.von=g.vonVer; set('verql',VERQL);
+  if(GOP_TRUNG_MA.length) setTimeout(function(){ bao('giaMsg','Máy quản lý kia vừa thêm món trùng mã với món máy này vừa thêm — món của máy này đã chuyển sang mã mới: <b>'+
+    GOP_TRUNG_MA.map(esc).join(', ')+'</b>.','wa') },800);
   if(n){ set('gia',GIA); dongBoQuyDoi_(); setTimeout(function(){ try{ veGia(); vePhat() }catch(e){} },0);
     bao('giaMsg','Máy quản lý kia vừa sửa bảng giá — đã <b>gộp '+n+' thay đổi</b> của máy đó vào, không ô nào bị ghi đè.','ok') }
 }
@@ -7419,7 +7438,7 @@ async function dayVon(im){
       VON_CHO_DAY=false; set('giaok',''); try{ await keoDon(0) }catch(eK){}
       bao('giaMsg','⚠ Máy này vừa tải lại bảng giá mới nhất từ Sheet (bản trong máy đã cũ). Nếu anh vừa sửa ô nào trong vài giây trước thì kiểm lại ô đó.','wa'); return }
     danhDauSua_();
-    try{ await gopNeuMayKhacVuaLuu_() }catch(eG){}   // máy kia vừa lưu → gộp từng ô thay vì hỏi/ghi đè
+    await gopNeuMayKhacVuaLuu_();   // máy kia vừa lưu → gộp từng ô; lỗi mạng thì dừng (catch dưới), không lưu đè — 11/12/2026 (luugia)
     b=goiVon();
     /* Chốt chặn cuối (sự cố 16/11/2026): không bao giờ lưu đè lên Sheet một bảng giá hụt nhiều món mà chủ không tự tay xoá. */
     /* 23/11/2026: trước đây gặp chỗ này là DỪNG hẳn — F5 cũng không hết (bảng trong máy vẫn thiếu) nên bảng giá kẹt không lên Sheet
@@ -8748,7 +8767,9 @@ var CAP_NHAT=[
        ['sua','Lưu sửa vốn đơn chỉ gửi đúng những đơn vừa đổi — không còn xoá rồi ghi lại cả trang (mất phần kỹ sư hoặc máy quản lý khác vừa sửa).'],
        ['sua','Cài đặt chung (mã gộp, mã Shopee, lịch sử bảng giá…) gửi từng mục đã đổi; máy khác vừa đổi cùng mục thì tự kéo về gộp lại rồi gửi, không đè nhau.'],
        ['moi','Máy quản lý tự gửi bảng giá xuống máy nhân viên khi thấy hai bảng khác nhau — không cần bấm. Có món giá quy đổi vô lý chặn lại thì báo đỏ ghi rõ món nào.'],
-       ['sua','Gộp mã ở Bảng giá: giá riêng của khách trên mã bị gộp chuyển sang mã chính (khách có cả hai thì giữ giá đặt gần nhất). Mất mạng lúc gộp thì máy tự gửi lại.']]},
+       ['sua','Gộp mã ở Bảng giá: giá riêng của khách trên mã bị gộp chuyển sang mã chính (khách có cả hai thì giữ giá đặt gần nhất). Mất mạng lúc gộp thì máy tự gửi lại.'],
+       ['sua','Lưu bảng giá lúc mạng chập chờn: không kiểm được máy quản lý kia có vừa sửa không thì chờ thử lại, không lưu đè lên giá máy kia.'],
+       ['sua','Hai máy quản lý cùng thêm món mới trùng mã: món của máy kia giữ mã, món của máy này tự chuyển sang mã trống kế tiếp (có báo).']]},
  {ban:'20261210a', ngay:'10/12/2026', ten:'Vốn đúng cho đơn bán theo tải/thùng/bao đã gộp mã',
   vaPhieu:[],
   muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.'],
