@@ -3206,7 +3206,7 @@ function apBacSi_(){
   return R }
 function boQua_(v){ BO_QUA_=v; veGio() }
 /* 12/12/2026 chủ: "có thành quy đổi cho tôi" — 1 món nhiều mức quy đổi. Ô quy đổi cũ (Sheet) giữ nguyên;
-   mức thêm ở CAI_DAT_QL 'qdthem' {sku:[{dv,sl,gb,von,ma}]} (ma = SKU Shopee cũ của combo). Giá riêng theo mức: chưa làm. */
+   mức thêm ở CAI_DAT_QL 'qdthem' {sku:[{dv,sl,gb,ma}]} (ma = SKU Shopee cũ của combo). Giá riêng theo mức: chưa làm. */
 var QDTHEM_MD_={"TP-CITY CF.1":[{"dv":"Combo 3","sl":3,"gb":129000,"ma":"046.3 3TUI"}],"TP-CITY L.1":[{"dv":"Combo 3","sl":3,"gb":129000,"ma":"047.3 3TUI"}],"TP-CITY P.1":[{"dv":"Combo 3","sl":3,"gb":129000,"ma":"049.3 3 TUI"}],"TP-CITY C.1":[{"dv":"Combo 3","sl":3,"gb":129000,"ma":"050.3 3TUI"}],"TP-CITY H.1":[{"dv":"Combo 3","sl":3,"gb":129000,"ma":"079.3 3TUI"}],"0009.1":[{"dv":"Combo 2","sl":2,"gb":57000,"ma":"0009.1 2 GOI"}],"001":[{"dv":"Túi 5kg","sl":5,"gb":100000,"ma":"001.5KG"},{"dv":"Túi 10kg","sl":10,"gb":200000,"ma":"001.10KG"}]};   // 12/12 việc kỹ sư 1112-qd3 — máy chưa nhận từ máy chủ thì dùng bản này
 function qdThem_(sku){ var o=get('bgqdthem',null)||QDTHEM_MD_; return (o[sku]||[]).filter(function(m){ return m&&m.sl>1&&m.dv }) }
 function mucDv_(p){ var M=[{dv:p.dvt,sl:1}]; if(p.qd_sl>1) M.push({dv:p.qd_dv,sl:p.qd_sl,gb:p.qd_gb});
