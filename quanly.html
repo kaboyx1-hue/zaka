@@ -3163,10 +3163,12 @@ async function hoiNhanh(){
               v.nv!==VERQL.nv || v.kt!==VERQL.kt || v.ship!==VERQL.ship || v.tk!==VERQL.tk ||
               v.cp!==VERQL.cp || v.tg!==VERQL.tg || v.vc!==VERQL.vc ||
               (v.trn||'')!==(VERQL.trn||'') || (v.trv||'')!==(VERQL.trv||'') || (v.qt||'')!==(VERQL.qt||'') || (v.cd||'')!==(VERQL.cd||'');
-    if(!doi) return;
-    VERQL={don:v.don||'',von:v.von||'',sv:v.sv||'',nv:v.nv||'',kt:v.kt||'',ship:v.ship||'',tk:v.tk||'',cp:v.cp||'',tg:v.tg||'',vc:v.vc||'',trv:v.trv||'',trn:v.trn||'',qt:v.qt||'',cd:v.cd||''};
-    set('verql',VERQL);
-    await keoDon(0);
+    if(doi){
+      VERQL={don:v.don||'',von:v.von||'',sv:v.sv||'',nv:v.nv||'',kt:v.kt||'',ship:v.ship||'',tk:v.tk||'',cp:v.cp||'',tg:v.tg||'',vc:v.vc||'',trv:v.trv||'',trn:v.trn||'',qt:v.qt||'',cd:v.cd||''};
+      set('verql',VERQL);
+      await keoDon(0);
+    }
+    try{ await kiemBangNV_(v) }catch(eB){}
   }catch(e){
     // Sheet còn chạy script cũ, chưa biết câu hỏi nhanh → kéo kiểu cũ cho khỏi đứng hình
     await keoDon(0);
@@ -6190,7 +6192,30 @@ function vePhat(){
 }
 var PHAT_KET=0;   // 12/11/2026: số món giá sỉ vô lý đang chặn tự phát bảng giá (hiện ở tab Cần làm)
 /* dấu vân tay bảng giá phát cho nhân viên — đổi giá mà không đổi số món cũng nhận ra (trước chỉ so số món) */
-function dauGia_(){ var t=JSON.stringify(goiGia()), h=5381; for(var i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return String(h) }
+/* 11/12/2026: xếp theo mã + chuẩn hoá từng ô để so được với bảng máy nhân viên đọc từ Sheet (thứ tự dòng khác nhau) */
+function dauDs_(ds){ var t=JSON.stringify(ds.filter(function(p){return !p.ngung}).map(function(p){ return [String(p.sku),p.nhom||'',p.brand||'',String(p.ten||''),p.dvt||'',+p.gb||0,p.qd_dv||'',+p.qd_sl||0,+p.qd_gb||0] })
+    .sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0})), h=5381; for(var i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return String(h) }
+function dauGia_(){ return dauDs_(goiGia()) }
+/* 11/12/2026 — chủ: "máy quản lý tự gửi bảng giá xuống máy NV, không bắt chủ bấm". Gọi sau mỗi lần hỏi nhanh (20 giây).
+   Chỉ làm khi bảng giá máy này đã khớp Sheet (BANG_GIA_QL) và không còn sửa chưa gửi — máy đứng ở bản cũ thì không được phát
+   (sẽ đè việc kỹ sư). Bảng NV đổi ở nơi khác (kỹ sư / máy QL khác) thì đọc bảng NV về so; khác thì phát lại. */
+var BGK=null, TU_PHAT={dau:'',luc:0};
+async function kiemBangNV_(v){
+  if(!v||!v.bg||VON_CHO_DAY||v.von!==(VONVER||get('vonver',''))||!GIA||!Object.keys(GIA).length) return;
+  var dau=dauGia_();
+  if(BGV.ver===v.bg && BGV.dau===dau) return;
+  if(BGV.ver!==v.bg || !BGV.dau){
+    if(!BGK||BGK.ver!==v.bg){
+      var r=await fetch(QCFG.url+'?bg=1&may=QUANLY&nv=QUAN%20LY&key='+encodeURIComponent(QCFG.key)), j=JSON.parse(await r.text());
+      if(!j.ok||!j.bang) return;
+      BGK={ver:j.ver, dau:dauDs_(j.bang), so:j.bang.length};
+    }
+    if(BGK.dau===dau){ BGV={ver:BGK.ver,luc:nowStr(),so:BGK.so,dau:dau}; set('bgv',BGV); vePhat(); try{veLam()}catch(e){} return }
+  }
+  if(TU_PHAT.dau===dau+'|'+v.bg && Date.now()-TU_PHAT.luc<5*60e3) return;   // vừa thử phát đúng bảng này lên đúng bản NV này (bị chặn/lỗi) — 5 phút mới thử lại
+  TU_PHAT={dau:dau+'|'+v.bg, luc:Date.now()};
+  await phatGia(true);
+}
 async function phatGia(im){
   // im=true : goi lang le tu cac hanh dong khac (vi du xoaSP) — khong hoi lai,
   // khong hien loi to, chi lang le bo qua neu thieu dieu kien.
@@ -6216,9 +6241,12 @@ async function phatGia(im){
     var loi=loiQD(); PHAT_KET=loi.length;
     if(loi.length){ try{veLam()}catch(e){}
       if(im){
-        bao('giaMsg','Đã lưu, nhưng <b>CHƯA phát được cho máy nhân viên</b> vì còn '+loi.length+
-          ' món giá sỉ vô lý trong bảng giá. '+
-          'Xử lý xong rồi bấm <b>Cập nhật bảng giá</b> tay.','wa');
+        /* 11/12/2026: không im lặng — báo đỏ, nêu rõ món nào chặn (việc Cần làm cũng hiện) */
+        bao('giaMsg','<b>Máy nhân viên CHƯA nhận bảng giá mới</b> vì '+loi.length+' món có giá quy đổi vô lý:<br>'+
+          loi.slice(0,6).map(function(p){return '• '+esc(p.ten)+' — 1 '+esc(p.qd_dv)+' = '+(p.qd_sl||0)+' '+esc(p.dvt||'')+' → '+tien(p.qd_gb||0)+' (lẻ '+tien(p.gb||0)+')'}).join('<br>')+
+          (loi.length>6?'<br>… và '+(loi.length-6)+' món nữa':'')+
+          '<div style="margin-top:8px"><button class="btn2" style="padding:8px 12px;font-size:13px" onclick="xemLoiQD()">Xem để sửa</button></div>'+
+          '<div class="sm" style="margin-top:6px">Sửa xong máy tự phát, không cần bấm.</div>','er');
         return;
       }
       bao('giaMsg','<b>Chưa phát được — '+loi.length+' món có giá sỉ vô lý.</b><br>'+
@@ -8693,7 +8721,8 @@ var CAP_NHAT=[
   vaPhieu:[],
   muc:[['sua','Đơn anh đã sửa giá vốn tay mà nhân viên thêm/bớt món: món cũ giữ đúng giá vốn đã sửa, món mới lấy giá vốn hiện tại, tổng vốn và lãi cộng lại đúng.'],
        ['sua','Lưu sửa vốn đơn chỉ gửi đúng những đơn vừa đổi — không còn xoá rồi ghi lại cả trang (mất phần kỹ sư hoặc máy quản lý khác vừa sửa).'],
-       ['sua','Cài đặt chung (mã gộp, mã Shopee, lịch sử bảng giá…) gửi từng mục đã đổi; máy khác vừa đổi cùng mục thì tự kéo về gộp lại rồi gửi, không đè nhau.']]},
+       ['sua','Cài đặt chung (mã gộp, mã Shopee, lịch sử bảng giá…) gửi từng mục đã đổi; máy khác vừa đổi cùng mục thì tự kéo về gộp lại rồi gửi, không đè nhau.'],
+       ['moi','Máy quản lý tự gửi bảng giá xuống máy nhân viên khi thấy hai bảng khác nhau — không cần bấm. Có món giá quy đổi vô lý chặn lại thì báo đỏ ghi rõ món nào.']]},
  {ban:'20261210a', ngay:'10/12/2026', ten:'Vốn đúng cho đơn bán theo tải/thùng/bao đã gộp mã',
   vaPhieu:[],
   muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.'],
