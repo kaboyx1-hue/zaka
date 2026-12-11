@@ -751,6 +751,7 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
 .kfTag.w{background:var(--warnBg,rgba(245,176,69,.18));color:var(--warn)}
 .kfRow{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .kfCo{font-weight:700;text-align:left;background:transparent;border:1.5px solid transparent;border-radius:8px;padding:6px 4px;color:var(--acc,var(--tx));min-height:44px;align-self:start;cursor:pointer}
+.kfRow.mot{grid-template-columns:minmax(0,1fr)}
 .kfCo span{font-size:12px;color:var(--tx2)}.kfCo:hover,.kfCo.on{border-color:var(--acc,var(--tx))}
 .kfOs{display:flex;flex-wrap:wrap;gap:8px}
 .kfO{width:164px;text-align:left;background:var(--c2);border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--tx);cursor:pointer;font:inherit}
@@ -5949,10 +5950,11 @@ function kfKhungHTML_(k,ki,co){
     '<span class="kfTag">'+cos.length+' cỡ · '+k.ds.length+' '+esc((k.loai||'Vị').toLowerCase())+(o.length<k.ds.length?' · đang hiện '+o.length:'')+'</span>'+(nX?'<span class="kfTag w">'+nX+' chỗ cần xem</span>':'')+
     '<span class="sm" style="margin-left:auto">'+(dong?'▼':'▲')+'</span></div>';
   if(dong) return {h:h+'</section>', n:1};
+  var mot=cos.length===1;   // 12/12/2026 chủ: tên khung đã có cỡ (2kg, 8L) thì không lặp nhãn cỡ bên dưới — sửa cỡ qua "✎ Tên khung"
   h+=cos.filter(function(c){ return cosHien.indexOf(c)>=0 || !k.ds.length }).map(function(c){ var on=M&&M.kieu==='co'&&M.ki===ki&&M.co===c;
-    return '<div class="kfRow"><button class="kfCo'+(on?' on':'')+'" onclick="kfChon_({kieu:\'co\',ki:'+ki+',co:'+kfQ_(c)+'})">'+esc(c||'—')+' <span>✎</span></button><div class="kfOs">'+
+    return '<div class="kfRow'+(mot?' mot':'')+'">'+(mot?'':'<button class="kfCo'+(on?' on':'')+'" onclick="kfChon_({kieu:\'co\',ki:'+ki+',co:'+kfQ_(c)+'})">'+esc(c||'—')+' <span>✎</span></button>')+'<div class="kfOs">'+
       o.map(function(e){ if((e.x[2]||'')!==c) return ''; n++; return kfO_(k,ki,e.x,e.i) }).join('')+
-      '<button class="kfThem" onclick="kfChon_({kieu:\'themVi\',ki:'+ki+',co:'+kfQ_(c)+'})">+ '+esc((k.loai||'Vị').toLowerCase())+' '+esc(c)+'</button></div></div>' }).join('')+
+      '<button class="kfThem" onclick="kfChon_({kieu:\'themVi\',ki:'+ki+',co:'+kfQ_(c)+'})">+ '+esc((k.loai||'Vị').toLowerCase())+(mot?'':' '+esc(c))+'</button></div></div>' }).join('')+
     '<div class="kfFoot"><button class="btn2" onclick="kfChon_({kieu:\'themCo\',ki:'+ki+'})">+ Thêm cỡ mới</button>'+
     '<button class="btn2" onclick="kfChon_({kieu:\'khung\',ki:'+ki+'})">✎ Tên khung · đưa món có sẵn vào</button></div></section>';
   return {h:h, n:Math.max(n,1)};
@@ -6033,6 +6035,7 @@ function kfVeSide_(){
   if(M.kieu==='khung'){
     s.innerHTML='<h3>Khung</h3><label>Tên khung<input id="kfGoc" value="'+esc(k.goc)+'"></label>'+
       '<label>Ô theo<select id="kfLoai">'+['Vị','Loại','Màu','Mùi','Cỡ'].map(function(x){ return '<option'+(x===(k.loai||'Vị')?' selected':'')+'>'+x+'</option>' }).join('')+'</select></label>'+
+      (cos.length===1?'<button class="btn2" style="width:100%;margin:2px 0 8px" onclick="kfChon_({kieu:\'co\',ki:'+M.ki+',co:'+kfQ_(cos[0])+'})">✎ Cỡ chung: <b>'+esc(cos[0]||'—')+'</b> · đổi tên cỡ, quy đổi thùng/bao</button>':'')+
       '<label>Đưa món có sẵn vào khung<input id="kfTimMon" placeholder="Gõ tên hoặc mã…" oninput="kfTimMon_()" autocomplete="off"></label><div id="kfTimKq"></div>'+
       '<div class="kf2" style="margin-top:12px"><button class="btn2 xoa" onclick="kfXoaKhung_()">Xoá khung</button><button class="btn" onclick="kfLuuKhung_()">Lưu</button></div>'+
       '<p class="sm">Xoá khung chỉ bỏ cách gom; các món vẫn bán bình thường từng món riêng.</p>'; return }
@@ -9200,7 +9203,8 @@ var CAP_NHAT=[
  {ban:'20261211e', ngay:'11/12/2026', ten:'Giữ giá vốn đơn cũ khi gộp/hoàn tác; máy quen mở PIN không bị khoá oan',
   vaPhieu:[],
   muc:[['sua','Gộp món, hoàn tác gộp, bán lại, duyệt món nhân viên, trả bảng giá về như trước: đơn đã có giá vốn giữ nguyên, chỉ điền vốn cho đơn đang chờ vốn.'],
-   ['sua','Máy đã từng mở đúng PIN được máy chủ nhớ: người lạ gõ sai PIN nhiều lần cũng không khoá được máy này.']]},
+   ['sua','Máy đã từng mở đúng PIN được máy chủ nhớ: người lạ gõ sai PIN nhiều lần cũng không khoá được máy này.'],
+   ['sua','Bảng giá dạng khung: khung chỉ có 1 cỡ (tên đã ghi 2kg, 8L…) không lặp nhãn cỡ bên dưới nữa. Đổi tên cỡ, quy đổi thùng/bao: bấm ✎ Tên khung → Cỡ chung.']]},
  {ban:'20261211d', ngay:'11/12/2026', ten:'Bảng giá hiện dạng khung',
   vaPhieu:[],
   muc:[['moi','Mở <b>Bảng giá</b> là thấy ngay dạng khung: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi), xếp theo nhóm hàng. Món chưa vào khung nằm cuối mỗi nhóm. Ô tìm, lọc nhóm, thương hiệu, trạng thái vẫn dùng được. Bấm ô hoặc tên cỡ để sửa.'],
