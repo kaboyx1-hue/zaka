@@ -2508,13 +2508,34 @@ function diemGiuLai_(k){
    Đây cũng đúng luật an toàn sẵn có ở xoaSP(): đã gộp thì xoá mới an toàn.
 
    Hoàn tác thì trả lại y nguyên cả dòng bảng giá đã xoá. */
+/* 11/12/2026 (gopgr): gộp thường (không quy đổi) → mã phụ không còn xuống máy NV, nên giá riêng của khách trên mã phụ
+   phải chuyển sang mã chính (khách có cả 2 thì máy chủ giữ giá đặt gần nhất). Xếp hàng, lỗi mạng thì lần hỏi sau gửi lại. */
+var GOP_GR=null, GOP_GR_DANG=false;
+function boGopGR_(phu){ GOP_GR=(GOP_GR||get('gopgr',[])).filter(function(x){ return x.cu!==phu }); set('gopgr',GOP_GR) }
+async function dayGopGR_(){
+  GOP_GR=GOP_GR||get('gopgr',[]);
+  if(GOP_GR_DANG||!GOP_GR.length||!QCFG||!QCFG.url||!QCFG.key) return;
+  GOP_GR_DANG=true;
+  try{
+    while(GOP_GR.length){
+      var x=GOP_GR[0];
+      var j=JSON.parse(await (await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'doisku',cu:x.cu,moi:x.moi,moiNhat:1})})).text());
+      if(!j.ok) break;
+      GOP_GR=GOP_GR.filter(function(y){ return !(y.cu===x.cu&&y.moi===x.moi) }); set('gopgr',GOP_GR);
+    }
+  }catch(e){} finally{ GOP_GR_DANG=false }
+}
 function gomVaDon_(phu, chinh, lyDo, hs){
   var banCu = GIA[phu] ? JSON.parse(JSON.stringify(GIA[phu])) : null;
   var g={phu:phu, chinh:chinh, lyDo:lyDo||'',
          tenPhu:(GIA[phu]&&GIA[phu].ten)||phu, tenChinh:(GIA[chinh]&&GIA[chinh].ten)||chinh,
          banCu:banCu, daXoa:false};
   ALIAS[phu]=chinh;
-  if(hs>0 && hs!==1){ ALIAS_HS[phu]=hs; g.hs=hs } else delete ALIAS_HS[phu];
+  if(hs>0 && hs!==1){ ALIAS_HS[phu]=hs; g.hs=hs } else {
+    delete ALIAS_HS[phu];
+    boGopGR_(phu); GOP_GR.push({cu:phu,moi:chinh}); set('gopgr',GOP_GR); setTimeout(dayGopGR_,0);   // 11/12/2026 (gopgr)
+  }
   set('aliashs',ALIAS_HS);
   if(GIA[phu]){ GIA[phu].ngung=!(hs>0 && hs!==1); GIA[phu].gopVao=chinh }
   /* Xoá hẳn khi mã thừa KHÔNG còn giá trị riêng nào đáng giữ: không có giá vốn
@@ -2555,7 +2576,7 @@ function dongHoi(){
 function hoanTacGom(i){
   var g=NHAT_KY_GOM[i]; if(!g) return;
   if(!confirm('Tách "'+g.tenPhu+'" ra khỏi "'+g.tenChinh+'" như cũ?')) return;
-  delete ALIAS[g.phu]; if(ALIAS_HS[g.phu]){ delete ALIAS_HS[g.phu]; set('aliashs',ALIAS_HS) }
+  delete ALIAS[g.phu]; boGopGR_(g.phu); if(ALIAS_HS[g.phu]){ delete ALIAS_HS[g.phu]; set('aliashs',ALIAS_HS) }
   if(LY_DO_GOM[g.phu]){ delete LY_DO_GOM[g.phu]; set('lydogom',LY_DO_GOM) }
   if(g.daXoa && g.banCu){ GIA[g.phu]=JSON.parse(JSON.stringify(g.banCu)) }  // dựng lại y nguyên dòng đã xoá
   if(GIA[g.phu]){ GIA[g.phu].ngung=false; delete GIA[g.phu].gopVao }
@@ -3169,6 +3190,7 @@ async function hoiNhanh(){
       await keoDon(0);
     }
     try{ await kiemBangNV_(v) }catch(eB){}
+    dayGopGR_();   // 11/12/2026 (gopgr): gửi lại phần chuyển giá riêng còn treo
   }catch(e){
     // Sheet còn chạy script cũ, chưa biết câu hỏi nhanh → kéo kiểu cũ cho khỏi đứng hình
     await keoDon(0);
@@ -5563,7 +5585,7 @@ function lsHoanTac_(id){
   var e=get('lsbg',[]).filter(function(x){ return x.id===id })[0]; if(!e) return;
   if(!confirm('Hoàn tác lần gộp: '+e.noi+'?\n\nCác mã tách ra như cũ. Đơn đã giữ vốn cũ vẫn giữ. Giá vốn món chính (nếu lúc gộp có đổi) KHÔNG tự trả lại — sửa bằng nút 🕘 ở Bảng giá.')) return;
   (e.phu||[]).forEach(function(k){
-    delete ALIAS[k]; delete ALIAS_HS[k];
+    delete ALIAS[k]; delete ALIAS_HS[k]; boGopGR_(k);
     if(GIA[k]){ GIA[k].ngung=!!(e.snap&&e.snap[k]&&e.snap[k].ngung); delete GIA[k].gopVao }
     else if(e.snap&&e.snap[k]){ GIA[k]=e.snap[k]; delete GIA[k].gopVao }
   });
@@ -8725,7 +8747,8 @@ var CAP_NHAT=[
        ['sua','Đơn anh đã sửa giá vốn tay mà nhân viên thêm/bớt món: món cũ giữ đúng giá vốn đã sửa, món mới lấy giá vốn hiện tại, tổng vốn và lãi cộng lại đúng.'],
        ['sua','Lưu sửa vốn đơn chỉ gửi đúng những đơn vừa đổi — không còn xoá rồi ghi lại cả trang (mất phần kỹ sư hoặc máy quản lý khác vừa sửa).'],
        ['sua','Cài đặt chung (mã gộp, mã Shopee, lịch sử bảng giá…) gửi từng mục đã đổi; máy khác vừa đổi cùng mục thì tự kéo về gộp lại rồi gửi, không đè nhau.'],
-       ['moi','Máy quản lý tự gửi bảng giá xuống máy nhân viên khi thấy hai bảng khác nhau — không cần bấm. Có món giá quy đổi vô lý chặn lại thì báo đỏ ghi rõ món nào.']]},
+       ['moi','Máy quản lý tự gửi bảng giá xuống máy nhân viên khi thấy hai bảng khác nhau — không cần bấm. Có món giá quy đổi vô lý chặn lại thì báo đỏ ghi rõ món nào.'],
+       ['sua','Gộp mã ở Bảng giá: giá riêng của khách trên mã bị gộp chuyển sang mã chính (khách có cả hai thì giữ giá đặt gần nhất). Mất mạng lúc gộp thì máy tự gửi lại.']]},
  {ban:'20261210a', ngay:'10/12/2026', ten:'Vốn đúng cho đơn bán theo tải/thùng/bao đã gộp mã',
   vaPhieu:[],
   muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.'],
