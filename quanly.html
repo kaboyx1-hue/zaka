@@ -1285,7 +1285,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261210a';
+var APP_VER='20261211a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3083,17 +3083,34 @@ function cdGop_(k,a,b){   // a = máy này, b = Sheet
   if(typeof a==='object' && typeof b==='object' && !Array.isArray(a)) return Object.assign({},a,b);
   return b;
 }
+/* 11/12/2026 (V2): CD_GOC = từng dòng CAI_DAT_QL như trên Sheet lần nạp cuối ({khoá: chuỗi}). Nạp về thì gộp 3 bên
+   (gốc / máy này / Sheet): máy này chưa đổi khoá nào thì lấy Sheet; Sheet chưa đổi thì giữ máy này; cả hai cùng đổi một
+   khoá dạng bảng thì gộp từng mục. Gửi lên chỉ những dòng khác gốc, kèm gốc để máy chủ chặn khi máy khác vừa đổi. */
+var CD_GOC=get('cdgoc',null);
+function cdLogic_(raw){ var o={}; Object.keys(raw||{}).forEach(function(k){ try{ var v=JSON.parse(raw[k]); if(k.indexOf('tg:')===0){ (o.tinhgia=o.tinhgia||{})[k.slice(3)]=v } else o[k]=v }catch(e){} }); return o }
+function cdBang_(x){ return x!==null && typeof x==='object' && !Array.isArray(x) }
+function cdGop3_(k,goc,may,sh){
+  var J=JSON.stringify;
+  if(may===undefined) return sh; if(sh===undefined) return may;
+  if(J(may)===J(goc)) return sh; if(J(sh)===J(goc)||J(sh)===J(may)) return may;
+  if(k==='ks_phieu') return cdGop_(k,may,sh);
+  if(cdBang_(may)&&cdBang_(sh)){ var g=cdBang_(goc)?goc:{}, o={};
+    Object.keys(Object.assign({},g,may,sh)).forEach(function(c){ var v=cdGop3_(c,g[c],may[c],sh[c]); if(v!==undefined) o[c]=v });
+    return o }
+  return may;   // ponytail: cùng sửa một khoá dạng chuỗi/danh sách → máy đang sửa thắng (hiếm)
+}
 function napCaiDat_(ds){
-  var sv={}; (ds||[]).forEach(function(r){ try{ var v=JSON.parse(r.v); if(String(r.k).indexOf('tg:')===0){ (sv.tinhgia=sv.tinhgia||{})[String(r.k).slice(3)]=v } else sv[r.k]=v }catch(e){} });
-  var lanDau=!get('cddanoi',false);
-  /* còn thay đổi của máy này chưa gửi xong thì đừng để bản trên Sheet (cũ hơn) đè vào — lần sau nạp lại */
-  if(CD_CHO_DAY && !lanDau){ CD_DA_NAP=true; return }
+  var raw={}; (ds||[]).forEach(function(r){ var k=String(r.k||'').trim(); if(k && r.v!=='' && r.v!==null && r.v!==undefined) raw[k]=String(r.v) });
+  var sv=cdLogic_(raw);
+  var lanDau=!get('cddanoi',false), goc=CD_GOC?cdLogic_(CD_GOC):null;
   CD_DANG_NAP=true;
   CD_KHOA.forEach(function(k){
-    var v = lanDau ? cdGop_(k, cdDoc_(k), sv[k]) : sv[k];
+    var v = lanDau ? cdGop_(k, cdDoc_(k), sv[k]) : goc ? cdGop3_(k, goc[k], cdDoc_(k), sv[k]) : (CD_CHO_DAY ? cdDoc_(k) : sv[k]);
     if(v!==undefined) cdGhi_(k,v);
   });
   CD_DANG_NAP=false;
+  CD_GOC=raw; set('cdgoc',CD_GOC);
+  if(!lanDau && cdDong_().some(function(r){ return r.v!==(raw[r.k]===undefined?null:raw[r.k]) })) cdHenDay_();
   MASAN=get('masan',{})||{}; DSSP_={}; (get('dsshopee',null)||DS_SHOPEE_MAC_DINH_).forEach(function(c){ DSSP_[c]=1 });
   if(sv.dsshopee===undefined && !get('dsshopee',null)) set('dsshopee',DS_SHOPEE_MAC_DINH_);
   if(sv.masan===undefined && !Object.keys(MASAN).length){ MASAN=JSON.parse(JSON.stringify(MASAN_MAC_DINH_)); set('masan',MASAN) }   // 26/11: 3 mã dùng chung chủ chốt
@@ -3110,13 +3127,28 @@ function napCaiDat_(ds){
   CD_DA_NAP=true; if(CHO_GUI_KHO){ CHO_GUI_KHO=false; guiKhoChoTs_() }
 }
 function cdHenDay_(){ if(CD_DANG_NAP||!get('cddanoi',false)) return; CD_CHO_DAY=true; CD_SO++; clearTimeout(CD_HEN); CD_HEN=setTimeout(cdDay_,1500) }
+function cdDong_(){
+  var ds=CD_KHOA.filter(function(k){ return k!=='tinhgia' }).map(function(k){ var v=cdDoc_(k); return v===undefined?null:{k:k,v:JSON.stringify(v)} }).filter(Boolean);
+  var tg=get('tinhgia',{})||{}; Object.keys(tg).forEach(function(k){ ds.push({k:'tg:'+k, v:JSON.stringify(tg[k])}) });
+  Object.keys(CD_GOC||{}).forEach(function(k){ if(k.indexOf('tg:')===0 && !(k.slice(3) in tg)) ds.push({k:k, v:''}) });   // khoá Tính giá đã xoá
+  return ds;
+}
 function cdDay_(){
   if(!QCFG.url||!QCFG.key){ CD_CHO_DAY=false; return }
   var so=CD_SO;
-  var ds=CD_KHOA.filter(function(k){ return k!=='tinhgia' }).map(function(k){ var v=cdDoc_(k); return v===undefined?null:{k:k,v:JSON.stringify(v)} }).filter(Boolean);
-  var tg=get('tinhgia',{})||{}; Object.keys(tg).forEach(function(k){ ds.push({k:'tg:'+k, v:JSON.stringify(tg[k])}) });
   NS_CHUOI=NS_CHUOI.then(async function(){
-    try{ var j=await nsGhi_('caidat',ds); VERQL.cd=j.ver; set('verql',VERQL) }catch(e){}
+    var goc=CD_GOC||{}, ds=cdDong_().filter(function(r){ return r.v!==(goc[r.k]===undefined?(r.v===''?'':null):goc[r.k]) })
+      .map(function(r){ return {k:r.k, v:r.v, goc:goc[r.k]===undefined?null:goc[r.k]} });
+    if(ds.length) try{
+      var r=await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'caidat',ds:ds,chiKhoa:true})});
+      var j=JSON.parse(await r.text()); if(!j.ok) throw new Error(j.loi||'Sheet từ chối');
+      var hong={}; (j.xungDot||[]).concat(j.quaDai||[]).forEach(function(k){ hong[k]=1 });
+      CD_GOC=CD_GOC||{}; ds.forEach(function(x){ if(hong[x.k]) return; if(x.v==='') delete CD_GOC[x.k]; else CD_GOC[x.k]=x.v }); set('cdgoc',CD_GOC);
+      /* máy khác vừa đổi khoá đó → đánh dấu bản cũ để lần hỏi nhanh kế tiếp kéo về, gộp 3 bên rồi gửi lại */
+      VERQL.cd=(j.xungDot||[]).length?'':j.ver; set('verql',VERQL);
+      if((j.quaDai||[]).length) bao('giaMsg','Cài đặt <b>'+esc(j.quaDai.join(', '))+'</b> quá dài, Sheet không lưu được (bản cũ trên Sheet vẫn còn). Báo kỹ sư.','er');
+    }catch(e){}
     if(so===CD_SO) CD_CHO_DAY=false;   // không còn thay đổi nào mới hơn đang chờ
   });
 }
@@ -3395,11 +3427,14 @@ function napDon(ds,nguon,ct){
       if(!GIA[pSku]) GIA[pSku]={sku:pSku,ten:x.ten,brand:x.brand||'',nhom:'KHÁC',
         dvt:x.dv,gb:x.gia,von:null,qd_dv:'',qd_sl:0,qd_gb:0,qd_von:0,moi:true};
     });
+    /* 11/12/2026 (N8): đơn chủ đã sửa giá vốn tay mà nhân viên sửa tiếp (thêm/bớt món) → dòng cũ GIỮ vốn đã sửa,
+       chỉ dòng mới lấy vốn hiện tại; tổng vốn cộng lại từ từng dòng (trước đây dòng lấy vốn hiện tại, tổng giữ số cũ). */
+    var giuVon={}; if(cu&&cu.suaVon) (cu.dong||[]).forEach(function(x){ var k=x.sku+'|'+x.dv; (giuVon[k]=giuVon[k]||[]).push(x.von||0) });
     (d.dong||[]).forEach(function(x){
       var pSku=skuChinh(x.sku);
-      var p=GIA[pSku];
-      var v=vonDong_(x);
-      if(!p||!p.von){coThieu=true;thieu[pSku]=(thieu[pSku]||0)+1}
+      var p=GIA[pSku], q=giuVon[x.sku+'|'+x.dv];
+      var v=(q&&q.length)?q.shift():0, giu=!!v; if(!giu) v=vonDong_(x);   // dòng cũ chưa có vốn → lấy vốn hiện tại
+      if(!giu&&(!p||!p.von)){coThieu=true;thieu[pSku]=(thieu[pSku]||0)+1}
       x.von=v;x.tongVon=v*x.sl;x.lai=(x.thanhTien||x.gia*x.sl)-v*x.sl;von+=v*x.sl;
     });
     d.tienHang=(d.dong||[]).reduce(function(a,x){return a+(x.thanhTien||x.gia*x.sl)},0);
@@ -3408,7 +3443,7 @@ function napDon(ds,nguon,ct){
     d.von=von; d.lai=tinhLaiDon(d,von); d.thieuVon=d.huy?false:coThieu;
     d.iso=d.iso||(function(s){var mm=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
       return mm?mm[3]+'-'+('0'+mm[2]).slice(-2)+'-'+('0'+mm[1]).slice(-2):new Date().toISOString().slice(0,10)})(d.ngay);
-    if(cu){ d.suaVon=cu.suaVon||null; if(cu.suaVon){d.von=cu.suaVon.moi;d.lai=tinhLaiDon(d,d.von);d.thieuVon=false}
+    if(cu){ d.suaVon=cu.suaVon||null; if(cu.suaVon) d.suaVon.moi=von;
             SO[SO.indexOf(cu)]=d; capnhat++; LANNAP.capnhat.push(d.ma) }
     else { d.suaVon=null; SO.push(d); them++; LANNAP.moi.push(d.ma) }
   });
@@ -7236,45 +7271,58 @@ async function gopNeuMayKhacVuaLuu_(){
   if(n){ set('gia',GIA); dongBoQuyDoi_(); setTimeout(function(){ try{ veGia(); vePhat() }catch(e){} },0);
     bao('giaMsg','Máy quản lý kia vừa sửa bảng giá — đã <b>gộp '+n+' thay đổi</b> của máy đó vào, không ô nào bị ghi đè.','ok') }
 }
+/* 11/12/2026 (V1): SVGOC = dấu của từng đơn sửa vốn như trên Sheet lần đồng bộ cuối. Chỉ gửi đơn có dấu khác (máy này
+   vừa đổi) — máy chủ thay đúng dòng của những đơn đó, không đụng dòng kỹ sư / máy khác. Dòng nhận diện theo mã + lần
+   xuất hiện thứ mấy của mã đó trong đơn (2 dòng cùng mã khác đơn vị không lẫn vốn). */
+var SVGOC=get('svgoc',null);
+function svKhoa_(dong){ var dem={}; return dong.map(function(x){ var s=String(x.sku); dem[s]=(dem[s]||0)+1; return s+'#'+dem[s] }) }
+function svDau_(luc,lydo,ds){ return JSON.stringify([String(luc||''),String(lydo||''),ds.map(function(x){return [x.k,Number(x.von)||0]})]) }
+function svDauDon_(d){ var k=svKhoa_(d.dong||[]); return svDau_(d.suaVon.luc,d.suaVon.lyDo,(d.dong||[]).map(function(x,i){return {k:k[i],von:x.von||0}})) }
 function goiSuaVon(){
-  var o=[];
+  var o=[], chiMa=[], dau={}, goc=SVGOC||{};
   SO.forEach(function(d){
     if(!d.suaVon) return;
+    var s=svDauDon_(d); if(s===goc[d.ma]) return;
+    chiMa.push(d.ma); dau[d.ma]=s;
     (d.dong||[]).forEach(function(x){
-      o.push({ma:d.ma,sku:x.sku,von:x.von||0,luc:d.suaVon.luc,lydo:d.suaVon.lyDo,boi:'QUẢN LÝ'});
+      o.push({ma:d.ma,sku:x.sku,von:x.von||0,luc:d.suaVon.luc,lydo:d.suaVon.lyDo,boi:d.suaVon.boi||'QUẢN LÝ'});
     });
   });
-  return o;
+  return {sv:o, chiMa:chiMa, dau:dau};
 }
 async function daySuaVon(){
   if(!QCFG.url||!QCFG.key) return;
+  var g=goiSuaVon(); if(!g.chiMa.length) return;
   try{
     var r=await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'suavon',sv:goiSuaVon()})});
+      body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'suavon',sv:g.sv,chiMa:g.chiMa})});
     var j=JSON.parse(await r.text());
-    if(j.ok) set('svver',j.ver);
+    if(j.ok){ set('svver',j.ver); SVGOC=SVGOC||{}; Object.keys(g.dau).forEach(function(m){ SVGOC[m]=g.dau[m] }); set('svgoc',SVGOC) }
   }catch(e){}
 }
 function napSuaVonTuSheet(ds,ver){
-  if(!ver||ver===get('svver','')) return;
+  if(!ver||(ver===get('svver','')&&SVGOC)) return;
   var m={};
   (ds||[]).forEach(function(x){
     var ma=String(x.ma||'').trim(); if(!ma) return;
-    m[ma]=m[ma]||{luc:x.luc,lydo:x.lydo,boi:x.boi,dong:{}};
-    m[ma].dong[String(x.sku)]=Number(x.von)||0;
+    m[ma]=m[ma]||{luc:x.luc,lydo:x.lydo,boi:x.boi,sku:[],von:[]};
+    m[ma].sku.push({sku:String(x.sku)}); m[ma].von.push(Number(x.von)||0);
   });
-  var doi=0;
+  var doi=0, goc={};
+  Object.keys(m).forEach(function(ma){ var o=m[ma], k=svKhoa_(o.sku); o.dong={};
+    k.forEach(function(kk,i){ o.dong[kk]=o.von[i] }); goc[ma]=svDau_(o.luc,o.lydo,k.map(function(kk,i){return {k:kk,von:o.von[i]}})) });
   SO.forEach(function(d){
     var o=m[d.ma]; if(!o) return;
-    if(d.suaVon && d.suaVon.luc===o.luc) return;
-    var von=0;
-    (d.dong||[]).forEach(function(x){
-      if(o.dong[x.sku]!==undefined){ x.von=o.dong[x.sku] }
-      x.tongVon=x.von*x.sl; x.lai=x.thanhTien-x.tongVon; von+=x.tongVon;
+    if(d.suaVon && d.suaVon.luc===o.luc){ d.suaVon.boi=o.boi; return }
+    var von=0, k=svKhoa_(d.dong||[]);
+    (d.dong||[]).forEach(function(x,i){
+      if(o.dong[k[i]]!==undefined){ x.von=o.dong[k[i]] }
+      x.tongVon=(x.von||0)*x.sl; x.lai=x.thanhTien-x.tongVon; von+=x.tongVon;
     });
-    d.von=von; d.lai=tinhLaiDon(d,von); d.thieuVon=d.huy?false:false;
-    d.suaVon={luc:o.luc,lyDo:o.lydo,cu:0,moi:von}; doi++;
+    d.von=von; d.lai=tinhLaiDon(d,von); d.thieuVon=false;
+    d.suaVon={luc:o.luc,lyDo:o.lydo,cu:0,moi:von,boi:o.boi}; doi++;
   });
+  SVGOC=goc; set('svgoc',SVGOC);
   set('svver',ver);
   if(doi){ set('so',SO); veSo(); veBC(); veCB(); nhanCB();
     setTimeout(function(){ bao('inMsg','Đã nhận <b>'+doi+' đơn có giá vốn sửa tay</b> từ máy quản lý khác.','ok') },500) }
@@ -8641,6 +8689,11 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211a', ngay:'11/12/2026', ten:'Giá vốn sửa tay và cài đặt không còn bị ghi đè',
+  vaPhieu:[],
+  muc:[['sua','Đơn anh đã sửa giá vốn tay mà nhân viên thêm/bớt món: món cũ giữ đúng giá vốn đã sửa, món mới lấy giá vốn hiện tại, tổng vốn và lãi cộng lại đúng.'],
+       ['sua','Lưu sửa vốn đơn chỉ gửi đúng những đơn vừa đổi — không còn xoá rồi ghi lại cả trang (mất phần kỹ sư hoặc máy quản lý khác vừa sửa).'],
+       ['sua','Cài đặt chung (mã gộp, mã Shopee, lịch sử bảng giá…) gửi từng mục đã đổi; máy khác vừa đổi cùng mục thì tự kéo về gộp lại rồi gửi, không đè nhau.']]},
  {ban:'20261210a', ngay:'10/12/2026', ten:'Vốn đúng cho đơn bán theo tải/thùng/bao đã gộp mã',
   vaPhieu:[],
   muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.'],
