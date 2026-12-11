@@ -3184,10 +3184,11 @@ async function hoiNhanh(){
               v.nv!==VERQL.nv || v.kt!==VERQL.kt || v.ship!==VERQL.ship || v.tk!==VERQL.tk ||
               v.cp!==VERQL.cp || v.tg!==VERQL.tg || v.vc!==VERQL.vc ||
               (v.trn||'')!==(VERQL.trn||'') || (v.trv||'')!==(VERQL.trv||'') || (v.qt||'')!==(VERQL.qt||'') || (v.cd||'')!==(VERQL.cd||'');
-    if(doi){
+    /* 11/12/2026 (keoloi): chỉ ghi nhận bản mới SAU KHI kéo về được — trước đây ghi trước, kéo lỗi (mạng/máy chủ bận) thì
+       máy tưởng đã có bản mới, không kéo lại nữa cho tới lần đổi sau. Kéo lỗi: lần hỏi 20 giây sau tự thử lại. */
+    if(doi && await keoDon(0)){
       VERQL={don:v.don||'',von:v.von||'',sv:v.sv||'',nv:v.nv||'',kt:v.kt||'',ship:v.ship||'',tk:v.tk||'',cp:v.cp||'',tg:v.tg||'',vc:v.vc||'',trv:v.trv||'',trn:v.trn||'',qt:v.qt||'',cd:v.cd||''};
       set('verql',VERQL);
-      await keoDon(0);
     }
     try{ await kiemBangNV_(v) }catch(eB){}
     dayGopGR_();   // 11/12/2026 (gopgr): gửi lại phần chuyển giá riêng còn treo
@@ -3241,7 +3242,7 @@ async function keoDon(im){
     var r=await fetch(QCFG.url+'?key='+encodeURIComponent(QCFG.key));
     var j=await r.json();
     if(!j.ok) throw new Error(j.loi||'Sai mật khẩu hoặc link');
-    apDungKeoVe(j);
+    apDungKeoVe(j); return true;
   }catch(e){
     $('keoInfo').innerHTML='<span style="color:var(--bad)">Không kéo được: '+esc(e.message)+
       '. Kiểm tra link, mật khẩu, hoặc mạng.</span>';
@@ -8781,7 +8782,8 @@ var CAP_NHAT=[
        ['sua','Hai máy quản lý cùng thêm món mới trùng mã: món của máy kia giữ mã, món của máy này tự chuyển sang mã trống kế tiếp (có báo).'],
        ['sua','Máy quản lý chưa kịp nhận bảng giá mới mà gắn mã Shopee / phát bảng giá: máy tự tải bản mới rồi mới phát, không còn đẩy giá cũ xuống máy nhân viên.'],
        ['sua','Máy quản lý lâu không mở không còn làm sống lại mã đã xoá: máy chủ bỏ qua và máy đó tự dọn theo. Món anh tạo mới hoặc khôi phục vẫn lưu bình thường.'],
-       ['sua','Gộp 2 khách: máy nhân viên tự bỏ số cũ, chuyển giá riêng sang số giữ lại; gõ số cũ vẫn ra đúng khách.']]},
+       ['sua','Gộp 2 khách: máy nhân viên tự bỏ số cũ, chuyển giá riêng sang số giữ lại; gõ số cũ vẫn ra đúng khách.'],
+       ['sua','Đồng bộ lỗi giữa chừng (mạng chập chờn, máy chủ bận) thì máy tự kéo lại sau 20 giây, không còn đứng ở dữ liệu cũ.']]},
  {ban:'20261210a', ngay:'10/12/2026', ten:'Vốn đúng cho đơn bán theo tải/thùng/bao đã gộp mã',
   vaPhieu:[],
   muc:[['sua','Đơn cũ bán theo tải/thùng/bao (CAT-0007 Tải CITYCAT, Neko tải 6, Me-O bao 20…) sau khi gộp vào mã lẻ không còn bị tính vốn như 1 túi. Máy đã tính sai trước đó tự sửa lại lúc kéo đơn; đơn anh đã sửa vốn tay giữ nguyên.'],
