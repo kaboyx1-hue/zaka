@@ -34,11 +34,13 @@
 --acc:#5FC896;--acc2:#7FAEDD;--brand:#1F5B44;--brandTx:#EAF8EF;
 --ok:#57D49B;--warn:#E7B75C;--bad:#E68B72;--pur:#A6A6EA;--info:#6FA9DE;
 --okBg:#16301F;--badBg:#2E1E19;--warnBg:#2E2618;--purBg:#1F2140;--infoBg:#152C3C;
+--okInk:#57D49B;--warnInk:#E7B75C;--badInk:#E68B72;--purInk:#A6A6EA;--mutInk:#93AC9E;
 --vien:#2C4239;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(95,200,150,.4)}
 body.sang{--bg:#F8F4EA;--bg2:#F2EBD9;--card:#FFFDF8;--c2:#F3EAD6;--line:#E7DAB9;--tx:#4A3B28;--tx2:#8D7C5C;
 --acc:#BE8A55;--acc2:#C98098;--brand:#9C6636;--brandTx:#FFF8EC;
 --ok:#4C8F58;--warn:#C2790F;--bad:#BC5A3C;--pur:#8A62A8;--info:#3E76A6;
 --okBg:#E5F0E2;--badBg:#F6E2DA;--warnBg:#F7EAD0;--purBg:#EEE4F3;--infoBg:#E3EDF5;
+--okInk:#2F6B3B;--warnInk:#8A5208;--badInk:#9A4128;--purInk:#6C4789;--mutInk:#75664A;
 --vien:#E7DAB9;--shadow:0 10px 26px -16px rgba(120,90,40,.20);--btnGlow:0 6px 16px -8px rgba(190,138,85,.38)}
 body.sang{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -107,13 +109,16 @@ header .who b{display:block;font-size:15px}header .who{font-size:12px;color:var(
 .ttb.on{background:var(--okBg);color:var(--ok);border-color:var(--ok);font-weight:600}
 .ttb.on[data-tt="CHUA"]{background:var(--warnBg);color:var(--warn);border-color:var(--warn)}
 .ttb.on[data-tt="COC"]{background:var(--purBg);color:var(--pur);border-color:var(--pur)}
-.ttag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.3px}
-.ttag.chua{background:var(--warnBg);color:var(--warn)}
-.ttag.da{background:var(--okBg);color:var(--ok)}
-.ttag.coc{background:var(--purBg);color:var(--pur)}
-.tagin{font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:999px}
-.tagin.chua{background:var(--warnBg);color:var(--warn)}
-.tagin.da{background:var(--okBg);color:var(--ok);font-weight:600;letter-spacing:0}
+/* 11/12/2026 (mauchu): MỘT kiểu chip trạng thái cho cả app — cùng cỡ/bo/đệm, chữ thường; màu chỉ mang nghĩa:
+   xanh lá = đã thu · vàng = còn việc phải làm (còn thu, chưa in, chưa gửi, giao dở) · tím = cọc · đỏ = thiếu/sai/huỷ ·
+   viền xám = sự việc kỹ thuật (đã gửi, đã in, đã sửa). Chữ dùng --*Ink: chế độ sáng đậm hơn cho đủ tương phản. */
+.ttag,.tagin,.ck{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:0;line-height:1.5;padding:1px 8px;
+    border-radius:999px;white-space:nowrap;border:1px solid transparent;font-variant-numeric:tabular-nums;text-transform:none}
+.ttag.chua,.tagin.chua,.ck-thu{background:var(--warnBg);color:var(--warnInk)}
+.ttag.da,.ck-xong{background:var(--okBg);color:var(--okInk)}
+.ttag.coc,.ck-coc{background:var(--purBg);color:var(--purInk)}
+.tagin.da,.ck-nhat{background:transparent;color:var(--mutInk);border-color:var(--line)}
+.ck-can,.tagin.loi{background:var(--badBg);color:var(--badInk)}
 .intoolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .intoolbar select{width:auto;min-width:150px}
 
@@ -252,7 +257,7 @@ h2{font-size:15px;margin:0 0 10px}
 .sp3 .sp-gia{flex:0 0 auto}
 .opts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
 .opt{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:8px 12px;font-size:13px;border-radius:9px;text-align:left}
-.opt b{color:var(--ok);display:block;font-size:14px}
+.opt b{color:var(--tx);display:block;font-size:14px;font-variant-numeric:tabular-nums}
 .opt small{color:var(--tx2);font-size:11px}
 .opt:hover{border-color:var(--acc)}
 .line{background:var(--c2);border-radius:10px;padding:10px;margin-bottom:7px}
@@ -263,7 +268,7 @@ h2{font-size:15px;margin:0 0 10px}
 .qty button{width:32px;height:32px;padding:0;background:var(--card);color:var(--tx);font-size:18px}
 .qty input{width:52px;text-align:center;padding:6px}
 .pr{margin-left:auto;text-align:right}.pr input{width:104px;text-align:right;padding:6px;font-size:13px}
-.tt{font-weight:600;color:var(--ok);font-size:13.5px;margin-top:3px}
+.tt{font-weight:600;color:var(--tx);font-size:13.5px;margin-top:3px;font-variant-numeric:tabular-nums}
 .dcwrap{position:relative}.dcwrap #dc{padding-right:112px}
 .dcnut{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--acc);color:#03121f;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer}
 .dcdd{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
@@ -300,7 +305,7 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
 .total{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 13px;z-index:30}
 .total .in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:9px}
 .total .sum{flex:1;min-width:0}.total .sum small{color:var(--tx2);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.total .sum b{font-size:19px;color:var(--ok)}
+.total .sum b{font-size:19px;color:var(--tx);font-variant-numeric:tabular-nums}
 /* Nút in nổi — hiện ra khi đã tích chọn ít nhất 1 đơn, để khỏi phải kéo lên tận
    đầu trang mới bấm In được lúc danh sách đơn dài, đơn đang tích lại nằm dưới
    sâu. Mặc định trượt xuống ẩn dưới màn hình; khi có đơn được tích thì trượt
@@ -335,7 +340,7 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
 .pgh{background:#16324a;padding:14px 16px;border-bottom:2px solid var(--acc)}
 .pgh .ma{font-size:15px;color:var(--acc);font-weight:700;letter-spacing:.02em}
 .pgh .kh{font-size:22px;font-weight:800;line-height:1.25;margin-top:5px;color:#fff}
-.pgh .sdt{font-size:20px;font-weight:800;color:var(--ok);letter-spacing:.04em;margin-top:2px}
+.pgh .sdt{font-size:20px;font-weight:700;color:#dbe7f2;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin-top:2px}
 .pgh .dc{font-size:16px;font-weight:600;line-height:1.45;margin-top:6px;color:#dbe7f2}
 .pgh .gc{font-size:14px;color:var(--warn);margin-top:7px;font-weight:600}
 .pgb{padding:12px 16px}
@@ -346,7 +351,7 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
 .pgb td.sl{font-size:19px;font-weight:800;color:var(--acc);text-align:center}
 .pgf{background:var(--c2);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .pgf .l{font-size:14px;color:var(--tx2)}
-.pgf .t{font-size:24px;font-weight:800;color:var(--ok)}
+.pgf .t{font-size:24px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
 .pga{padding:10px 16px 14px;display:flex;gap:8px;flex-wrap:wrap}
 /* Hàng lọc gọn + khối "In hàng loạt" gấp lại — thêm 10/09/2026, phiếu 32 & 33.
    Trước đây phải kéo qua 8 nút và hai đoạn chữ dài mới tới đơn đầu tiên. */
@@ -369,18 +374,12 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
 .dg-giua{flex:1;min-width:0}
 .dg-ten{font-size:16.5px;font-weight:700;color:var(--tx);line-height:1.25;
     display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
-.dg-sdt{font-size:14px;font-weight:600;color:var(--ok);letter-spacing:.03em}
+.dg-sdt{font-size:14px;font-weight:500;color:var(--mutInk);font-variant-numeric:tabular-nums}
 .dg-phu{font-size:12.5px;color:var(--tx2);margin-top:2px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dg-chip{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center}
-.ck{font-size:10.5px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:999px;
-    white-space:nowrap;border:1px solid transparent}
-.ck-thu{background:var(--warnBg);color:var(--warn)}
-.ck-xong{background:var(--okBg);color:var(--ok)}
-.ck-can{background:var(--badBg);color:var(--bad)}
-.ck-nhat{background:var(--c2);color:var(--tx2);border-color:var(--line)}
 .dg-phai{flex:none;text-align:right;display:flex;align-items:center;gap:9px}
-.dg-tien{font-size:17px;font-weight:800;color:var(--ok);white-space:nowrap;
+.dg-tien{font-size:17px;font-weight:700;color:var(--tx);white-space:nowrap;
     font-variant-numeric:tabular-nums}
 .dg-mui{font-size:15px;color:var(--tx2);width:14px;text-align:center}
 .pgh2{padding:2px 15px 11px}
@@ -1029,7 +1028,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211d';
+var APP_VER='20261211e';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3908,12 +3907,11 @@ function vePG(epVe){
             '<span class="dg-sdt">'+esc(d.sdt||'')+'</span></div>'+
           '<div class="dg-phu">'+maHTML(d.ma)+' · '+esc(d.ngay)+' · '+mon+' món</div>'+
           '<div class="dg-chip">'+
-            (conThu?'<span class="ck ck-thu">THU '+tien(conThu)+'</span>'
-                   :'<span class="ck ck-xong">ĐÃ THU</span>')+
-            (d.inLan?'<span class="ck ck-nhat">ĐÃ IN'+(d.inLan>1?' '+d.inLan+'×':'')+'</span>'
-                    :'<span class="ck ck-can">CHƯA IN</span>')+
-            (d.dc?'':'<span class="ck ck-can">THIẾU ĐỊA CHỈ</span>')+
-            ((d.dot||[]).length?'<span class="ck ck-nhat">GIAO '+d.dot.length+' ĐỢT</span>':'')+
+            chipThu_(d,conThu)+
+            (d.inLan?'<span class="ck ck-nhat">Đã in'+(d.inLan>1?' '+d.inLan+' lần':'')+'</span>'
+                    :'<span class="ck ck-thu">Chưa in</span>')+
+            (d.dc?'':'<span class="ck ck-can">Thiếu địa chỉ</span>')+
+            ((d.dot||[]).length?'<span class="ck ck-nhat">Giao '+d.dot.length+' đợt</span>':'')+
           '</div>'+
         '</div>'+
         '<div class="dg-phai"><div class="dg-tien">'+tien(d.tong)+'</div>'+
@@ -3960,8 +3958,8 @@ function vePG(epVe){
       '<button onclick="inPhieu([\''+d.ma+'\'],1)" class="na na-chinh">In phiếu giao</button>'+
       '<button onclick="chupDon(\''+d.ma+'\')" class="na na-anh">📷 Ảnh gửi sếp</button>'+
       '<button onclick="suaTaiCho(\''+d.ma+'\',1)" class="na">Sửa đơn</button>'+
-      '<button onclick="doiTT(\''+d.ma+'\')" class="na" style="color:'+(d.tt==='DA'?'var(--ok)':'var(--warn)')+'">'+
-        (d.tt==='DA'?'Bỏ đã thu':'Đánh dấu ĐÃ THU')+'</button>'+
+      '<button onclick="doiTT(\''+d.ma+'\')" class="na">'+
+        (d.tt==='DA'?'Bỏ đã thu':'Đánh dấu đã thu')+'</button>'+
       '<button onclick="toggleThem(\''+d.ma+'\')" class="na na-them">'+(THEM_MO[d.ma]?'Bớt ▴':'Thêm ▾')+'</button>'+
       '</div>'+
       (THEM_MO[d.ma]?
@@ -4072,7 +4070,7 @@ function veEdit(){
       '<input value="'+(ED.shipShop||0).toLocaleString('vi-VN')+'" oninput="dinhDangTien(this)" onchange="ED.shipShop=so(this.value)"></div>'+
     '<div class="sm mt" style="font-size:13.5px">Tiền hàng '+tien(t)+
       (ED.ship?' + ship '+tien(ED.ship):'')+(ED.giam?' − giảm '+tien(ED.giam):'')+
-      ' = <b style="color:var(--ok);font-size:15px">'+tien(t+ED.ship-ED.giam)+'</b></div>'+
+      ' = <b style="color:var(--tx);font-size:15px">'+tien(t+ED.ship-ED.giam)+'</b></div>'+
     '<div style="display:flex;gap:7px;margin-top:11px">'+
       '<button onclick="edLuu()" style="background:var(--ok);color:#04241a;font-weight:700;padding:9px 16px">Lưu thay đổi</button>'+
       '<button onclick="edHuy()" style="background:var(--c2);color:var(--tx2);padding:9px 14px">Huỷ</button></div></div>';
@@ -4092,9 +4090,9 @@ function edTim(){
     '<div class="eres">'+kq.map(function(p){
     /* SỬA 21/10/2026 — phiếu chị Hằng 30/09: món có 2 phân loại chung mã (Gói lẻ + Bao 25kg) chỉ hiện đơn vị lẻ,
        sửa đơn không thêm được Bao. Nay hiện thêm dòng đơn vị quy đổi, giống ô Lên đơn. */
-    return '<div onclick="edThem(\''+p.sku+'\',0)">'+esc(p.ten)+' — <b style="color:var(--ok)">'+tien(p.gb)+
+    return '<div onclick="edThem(\''+p.sku+'\',0)">'+esc(p.ten)+' — <b style="color:var(--tx)">'+tien(p.gb)+
       '</b> <span style="color:var(--tx2)">/'+esc(p.dvt)+'</span></div>'+
-      (p.qd_sl?'<div onclick="edThem(\''+p.sku+'\',1)">'+esc(p.ten)+' — <b style="color:var(--ok)">'+tien(p.qd_gb||p.gb*p.qd_sl)+
+      (p.qd_sl?'<div onclick="edThem(\''+p.sku+'\',1)">'+esc(p.ten)+' — <b style="color:var(--tx)">'+tien(p.qd_gb||p.gb*p.qd_sl)+
       '</b> <span style="color:var(--tx);font-weight:600">/'+esc(p.qd_dv)+' (= '+p.qd_sl+' '+esc(p.dvt)+')</span></div>':'')}).join('')+'</div>'+nutMoiSua_()
     :'<div class="sm">Không tìm thấy</div>'+nutMoiSua_();
 }
@@ -4219,7 +4217,7 @@ function chiTiet(ma){
     '<tr><td colspan="4" class="r">Tiền hàng</td><td class="r">'+tien(d.tienHang)+'</td></tr>'+
     (d.ship?'<tr><td colspan="4" class="r">Ship</td><td class="r">'+tien(d.ship)+'</td></tr>':'')+
     (d.giam?'<tr><td colspan="4" class="r">Giảm giá</td><td class="r">−'+tien(d.giam)+'</td></tr>':'')+
-    '<tr><td colspan="4" class="r"><b>TỔNG</b></td><td class="r"><b style="color:var(--ok)">'+tien(d.tong)+'</b></td></tr></table>'+
+    '<tr><td colspan="4" class="r"><b>TỔNG</b></td><td class="r"><b style="color:var(--tx)">'+tien(d.tong)+'</b></td></tr></table>'+
     (d.ghichu?'<div class="sm">Ghi chú: <b>'+esc(d.ghichu)+'</b></div>':'')+
     ((d.lichSu&&d.lichSu.length)?'<div class="ls">'+
       d.lichSu.map(function(h){return '<div class="lsr"><b>Lần '+h.lan+'</b> — '+esc(h.luc)+' · '+esc(h.nguoi)+
@@ -4360,7 +4358,7 @@ function veDon(){
     var gon=gonHay_(d.ma);
     var _ngay=(function(n){if(n&&n.indexOf('T')>=0){try{var dt=new Date(n);return('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)}catch(e){}}return n||''})(d.ngay);
     var _sl=d.sl||(d.dong||[]).reduce(function(a,x){return a+((x.hs||1)>1?1:x.sl)},0);
-    var _gui=(d.xuat||d.tuSheet||d.day)?(d.guiLai?' <span class="tag moi">sửa sau khi gửi</span>':' <span class="tag qd">đã gửi</span>'):' <span class="tag moi">chưa gửi</span>';
+    var _gui=(d.xuat||d.tuSheet||d.day)?(d.guiLai?'<span class="ck ck-thu">Đã sửa, chờ gửi lại</span>':'<span class="ck ck-nhat">Đã gửi</span>'):'<span class="ck ck-thu">Chưa gửi</span>';
     /* SỬA 10/09/2026 — phiếu 33: "khó tìm được chỗ để mở ra xem chi tiết".
        Trước đây mỗi đơn có tới ba chỗ bấm khác nhau (vùng mã đơn mở chi tiết,
        chữ "Thu gọn" ở góc phải làm việc khác, hai ô tích nằm trên cùng), không
@@ -4379,9 +4377,8 @@ function veDon(){
           '<div class="dg-phu">'+maHTML(d.ma)+' · '+_ngay+' · '+_sl+' sp'+
             (d.kenh?' · '+esc(d.kenh):'')+'</div>'+
           '<div class="dg-chip">'+_gui+
-            (d.sualan?'<span class="ck ck-nhat">SỬA '+d.sualan+'×</span>':'')+
-            (conThuLS?'<span class="ck ck-thu">THU '+tien(conThuLS)+'</span>'
-                     :'<span class="ck ck-xong">ĐÃ THU</span>')+
+            (d.sualan?'<span class="ck ck-nhat">Đã sửa '+d.sualan+' lần</span>':'')+
+            chipThu_(d,conThuLS)+
           '</div>'+
         '</div>'+
         '<div class="dg-phai"><div class="dg-tien">'+tien(d.tong)+'</div>'+
@@ -4442,8 +4439,8 @@ function menuNhanhHTML_(ma,tuPG){
     '<button class="na" onclick="suaTaiCho(\''+ma+'\''+(tuPG?',1':'')+')">✎ Sửa đơn</button>'+
     '<button class="na" style="color:var(--bad)" onclick="xoaDon(\''+ma+'\''+(tuPG?',1':'')+')">✕ Huỷ đơn</button>'+
     '<button class="na" onclick="inPhieu([\''+ma+'\'],1)">🖶 In phiếu</button>'+
-    '<button class="na" style="color:'+(d.tt==='DA'?'var(--ok)':'var(--warn)')+'" onclick="doiTT(\''+ma+'\')">'+
-      (d.tt==='DA'?'Bỏ đã thu':'💰 Đánh dấu ĐÃ THU')+'</button>'+
+    '<button class="na" onclick="doiTT(\''+ma+'\')">'+
+      (d.tt==='DA'?'Bỏ đã thu':'💰 Đánh dấu đã thu')+'</button>'+
   '</div>';
 }
 function capNhatMenuNhanh_(cls,tuPG){
@@ -4495,9 +4492,9 @@ function tgGiaoCua(d){
 function nhanGiao(d){
   var t=tgGiaoCua(d);
   if(t==='DU') return d.daGiao&&(d.dot||[]).length>1
-    ? '<span class="tagin da">GIAO ĐỦ · '+d.dot.length+' ĐỢT</span>' : '';
-  if(t==='CHUA') return '<span class="tagin chua">CHƯA GIAO</span>';
-  return '<span class="tagin chua" style="color:var(--warn)">GIAO DỞ '+
+    ? '<span class="tagin da">Giao đủ · '+d.dot.length+' đợt</span>' : '';
+  if(t==='CHUA') return '<span class="tagin chua">Chưa giao</span>';
+  return '<span class="tagin chua">Giao dở '+
     tongDaGiao(d)+'/'+tongDat(d)+'</span>';
 }
 function donGiaoDo(){ return DON.filter(function(d){return !d.huy&&tgGiaoCua(d)==='MOT_PHAN'}) }
@@ -5019,7 +5016,7 @@ function veOut(){
   var ds=DON.filter(function(d){return !d.xuat||d.guiLai}), t=0; ds.forEach(function(d){t+=d.tong});
   var sua=ds.filter(function(d){return d.guiLai}).length;
   $('outInfo').innerHTML=ds.length
-    ?'<div style="font-size:15px"><b>'+ds.length+' đơn</b> chờ gửi · tổng <b style="color:var(--ok)">'+tien(t)+'</b>'+
+    ?'<div style="font-size:15px"><b>'+ds.length+' đơn</b> chờ gửi · tổng <b style="color:var(--tx)">'+tien(t)+'</b>'+
      (sua?'<div class="sm" style="color:var(--pur)">Trong đó '+sua+' đơn đã sửa sau khi gửi — máy chủ sẽ thay bản cũ.</div>':'')+'</div>'
     :'<div class="empty">Không có đơn nào cần gửi</div>';
   $('btnXuat').textContent=CFG.url?'Xuất & gửi lên Drive':'Xuất file CSV';
@@ -5279,7 +5276,7 @@ function veChiPhi(){
       return '<div class="pgc" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px">'+
         '<div><b>'+esc(x.muc)+'</b><div class="sm">'+esc(x.ngay)+'</div></div>'+
         '<div style="text-align:right"><b style="color:var(--bad)">'+tien(x.tien)+'</b>'+
-        '<div class="sm">'+(x.day?'<span style="color:var(--ok)">đã gửi</span>':'<span style="color:var(--warn)">chờ gửi</span>')+'</div></div>'+
+        '<div class="sm">'+(x.day?'<span style="color:var(--mutInk)">đã gửi</span>':'<span style="color:var(--warn)">chờ gửi</span>')+'</div></div>'+
         '</div></div>';
     }).join('');
 }
@@ -5303,15 +5300,20 @@ async function dayChiPhi(im){
 function nhanDongBo(d){
   var nutDay='<button class="btn-nho" style="background:#5a1010;color:#fff;padding:3px 9px;font-size:11.5px;margin-left:4px" '+
     'onclick="event.stopPropagation();bao(\'pgMsg\',\'Đang gửi…\',\'wa\');dayLen(true)">Đồng bộ ngay</button>';
-  if(!d.day) return '<span class="tagin chua" style="background:var(--badBg);color:var(--bad)">CHƯA ĐẨY LÊN</span>'+nutDay;
-  if(d.suaSauDay) return '<span class="tagin chua">ĐÃ SỬA — CHỜ ĐẨY LẠI</span>'+nutDay;
-  return '<span class="tagin da">ĐÃ ĐỒNG BỘ</span>';
+  if(!d.day) return '<span class="tagin loi">Chưa gửi lên</span>'+nutDay;
+  if(d.suaSauDay) return '<span class="tagin chua">Đã sửa, chờ gửi lại</span>'+nutDay;
+  return '<span class="tagin da">Đã gửi</span>';
+}
+function chipThu_(d,con){
+  if(!con) return '<span class="ck ck-xong">Đã thu</span>';
+  if((d.tt||'CHUA')==='COC') return '<span class="ck ck-coc">Cọc · còn thu '+tien(con)+'</span>';
+  return '<span class="ck ck-thu">Còn thu '+tien(con)+'</span>';
 }
 function nhanTT(d){
   var t=d.tt||'CHUA';
-  if(t==='DA')  return '<span class="ttag da">ĐÃ THANH TOÁN'+(d.ttHt?' · '+esc(d.ttHt):'')+'</span>';
-  if(t==='COC') return '<span class="ttag coc">CỌC '+tien(d.daTra||0)+' · CÒN THU '+tien(conThuDon(d))+'</span>';
-  return '<span class="ttag chua">THU '+tien(d.tong)+'</span>';
+  if(t==='DA')  return '<span class="ttag da">Đã thu'+(d.ttHt?' · '+esc(d.ttHt):'')+'</span>';
+  if(t==='COC') return '<span class="ttag coc">Cọc '+tien(d.daTra||0)+' · còn thu '+tien(conThuDon(d))+'</span>';
+  return '<span class="ttag chua">Còn thu '+tien(d.tong)+'</span>';
 }
 function conThuDon(d){
   var t=d.tt||'CHUA';
@@ -6262,6 +6264,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211e', ngay:'11/12/2026', ten:'Màu chữ thẻ đơn đồng nhất',
+  vaPhieu:[],
+  muc:[['sua','Thẻ đơn bớt chữ xanh: số điện thoại màu chữ phụ, tổng tiền màu chữ chính. Màu xanh lá chỉ còn cho "Đã thu". Các nhãn trạng thái (đã thu, còn thu, cọc, chưa in, đã gửi…) cùng một kiểu, chữ thường; nút thu tiền không tô màu.']]},
  {ban:'20261211d', ngay:'11/12/2026', ten:'Tự cập nhật không bắt đăng nhập lại',
   vaPhieu:[],
   muc:[['sua','Máy tự tải lại để lên bản mới (hoặc bấm Cập nhật ngay) thì vào thẳng, không phải gõ lại mã đăng nhập. Đóng tab mở lại vẫn phải gõ mã như cũ.']]},
