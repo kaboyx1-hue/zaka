@@ -864,6 +864,8 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
 .giaKieu button.on{background:var(--acc,var(--tx));color:var(--nenDay,#fff);border-color:transparent;font-weight:600}
 .kfNhom{margin:16px 0 8px;padding-left:10px;border-left:4px solid var(--cn,var(--line));font-size:15px}
 #dsGia .kfK{border-left:4px solid var(--cn,var(--line))}
+.chietTag{display:inline-block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.35;padding:1px 5px;margin-left:6px;vertical-align:middle;border-radius:4px;background:#F3E7C6;color:#5A3E0B;border:1px solid #B8892E}
+.kfO.coChiet{position:relative}.kfO.coChiet>.chietTag{position:absolute;top:-8px;right:6px;margin:0}
 .kfLe1{width:200px}.kfLe1 b{font-size:13px;font-weight:600}
 .kfLeRow{grid-template-columns:minmax(0,1fr)!important}
 .kfX{float:right;background:transparent;border:0;color:var(--tx2);font-size:18px;cursor:pointer;padding:0 4px}
@@ -5968,7 +5970,7 @@ function kfKhungHTML_(k,ki,co){
 }
 function kfLeO_(p){ var l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='le'&&M.sku===p.sku;
   return '<button class="kfO kfLe1'+(on?' chon':'')+(xem?' loi':'')+(p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'le\',sku:'+kfQ_(p.sku)+'})" title="'+esc(xem)+'">'+
-    '<b>'+esc(p.ten)+'</b><span class="ma">'+esc(skuHien_(p.sku))+(p.ngung?' · ngừng bán':'')+'</span>'+
+    '<b>'+esc(p.ten)+nhanChiet_(p.ten)+'</b><span class="ma">'+esc(skuHien_(p.sku))+(p.ngung?' · ngừng bán':'')+'</span>'+
     '<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+
     '<span class="qd">vốn '+(p.von?f0_(p.von)+'đ':'chưa có')+'</span>'+
     '<span class="qd qdl">'+(p.qd_dv&&p.qd_sl?esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ':'Chưa có quy đổi')+'</span></button>' }
@@ -5996,9 +5998,13 @@ function kfVeDs_(){
   $('kfDs').innerHTML=h||'<div class="empty">Không có món nào khớp.</div>';
 }
 function kfQ_(s){ return esc(JSON.stringify(String(s||''))).replace(/&quot;/g,'&quot;') }
-function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='o'&&M.ki===ki&&M.i===i;
-  return '<button class="kfO'+(on?' chon':'')+(xem?' loi':'')+(p&&p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'o\',ki:'+ki+',i:'+i+'})" title="'+esc(xem)+'">'+
-    '<b>'+esc(x[1]||'—')+'</b><span class="ma">'+esc(x[0])+(p&&p.ngung?' · ngừng bán':'')+'</span>'+
+/* 11/12/2026 chủ: hàng chiết nhận ra ngay — nhãn CHIẾT (giống app NV) */
+function laChiet_(s){ return /\bchiet\b(?!\s*khau)|\(\s*tu\s*\)/.test(kd(s)) }
+function boChiet_(s){ return String(s||'').replace(/\s*\((?:tự\s*)?chiết\)\s*/gi,' ').replace(/^\s*chiết\s*[·\-–]\s*/i,'').replace(/\s*[·\-–]\s*chiết\s*$/i,'').replace(/\s{2,}/g,' ').trim() }
+function nhanChiet_(s){ return laChiet_(s)?'<i class="chietTag" title="Hàng chiết lẻ từ bao lớn">CHIẾT</i>':'' }
+function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='o'&&M.ki===ki&&M.i===i, ch=laChiet_(x[1])||(p&&laChiet_(p.ten));
+  return '<button class="kfO'+(ch?' coChiet':'')+(on?' chon':'')+(xem?' loi':'')+(p&&p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'o\',ki:'+ki+',i:'+i+'})" title="'+esc(xem)+'">'+
+    (ch?'<i class="chietTag">CHIẾT</i>':'')+'<b>'+esc((ch?boChiet_(x[1]):x[1])||x[1]||'—')+'</b><span class="ma">'+esc(x[0])+(p&&p.ngung?' · ngừng bán':'')+'</span>'+
     (p?'<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+
       '<span class="qd">vốn '+(p.von?f0_(p.von)+'đ':'chưa có')+'</span>'+
       '<span class="qd qdl">'+(p.qd_dv&&p.qd_sl?esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ':'Chưa có quy đổi')+'</span>':'<span class="qd" style="color:var(--bad)">mã không còn</span>')+'</button>' }
