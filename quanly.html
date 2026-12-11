@@ -6006,7 +6006,7 @@ function kfLeO_(p){ var l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='le'&
     '<b>'+esc(p.ten)+nhanChiet_(p.ten,p.sku)+'</b><span class="ma">'+esc(skuHien_(p.sku))+(p.ngung?' · ngừng bán':'')+'</span>'+
     '<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+
     '<span class="qd">vốn '+(p.von?f0_(p.von)+'đ':'chưa có')+'</span>'+
-    '<span class="qd qdl">'+(p.qd_dv&&p.qd_sl?esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ':'Chưa có quy đổi')+'</span>'+((nhanTuoi_('',p.ten,p.sku)||hdMon_(p.sku))?'<span class="nhanDuoi">'+nhanTuoi_('',p.ten,p.sku)+nhanCty_(p.sku)+'</span>':'')+'</button>' }
+    '<span class="qd qdl">'+qdNhan_(p)+'</span>'+((nhanTuoi_('',p.ten,p.sku)||hdMon_(p.sku))?'<span class="nhanDuoi">'+nhanTuoi_('',p.ten,p.sku)+nhanCty_(p.sku)+'</span>':'')+'</button>' }
 function kfVeDs_(){
   var el=$('dsGia'); if(!el||GIA_KIEU!=='khung') return;
   if(!$('kfDs')||!el.contains($('kfDs'))) el.innerHTML='<div class="kfGrid"><div id="kfDs"></div><aside class="kfSide" id="kfSide"></aside></div>';
@@ -6060,7 +6060,7 @@ function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on
     (ch?'<i class="chietTag">CHIẾT</i>':'')+'<b>'+esc(tn)+'</b><span class="ma">'+esc(x[0])+(p&&p.ngung?' · ngừng bán':'')+'</span>'+
     (p?'<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+
       '<span class="qd">vốn '+(p.von?f0_(p.von)+'đ':'chưa có')+'</span>'+
-      '<span class="qd qdl">'+(p.qd_dv&&p.qd_sl?esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ':'Chưa có quy đổi')+'</span>':'<span class="qd" style="color:var(--bad)">mã không còn</span>')+((tt||hdMon_(x[0]))?'<span class="nhanDuoi">'+tt+nhanCty_(x[0])+'</span>':'')+'</button>' }
+      '<span class="qd qdl">'+qdNhan_(p)+'</span>':'<span class="qd" style="color:var(--bad)">mã không còn</span>')+((tt||hdMon_(x[0]))?'<span class="nhanDuoi">'+tt+nhanCty_(x[0])+'</span>':'')+'</button>' }
 /* 11/12 chủ: admin chỉnh 3 nhãn — 'Tự động' ghi rõ đang ra gì */
 function nmChu_(k,v){ return !v?'tự động':k==='tuoi'?(NM_TUOI_[v]||'không gắn'):v==='co'?'có':'không' }
 function nmHTML_(sku,o,ten,chA){ var n=nmCua_(sku), aT=tuoiTD_(o,ten,sku), aH=hdTD_(sku);
@@ -6096,6 +6096,7 @@ function kfQdDoc_(gb,v){ if(!$('kfQCo').checked) return {qd_dv:'',qd_sl:0,qd_gb:
   return {qd_dv:($('kfQDv').value||'').trim()||'Thùng', qd_sl:sl, qd_gb:n2($('kfQGb').value)||sl*gb, qd_von:sl*v} }
 /* 12/12/2026 chủ: "có thành quy đổi cho tôi" — món có thêm mức quy đổi ngoài ô quy đổi chính (vd túi CITYCAT: Tải 7 + Combo 3).
    CAI_DAT_QL 'qdthem' {sku:[{dv,sl,gb,ma}]}; vốn mức = số lẻ × vốn lẻ (tính lúc lên đơn); ma = SKU Shopee giữ lại. Giá riêng theo mức: chưa làm. */
+function qdNhan_(p){ var a=[]; if(p.qd_dv&&p.qd_sl) a.push(esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ'); mtCua_(p.sku).forEach(function(m){ a.push(esc(m.dv)+': '+f0_(m.gb||(p.gb||0)*m.sl)+'đ') }); return a.length?a.join(' · '):'Chưa có quy đổi' }
 function mtCua_(sku){ return ((get('qdthem',null)||{})[sku]||[]).slice() }
 function mtDong_(m){ return '<div class="mtDong" style="position:relative;border:1px solid var(--line);border-radius:8px;padding:6px 34px 8px 8px;margin-top:6px">'+
   '<div class="kf2"><label>Đơn vị<input class="mtDv" value="'+esc(m.dv||'')+'" placeholder="Combo 3"></label><label>Số lẻ<input class="mtSl" inputmode="numeric" value="'+(m.sl||'')+'"></label></div>'+
