@@ -4007,7 +4007,16 @@ function edLuu(){
   if(thu){ td.push(thu[2]); d.tt=thu[0]; d.daTra=thu[1]; d.ttChuaDay=true }
   d.dong=ED.dong.map(function(x){return {sku:x.sku,ten:x.ten,brand:x.brand,dv:x.dv,hs:x.hs,sl:x.sl,gia:x.gia,thanhTien:x.gia*x.sl}});
   d.sl=ts; d.tienHang=hang; d.ship=ED.ship; d.giam=ED.giam; d.phiChanh=ED.phiChanh; d.shipShop=ED.shipShop;
+  var sdtCu=d.sdt;
   d.tong=hang+ED.ship-ED.giam; d.sdt=ED.sdt||d.sdt; d.khach=ED.ten||d.khach; d.dc=ED.dc||''; d.ghichu=(ED.gc||'').trim();
+  /* 11/12/2026 (doisdt): đổi sang SĐT chưa có trong danh bạ → tạo khách mới; giá riêng mà đơn này đang dùng ở SĐT cũ (gõ nhầm)
+     chép sang SĐT mới (SĐT cũ giữ nguyên, không xoá). */
+  if(d.sdt&&d.sdt!==sdtCu){
+    if(!KH[d.sdt]) KH[d.sdt]={sdt:d.sdt,ten:d.khach,kenh:d.kenh,dc:d.dc,gia:{},canDay:true};
+    var kc=KH[sdtCu], kn=KH[d.sdt]; kn.gia=kn.gia||{};
+    if(kc&&kc.gia) ED.dong.forEach(function(x){ var hs=x.hs>1?x.hs:1, kk=hs>1?x.sku+'@'+hs:x.sku, g=kc.gia[kk];
+      if(g&&Number(g.gia)>0&&g.gia===x.gia/hs&&!kn.gia[kk]) kn.gia[kk]={gia:g.gia,luc:today(),het:addD(today(),HAN),canDay:true} });
+  }
   if(KH[d.sdt]&&d.dc){KH[d.sdt].dc=d.dc;KH[d.sdt].canDay=true}
   tangLan_(d);
   d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:td.length?td:['(chỉnh sửa nhỏ)']});
@@ -4023,6 +4032,7 @@ function edLuu(){
     set('kh',KH) }
   set('don',DON); var ma=ED.ma, pg=ED.tuPG; ED=null;
   CHO_VE_LAI=false; veDon(); vePG(); veOut(); veKH(); dem(); dayLen(false); dayTT();
+  if(CFG.url||URL_DRIVE){ dayKhach(); dayGiaRieng() }   // 11/12/2026 (doisdt)
   if(pg) bao('pgMsg','Đã cập nhật đơn <b>'+esc(ma)+'</b> — Lịch sử cũng đã đổi theo.','ok');
   bao('listMsg','Đã cập nhật đơn <b>'+esc(ma)+'</b> — '+td.length+' thay đổi được ghi lại'+
       (d.guiLai?'. Sẽ gửi lại ở lần xuất tới.':''),'ok');
@@ -6083,7 +6093,8 @@ var CAP_NHAT=[
   vaPhieu:[],
   muc:[['sua','Chọn tài khoản nhận (CK HKD/CK Cty) khi thu tiền: nay lên máy chủ, máy khác và máy quản lý thấy đúng tài khoản.'],
        ['sua','Huỷ đơn ngay sau khi ghi giao đợt hoặc sửa đơn: máy chủ nhận lệnh huỷ (trước đó đơn có thể sống lại).'],
-       ['sua','Sửa giá riêng hoặc thông tin khách đúng lúc máy đang gửi: bản sửa sau vẫn được gửi lên (trước đó bị bỏ, máy chủ giữ giá cũ).']]},
+       ['sua','Sửa giá riêng hoặc thông tin khách đúng lúc máy đang gửi: bản sửa sau vẫn được gửi lên (trước đó bị bỏ, máy chủ giữ giá cũ).'],
+       ['sua','Sửa đơn đổi sang SĐT khách mới: khách được thêm vào danh bạ, giá riêng đơn đang dùng chuyển theo SĐT mới.']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
   vaPhieu:[],
   muc:[['sua','Bấm "Đã thu" lúc mạng lỗi, rồi máy khác sửa đơn đó: máy giữ lần thu và gửi lên khi có mạng, đơn không còn quay về "chưa thu".'],
