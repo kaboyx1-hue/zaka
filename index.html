@@ -1029,7 +1029,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211c';
+var APP_VER='20261211d';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1089,9 +1089,24 @@ function veBangBanMoi_(){
         'border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;cursor:pointer;font-size:14px">Để lát nữa</button>'+
     '</div>';
 }
+/* 11/12/2026 (dnlai): tải lại vì cập nhật bản mới thì KHÔNG bắt gõ lại mã đăng nhập. Mã giữ tạm trong sessionStorage
+   (chỉ tab này, mất khi đóng tab), hạn 60 giây, đọc xong xoá ngay — không lưu lâu dài trong localStorage. Máy chủ đổi
+   mã / cho ngưng thì lượt hỏi đầu tiên vẫn đá về màn đăng nhập như cũ (dangNhapLai_). */
+function giuPhienTam_(){
+  try{ if(MK_PHIEN && CFG.ten) sessionStorage.setItem('zaka_dn_tam', JSON.stringify({k:MK_PHIEN,ten:CFG.ten,ma:CFG.ma,han:Date.now()+60000})) }catch(e){}
+}
+function layPhienTam_(){
+  try{
+    var v=sessionStorage.getItem('zaka_dn_tam'); sessionStorage.removeItem('zaka_dn_tam');
+    var o=v&&JSON.parse(v);
+    if(o && o.k && o.han>Date.now() && o.ten===CFG.ten && o.ma===CFG.ma) return o.k;
+  }catch(e){}
+  return '';
+}
 function capNhatNgay_(){
   if(dangBanDo_() && !confirm('Đang dở việc — cập nhật bây giờ có thể mất phần đang gõ.\n\nVẫn cập nhật?')) return;
   try{ sessionStorage.setItem('zaka_hoan_ban_moi','') }catch(e){}
+  giuPhienTam_();
   location.replace(location.pathname+'?_v='+Date.now());
 }
 function hoanBanMoi_(){
@@ -1127,6 +1142,7 @@ function tuCapNhatDuoc_(){
 function thuTuCapNhat_(){
   if(!BAN_MOI_TREN_SERVER || BAN_MOI_TREN_SERVER===APP_VER || !tuCapNhatDuoc_()) return;
   try{ sessionStorage.setItem('zaka_hoan_ban_moi','') }catch(e){}
+  giuPhienTam_();
   location.replace(location.pathname+'?_v='+Date.now());
 }
 setInterval(thuTuCapNhat_, 10000);
@@ -1460,8 +1476,10 @@ var MK_PHIEN='', DANG_DN=false;
      kiểu tự vào này từ lâu vì đúng là rủi ro thật; nay máy nhân viên theo
      cùng một luật. Vẫn nhớ tên và máy để chọn sẵn cho nhanh, nhưng MÃ ĐĂNG
      NHẬP thì lần nào cũng phải gõ. */
-  $('setup').classList.remove('hide');
-  setTimeout(function(){ var k=$('sKey'); if(k) k.focus() },120);
+  var tam=layPhienTam_();   // 11/12/2026 (dnlai): vừa tự tải lại để lên bản mới → vào thẳng, không bắt gõ lại mã
+  if(tam){ MK_PHIEN=tam; $('setup').classList.add('hide'); setTimeout(vaoApp,0) }
+  else { $('setup').classList.remove('hide');
+    setTimeout(function(){ var k=$('sKey'); if(k) k.focus() },120) }
 })();
 
 function dsNV(){
@@ -6244,6 +6262,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211d', ngay:'11/12/2026', ten:'Tự cập nhật không bắt đăng nhập lại',
+  vaPhieu:[],
+  muc:[['sua','Máy tự tải lại để lên bản mới (hoặc bấm Cập nhật ngay) thì vào thẳng, không phải gõ lại mã đăng nhập. Đóng tab mở lại vẫn phải gõ mã như cũ.']]},
  {ban:'20261211c', ngay:'11/12/2026', ten:'Trả lại màu chế độ tối',
   vaPhieu:[],
   muc:[['sua','Chế độ <b>tối</b> trở lại màu cũ như trước bản xanh rừng; chế độ sáng giữ nguyên.']]},
