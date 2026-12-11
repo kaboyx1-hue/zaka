@@ -877,6 +877,16 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
 /* 11/12/2026: hộp sửa ô/khung đang mở thì ẩn nút nổi Kỹ sư (ở 375px nó đè nút Ngừng bán) */
 body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}
 @media(max-width:600px){ main{padding-bottom:84px!important} }   /* chừa chỗ cho nút nổi ở đáy, nút cuối trang không bị che */
+/* 11/12/2026 chủ: khung tràn đều màn — khung xếp lưới nhiều cột, ô trong hàng giãn đều; khung nhiều ô chiếm cả hàng. Điện thoại giữ 2 ô/hàng. */
+@media(min-width:481px){
+  #kfDs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px;align-items:start}
+  #kfDs>.kfNhom,#kfDs>.kfRong,#kfDs>div:not(.kfK){grid-column:1/-1}
+  #kfDs>.kfK{margin-bottom:0}
+  .kfOs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+  .kfO,.kfLe1,.kfThem{width:auto;min-width:0}
+  #dsGia .kfGrid:has(>.kfSide.trong){grid-template-columns:minmax(0,1fr)}   /* chưa chọn ô thì bỏ cột sửa trống bên phải */
+  #dsGia .kfSide.trong{display:none}
+}
 #dsGia .kfSide{top:96px;max-height:calc(100vh - 110px);overflow:auto}
 #dsGia .kfSide.trong .kfX{display:none}
 @media(max-width:1100px){
@@ -5960,7 +5970,7 @@ function kfKhungHTML_(k,ki,co){
   o.forEach(function(e){ if(kfXem_(GIA[e.x[0]])) nX++; var c=e.x[2]||''; if(cosHien.indexOf(c)<0) cosHien.push(c) });
   var p0=GIA[((o[0]||{}).x||k.ds[0]||[])[0]]||{}, nhom=p0.nhom||'';
   var moK='onclick="kfChon_({kieu:\'khung\',ki:'+ki+'})" title="Sửa khung: tên, cỡ chung, đưa món vào"';
-  var h='<section class="kfK" style="--cn:'+mauNhom_(nhom||'KHÁC')+'"><div class="kfH"><b class="kfMo" '+moK+'>'+esc(k.goc)+' <span class="sm">✎</span></b>'+
+  var h='<section class="kfK'+(k.ds.length>8?' kfRong':'')+'" style="--cn:'+mauNhom_(nhom||'KHÁC')+'"><div class="kfH"><b class="kfMo" '+moK+'>'+esc(k.goc)+' <span class="sm">✎</span></b>'+
     '<span class="kfTag kfMo" '+moK+'>'+cos.length+' cỡ · '+k.ds.length+' '+esc((k.loai||'Vị').toLowerCase())+(o.length<k.ds.length?' · đang hiện '+o.length:'')+'</span>'+(nX?'<span class="kfTag w">'+nX+' chỗ cần xem</span>':'')+
     '<button class="kfGon" onclick="KF.dong=KF.dong||{};KF.dong['+ki+']=!KF.dong['+ki+'];kfVeDs_();kfVeSide_()" title="'+(dong?'Mở':'Thu gọn')+'">'+(dong?'▼':'▲')+'</button></div>';
   if(dong) return {h:h+'</section>', n:1};
@@ -5998,7 +6008,7 @@ function kfVeDs_(){
     h+='<h3 class="kfNhom" style="--cn:'+mauNhom_(n)+'">'+esc(n)+' <span class="sm">'+g.k.length+' khung'+(g.le.length?' · '+g.le.length+' món lẻ':'')+'</span></h3>';
     g.k.forEach(function(o){ if(dem>=KF_LIM) return; var r=kfKhungHTML_(K[o.ki],o.ki,co); dem+=r.n; h+=r.h });
     if(g.le.length&&dem<KF_LIM){ var le=g.le.slice(0,KF_LIM-dem); dem+=le.length;
-      h+='<section class="kfK" style="--cn:'+mauNhom_(n)+'"><div class="kfH"><b>Món lẻ</b><span class="kfTag">'+g.le.length+' món</span></div>'+
+      h+='<section class="kfK'+(le.length>8?' kfRong':'')+'" style="--cn:'+mauNhom_(n)+'"><div class="kfH"><b>Món lẻ</b><span class="kfTag">'+g.le.length+' món</span></div>'+
         '<div class="kfRow kfLeRow"><div class="kfOs">'+le.map(kfLeO_).join('')+'</div></div></section>' } });
   if(dem<KF_DS.length) h+='<div style="text-align:center;padding:12px 0"><button class="btn2" onclick="KF_LIM+=240;kfVeDs_();kfVeSide_()">Xem thêm · còn khoảng '+(KF_DS.length-dem).toLocaleString('vi-VN')+' ô</button> '+
     '<button class="btn2" onclick="KF_LIM=1e9;kfVeDs_();kfVeSide_()">Xem tất cả</button></div>';

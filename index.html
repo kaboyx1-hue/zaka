@@ -260,6 +260,7 @@ h2{font-size:15px;margin:0 0 10px}
 .spDau{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.spDau>.br{flex:1 1 auto;min-width:0;padding-top:4px}.spDau .n{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.spDau .bgNut{flex:0 0 auto;white-space:nowrap}   /* 11/12/2026 chủ: nút Đề nghị admin ở góc phải, ngang tên */
 .bgNut{background:var(--warnBg);color:var(--warnInk,var(--warn));border:1px solid var(--warn);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600}
 .khCo{width:100%;display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:start;padding:6px 0}.khCo>span{font-weight:700;font-size:13px;padding-top:9px}
+@media(min-width:601px){ .khCo>.opts,.khO{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px} .khCo>.opts>.opt,.khO>.opt{min-width:0} .khO>.khCo{grid-column:1/-1} }   /* 11/12 chủ: ô khung giãn đều bề ngang, không để mảng trống bên phải */
 .dongTang{background:var(--warnBg)}.bacKhoi{border-left:3px solid var(--acc);font-size:12.5px}
 #dlgBG .opt.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .edKhung .sp{margin:4px 0}
