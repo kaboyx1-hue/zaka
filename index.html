@@ -3886,8 +3886,12 @@ function luu(){
     });
   }
   set('kh',KH); set('don',DON);
-  GIO=[]; $('ship').value=0; $('giam').value=0; $('phiChanh').value=0; $('shipShop').value=0; $('ghichu').value=''; $('dc').value='';
-  luuGio(); veTabNhap();
+  /* 11/12/2026 (chủ: "lên đơn xong thì tab đó biến mất khỏi mục lên đơn"): lưu xong ĐÓNG HẲN tab đơn này
+     (cả SĐT, tên, mọi ô — trước đây còn giữ SĐT + tên khách từ 04/09). Tab khác đang gõ dở giữ nguyên;
+     tab duy nhất thì mở 1 tab trống. napNhap(…,true) không chụp lại form cũ vào tab. */
+  GIO=[]; NHAP.splice(NHAP_DANG,1);
+  if(!NHAP.length) NHAP.push({tenTab:'Đơn 1',g:[],ship:0,giam:0,phiChanh:0,shipShop:0,sdt:'',khten:'',dc:'',kenh:'',gc:''});
+  set('nhap',NHAP); napNhap(Math.min(NHAP_DANG,NHAP.length-1),true);
   chonTT('CHUA');
   veGio(); veDon(); veKH(); veOut(); dem(); dayLen(false);
   /* 02/10/2026 (chủ duyệt demo "In ngay sau khi lưu"): in phiếu / phiếu nhà xe ngay tại chỗ, khỏi qua tab
@@ -6502,6 +6506,7 @@ var CAP_NHAT=[
        ['moi','Trong giỏ chọn Túi hay Tải/Bao ngay trên dòng hàng; đơn vị (Túi, Tải 7 = 7 Túi…) đứng ngay cạnh ô số lượng như ở Sửa đơn.'],
        ['sua','Ô vị lên đúng màu bao/nắp ghi trong tên (cả "xanh nhạt", "cam đậm"). Gõ có dấu như "cá khô" không còn lẫn "không mùi".'],
        ['sua','Trên điện thoại: thanh đầu gọn lại 2 hàng, nút Kỹ sư chuyển lên thanh đầu (🛠) không còn đè nút Lưu, số phiên bản không đè tổng tiền, bảng Có gì mới thấp hơn. Ô vị trong khung sản phẩm chia 2–3 ô một hàng, nhãn cỡ nằm trên.'],
+       ['sua','Lưu đơn xong thì tab đơn đó tự đóng (cả số điện thoại, tên khách), không còn dính sang đơn sau. Các tab đơn khác đang gõ dở giữ nguyên.'],
        ['moi','CITYCAT, Bigpaw tính giá sỉ theo tổng số tải mọi mùi; Catlife theo số gói. Đủ mỗi tải CITYCAT tự thêm 1 gói Catlife tặng, in trên phiếu.'],
        ['moi','Nút "Đề nghị admin" trên mỗi món: xin đổi giá, thêm vị, sửa thông tin, nâng bậc giá sỉ.']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
