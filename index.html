@@ -533,7 +533,41 @@ body.ks-chi *{cursor:crosshair!important}
    thì chữ đè chữ không đọc nổi. Nay đẩy nút Kỹ sư lên trên thanh đó.
    (Máy quản lý không có thanh này nên giữ nguyên vị trí cũ.) */
 #ksNut{bottom:82px}
-@media(min-width:761px){ #ksNut{bottom:16px} }
+@media(min-width:761px){ #ksNut{bottom:16px} .hKs{display:none} }
+.hbgNgan{display:none}
+/* SỬA 11/12/2026 — ĐIỆN THOẠI RỐI KHI MỞ LÊN (chủ: "chỉ mới mở được trên pc").
+   Thanh đầu vỡ 3 dòng, nút Kỹ sư nổi đè "Chọn sản phẩm"/"Lưu thay đổi", số
+   phiên bản đè tổng tiền, bảng Có gì mới chiếm gần hết màn. Trên điện thoại:
+   - thanh đầu 2 hàng: tên + 🛠 + ☀ ở hàng 1; giá/đẩy/Kết ca/Đổi người hàng 2;
+   - nút Kỹ sư vào thanh đầu (🛠); nút nổi chỉ còn hiện khi đang chỉ chỗ lỗi;
+   - số phiên bản nằm trong dải đệm dưới đáy thanh tổng tiền, không đè chữ;
+   - Có gì mới thành tấm trượt từ đáy, phần chữ cuộn trong khung thấp hơn.
+   Máy tính (≥761px) không đổi. */
+@media(max-width:760px){
+  #ksNut:not(.dangChi){display:none}
+  #ksNut.dangChi{left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;white-space:normal}
+  .total{padding:9px 13px calc(15px + env(safe-area-inset-bottom))}
+  #verBadge{bottom:calc(2px + env(safe-area-inset-bottom))!important;font-size:9.5px!important}
+}
+@media(max-width:560px){
+  header{flex-wrap:wrap;padding:8px 12px;gap:6px;justify-content:flex-start}
+  header .who{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px}
+  header .who b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  header .who .pill{flex:none}
+  header .hKs,#btnSangToi{order:1;flex:none;min-width:36px;min-height:32px;padding:6px 9px}
+  header::after{content:"";order:1;flex-basis:100%;height:0}
+  header #hBG,header #hDay,header .btn-nho:not(.hKs):not(#btnSangToi){order:2;white-space:nowrap;flex:none}
+  header #hBG,header #hDay{padding:5px 9px}
+  header .btn-nho:not(.hKs):not(#btnSangToi){min-height:30px}
+  .hbgDai{display:none}.hbgNgan{display:inline}
+}
+@media(max-width:480px){
+  #dlgCN{width:100%;max-width:100%!important;margin:auto 0 0;border-radius:20px 20px 0 0;padding:14px 14px calc(12px + env(safe-area-inset-bottom));max-height:82vh}
+  #dlgCN h2{font-size:16px;margin:2px 0 10px!important}
+  #cnThan{max-height:40vh!important}
+  #cnNut{grid-template-columns:1fr 1fr!important;gap:8px;margin-top:10px}
+  #cnNut>*{padding:10px 8px;font-size:13.5px}
+}
 </style></head><body>
 
 <div class="demo" id="mangBar"></div>
@@ -590,6 +624,7 @@ body.ks-chi *{cursor:crosshair!important}
   <span id="hDay" class="pill"></span>
   <button class="btn-nho" onclick="ketCa()" style="background:var(--okBg);color:var(--ok)">Kết ca</button>
   <button class="btn-nho" onclick="doiNguoi()">Đổi người</button>
+  <button class="btn-nho hKs" onclick="ksMo()" title="Báo cho kỹ sư một chỗ đang có vấn đề">🛠</button>
   <button class="btn-nho" id="btnSangToi" onclick="doiSangToi()" title="Đổi chế độ sáng/tối" style="padding:6px 10px">☀</button>
 </header>
 <main>
@@ -2428,7 +2463,9 @@ async function guiBanLaiCho_(){
 var DANGGIA=false;
 function veBG(){
   var e=$('hBG'); if(!e) return;
-  e.textContent = BG.ver ? ('Bảng giá '+(BG.luc||BG.ver)) : 'Bảng giá gốc';
+  /* Điện thoại ẩn chữ "Bảng" + năm (.hbgDai) cho viên thuốc gọn 1 dòng: "giá 11/12 15:01". */
+  var luc=String(BG.luc||BG.ver||''), m=luc.match(/^(\d\d?\/\d\d?)(\/\d{4})(.*)$/);
+  e.innerHTML = BG.ver ? ('<span class="hbgDai">Bảng giá</span><span class="hbgNgan">Giá</span> '+(m?esc(m[1])+'<span class="hbgDai">'+esc(m[2])+'</span>'+esc(m[3]):esc(luc))) : 'Bảng giá gốc';
   e.title = BG.ver ? (BG.so+' mặt hàng · nhận lúc '+BG.luc) : 'Chưa nhận bản nào từ máy chủ';
   var c=$('cBG');
   if(c) c.innerHTML = BG.ver
@@ -6453,6 +6490,7 @@ var CAP_NHAT=[
        ['moi','Món nhiều vị, nhiều cỡ gom thành một khung: bấm vị là vào giỏ, vị bán chạy đứng đầu, mỗi cỡ một hàng màu riêng. Ô thêm món ở Sửa đơn cũng hiện khung.'],
        ['moi','Trong giỏ chọn Túi hay Tải/Bao ngay trên dòng hàng; đơn vị (Túi, Tải 7 = 7 Túi…) đứng ngay cạnh ô số lượng như ở Sửa đơn.'],
        ['sua','Ô vị lên đúng màu bao/nắp ghi trong tên (cả "xanh nhạt", "cam đậm"). Gõ có dấu như "cá khô" không còn lẫn "không mùi".'],
+       ['sua','Trên điện thoại: thanh đầu gọn lại 2 hàng, nút Kỹ sư chuyển lên thanh đầu (🛠) không còn đè nút Lưu, số phiên bản không đè tổng tiền, bảng Có gì mới thấp hơn.'],
        ['moi','CITYCAT, Bigpaw tính giá sỉ theo tổng số tải mọi mùi; Catlife theo số gói. Đủ mỗi tải CITYCAT tự thêm 1 gói Catlife tặng, in trên phiếu.'],
        ['moi','Nút "Đề nghị admin" trên mỗi món: xin đổi giá, thêm vị, sửa thông tin, nâng bậc giá sỉ.']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
