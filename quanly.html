@@ -3181,7 +3181,6 @@ function apDungKeoVe(j, luc){
   if(j&&j.spcd){ SPCD=j.spcd; set('spcd',SPCD) }
   if(j&&j.choBanChuaDuyet!==undefined){ CHO_BAN=!!j.choBanChuaDuyet; set('choban',CHO_BAN) }
   if(j.von&&j.von.length) napVonTuSheet(j.von, j.vonVer);
-  if(j.suavon) napSuaVonTuSheet(j.suavon, j.svVer);
   if(j.ship) SHIP=j.ship; set('ship',SHIP);
   if(j.tk) TK=j.tk; set('tk',TK);
   if(j.chiPhi) CHIPHI_QL=j.chiPhi; set('chiphiql',CHIPHI_QL);
@@ -3201,6 +3200,9 @@ function apDungKeoVe(j, luc){
   set('verql',VERQL);
   MADK=j.maDK||''; MAYGUI=j.mayGuiCuoi||{}; set('maygui',MAYGUI);
   napDon(j.don||[],'Drive');
+  /* 11/12/2026 (svmoi): áp sửa vốn SAU khi nạp đơn — trước đây chạy trước, máy QL mới (sổ trống) không đơn nào nhận rồi
+     đánh dấu đã nạp, không bao giờ áp lại. Có đơn mới về thì áp lại các dòng sửa vốn còn treo cho đơn đó. */
+  if(j.suavon) napSuaVonTuSheet(j.suavon, j.svVer, LANNAP&&LANNAP.moi&&LANNAP.moi.length);
   var soHuy=(j.don||[]).filter(function(d){return d.huy}).length;
   $('keoInfo').innerHTML='Kéo lúc '+(luc||nowStr())+' — nhận <b>'+(j.don||[]).length+'</b> đơn'+
     (soHuy?', trong đó <b style="color:var(--bad)">'+soHuy+' đơn đã huỷ</b>':'')+
@@ -3429,9 +3431,9 @@ function napDon(ds,nguon,ct){
       if(!GIA[pSku]) GIA[pSku]={sku:pSku,ten:x.ten,brand:x.brand||'',nhom:'KHÁC',
         dvt:x.dv,gb:x.gia,von:null,qd_dv:'',qd_sl:0,qd_gb:0,qd_von:0,moi:true};
     });
-    /* 11/12/2026 (N8): đơn chủ đã sửa giá vốn tay mà nhân viên sửa tiếp (thêm/bớt món) → dòng cũ GIỮ vốn đã sửa,
-       chỉ dòng mới lấy vốn hiện tại; tổng vốn cộng lại từ từng dòng (trước đây dòng lấy vốn hiện tại, tổng giữ số cũ). */
-    var giuVon={}; if(cu&&cu.suaVon) (cu.dong||[]).forEach(function(x){ var k=x.sku+'|'+x.dv; (giuVon[k]=giuVon[k]||[]).push(x.von||0) });
+    /* 11/12/2026 (N8 + vonsua): đơn đã có trong máy mà nhân viên sửa tiếp (kể cả chỉ đổi ghi chú) → dòng cũ GIỮ vốn đã có
+       (bản chụp lúc bán / vốn sửa tay), chỉ dòng mới hoặc dòng chưa có vốn mới lấy vốn hiện tại (P0 #2). */
+    var giuVon={}; if(cu) (cu.dong||[]).forEach(function(x){ var k=x.sku+'|'+x.dv; (giuVon[k]=giuVon[k]||[]).push(x.von||0) });
     (d.dong||[]).forEach(function(x){
       var pSku=skuChinh(x.sku);
       var p=GIA[pSku], q=giuVon[x.sku+'|'+x.dv];
@@ -7328,8 +7330,8 @@ async function daySuaVon(){
     if(j.ok){ set('svver',j.ver); SVGOC=SVGOC||{}; Object.keys(g.dau).forEach(function(m){ SVGOC[m]=g.dau[m] }); set('svgoc',SVGOC) }
   }catch(e){}
 }
-function napSuaVonTuSheet(ds,ver){
-  if(!ver||(ver===get('svver','')&&SVGOC)) return;
+function napSuaVonTuSheet(ds,ver,ep){
+  if(!ver||(ver===get('svver','')&&SVGOC&&!ep)) return;
   var m={};
   (ds||[]).forEach(function(x){
     var ma=String(x.ma||'').trim(); if(!ma) return;
@@ -8719,7 +8721,8 @@ function ksTaiVe(){
 var CAP_NHAT=[
  {ban:'20261211a', ngay:'11/12/2026', ten:'Giá vốn sửa tay và cài đặt không còn bị ghi đè',
   vaPhieu:[],
-  muc:[['sua','Đơn anh đã sửa giá vốn tay mà nhân viên thêm/bớt món: món cũ giữ đúng giá vốn đã sửa, món mới lấy giá vốn hiện tại, tổng vốn và lãi cộng lại đúng.'],
+  muc:[['sua','Nhân viên sửa đơn cũ (kể cả chỉ đổi ghi chú) không còn làm giá vốn đơn đó nhảy theo giá nhập hôm nay. Máy quản lý mới mở (hoặc vừa xoá dữ liệu trình duyệt) nhận đủ giá vốn anh đã sửa tay.'],
+       ['sua','Đơn anh đã sửa giá vốn tay mà nhân viên thêm/bớt món: món cũ giữ đúng giá vốn đã sửa, món mới lấy giá vốn hiện tại, tổng vốn và lãi cộng lại đúng.'],
        ['sua','Lưu sửa vốn đơn chỉ gửi đúng những đơn vừa đổi — không còn xoá rồi ghi lại cả trang (mất phần kỹ sư hoặc máy quản lý khác vừa sửa).'],
        ['sua','Cài đặt chung (mã gộp, mã Shopee, lịch sử bảng giá…) gửi từng mục đã đổi; máy khác vừa đổi cùng mục thì tự kéo về gộp lại rồi gửi, không đè nhau.'],
        ['moi','Máy quản lý tự gửi bảng giá xuống máy nhân viên khi thấy hai bảng khác nhau — không cần bấm. Có món giá quy đổi vô lý chặn lại thì báo đỏ ghi rõ món nào.']]},
