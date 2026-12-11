@@ -6128,7 +6128,7 @@ function kfVeSide_(){
       (kfXem_(GIA[x[0]])?'<div class="kfCanh">'+esc(kfXem_(GIA[x[0]]))+'</div>':'')+
       '<label>Tên hàng (in trên đơn, nhân viên thấy khi tìm)<input id="kfOTen" value="'+esc(p.ten||'')+'"></label>'+
       '<button class="btn2 kfLayTen" onclick="$(\'kfOTen\').value=kfTenGy_(kfDs_()['+M.ki+'],$(\'kfOCo\').value,$(\'kfOVi\').value)">Lấy theo khung: <span id="kfTenGy">'+esc(kfTenGy_(k,x[2],x[1]))+'</span></button>'+
-      '<div class="kf2"><label>Cỡ<input id="kfOCo" value="'+esc(x[2]||'')+'" placeholder="khung 1 cỡ, để trống" list="kfCoL"></label><label>'+esc(k.loai||'Vị')+'<input id="kfOVi" value="'+esc(x[1])+'"></label></div>'+
+      '<div class="kf2"><label>Cỡ<input id="kfOCo" value="'+esc(x[2]||'')+'" placeholder="(1 cỡ)" list="kfCoL"></label><label>'+esc(k.loai||'Vị')+'<input id="kfOVi" value="'+esc(x[1])+'"></label></div>'+
       '<datalist id="kfCoL">'+cos.map(function(c){ return '<option value="'+esc(c)+'">' }).join('')+'</datalist>'+
       '<div class="kf2"><label>Giá bán 1 '+esc(dvLe)+'<input id="kfGb" inputmode="numeric" value="'+(p.gb||'')+'"></label><label>Giá vốn 1 '+esc(dvLe)+'<input id="kfV" inputmode="numeric" value="'+(p.von||'')+'"></label></div>'+
       kfQdHTML_(p,dvLe)+nmHTML_(x[0],x[1],p.ten||'',laChiet_(x[1])||laChiet_(p.ten||''))+'<div class="kfNv" id="kfNv"></div>'+
