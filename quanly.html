@@ -1460,7 +1460,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261211e';
+var APP_VER='20261211f';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -9312,6 +9312,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211f', ngay:'11/12/2026', ten:'Nhiều mức quy đổi cho một món',
+  vaPhieu:[],
+  muc:[['moi','Hộp sửa ô ở Bảng giá có thêm phần Mức quy đổi thêm (combo…): tự thêm, sửa, bỏ từng mức; vốn tự tính theo số túi.'],['sua','Giá vốn dòng bán theo combo tính đúng theo số túi, không lấy nhầm vốn của tải.'],['sua','Bảng giá khung xếp dọc, ô cùng cỡ; chế độ sáng chữ rõ hơn, ô đang sửa nổi bật.']]},
  {ban:'20261211e', ngay:'11/12/2026', ten:'Giữ giá vốn đơn cũ khi gộp/hoàn tác; máy quen mở PIN không bị khoá oan',
   vaPhieu:[],
   muc:[['sua','Gộp món, hoàn tác gộp, bán lại, duyệt món nhân viên, trả bảng giá về như trước: đơn đã có giá vốn giữ nguyên, chỉ điền vốn cho đơn đang chờ vốn.'],
