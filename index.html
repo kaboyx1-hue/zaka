@@ -4208,7 +4208,7 @@ function vePG(epVe){
       '<div class="pgb"><table><tr><th>Sản phẩm</th><th style="text-align:center">SL</th>'+
       (tgGiaoCua(d)==='DU'?'':'<th style="text-align:center">Đã giao</th>')+
       '<th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr>'+
-      d.dong.map(function(x){return '<tr><td class="n">'+esc(x.ten)+nhanChiet_(x.ten)+nhanTuoi_('',x.ten,x.sku)+
+      d.dong.map(function(x){return '<tr><td class="n">'+esc(x.ten)+nhanChiet_(x.ten)+nhanTuoi_('',x.ten,x.sku)+'<span class="skuNho">'+esc(skuHienNV_(x.sku))+'</span>'+
         '<div style="font-size:13px;color:var(--tx);opacity:.85;font-weight:500">'+esc(x.dv)+(x.hs>1?' (= '+x.hs+' '+esc(dvLe_(x.sku))+')':'')+'</div></td>'+
         '<td class="sl">'+x.sl+'</td>'+
         (tgGiaoCua(d)==='DU'?'':'<td class="sl" style="color:'+(conLaiDong(d,x)?'var(--warn)':'var(--ok)')+'">'+
@@ -4326,7 +4326,7 @@ function veEdit(){
   box.innerHTML='<div class="edt"><h3>Đang sửa đơn '+esc(ED.ma)+'</h3>'+
     ED.dong.map(function(x,i){
       /* 10/12/2026 chủ: đơn vị nằm dưới tên "khó hiểu, thiếu logic" → đơn vị đứng ngay sau ô số lượng */
-      return '<div class="el"><div class="nm">'+esc(x.ten)+'</div>'+
+      return '<div class="el"><div class="nm">'+esc(x.ten)+nhanChiet_(x.ten)+'<span class="skuNho">'+esc(skuHienNV_(x.sku))+'</span></div>'+
         '<div class="edSL"><input type="text" inputmode="decimal" value="'+x.sl+'" onchange="edSL('+i+',this.value)" title="Số lượng">'+
         '<span class="edDv">'+esc(x.dv)+(x.hs>1?'<small>= '+x.hs+' '+esc(dvLe_(x.sku))+'</small>':'')+'</span></div>'+
         '<input class="g" value="'+x.gia.toLocaleString('vi-VN')+'" onchange="edGia('+i+',this.value)" title="Đơn giá">'+
