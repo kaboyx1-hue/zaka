@@ -1028,7 +1028,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211e';
+var APP_VER='20261211f';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -6264,28 +6264,16 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261211e', ngay:'11/12/2026', ten:'Màu chữ thẻ đơn đồng nhất',
+ {ban:'20261211f', ngay:'11/12/2026', ten:'Máy nhẹ hơn, thẻ đơn dễ nhìn, khách và địa chỉ không lạc',
   vaPhieu:[],
-  muc:[['sua','Thẻ đơn bớt chữ xanh: số điện thoại màu chữ phụ, tổng tiền màu chữ chính. Màu xanh lá chỉ còn cho "Đã thu". Các nhãn trạng thái (đã thu, còn thu, cọc, chưa in, đã gửi…) cùng một kiểu, chữ thường; nút thu tiền không tô màu.']]},
- {ban:'20261211d', ngay:'11/12/2026', ten:'Tự cập nhật không bắt đăng nhập lại',
-  vaPhieu:[],
-  muc:[['sua','Máy tự tải lại để lên bản mới (hoặc bấm Cập nhật ngay) thì vào thẳng, không phải gõ lại mã đăng nhập. Đóng tab mở lại vẫn phải gõ mã như cũ.']]},
- {ban:'20261211c', ngay:'11/12/2026', ten:'Trả lại màu chế độ tối',
-  vaPhieu:[],
-  muc:[['sua','Chế độ <b>tối</b> trở lại màu cũ như trước bản xanh rừng; chế độ sáng giữ nguyên.']]},
- {ban:'20261211b', ngay:'11/12/2026', ten:'Máy nhẹ bộ nhớ: chỉ giữ đơn 60 ngày',
-  vaPhieu:[],
-  muc:[['sua','Máy chỉ giữ đơn 60 ngày gần nhất cùng mọi đơn còn nợ, giao dở hay chưa gửi xong. Huy hiệu khách, giá lần trước, khách theo món vẫn tính đủ cả lịch sử.'],
-       ['moi','Tab Lịch sử: gõ tìm xong bấm "Tìm cả đơn cũ hơn 60 ngày" để hỏi máy chủ, xem và đặt lại đơn cũ.'],
-       ['sua','Bộ nhớ trình duyệt đầy: hiện băng đỏ ngay, bảng giá lưu hỏng thì máy không đánh dấu đã nhận (lần sau tự tải lại).']]},
- {ban:'20261211a', ngay:'11/12/2026', ten:'Tài khoản nhận tiền và huỷ đơn lên đủ máy chủ',
-  vaPhieu:[],
-  muc:[['sua','Chọn tài khoản nhận (CK HKD/CK Cty) khi thu tiền: nay lên máy chủ, máy khác và máy quản lý thấy đúng tài khoản.'],
-       ['sua','Huỷ đơn ngay sau khi ghi giao đợt hoặc sửa đơn: máy chủ nhận lệnh huỷ (trước đó đơn có thể sống lại).'],
-       ['sua','Sửa giá riêng hoặc thông tin khách đúng lúc máy đang gửi: bản sửa sau vẫn được gửi lên (trước đó bị bỏ, máy chủ giữ giá cũ).'],
-       ['sua','Sửa đơn đổi sang SĐT khách mới: khách được thêm vào danh bạ, giá riêng đơn đang dùng chuyển theo SĐT mới.'],
-       ['sua','Chủ gộp 2 khách: máy này tự bỏ số cũ, giá riêng chuyển sang số giữ lại; gõ số cũ tự ra khách số mới.'],
-       ['sua','Khách nhiều chi nhánh: Sửa đơn với địa chỉ mới thì thêm thành chi nhánh (trước ghi đè cả danh sách); hai máy cùng sửa địa chỉ một khách thì gộp, không mất chi nhánh máy kia vừa thêm.']]},
+  muc:[['sua','Máy chỉ giữ đơn 60 ngày gần nhất cùng mọi đơn còn nợ, giao dở hay chưa gửi xong. Huy hiệu khách, số lần mua, giá lần trước vẫn tính đủ cả lịch sử.'],
+       ['moi','Tab Lịch sử: gõ tìm xong bấm "Tìm cả đơn cũ hơn 60 ngày" để xem và đặt lại đơn cũ.'],
+       ['sua','Bộ nhớ trình duyệt đầy thì hiện băng đỏ ngay, không còn im lặng mất dữ liệu.'],
+       ['sua','Máy tự lên bản mới thì vào thẳng, không phải gõ lại mã đăng nhập.'],
+       ['sua','Chế độ tối trở lại màu cũ. Thẻ đơn bớt chữ xanh: số điện thoại màu chữ phụ, tổng tiền màu chữ chính, xanh lá chỉ còn cho "Đã thu"; các nhãn trạng thái cùng một kiểu.'],
+       ['sua','Sửa đơn với địa chỉ mới thì thêm thành chi nhánh, chi nhánh cũ còn nguyên. Đổi sang SĐT mới thì khách mới vào danh bạ.'],
+       ['sua','Chủ gộp 2 khách: máy tự bỏ số cũ, giá riêng chuyển sang số giữ lại; gõ số cũ tự ra khách số mới.'],
+       ['sua','Tài khoản nhận tiền, lệnh huỷ đơn, giá riêng sửa đúng lúc đang gửi: nay đều lên đủ máy chủ.']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
   vaPhieu:[],
   muc:[['sua','Bấm "Đã thu" lúc mạng lỗi, rồi máy khác sửa đơn đó: máy giữ lần thu và gửi lên khi có mạng, đơn không còn quay về "chưa thu".'],

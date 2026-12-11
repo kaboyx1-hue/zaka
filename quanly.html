@@ -1285,7 +1285,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261211a';
+var APP_VER='20261211b';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -8770,7 +8770,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261211a', ngay:'11/12/2026', ten:'Giá vốn sửa tay và cài đặt không còn bị ghi đè',
+ {ban:'20261211b', ngay:'11/12/2026', ten:'Giá vốn sửa tay và cài đặt không còn bị ghi đè',
   vaPhieu:[],
   muc:[['sua','Nhân viên sửa đơn cũ (kể cả chỉ đổi ghi chú) không còn làm giá vốn đơn đó nhảy theo giá nhập hôm nay. Máy quản lý mới mở (hoặc vừa xoá dữ liệu trình duyệt) nhận đủ giá vốn anh đã sửa tay.'],
        ['sua','Đơn anh đã sửa giá vốn tay mà nhân viên thêm/bớt món: món cũ giữ đúng giá vốn đã sửa, món mới lấy giá vốn hiện tại, tổng vốn và lãi cộng lại đúng.'],
