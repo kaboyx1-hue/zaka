@@ -1979,7 +1979,20 @@ async function taiKH(ver){
       if(k.lh !==undefined&&k.lh !=='') KH[sdt].lh =String(k.lh);
     }
   });
+  apGopKH_(j.gop);
   set('kh',KH); VER.kh=ver||j.ver||''; veKH(); return true;
+}
+/* 11/12/2026 (gopkh): chủ gộp 2 khách → máy chủ gửi {số cũ: số mới}. Máy này bỏ hồ sơ số cũ, giá riêng chuyển sang số mới
+   (số mới chưa có giá món đó, hoặc giá số cũ đặt gần hơn); gõ số cũ ở Lên đơn tự đổi sang số mới (KH_GOP_). */
+var KH_GOP_=get('khgop',{});
+function apGopKH_(gop){
+  if(!gop) return;
+  KH_GOP_={}; Object.keys(gop).forEach(function(k){ var cu=sdtCo0_(k), moi=sdtCo0_(gop[k]); if(!cu||!moi||cu===moi) return; KH_GOP_[cu]=moi;
+    var c=KH[cu]; if(!c) return;
+    var m=KH[moi]=KH[moi]||{sdt:moi,ten:c.ten,kenh:c.kenh,dc:c.dc,gia:{}}; m.gia=m.gia||{};
+    Object.keys(c.gia||{}).forEach(function(sk){ var g=c.gia[sk], h=m.gia[sk]; if(!h||String(g.luc||'')>String(h.luc||'')||g.canDay) m.gia[sk]=g });
+    delete KH[cu] });
+  set('khgop',KH_GOP_);
 }
 
 async function taiGR(ver){
@@ -2695,7 +2708,9 @@ function themDc_(k,dc){
   return true;
 }
 $('sdt').addEventListener('input',function(){
-  var s=this.value.replace(/\D/g,''); var k=KH[s];
+  var s=this.value.replace(/\D/g,'');
+  if(!KH[s]&&KH_GOP_[s]){ s=KH_GOP_[s]; this.value=s }   // 11/12/2026 (gopkh): số cũ đã gộp → số giữ lại
+  var k=KH[s];
   if(k){ $('khten').value=k.ten; $('kenh').value=k.kenh||'Lẻ';
     var gr=Object.keys(k.gia||{}).filter(function(x){return k.gia[x].het>=today()});
     var n=soLan(s);
@@ -6095,6 +6110,7 @@ var CAP_NHAT=[
        ['sua','Huỷ đơn ngay sau khi ghi giao đợt hoặc sửa đơn: máy chủ nhận lệnh huỷ (trước đó đơn có thể sống lại).'],
        ['sua','Sửa giá riêng hoặc thông tin khách đúng lúc máy đang gửi: bản sửa sau vẫn được gửi lên (trước đó bị bỏ, máy chủ giữ giá cũ).'],
        ['sua','Sửa đơn đổi sang SĐT khách mới: khách được thêm vào danh bạ, giá riêng đơn đang dùng chuyển theo SĐT mới.'],
+       ['sua','Chủ gộp 2 khách: máy này tự bỏ số cũ, giá riêng chuyển sang số giữ lại; gõ số cũ tự ra khách số mới.'],
        ['sua','Khách nhiều chi nhánh: Sửa đơn với địa chỉ mới thì thêm thành chi nhánh (trước ghi đè cả danh sách); hai máy cùng sửa địa chỉ một khách thì gộp, không mất chi nhánh máy kia vừa thêm.']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
   vaPhieu:[],
