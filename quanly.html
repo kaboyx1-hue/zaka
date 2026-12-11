@@ -853,6 +853,24 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
   .row:has(> .chip){flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:6px}
   .row:has(> .chip)>.chip{width:auto!important}
 }
+/* 11/12/2026: Bảng giá dạng khung ngay trên trang (mặc định). Màn hẹp: ô sửa là tấm trượt từ đáy, không phải kéo xuống cuối danh sách. */
+#dsGia.kfView{max-height:none!important;overflow:visible!important}
+.giaKieu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.giaKieu button{font:inherit;font-size:13px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer}
+.giaKieu button.on{background:var(--acc,var(--tx));color:var(--nenDay,#fff);border-color:transparent;font-weight:600}
+.kfNhom{margin:16px 0 8px;padding-left:10px;border-left:4px solid var(--cn,var(--line));font-size:15px}
+#dsGia .kfK{border-left:4px solid var(--cn,var(--line))}
+.kfLe1{width:200px}.kfLe1 b{font-size:13px;font-weight:600}
+.kfLeRow{grid-template-columns:minmax(0,1fr)!important}
+.kfX{float:right;background:transparent;border:0;color:var(--tx2);font-size:18px;cursor:pointer;padding:0 4px}
+#dsGia .kfSide{top:8px}
+#dsGia .kfSide.trong .kfX{display:none}
+@media(max-width:900px){
+  #dsGia .kfSide{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:82vh;overflow:auto;z-index:70;border-radius:14px 14px 0 0;
+    box-shadow:0 -10px 30px rgba(0,0,0,.35);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  #dsGia .kfSide.trong{display:none}
+}
+@media(max-width:480px){ .kfLe1{width:auto}.kfThem{width:auto;min-height:56px}.kfH{padding:10px}.kfFoot{padding:8px 10px;flex-wrap:nowrap;gap:6px}.kfFoot .btn2{flex:1;font-size:12px;padding:8px 6px;min-height:0;width:auto}.giaKieu .sm{flex-basis:100%} }
 </style></head><body>
 <div id="khoa">
   <div class="logoMark">🐾</div>
@@ -1039,7 +1057,7 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
       <div><select id="gn" onchange="$('gq').value='';giaReset()"></select></div>
       <div style="flex:none"><button class="btn" onclick="moThemSP()">+ Thêm sản phẩm</button></div>
       <div style="flex:none"><details class="bgCC"><summary class="btn2">Công cụ ▾</summary><div class="bgCCds" onclick="this.parentNode.open=false">
-        <button class="btn2" onclick="moKhung_('khung')">🧩 Khung sản phẩm</button>
+        <button class="btn2" onclick="moKhung_('khung')">🧩 Xem dạng khung</button>
         <button class="btn2" onclick="moKhung_('bac')">📶 Bậc giá sỉ</button>
         <button class="btn2" onclick="moPL_()">+ Nhiều phân loại</button>
         <button class="btn2" onclick="moSuaLo()">✏ Sửa hàng loạt món đang hiện</button>
@@ -1051,6 +1069,7 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
     <div id="gnChip" class="gnChips"></div>
     <div id="thChip" class="gnChips" style="align-items:center"></div>
     <div class="bgLoc"><div class="ttBar" id="ttBar"></div><span id="banChip"></span><span class="sm" id="gcnt"></span></div>
+    <div id="giaKieu" class="giaKieu"></div>
     <div id="dsGia" style="margin-top:6px;max-height:60vh;overflow:auto"></div>
     <div id="ggChonBar" style="display:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto;z-index:50;padding:10px 12px;flex-wrap:wrap;
       background:var(--c2);border:1px solid var(--line);border-radius:10px;align-items:center;gap:10px;
@@ -1400,7 +1419,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261211c';
+var APP_VER='20261211d';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -5135,7 +5154,7 @@ var GLIM=40;
 /* 12/11/2026 chủ: điền giá vốn xong món nhảy mất (bảng xếp món thiếu vốn lên đầu), chưa kịp điền VAT. Món vừa điền vốn
    giữ nguyên vị trí cho tới khi đổi ô tìm/nhóm. */
 var GIA_GIU={};
-function giaReset(){GLIM=40;GIA_GIU={};veGia()}
+function giaReset(){GLIM=40;KF_LIM=1e9;GIA_GIU={};veGia()}
 function giaThem(n){GLIM=n?1e9:GLIM+60;veGia()}
 /* 16/11/2026 chủ: tên hàng trong Bảng giá luôn viết hoa chữ cái đầu. Sửa thẳng dữ liệu (không chỉ hiển thị)
    để máy nhân viên, phiếu in, đơn mới cũng thấy đúng; món NV thêm / gõ tay chữ thường đều tự sửa khi vẽ bảng. */
@@ -5156,7 +5175,7 @@ function veGia(){
   var soNgung=tatca.filter(function(p){return p.ngung}).length;
   var bd=$('btnDonNgung');
   if(bd){ bd.style.display=soNgung?'':'none'; bd.textContent='Xoá hẳn '+soNgung+' hàng ngừng bán' }
-  var all=tatca.filter(locTT_); veTTBar_(tatca);
+  var all=tatca.filter(locTT_); veTTBar_(tatca); veKieuGia_(); $('dsGia').classList.toggle('kfView',GIA_KIEU==='khung');
   if(LOCQD) all=all.filter(function(p){return LOCQD.indexOf(p.sku)>=0});
   veChipNhom_(all); veChipBan_(all); veChipTH_(all);
   var locN=Object.keys(LOC_NHOM);
@@ -5185,7 +5204,7 @@ function veGia(){
   });
   if(LOC_BAN){ var bc=banCuoi_(); ds.sort(function(a,b){ return ((bc[b.sku]||{ngay:1e6}).ngay)-((bc[a.sku]||{ngay:1e6}).ngay) }) }   // đang lọc theo ngày bán → lâu chưa bán nhất lên đầu
   var thieu=all.filter(function(p){return !p.von}).length;
-  var hien=Math.min(ds.length,GLIM);
+  var hien=GIA_KIEU==='khung'?ds.length:Math.min(ds.length,GLIM);
   $('gcnt').innerHTML=(LOCQD?'<b style="color:var(--bad)">ĐANG XEM '+LOCQD.length+' MÓN GIÁ SỈ LỖI</b> '+
       '<button class="mini" onclick="boLocQD()">Xem tất cả</button> · ':'')+
     (LOC_TT!=='ban'?'<b style="color:var(--warn)">ĐANG XEM: '+({ngung:'HÀNG NGỪNG BÁN',gop:'MÃ ĐÃ GỘP',tat:'TẤT CẢ'})[LOC_TT]+'</b> · ':'')+
@@ -5197,6 +5216,7 @@ function veGia(){
   if(!ds.length){$('dsGia').innerHTML='<div class="empty">Không tìm thấy'+(nh?' trong nhóm <b>'+esc(nh)+'</b>':'')+' trong hàng đang bán.'+
     (ngKhop?'<br><button class="btn2" style="margin-top:8px" onclick="datTT_(\'tat\')">Có '+ngKhop+' món <b>ngừng bán</b> khớp — bấm xem</button>':'')+
     (nh?'<br><button class="btn2" style="margin-top:8px" onclick="document.getElementById(\'gn\').value=\'\';giaReset()">Tìm trong tất cả nhóm</button>':'')+'</div>';veChonGia();return}
+  if(GIA_KIEU==='khung'){ KF_DS=ds; $('dsGia').classList.add('kfView'); kfVeDs_(); kfVeSide_(); veChonGia(); return }
   $('dsGia').innerHTML='<table><colgroup><col style="width:3%"><col style="width:8%"><col style="width:23%"><col style="width:7%">'+
     '<col style="width:9%"><col style="width:14%"><col style="width:11%"><col style="width:7%">'+
     '<col style="width:6%"><col style="width:12%"></colgroup>'+
@@ -5907,38 +5927,63 @@ function kfCoTen_(ten){ var m=String(ten||'').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|g
 function kfLai_(p){ return p&&p.gb&&p.von?Math.round((p.gb-p.von)/p.gb*100):null }
 function kfXem_(p){ if(!p) return 'Mã không còn trong bảng giá'; if(p.ngung) return 'Đang ngừng bán'; if(!p.von) return 'Chưa có giá vốn';
   var l=kfLai_(p); if(l!==null&&l<5) return 'Lãi '+l+'% — xem lại giá'; return '' }
-function moKhung_(tab){ KF.tab=tab||KF.tab; KF.M=null; veKhung_(); var d=$('dlgKhung'); if(!d.open) d.showModal() }
-function kfTab_(t){ KF.tab=t; KF.M=null; veKhung_() }
-function veKhung_(){
-  $('kfTabs').innerHTML=[['khung','Khung sản phẩm'],['bac','Bậc giá sỉ']].map(function(a){ return '<button class="'+(KF.tab===a[0]?'on':'')+'" onclick="kfTab_(\''+a[0]+'\')">'+a[1]+'</button>' }).join('');
-  if(KF.tab==='bac') return veBac_();
-  var K=kfDs_(), q=kd(KF.q||'');
-  var ds=K.map(function(k,ki){ return {k:k,ki:ki} }).filter(function(o){ if(!q) return true;
-    return kd(o.k.goc).indexOf(q)>=0 || o.k.ds.some(function(x){ var p=GIA[x[0]]; return kd(x[0]+' '+x[1]+' '+(p?p.ten:'')).indexOf(q)>=0 }) });
-  $('kfThan').innerHTML='<div class="kfTop"><input id="kfQ" placeholder="Tìm khung, vị, mã…" value="'+esc(KF.q||'')+'" oninput="KF.q=this.value;kfVeDs_()" autocomplete="off">'+
-    '<button class="btn2" onclick="kfKhungMoi_()">+ Khung mới</button></div>'+
-    '<div class="sm" style="margin:6px 0 10px">'+K.length+' khung · '+K.reduce(function(s,k){ return s+k.ds.length },0)+' ô. Mỗi ô là 1 mã riêng (giá, vốn, quy đổi riêng); máy nhân viên chỉ thấy tên khung, cỡ, vị và giá bán.</div>'+
-    '<div class="kfGrid"><div id="kfDs"></div><aside class="kfSide" id="kfSide"></aside></div>';
-  kfVeDs_(); kfVeSide_();
+function moKhung_(tab){ KF.tab=tab||'khung'; if(KF.tab!=='bac'){ datKieuGia_('khung'); return } KF.M=null; veKhung_(); var d=$('dlgKhung'); if(!d.open) d.showModal() }
+function kfTab_(t){ moKhung_(t) }
+function veKhung_(){ if(KF.tab==='bac'){ $('kfTabs').innerHTML=''; return veBac_() } veGia() }
+/* 11/12/2026 chủ: "sao vẫn giữ nguyên giao diện cũ ở bên phần bảng giá" → Bảng giá mặc định hiện dạng KHUNG ngay trên trang
+   (không phải hộp thoại). Lọc/tìm vẫn đi qua veGia() (danh sách KF_DS đã lọc + xếp); món chưa vào khung nào là thẻ 1 ô cuối nhóm.
+   Nút "Xem dạng bảng cũ" giữ bảng cũ cho sửa hàng loạt, tích chọn gộp/xoá, kéo thứ tự. Chọn dạng nhớ riêng từng máy. */
+var GIA_KIEU=(function(){ try{ return localStorage.getItem('giakieu')||'khung' }catch(e){ return 'khung' } })(), KF_DS=[], KF_LIM=1e9;
+function datKieuGia_(t){ GIA_KIEU=t; try{ localStorage.setItem('giakieu',t) }catch(e){} KF.M=null; giaReset() }
+function veKieuGia_(){ var el=$('giaKieu'); if(!el) return;
+  el.innerHTML='<button class="'+(GIA_KIEU==='khung'?'on':'')+'" onclick="datKieuGia_(\'khung\')">🧩 Dạng khung</button>'+
+    '<button class="'+(GIA_KIEU==='bang'?'on':'')+'" onclick="datKieuGia_(\'bang\')">☰ Xem dạng bảng cũ</button>'+
+    (GIA_KIEU==='khung'?'<button onclick="kfKhungMoi_()">+ Khung mới</button><span class="sm">Bảng cũ dùng khi cần sửa hàng loạt, tích chọn gộp/xoá, đổi mã, VAT, vốn theo ngày.</span>':'') }
+function kfKhungHTML_(k,ki,co){
+  var M=KF.M, dong=KF.dong&&KF.dong[ki], cos=kfCos_(k), n=0, nX=0, cosHien=[];
+  var o=k.ds.map(function(x,i){ return {x:x,i:i} }).filter(function(o){ return co[o.x[0]] });
+  o.forEach(function(e){ if(kfXem_(GIA[e.x[0]])) nX++; var c=e.x[2]||''; if(cosHien.indexOf(c)<0) cosHien.push(c) });
+  var p0=GIA[((o[0]||{}).x||k.ds[0]||[])[0]]||{}, nhom=p0.nhom||'';
+  var h='<section class="kfK" style="--cn:'+mauNhom_(nhom||'KHÁC')+'"><div class="kfH" onclick="KF.dong=KF.dong||{};KF.dong['+ki+']=!KF.dong['+ki+'];kfVeDs_();kfVeSide_()"><b>'+esc(k.goc)+'</b>'+
+    '<span class="kfTag">'+cos.length+' cỡ · '+k.ds.length+' '+esc((k.loai||'Vị').toLowerCase())+(o.length<k.ds.length?' · đang hiện '+o.length:'')+'</span>'+(nX?'<span class="kfTag w">'+nX+' chỗ cần xem</span>':'')+
+    '<span class="sm" style="margin-left:auto">'+(dong?'▼':'▲')+'</span></div>';
+  if(dong) return {h:h+'</section>', n:1};
+  h+=cos.filter(function(c){ return cosHien.indexOf(c)>=0 || !k.ds.length }).map(function(c){ var on=M&&M.kieu==='co'&&M.ki===ki&&M.co===c;
+    return '<div class="kfRow"><button class="kfCo'+(on?' on':'')+'" onclick="kfChon_({kieu:\'co\',ki:'+ki+',co:'+kfQ_(c)+'})">'+esc(c||'—')+' <span>✎</span></button><div class="kfOs">'+
+      o.map(function(e){ if((e.x[2]||'')!==c) return ''; n++; return kfO_(k,ki,e.x,e.i) }).join('')+
+      '<button class="kfThem" onclick="kfChon_({kieu:\'themVi\',ki:'+ki+',co:'+kfQ_(c)+'})">+ '+esc((k.loai||'Vị').toLowerCase())+' '+esc(c)+'</button></div></div>' }).join('')+
+    '<div class="kfFoot"><button class="btn2" onclick="kfChon_({kieu:\'themCo\',ki:'+ki+'})">+ Thêm cỡ mới</button>'+
+    '<button class="btn2" onclick="kfChon_({kieu:\'khung\',ki:'+ki+'})">✎ Tên khung · đưa món có sẵn vào</button></div></section>';
+  return {h:h, n:Math.max(n,1)};
 }
+function kfLeO_(p){ var l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='le'&&M.sku===p.sku;
+  return '<button class="kfO kfLe1'+(on?' chon':'')+(xem?' loi':'')+(p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'le\',sku:'+kfQ_(p.sku)+'})" title="'+esc(xem)+'">'+
+    '<b>'+esc(p.ten)+'</b><span class="ma">'+esc(skuHien_(p.sku))+(p.ngung?' · ngừng bán':'')+'</span>'+
+    '<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+
+    '<span class="qd">vốn '+(p.von?f0_(p.von)+'đ':'chưa có')+'</span>'+
+    '<span class="qd qdl">'+(p.qd_dv&&p.qd_sl?esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ':'Chưa có quy đổi')+'</span></button>' }
 function kfVeDs_(){
-  var K=kfDs_(), q=kd(KF.q||''), M=KF.M, n=0;
-  var h=K.map(function(k,ki){
-    if(q && kd(k.goc).indexOf(q)<0 && !k.ds.some(function(x){ var p=GIA[x[0]]; return kd(x[0]+' '+x[1]+' '+(p?p.ten:'')).indexOf(q)>=0 })) return '';
-    if(++n>60 && !q) return '';
-    var mo=KF.mo[ki]||(M&&M.ki===ki)||(q&&k.ds.length<40), cos=kfCos_(k), nX=k.ds.filter(function(x){ return kfXem_(GIA[x[0]]) }).length;
-    var p0=GIA[(k.ds[0]||[])[0]]||{}, nhom=p0.nhom||'';
-    return '<section class="kfK"><div class="kfH" onclick="KF.mo['+ki+']=!KF.mo['+ki+'];kfVeDs_()"><b>'+esc(k.goc)+'</b>'+(nhom?'<span class="kfTag" style="--cn:'+mauNhom_(nhom)+'">'+esc(nhom)+'</span>':'')+
-      '<span class="kfTag">'+cos.length+' cỡ · '+k.ds.length+' '+esc((k.loai||'Vị').toLowerCase())+'</span>'+(nX?'<span class="kfTag w">'+nX+' chỗ cần xem</span>':'')+
-      '<span class="sm" style="margin-left:auto">'+(mo?'▲':'▼')+'</span></div>'+
-      (mo?cos.map(function(c){ var on=M&&M.kieu==='co'&&M.ki===ki&&M.co===c;
-        return '<div class="kfRow"><button class="kfCo'+(on?' on':'')+'" onclick="kfChon_({kieu:\'co\',ki:'+ki+',co:'+kfQ_(c)+'})">'+esc(c||'—')+' <span>✎</span></button><div class="kfOs">'+
-          k.ds.map(function(x,i){ return (x[2]||'')===c?kfO_(k,ki,x,i):'' }).join('')+
-          '<button class="kfThem" onclick="kfChon_({kieu:\'themVi\',ki:'+ki+',co:'+kfQ_(c)+'})">+ '+esc((k.loai||'Vị').toLowerCase())+' '+esc(c)+'</button></div></div>' }).join('')+
-        '<div class="kfFoot"><button class="btn2" onclick="kfChon_({kieu:\'themCo\',ki:'+ki+'})">+ Thêm cỡ mới</button>'+
-        '<button class="btn2" onclick="kfChon_({kieu:\'khung\',ki:'+ki+'})">✎ Tên khung · đưa món có sẵn vào</button></div>':'')+'</section>' }).join('');
-  $('kfDs').innerHTML=h||'<div class="empty">Không có khung nào khớp.</div>';
-  if(!q && K.length>60) $('kfDs').insertAdjacentHTML('beforeend','<div class="sm">Đang hiện 60 khung đầu — gõ ô tìm để xem khung khác.</div>');
+  var el=$('dsGia'); if(!el||GIA_KIEU!=='khung') return;
+  if(!$('kfDs')||!el.contains($('kfDs'))) el.innerHTML='<div class="kfGrid"><div id="kfDs"></div><aside class="kfSide" id="kfSide"></aside></div>';
+  var K=kfDs_(), co={}, vt={}, trong={}, G={}, rong=[], q=($('gq').value||'').trim();
+  KF_DS.forEach(function(p,i){ co[p.sku]=1; vt[p.sku]=i });
+  K.forEach(function(k,ki){ var i0=1e9, nh='';
+    if(!k.ds.length){ if(!q) rong.push(ki); return }
+    k.ds.forEach(function(x){ trong[x[0]]=1; if(co[x[0]]&&vt[x[0]]<i0){ i0=vt[x[0]]; nh=GIA[x[0]].nhom||'KHÁC' } });
+    if(i0<1e9) (G[nh]=G[nh]||{k:[],le:[]}).k.push({ki:ki,i0:i0}) });
+  KF_DS.forEach(function(p){ if(!trong[p.sku]) (G[p.nhom||'KHÁC']=G[p.nhom||'KHÁC']||{k:[],le:[]}).le.push(p) });
+  var thu=NHOM.concat(Object.keys(G).filter(function(n){ return NHOM.indexOf(n)<0 })), dem=0, h='';
+  if(rong.length) h+='<h3 class="kfNhom">Khung mới (chưa có món)</h3>'+rong.map(function(ki){ return kfKhungHTML_(K[ki],ki,co).h }).join('');
+  thu.forEach(function(n){ var g=G[n]; if(!g||dem>=KF_LIM) return;
+    g.k.sort(function(a,b){ return a.i0-b.i0 });
+    h+='<h3 class="kfNhom" style="--cn:'+mauNhom_(n)+'">'+esc(n)+' <span class="sm">'+g.k.length+' khung'+(g.le.length?' · '+g.le.length+' món chưa vào khung':'')+'</span></h3>';
+    g.k.forEach(function(o){ if(dem>=KF_LIM) return; var r=kfKhungHTML_(K[o.ki],o.ki,co); dem+=r.n; h+=r.h });
+    if(g.le.length&&dem<KF_LIM){ var le=g.le.slice(0,KF_LIM-dem); dem+=le.length;
+      h+='<section class="kfK" style="--cn:'+mauNhom_(n)+'"><div class="kfH"><b>Món chưa vào khung</b><span class="kfTag">'+g.le.length+' món</span></div>'+
+        '<div class="kfRow kfLeRow"><div class="kfOs">'+le.map(kfLeO_).join('')+'</div></div></section>' } });
+  if(dem<KF_DS.length) h+='<div style="text-align:center;padding:12px 0"><button class="btn2" onclick="KF_LIM+=240;kfVeDs_();kfVeSide_()">Xem thêm · còn khoảng '+(KF_DS.length-dem).toLocaleString('vi-VN')+' ô</button> '+
+    '<button class="btn2" onclick="KF_LIM=1e9;kfVeDs_();kfVeSide_()">Xem tất cả</button></div>';
+  $('kfDs').innerHTML=h||'<div class="empty">Không có món nào khớp.</div>';
 }
 function kfQ_(s){ return esc(JSON.stringify(String(s||''))).replace(/&quot;/g,'&quot;') }
 function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='o'&&M.ki===ki&&M.i===i;
@@ -5947,7 +5992,9 @@ function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on
     (p?'<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+
       '<span class="qd">vốn '+(p.von?f0_(p.von)+'đ':'chưa có')+'</span>'+
       '<span class="qd qdl">'+(p.qd_dv&&p.qd_sl?esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ':'Chưa có quy đổi')+'</span>':'<span class="qd" style="color:var(--bad)">mã không còn</span>')+'</button>' }
-function kfChon_(m){ KF.M=m; kfVeDs_(); kfVeSide_(); if(innerWidth<900) setTimeout(function(){ var s=$('kfSide'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}) },30) }
+function kfChon_(m){ KF.M=m; kfVeDs_(); kfVeSide_() }
+function kfDong_(){ KF.M=null; kfVeDs_(); kfVeSide_() }
+function kfSkuM_(){ var M=KF.M; return M.kieu==='le'?M.sku:kfDs_()[M.ki].ds[M.i][0] }
 /* khối quy đổi dùng chung: đơn vị lớn, số đv lẻ, giá bán (tự = số × giá lẻ, gõ đè thì giữ "sửa tay"), vốn luôn tự tính */
 function kfQdHTML_(q,dvLe){ var co=!!(q.qd_dv&&q.qd_sl);
   return '<fieldset class="kfQd"><legend>Quy đổi (thùng / bao / tải)</legend><label class="kfCk"><input type="checkbox" id="kfQCo"'+(co?' checked':'')+'> Có bán theo đơn vị lớn</label>'+
@@ -5968,6 +6015,17 @@ function kfQdDoc_(gb,v){ if(!$('kfQCo').checked) return {qd_dv:'',qd_sl:0,qd_gb:
   return {qd_dv:($('kfQDv').value||'').trim()||'Thùng', qd_sl:sl, qd_gb:n2($('kfQGb').value)||sl*gb, qd_von:sl*v} }
 function kfVeSide_(){
   var s=$('kfSide'), M=KF.M; if(!s) return;
+  s.classList.toggle('trong',!M);
+  if(M) setTimeout(function(){ var t=$('kfSide'); if(t&&!t.querySelector('.kfX')) t.insertAdjacentHTML('afterbegin','<button class="kfX" onclick="kfDong_()" title="Đóng">✕</button>') },0);
+  if(M&&M.kieu==='le'){ var pl=GIA[M.sku]; if(!pl){ KF.M=null; return kfVeSide_() } var dl=(pl.dvt||'gói').toLowerCase();
+    s.innerHTML='<p class="sm" style="margin:0">mã '+esc(skuHien_(pl.sku))+' · '+demDonMon_(pl.sku)+' đơn đã bán · chưa vào khung nào</p><h3>'+esc(pl.ten)+'</h3>'+
+      (kfXem_(pl)?'<div class="kfCanh">'+esc(kfXem_(pl))+'</div>':'')+
+      '<label>Tên hàng<input id="kfLTen" value="'+esc(pl.ten)+'"></label>'+
+      '<div class="kf2"><label>Giá bán 1 '+esc(dl)+'<input id="kfGb" inputmode="numeric" value="'+(pl.gb||'')+'"></label><label>Giá vốn 1 '+esc(dl)+'<input id="kfV" inputmode="numeric" value="'+(pl.von||'')+'"></label></div>'+
+      kfQdHTML_(pl,dl)+
+      '<div class="kf3" style="margin-top:12px"><button class="btn2" onclick="kfNgung_()">'+(pl.ngung?'Bán lại':'Ngừng bán')+'</button><button class="btn2" onclick="kfSuaDu_()">Sửa đầy đủ</button><button class="btn" onclick="kfLuuLe_()">Lưu</button></div>'+
+      '<p class="sm">Sửa đầy đủ: mở món này ở bảng cũ (VAT, nhóm, đơn vị, đổi mã, vốn theo ngày, xoá).</p>';
+    kfQdGan_(function(){ return n2($('kfGb').value) },function(){ return n2($('kfV').value) }); return }
   if(!M){ s.innerHTML='<h3>Bấm tên cỡ hoặc một ô để sửa</h3><p class="sm">Bấm <b>tên cỡ</b> (✎) để đổi tên, đổi thứ tự, đặt quy đổi chung cho cả hàng hoặc bỏ cỡ. Bấm <b>một ô</b> để sửa vị, giá, vốn, quy đổi riêng. Mọi thay đổi chỉ áp khi bấm Lưu; lưu xong máy tự phát cho nhân viên.</p>'; return }
   var K=kfDs_(), k=K[M.ki]; if(!k){ KF.M=null; return kfVeSide_() }
   var cos=kfCos_(k), dvLe=((GIA[(k.ds[0]||[])[0]]||{}).dvt||'gói').toLowerCase();
@@ -6011,14 +6069,19 @@ function kfVeSide_(){
 function demDonMon_(sku){ var n=0; (SO||[]).forEach(function(d){ if(!d.huy&&(d.dong||[]).some(function(x){ return skuChinh(x.sku)===sku })) n++ }); return n }
 function kfTenDu_(k,co,vi){ return [k.goc].concat([String(co||'').trim(), String(vi||'').trim()].filter(function(x){ return x && kd(k.goc).indexOf(kd(x))<0 })).join(' - ') }
 function kfGhiGia_(sku,gb,v,qd){ var p=GIA[sku]; if(!p) return;
+  if(v&&!p.von) GIA_GIU[sku]=1;   // như setN: món vừa điền vốn đứng yên chỗ cũ
   if(v!==(p.von||0)){ p.von=v; p.suaTay=true; p.vonLuc=nowStr(); p.vonLyDo='sửa ở Khung sản phẩm'; p.moi=false }
   p.gb=gb; Object.assign(p,qd) }
-function kfXong_(K,msg){ set('khung',K); set('gia',GIA); tinhLaiIm_(); henDayVon_(); KF.M=null; veKhung_(); try{ veGia() }catch(e){}
-  if(msg) $('kfMsg').innerHTML='<div class="msg ok">✓ '+msg+' Máy tự lưu lên Sheet và phát cho nhân viên trong giây lát.</div>' }
+function kfXong_(K,msg){ set('khung',K); set('gia',GIA); tinhLaiIm_(); henDayVon_(); KF.M=null; veGia(); vePhat();
+  if(msg) bao('giaMsg','✓ '+msg+' Máy tự lưu lên Sheet và phát cho nhân viên trong giây lát.','ok') }
+function kfLuuLe_(){ var sku=KF.M.sku, p=GIA[sku], gb=n2($('kfGb').value), v=n2($('kfV').value), t=$('kfLTen').value.trim();
+  if(!gb){ alert('Giá bán chưa có.'); return }
+  if(t&&t!==p.ten){ p.ten=t; p.moi=false } kfGhiGia_(sku,gb,v,kfQdDoc_(gb,v)); kfXong_(kfDs_(),'Đã lưu '+esc(skuHien_(sku))+'.') }
+function kfSuaDu_(){ var sku=KF.M.sku; GIA_KIEU='bang'; try{ localStorage.setItem('giakieu','bang') }catch(e){} KF.M=null; $('gq').value=sku; giaReset() }
 function kfLuuO_(){ var K=kfDs_(), k=K[KF.M.ki], x=k.ds[KF.M.i], gb=n2($('kfGb').value), v=n2($('kfV').value);
   if(!gb){ alert('Giá bán chưa có.'); return }
   x[1]=$('kfOVi').value.trim()||x[1]; x[2]=$('kfOCo').value.trim(); kfGhiGia_(x[0],gb,v,kfQdDoc_(gb,v)); kfXong_(K,'Đã lưu '+esc(x[0])+'.') }
-function kfNgung_(){ var K=kfDs_(), x=K[KF.M.ki].ds[KF.M.i], p=GIA[x[0]]; if(!p) return; p.ngung=!p.ngung; if(!p.ngung) delete p.gopVao; kfXong_(K,(p.ngung?'Đã ngừng bán ':'Đã bán lại ')+esc(x[0])+'.') }
+function kfNgung_(){ var K=kfDs_(), sku=kfSkuM_(), p=GIA[sku]; if(!p) return; p.ngung=!p.ngung; if(!p.ngung) delete p.gopVao; kfXong_(K,(p.ngung?'Đã ngừng bán ':'Đã bán lại ')+esc(sku)+'.') }
 function kfBoO_(){ var K=kfDs_(), k=K[KF.M.ki], x=k.ds[KF.M.i];
   if(!confirm('Bỏ '+x[0]+' ('+x[1]+') khỏi khung "'+k.goc+'"?\nMón vẫn bán bình thường như món riêng, không đổi giá, không đụng đơn.')) return;
   k.ds.splice(KF.M.i,1); kfXong_(K,'Đã bỏ '+esc(x[0])+' khỏi khung.') }
@@ -6042,10 +6105,10 @@ function kfThem_(){ var K=kfDs_(), k=K[KF.M.ki], co=$('kfOCo').value.trim(), vi=
     qd_dv:'', qd_sl:0, qd_gb:0, qd_von:0, vat:p0.vat, moi:false};
   Object.assign(GIA[ma],kfQdDoc_(gb,v)); k.ds.push([ma,vi,co]); kfXong_(K,'Đã thêm '+esc(ma)+' · '+esc(vi)+'.') }
 function kfKhungMoi_(){ var t=prompt('Tên khung mới (vd "Pate mèo Kucinta 70g"):'); if(!t||!t.trim()) return;
-  var K=kfDs_(); K.unshift({goc:t.trim(),loai:'Vị',ds:[]}); set('khung',K); KF.mo={0:true}; KF.q=''; KF.M={kieu:'khung',ki:0}; veKhung_() }
-function kfLuuKhung_(){ var K=kfDs_(), k=K[KF.M.ki]; k.goc=$('kfGoc').value.trim()||k.goc; k.loai=$('kfLoai').value; set('khung',K); KF.M=null; veKhung_() }
+  var K=kfDs_(); K.unshift({goc:t.trim(),loai:'Vị',ds:[]}); set('khung',K); KF.dong={}; KF.M={kieu:'khung',ki:0}; datKieuGia_('khung'); KF.M={kieu:'khung',ki:0}; kfVeDs_(); kfVeSide_() }
+function kfLuuKhung_(){ var K=kfDs_(), k=K[KF.M.ki]; k.goc=$('kfGoc').value.trim()||k.goc; k.loai=$('kfLoai').value; set('khung',K); KF.M=null; veGia() }
 function kfXoaKhung_(){ var K=kfDs_(), k=K[KF.M.ki]; if(!confirm('Xoá khung "'+k.goc+'"?\n'+k.ds.length+' món vẫn bán bình thường từng món riêng, không đổi giá, không đụng đơn.')) return;
-  K.splice(KF.M.ki,1); KF.mo={}; set('khung',K); KF.M=null; veKhung_() }
+  K.splice(KF.M.ki,1); KF.dong={}; set('khung',K); KF.M=null; veGia() }
 function kfTimMon_(){ var q=kd($('kfTimMon').value||''), K=kfDs_(), co={}; K.forEach(function(k){ k.ds.forEach(function(x){ co[x[0]]=k.goc }) });
   if(q.length<2){ $('kfTimKq').innerHTML=''; return }
   var r=Object.keys(GIA).filter(function(s){ var p=GIA[s]; return !p.ngung && !p.gopVao && kd(s+' '+p.ten).indexOf(q)>=0 }).slice(0,12);
@@ -6054,7 +6117,7 @@ function kfTimMon_(){ var q=kd($('kfTimMon').value||''), K=kfDs_(), co={}; K.for
       (co[s]?'':'<button class="btn2" onclick="kfDuaVao_(\''+esc(s).replace(/'/g,"\\'")+'\')">Đưa vào</button>')+'</div>' }).join('')||'<div class="sm">Không có món khớp.</div>' }
 function kfDuaVao_(s){ var K=kfDs_(), k=K[KF.M.ki], p=GIA[s]; if(!p) return;
   var vi=String(p.ten).replace(new RegExp('^'+k.goc.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*-?\\s*','i'),'').trim()||p.ten;
-  k.ds.push([s,vi,kfCoTen_(p.ten)]); set('khung',K); $('kfTimMon').value=''; $('kfTimKq').innerHTML='<div class="msg ok">✓ Đã đưa '+esc(s)+' vào — bấm ô đó để sửa tên vị/cỡ.</div>'; kfVeDs_() }
+  k.ds.push([s,vi,kfCoTen_(p.ten)]); set('khung',K); veGia(); $('kfTimMon').value=''; $('kfTimKq').innerHTML='<div class="msg ok">✓ Đã đưa '+esc(s)+' vào — bấm ô đó để sửa tên vị/cỡ.</div>'; kfVeDs_() }
 
 /* ── BẬC GIÁ SỈ — cùng khuôn máy nhân viên đọc (bg=1 → j.bac):
    {city|big|cl|…:{ten, tai (túi/tải), goi? (đếm theo gói, không theo tải), den (hạn), sku[], bac:[[từ (số tải/gói), giá 1 túi, nhãn]]},
@@ -9130,6 +9193,11 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211d', ngay:'11/12/2026', ten:'Bảng giá hiện dạng khung',
+  vaPhieu:[],
+  muc:[['moi','Mở <b>Bảng giá</b> là thấy ngay dạng khung: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi), xếp theo nhóm hàng. Món chưa vào khung nằm cuối mỗi nhóm. Ô tìm, lọc nhóm, thương hiệu, trạng thái vẫn dùng được. Bấm ô hoặc tên cỡ để sửa.'],
+       ['moi','Cần sửa hàng loạt, tích chọn gộp/xoá, đổi mã, VAT hay vốn theo ngày thì bấm <b>☰ Xem dạng bảng cũ</b>. Máy nhớ dạng anh chọn lần trước.'],
+       ['sua','<b>Điện thoại</b>: bấm 1 ô thì khung sửa trượt lên từ dưới, không phải kéo xuống cuối trang.']]},
  {ban:'20261211c', ngay:'11/12/2026', ten:'Khung sản phẩm, bậc giá sỉ, đề nghị của nhân viên',
   vaPhieu:[],
   muc:[['sua','<b>Điện thoại</b>: Bảng giá và Sổ cái hiện thành thẻ từng món/từng đơn (tên đầy đủ, giá, vốn, lãi rõ ràng, không còn bảng bị bóp); đầu trang gọn 1 dòng, nút Cần duyệt không còn nổi đè; nút lọc ở Khách hàng gọn thành hàng; khung sản phẩm xếp ô 2 cột. Máy tính giữ nguyên.'],
