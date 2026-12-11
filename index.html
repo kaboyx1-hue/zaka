@@ -30,11 +30,11 @@
      --vien           file này (và cả quanly.html) đã lỡ dùng var(--vien) ở
                       vài chỗ mà chưa bao giờ khai báo, nên viền đó không hề
                       hiện ra. Nay trỏ về --line cho đúng ý ban đầu. ══ */
-:root{--bg:#0e1712;--bg2:#121d17;--card:#16221b;--c2:#1d2b22;--line:#2a3d31;--tx:#eef2e8;--tx2:#9bb0a1;
---acc:#7cc287;--acc2:#e3c27e;--brand:#2c6e45;--brandTx:#f4f8ef;
---ok:#7cc287;--warn:#e3c27e;--bad:#E68B72;--pur:#A6A6EA;--info:#6FA9DE;
---okBg:#1f3527;--badBg:#2E1E19;--warnBg:#3a3020;--purBg:#1F2140;--infoBg:#152C3C;
---vien:#2a3d31;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(124,194,135,.35)}
+:root{--bg:#0F1713;--bg2:#141F19;--card:#182420;--c2:#1F2F28;--line:#2C4239;--tx:#E4EFE8;--tx2:#93AC9E;
+--acc:#5FC896;--acc2:#7FAEDD;--brand:#1F5B44;--brandTx:#EAF8EF;
+--ok:#57D49B;--warn:#E7B75C;--bad:#E68B72;--pur:#A6A6EA;--info:#6FA9DE;
+--okBg:#16301F;--badBg:#2E1E19;--warnBg:#2E2618;--purBg:#1F2140;--infoBg:#152C3C;
+--vien:#2C4239;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(95,200,150,.4)}
 body.sang{--bg:#F8F4EA;--bg2:#F2EBD9;--card:#FFFDF8;--c2:#F3EAD6;--line:#E7DAB9;--tx:#4A3B28;--tx2:#8D7C5C;
 --acc:#BE8A55;--acc2:#C98098;--brand:#9C6636;--brandTx:#FFF8EC;
 --ok:#4C8F58;--warn:#C2790F;--bad:#BC5A3C;--pur:#8A62A8;--info:#3E76A6;
@@ -1029,7 +1029,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211b';
+var APP_VER='20261211c';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -6244,6 +6244,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211c', ngay:'11/12/2026', ten:'Trả lại màu chế độ tối',
+  vaPhieu:[],
+  muc:[['sua','Chế độ <b>tối</b> trở lại màu cũ như trước bản xanh rừng; chế độ sáng giữ nguyên.']]},
  {ban:'20261211b', ngay:'11/12/2026', ten:'Máy nhẹ bộ nhớ: chỉ giữ đơn 60 ngày',
   vaPhieu:[],
   muc:[['sua','Máy chỉ giữ đơn 60 ngày gần nhất cùng mọi đơn còn nợ, giao dở hay chưa gửi xong. Huy hiệu khách, giá lần trước, khách theo món vẫn tính đủ cả lịch sử.'],
