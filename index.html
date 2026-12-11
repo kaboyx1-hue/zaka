@@ -65,8 +65,9 @@ button:active:not(:disabled){scale:.95;transition-duration:.08s}
 button.daChep{background:#2f7d4f!important;color:#fff!important}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media (prefers-reduced-motion:reduce){button{transition:none}button:hover,button:active{scale:1}.gonSong{display:none}}
-input,select{font:inherit;width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--c2);color:var(--tx)}
-input:focus,select:focus{outline:none;border-color:var(--acc)}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--c2);color:var(--tx)}
+textarea{resize:vertical;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 label{display:block;font-size:12.5px;color:var(--tx2);margin:0 0 6px}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.mt{margin-top:12px}
 /* NÚT ✕ Ở GÓC TRÊN MỖI BẢNG — thêm 10/09/2026. */
@@ -560,6 +561,15 @@ body.ks-chi *{cursor:crosshair!important}
   header #hBG,header #hDay{padding:5px 9px}
   header .btn-nho:not(.hKs):not(#btnSangToi){min-height:30px}
   .hbgDai{display:none}.hbgNgan{display:inline}
+  /* Khung sản phẩm: nhãn cỡ thành dòng tiêu đề nhỏ phía trên; ô vị chia đều bề ngang, 2 ô/hàng (3 nếu nhãn ngắn ≤12 chữ) */
+  .khO,.khCo>.opts{display:grid!important;grid-template-columns:1fr 1fr;gap:7px}
+  .khO.ngan,.khCo.ngan>.opts{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+  /* thẻ lồng thẻ (Đơn → Chọn sản phẩm → khung) ăn mất ~90px bề ngang: bớt đệm trên điện thoại */
+  main{padding-left:10px;padding-right:10px}.card{padding:14px}.card .card{padding:11px}#kqBox{padding:5px}
+  .khO>.khCo{grid-column:1/-1;grid-template-columns:1fr;gap:5px}
+  .khCo>span{padding-top:0;font-size:12.5px}
+  .khO .opt{min-width:0;padding:8px 10px}.khO .opt b{white-space:nowrap}
+  .khO.ngan .opt,.khCo.ngan .opt{padding:8px 6px}.khO.ngan .opt b,.khCo.ngan .opt b{font-size:13px}
 }
 @media(max-width:480px){
   #dlgCN{width:100%;max-width:100%!important;margin:auto 0 0;border-radius:20px 20px 0 0;padding:14px 14px calc(12px + env(safe-area-inset-bottom));max-height:82vh}
@@ -3086,19 +3096,20 @@ function veKhung_(g,k,lt,fn){
     if(!(key in coMap)){ coMap[key]=CO.length; CO.push({g:c?c.g:-1,nhan:c?c.nhan:'',ds:[]}) } CO[coMap[key]].ds.push(x) });
   CO.sort(function(a,b){return a.g-b.g});
   var nhieuCo=CO.filter(function(c){return c.g>0}).length>1, MAUCO=['#4f8fd6','#d9a441','#a77bd6','#3fb3a3','#d9706b','#7fb35a'];
-  var chip=CO.map(function(c,ci){ var mc0=nhieuCo?MAUCO[ci%MAUCO.length]:null;
+  var daiHet=0, chip=CO.map(function(c,ci){ var mc0=nhieuCo?MAUCO[ci%MAUCO.length]:null, dai=0;
     var o=c.ds.map(function(x){ var p=x.p, gr=k&&k.gia&&k.gia[p.sku]&&k.gia[p.sku].het>=today()?k.gia[p.sku]:null;
       var g1=gr?gr.gia:(lt[p.sku]||p.gb); if(g1!==p.gb) coRieng=true;
       var nh=x.o; if(nhieuCo&&x.co) nh=nh.replace(x.co.raw,'').replace(/\s*[-–·]\s*$|^\s*[-–·]\s*/g,'').trim()||x.o;
       if((nh.match(/\(/g)||[]).length!==(nh.match(/\)/g)||[]).length) nh=nh.replace(/[()]/g,'');
+      dai=Math.max(dai,nh.length); daiHet=Math.max(daiHet,nh.length);
       var mc=mauOpt_(nh,g.loai,p.ten)||mc0, st=mc?' style="border:1.5px solid '+mc+';background:color-mix(in srgb,'+mc+' 18%,var(--c2))"':'';
       return '<button class="opt"'+st+' title="'+esc(p.ten)+' · '+esc(skuHienNV_(p.sku))+'" onclick="'+fn+'(\''+p.sku+'\',0)">'+esc(nh)+'<b>'+tien(g1)+'</b>'+(g1!==p.gb?'<small>bảng '+tien(p.gb)+'</small>':'')+'</button>' }).join('');
     if(!nhieuCo) return o;
-    return '<div class="khCo"'+(ci?' style="border-top:1px dashed var(--line)"':'')+'><span style="color:'+mc0+'">'+esc(c.nhan||'Khác')+'</span><div class="opts" style="margin:0">'+o+'</div></div>' }).join('');
+    return '<div class="khCo'+(dai<=12?' ngan':'')+'"'+(ci?' style="border-top:1px dashed var(--line)"':'')+'><span style="color:'+mc0+'">'+esc(c.nhan||'Khác')+'</span><div class="opts" style="margin:0">'+o+'</div></div>' }).join('');
   return '<div class="sp"><div class="sp3"><div class="sp-ten"><div class="br">Phân loại sản phẩm · '+esc(nhomHien_(ds[0].p))+'</div>'+
     '<div class="n">'+esc(g.goc)+'</div><span class="ck ck-nhat">'+ds.length+' '+esc(String(g.loai||'lựa chọn').toLowerCase())+'</span>'+
     (coRieng?' <span class="tag kh">Có giá riêng</span>':'')+' '+nutBaoGia_(ds.map(function(x){return x.p.sku}))+'</div></div>'+
-    '<div class="opts" style="margin-top:8px">'+chip+'</div></div>';
+    '<div class="opts khO'+(!nhieuCo&&daiHet<=12?' ngan':'')+'" style="margin-top:8px">'+chip+'</div></div>';
 }
 function tenOpt_(s){ var g=KIDX_()[s]; if(!g) return ''; var x=g.ds.filter(function(y){return y[0]===s})[0]; return x?x[1]:'' }
 
@@ -6490,7 +6501,7 @@ var CAP_NHAT=[
        ['moi','Món nhiều vị, nhiều cỡ gom thành một khung: bấm vị là vào giỏ, vị bán chạy đứng đầu, mỗi cỡ một hàng màu riêng. Ô thêm món ở Sửa đơn cũng hiện khung.'],
        ['moi','Trong giỏ chọn Túi hay Tải/Bao ngay trên dòng hàng; đơn vị (Túi, Tải 7 = 7 Túi…) đứng ngay cạnh ô số lượng như ở Sửa đơn.'],
        ['sua','Ô vị lên đúng màu bao/nắp ghi trong tên (cả "xanh nhạt", "cam đậm"). Gõ có dấu như "cá khô" không còn lẫn "không mùi".'],
-       ['sua','Trên điện thoại: thanh đầu gọn lại 2 hàng, nút Kỹ sư chuyển lên thanh đầu (🛠) không còn đè nút Lưu, số phiên bản không đè tổng tiền, bảng Có gì mới thấp hơn.'],
+       ['sua','Trên điện thoại: thanh đầu gọn lại 2 hàng, nút Kỹ sư chuyển lên thanh đầu (🛠) không còn đè nút Lưu, số phiên bản không đè tổng tiền, bảng Có gì mới thấp hơn. Ô vị trong khung sản phẩm chia 2–3 ô một hàng, nhãn cỡ nằm trên.'],
        ['moi','CITYCAT, Bigpaw tính giá sỉ theo tổng số tải mọi mùi; Catlife theo số gói. Đủ mỗi tải CITYCAT tự thêm 1 gói Catlife tặng, in trên phiếu.'],
        ['moi','Nút "Đề nghị admin" trên mỗi món: xin đổi giá, thêm vị, sửa thông tin, nâng bậc giá sỉ.']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
