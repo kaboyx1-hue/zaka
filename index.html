@@ -1089,7 +1089,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211h';
+var APP_VER='20261212a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -6571,6 +6571,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261212a', ngay:'12/12/2026', ten:'Giá combo không bị nhớ nhầm thành giá riêng',
+  vaPhieu:[],
+  muc:[['sua','Sửa tay giá dòng combo (Combo 3…) không còn bị nhớ thành giá riêng của khách, tránh áp nhầm cho đơn sau.']]},
  {ban:'20261211h', ngay:'11/12/2026', ten:'Nhiều cách bán cho một món (combo, tải)',
   vaPhieu:[],
   muc:[['moi','Một món có nhiều cách bán: túi CITYCAT có Túi / Combo 3 / Tải 7, cát Buddy Ấn có Gói / Túi 5kg / Túi 10kg, Apro có Combo 2. Bấm nút ngay ở dòng trong đơn để đổi.'],['moi','Combo tính vào bậc giá tải; mua nhiều mà giá bậc rẻ hơn thì combo tự lấy giá bậc.'],['sua','Khung sản phẩm xếp dọc, ô cùng một cỡ, thẳng cột.']]},

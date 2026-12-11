@@ -1460,7 +1460,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261211f';
+var APP_VER='20261212a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -1780,6 +1780,7 @@ function hsGop_(sku){ var f=1, s=sku, dem=0; while(ALIAS[s] && dem<10){ f*=Numbe
    xem tên đơn vị) → trả số lẻ trong 1 đơn vị lớn, để vốn không bị tính như 1 túi. Mã gộp thường / dòng bán lẻ → 1. */
 function hsQdGop_(x){
   if(!x||Number(x.hs)>1||!ALIAS[x.sku]||hsGop_(x.sku)!==1) return 1;
+  var mc=mtCua_(skuChinh(x.sku)).filter(function(m){ return m.ma===x.sku })[0]; if(mc) return Number(mc.sl)||1;   // 12/12: mã combo cũ (046.3 3TUI…) = đúng mức combo, không đoán theo giá
   var p=GIA[skuChinh(x.sku)], n=p?Number(p.qd_sl)||0:0; if(!(n>1)) return 1;
   var g=Number(x.gia)||0, gb=Number(p.gb)||0, qgb=Number(p.qd_gb)||gb*n;
   if(g>0) return g>=Math.sqrt(Math.max(gb,1)*Math.max(qgb,1)) ? n : 1;
@@ -6096,7 +6097,7 @@ function kfQdDoc_(gb,v){ if(!$('kfQCo').checked) return {qd_dv:'',qd_sl:0,qd_gb:
   return {qd_dv:($('kfQDv').value||'').trim()||'Thùng', qd_sl:sl, qd_gb:n2($('kfQGb').value)||sl*gb, qd_von:sl*v} }
 /* 12/12/2026 chủ: "có thành quy đổi cho tôi" — món có thêm mức quy đổi ngoài ô quy đổi chính (vd túi CITYCAT: Tải 7 + Combo 3).
    CAI_DAT_QL 'qdthem' {sku:[{dv,sl,gb,ma}]}; vốn mức = số lẻ × vốn lẻ (tính lúc lên đơn); ma = SKU Shopee giữ lại. Giá riêng theo mức: chưa làm. */
-function qdNhan_(p){ var a=[]; if(p.qd_dv&&p.qd_sl) a.push(esc(p.qd_dv)+' '+p.qd_sl+': '+f0_(p.qd_gb)+'đ'); mtCua_(p.sku).forEach(function(m){ a.push(esc(m.dv)+': '+f0_(m.gb||(p.gb||0)*m.sl)+'đ') }); return a.length?a.join(' · '):'Chưa có quy đổi' }
+function qdNhan_(p){ var a=[]; if(p.qd_dv&&p.qd_sl) a.push(esc(p.qd_dv)+(new RegExp('\\b'+p.qd_sl+'\\b').test(p.qd_dv)?'':' '+p.qd_sl)+': '+f0_(p.qd_gb)+'đ'); mtCua_(p.sku).forEach(function(m){ a.push(esc(m.dv)+': '+f0_(m.gb||(p.gb||0)*m.sl)+'đ') }); return a.length?a.join(' · '):'Chưa có quy đổi' }
 function mtCua_(sku){ return ((get('qdthem',null)||{})[sku]||[]).slice() }
 function mtDong_(m){ return '<div class="mtDong" style="position:relative;border:1px solid var(--line);border-radius:8px;padding:6px 34px 8px 8px;margin-top:6px">'+
   '<div class="kf2"><label>Đơn vị<input class="mtDv" value="'+esc(m.dv||'')+'" placeholder="Combo 3"></label><label>Số lẻ<input class="mtSl" inputmode="numeric" value="'+(m.sl||'')+'"></label></div>'+
@@ -9312,6 +9313,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261212a', ngay:'12/12/2026', ten:'Vốn đơn combo cũ đúng',
+  vaPhieu:[],
+  muc:[['sua','Đơn cũ bán bằng mã combo cũ (vd 050.3 3TUI) tính vốn đúng 3 túi, không còn lấy nhầm vốn tải 7.'],['sua','Ô bảng giá ghi "Tải 7: …" thay vì "Tải 7 7: …".']]},
  {ban:'20261211f', ngay:'11/12/2026', ten:'Nhiều mức quy đổi cho một món',
   vaPhieu:[],
   muc:[['moi','Hộp sửa ô ở Bảng giá có thêm phần Mức quy đổi thêm (combo…): tự thêm, sửa, bỏ từng mức; vốn tự tính theo số túi.'],['sua','Giá vốn dòng bán theo combo tính đúng theo số túi, không lấy nhầm vốn của tải.'],['sua','Bảng giá khung xếp dọc, ô cùng cỡ; chế độ sáng chữ rõ hơn, ô đang sửa nổi bật.']]},
