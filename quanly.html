@@ -5974,7 +5974,7 @@ function kfKhungHTML_(k,ki,co){
     '<button class="btn2" onclick="kfChon_({kieu:\'khung\',ki:'+ki+'})">✎ Tên khung · đưa món có sẵn vào</button></div></section>';
   return {h:h, n:Math.max(n,1)};
 }
-function viKhoa_(s){ return kd(s).replace(/\d+/g,'').replace(/[^a-z]+/g,' ').trim() }   // 11/12 chủ: cùng vị cùng chỗ ở mọi hàng cỡ ("Mix vị" = "Mix 3 vị")
+function viKhoa_(s){ return kd(String(s||'').replace(/\([^)]*\)/g,'')).replace(/\d+/g,'').replace(/[^a-z]+/g,' ').trim() }   // 11/12 chủ: cùng vị cùng chỗ ở mọi hàng cỡ ("Mix vị" = "Mix 3 vị")
 function kfLeO_(p){ var l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='le'&&M.sku===p.sku;
   return '<button class="kfO kfLe1'+(on?' chon':'')+(xem?' loi':'')+(p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'le\',sku:'+kfQ_(p.sku)+'})" title="'+esc(xem)+'">'+
     '<b>'+esc(p.ten)+nhanChiet_(p.ten,p.sku)+'</b><span class="ma">'+esc(skuHien_(p.sku))+(p.ngung?' · ngừng bán':'')+'</span>'+
