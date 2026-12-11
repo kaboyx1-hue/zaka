@@ -1974,7 +1974,7 @@ async function taiKH(ver){
     // may nao dang go do (canDay) thi giu ban tai cho, khong de Sheet de len — 10/12/2026: ca ten/kenh/dia chi (truoc chi giu thu/lh)
     if(!KH[sdt].canDay){
       KH[sdt].ten=k.ten||KH[sdt].ten; KH[sdt].kenh=k.kenh||KH[sdt].kenh;
-      KH[sdt].dc=k.dc||KH[sdt].dc; KH[sdt].dongBo=true;
+      KH[sdt].dc=k.dc||KH[sdt].dc; KH[sdt].dcGoc=k.dc||''; KH[sdt].dongBo=true;   // dcGoc: 11/12/2026 (diachi)
       if(k.thu!==undefined&&k.thu!=='') KH[sdt].thu=String(k.thu);
       if(k.lh !==undefined&&k.lh !=='') KH[sdt].lh =String(k.lh);
     }
@@ -2272,11 +2272,11 @@ async function dayKhach(){
   var cho=Object.keys(KH).filter(function(s){return KH[s].canDay});
   if(!cho.length) return;
   var gui=cho.map(function(s){var k=KH[s];
-      return {sdt:s,ten:k.ten,kenh:k.kenh,dc:k.dc,thu:k.thu||'',lh:k.lh||''}});
+      return {sdt:s,ten:k.ten,kenh:k.kenh,dc:k.dc,dcGoc:k.dcGoc,thu:k.thu||'',lh:k.lh||''}});   // dcGoc: máy chủ gộp 3 bên (diachi)
   var kq=await guiGoi(CFG.url||URL_DRIVE,{may:CFG.ma,nv:CFG.ten,hanhdong:'khach',kh:gui});
   if(kq.doc&&kq.j&&kq.j.ok){
     /* 11/12/2026 (grngay): trong lúc gửi mà khách vừa được sửa tiếp thì giữ cờ chờ gửi cho bản mới */
-    gui.forEach(function(x){ var k=KH[x.sdt]; if(k&&k.ten===x.ten&&k.kenh===x.kenh&&k.dc===x.dc&&(k.thu||'')===x.thu&&(k.lh||'')===x.lh) delete k.canDay });
+    gui.forEach(function(x){ var k=KH[x.sdt]; if(k&&k.ten===x.ten&&k.kenh===x.kenh&&k.dc===x.dc&&(k.thu||'')===x.thu&&(k.lh||'')===x.lh){ delete k.canDay; k.dcGoc=x.dc||'' } });
     set('kh',KH);
     /* 10/12/2026 (V16): KHÔNG nhảy VER.kh lên số máy chủ trả về — số đó gồm cả thay đổi máy khác vừa lưu mà máy này chưa
        kéo; nhảy lên là bỏ lỡ luôn. Để nguyên: lần hỏi kế tiếp thấy khác số → kéo cả bảng (gồm bản của chính máy này). */ }
@@ -2685,6 +2685,15 @@ function dsChiNhanh_(dc){
   return ds.some(function(x){return !x}) ? null : ds;
 }
 function ghepChiNhanh_(ds){ return ds.map(function(c){return '['+c.nhan+'] '+c.dc}).join('\n') }
+/* 28/09/2026 — chủ duyệt demo: địa chỉ mới tự thêm vào danh sách địa chỉ của khách (không hỏi nữa); không dùng nữa thì bỏ bằng ✕
+   ở nút ▾. Không bao giờ ghi đè mất địa chỉ cũ. 11/12/2026 (diachi): tách thành hàm chung — Sửa đơn trước ghi đè cả danh sách. */
+function themDc_(k,dc){
+  var dsCu=dsChiNhanh_(k.dc);
+  if(dsCu?dsCu.some(function(c){return c.dc===dc}):(k.dc===dc)) return false;
+  if(!k.dc){ k.dc=dc }
+  else { var ds=dsCu||[{nhan:'CN1',dc:k.dc}], n=ds.length+1; while(ds.some(function(c){return c.nhan==='CN'+n})) n++; ds.push({nhan:'CN'+n,dc:dc}); k.dc=ghepChiNhanh_(ds) }
+  return true;
+}
 $('sdt').addEventListener('input',function(){
   var s=this.value.replace(/\D/g,''); var k=KH[s];
   if(k){ $('khten').value=k.ten; $('kenh').value=k.kenh||'Lẻ';
@@ -3474,16 +3483,7 @@ function luu(){
        khác của khách nếu đơn này giao chỗ khác). Địa chỉ trùng chi nhánh đã
        biết -> không cần đổi gì. Địa chỉ MỚI khác hẳn -> hỏi có lưu thành chi
        nhánh riêng không (mặc định KHÔNG mất dữ liệu cũ nếu bấm Huỷ). */
-    if(dc){
-      var dsCu=dsChiNhanh_(k.dc);
-      var daBiet=dsCu?dsCu.some(function(c){return c.dc===dc}):(k.dc===dc);
-      if(!daBiet){
-        /* 28/09/2026 — chủ duyệt demo: địa chỉ mới tự thêm vào danh sách địa chỉ của khách (không hỏi nữa);
-           không dùng nữa thì bỏ bằng ✕ ở nút ▾. Không bao giờ ghi đè mất địa chỉ cũ. */
-        if(!k.dc){ k.dc=dc }
-        else { var ds=dsCu||[{nhan:'CN1',dc:k.dc}]; ds.push({nhan:'CN'+(ds.length+1),dc:dc}); k.dc=ghepChiNhanh_(ds) }
-      }
-    }
+    if(dc) themDc_(k,dc);
     GIO.forEach(function(g){
       if(!(Number(g.gia)>0)) return;   // quà tặng / giá 0 không nhớ thành giá riêng
       if(g.tuTai&&!g.tay){ var kt=g.sku+'@'+g.tuTai; if(k.gia[kt]) k.gia[kt]={gia:k.gia[kt].gia,luc:today(),het:addD(today(),HAN),canDay:true}; return }
@@ -4017,7 +4017,7 @@ function edLuu(){
     if(kc&&kc.gia) ED.dong.forEach(function(x){ var hs=x.hs>1?x.hs:1, kk=hs>1?x.sku+'@'+hs:x.sku, g=kc.gia[kk];
       if(g&&Number(g.gia)>0&&g.gia===x.gia/hs&&!kn.gia[kk]) kn.gia[kk]={gia:g.gia,luc:today(),het:addD(today(),HAN),canDay:true} });
   }
-  if(KH[d.sdt]&&d.dc){KH[d.sdt].dc=d.dc;KH[d.sdt].canDay=true}
+  if(KH[d.sdt]&&d.dc&&themDc_(KH[d.sdt],d.dc)) KH[d.sdt].canDay=true;   // 11/12/2026 (diachi): thêm, không ghi đè danh sách chi nhánh
   tangLan_(d);
   d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:td.length?td:['(chỉnh sửa nhỏ)']});
   if(d.xuat)d.guiLai=true;
@@ -6094,7 +6094,8 @@ var CAP_NHAT=[
   muc:[['sua','Chọn tài khoản nhận (CK HKD/CK Cty) khi thu tiền: nay lên máy chủ, máy khác và máy quản lý thấy đúng tài khoản.'],
        ['sua','Huỷ đơn ngay sau khi ghi giao đợt hoặc sửa đơn: máy chủ nhận lệnh huỷ (trước đó đơn có thể sống lại).'],
        ['sua','Sửa giá riêng hoặc thông tin khách đúng lúc máy đang gửi: bản sửa sau vẫn được gửi lên (trước đó bị bỏ, máy chủ giữ giá cũ).'],
-       ['sua','Sửa đơn đổi sang SĐT khách mới: khách được thêm vào danh bạ, giá riêng đơn đang dùng chuyển theo SĐT mới.']]},
+       ['sua','Sửa đơn đổi sang SĐT khách mới: khách được thêm vào danh bạ, giá riêng đơn đang dùng chuyển theo SĐT mới.'],
+       ['sua','Khách nhiều chi nhánh: Sửa đơn với địa chỉ mới thì thêm thành chi nhánh (trước ghi đè cả danh sách); hai máy cùng sửa địa chỉ một khách thì gộp, không mất chi nhánh máy kia vừa thêm.']]},
  {ban:'20261210e', ngay:'10/12/2026', ten:'Giữ lần thu tiền, gợi ý đúng giá lần trước',
   vaPhieu:[],
   muc:[['sua','Bấm "Đã thu" lúc mạng lỗi, rồi máy khác sửa đơn đó: máy giữ lần thu và gửi lên khi có mạng, đơn không còn quay về "chưa thu".'],
