@@ -3040,7 +3040,7 @@ var TRUC_DA_NAP=false, TRUC_LUU_LUC=0, KEO_BAT_DAU=0;
    CAI_DAT_QL (1 dòng/khoá, giá trị JSON). Lần đầu một máy nối vào: GỘP phần máy đó đang có với
    phần trên Sheet (không mất quyết định nào của máy nào) rồi đẩy lên. Từ đó Sheet là bản gốc.
    ponytail: ghi đè cả gói — hai máy cùng sửa trong ~20 giây thì bản ghi sau thắng. */
-var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bacgia','loai'];
+var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien'];
 /* 26/11/2026 — MÃ SHOPEE riêng từng món ({mã ZAKA: mã Shopee}). Mã ZAKA vẫn là khoá duy nhất (đơn, giá vốn bám theo);
    mã Shopee được phép TRÙNG giữa nhiều món (chủ cố ý) → món dùng chung có nhãn vàng + khối "theo dõi đặc biệt" ở Cảnh báo.
    Lưu trong cài đặt chung các máy quản lý (CAI_DAT_QL), không thêm cột Sheet. */
@@ -5814,7 +5814,7 @@ async function duyetHetCD_(){
 }
 
 /* ═══ KHUNG SẢN PHẨM + BẬC GIÁ SỈ — 11/12/2026 (chủ duyệt bản thử tổng; khuôn màn admin chủ khen 10/12: hàng theo cỡ, ô theo vị,
-   cột sửa bên phải, giá quy đổi tự điền). Lưu ở cài đặt chung (CAI_DAT_QL khoá 'khung','bacgia','loai'), không thêm cột Sheet.
+   cột sửa bên phải, giá quy đổi tự điền). Lưu ở cài đặt chung (CAI_DAT_QL khoá 'khung','bac','nhomhien' — cùng khuôn máy nhân viên đọc), không thêm cột Sheet.
    Máy chủ phát kèm bảng giá cho máy NV (không có giá vốn). Mỗi ô trong khung vẫn là 1 mã riêng: giá/vốn/quy đổi sửa thẳng vào
    bảng giá rồi tự lưu + phát như sửa ở Bảng giá. */
 var KF={tab:'khung',q:'',mo:{},M:null};
@@ -5977,63 +5977,81 @@ function kfDuaVao_(s){ var K=kfDs_(), k=K[KF.M.ki], p=GIA[s]; if(!p) return;
   var vi=String(p.ten).replace(new RegExp('^'+k.goc.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*-?\\s*','i'),'').trim()||p.ten;
   k.ds.push([s,vi,kfCoTen_(p.ten)]); set('khung',K); $('kfTimMon').value=''; $('kfTimKq').innerHTML='<div class="msg ok">✓ Đã đưa '+esc(s)+' vào — bấm ô đó để sửa tên vị/cỡ.</div>'; kfVeDs_() }
 
-/* ── BẬC GIÁ SỈ: {id, ten, dv, hs (đv lẻ / 1 đv đếm), ma:[[sku, số đv lẻ, áp giá 1/0]], bac:[[từ (đv đếm), giá 1 đv lẻ]], qua:{sku, moi, sl}, het} ── */
+/* ── BẬC GIÁ SỈ — cùng khuôn máy nhân viên đọc (bg=1 → j.bac):
+   {city|big|cl|…:{ten, tai (túi/tải), goi? (đếm theo gói, không theo tải), den (hạn), sku[], bac:[[từ (số tải/gói), giá 1 túi, nhãn]]},
+    qua:{sku, moi (mỗi … túi), dong (nhóm tính quà), combo:{sku: số túi}}} ── */
 var BG_SUA=null;
+function bacNhan_(b){ b.forEach(function(x,i){ var n=b[i+1]; x[2]=n?((x[0]||1)+'–'+(n[0]-1)):('từ '+(x[0]||1)) }); return b }
 function veBac_(){
-  BG_SUA=BG_SUA||JSON.parse(JSON.stringify(get('bacgia',[])||[]));
-  $('kfThan').innerHTML='<p class="sm">Đơn có các mã trong nhóm: máy nhân viên cộng số đơn vị đếm của MỌI vị trong đơn (túi lẻ quy ra phần lẻ, vd 4 tải + 5 túi = 4,7 tải), rồi áp chung một bậc. Giá đã gồm VAT. Giá riêng cũ của khách không thắng bảng bậc.</p>'+
-    BG_SUA.map(function(g,gi){ var gt=function(c){ return (GIA[c]||{}).ten||c };
-      return '<section class="kfK" style="padding:12px 14px"><div class="kf3"><label>Tên nhóm<input value="'+esc(g.ten)+'" onchange="BG_SUA['+gi+'].ten=this.value"></label>'+
-        '<label>Đếm theo<input value="'+esc(g.dv)+'" onchange="BG_SUA['+gi+'].dv=this.value"></label><label>Số đv lẻ / 1 '+esc(g.dv)+'<input inputmode="numeric" value="'+g.hs+'" onchange="BG_SUA['+gi+'].hs=n2(this.value)||1;veBac_()"></label></div>'+
-        '<div class="sm" style="margin:8px 0 4px">Mã trong nhóm (mã ghi "đếm 3" là combo 3 túi: được đếm, không đổi giá):</div><div class="kfChips">'+
-        g.ma.map(function(m,mi){ return '<span class="kfChip" title="'+esc(m[0])+'">'+esc(gt(m[0]))+(m[1]>1?' · đếm '+m[1]:'')+(m[2]?'':' · không đổi giá')+' <a href="#" onclick="BG_SUA['+gi+'].ma.splice('+mi+',1);veBac_();return false">✕</a></span>' }).join('')+
-        '<input placeholder="+ mã" style="width:110px" onchange="kfBacThemMa_('+gi+',this.value)"></div>'+
-        '<table class="kfBac"><tr><th>Từ (số '+esc(g.dv)+')</th><th>Giá 1 '+esc(((GIA[(g.ma[0]||[])[0]]||{}).dvt||'đv lẻ').toLowerCase())+'</th><th>Giá 1 '+esc(g.dv)+'</th><th></th></tr>'+
-        g.bac.map(function(b,bi){ var den=g.bac[bi+1]?' – '+(g.bac[bi+1][0]-1):' trở lên';
-          return '<tr><td><input inputmode="numeric" value="'+b[0]+'" style="width:80px" onchange="BG_SUA['+gi+'].bac['+bi+'][0]=n2(this.value);veBac_()"><span class="sm">'+den+'</span></td>'+
-            '<td><input inputmode="numeric" value="'+b[1]+'" style="width:100px" onchange="BG_SUA['+gi+'].bac['+bi+'][1]=n2(this.value);veBac_()"></td><td>'+f0_(b[1]*g.hs)+'</td>'+
-            '<td><a href="#" onclick="BG_SUA['+gi+'].bac.splice('+bi+',1);veBac_();return false">✕</a></td></tr>' }).join('')+'</table>'+
-        '<button class="btn2" onclick="var b=BG_SUA['+gi+'].bac,l=b[b.length-1]||[0,0];b.push([l[0]+1,l[1]]);veBac_()">+ Thêm bậc</button>'+
-        '<div class="kf3" style="margin-top:8px"><label>Tặng kèm (mã)<input value="'+esc(g.qua?g.qua.sku:'')+'" onchange="kfBacQua_('+gi+',\'sku\',this.value)"></label>'+
-        '<label>Mỗi … đv lẻ<input inputmode="numeric" value="'+(g.qua?g.qua.moi:'')+'" onchange="kfBacQua_('+gi+',\'moi\',n2(this.value))"></label>'+
-        '<label>Tặng … cái<input inputmode="numeric" value="'+(g.qua?g.qua.sl:'')+'" onchange="kfBacQua_('+gi+',\'sl\',n2(this.value))"></label></div>'+
-        (g.qua&&g.qua.sku?'<div class="sm">Tặng: '+esc(gt(g.qua.sku))+' — đủ '+g.qua.moi+' '+esc(((GIA[(g.ma[0]||[])[0]]||{}).dvt||'').toLowerCase())+' tặng '+g.qua.sl+'.</div>':'')+
-        '<label style="display:block;margin-top:6px">Áp dụng tới (để trống = không hạn)<input type="date" value="'+esc(g.het||'')+'" onchange="BG_SUA['+gi+'].het=this.value"></label>'+
-        '<div style="text-align:right;margin-top:6px"><a href="#" style="color:var(--bad)" onclick="if(confirm(\'Bỏ nhóm bậc giá '+esc(g.ten).replace(/'/g,'')+'?\')){BG_SUA.splice('+gi+',1);veBac_()}return false">Bỏ nhóm này</a></div></section>' }).join('')+
-    '<div class="kf2"><button class="btn2" onclick="BG_SUA.push({id:\'n\'+Date.now(),ten:\'Nhóm mới\',dv:\'tải\',hs:1,ma:[],bac:[[1,0]]});veBac_()">+ Nhóm bậc giá mới</button><button class="btn" onclick="kfLuuBac_()">Lưu bậc giá</button></div><div id="kfBacErr"></div>';
+  BG_SUA=BG_SUA||JSON.parse(JSON.stringify(get('bac',null)||{}));
+  var gt=function(c){ return (GIA[c]||{}).ten||c }, ks=Object.keys(BG_SUA).filter(function(k){ return k!=='qua' }), Q=BG_SUA.qua;
+  $('kfThan').innerHTML='<p class="sm">Máy nhân viên cộng số túi của MỌI mã trong nhóm có trong đơn, quy ra số tải (4 tải + 5 túi = 4,7 tải), rồi áp chung một bậc. Giá đã gồm VAT. Giá riêng cũ của khách không thắng bảng bậc.</p>'+
+    ks.map(function(k){ var g=BG_SUA[k], dv=g.goi?'gói':'tải';
+      return '<section class="kfK" style="padding:12px 14px"><div class="kf3"><label>Tên nhóm<input value="'+esc(g.ten)+'" onchange="BG_SUA[\''+k+'\'].ten=this.value"></label>'+
+        '<label>Đếm theo<select onchange="BG_SUA[\''+k+'\'].goi=this.value===\'goi\'?1:undefined;veBac_()"><option value="tai"'+(g.goi?'':' selected')+'>Tải</option><option value="goi"'+(g.goi?' selected':'')+'>Gói / túi lẻ</option></select></label>'+
+        (g.goi?'':'<label>Số túi / 1 tải<input inputmode="numeric" value="'+(g.tai||1)+'" onchange="BG_SUA[\''+k+'\'].tai=n2(this.value)||1;veBac_()"></label>')+'</div>'+
+        '<div class="sm" style="margin:8px 0 4px">Mã trong nhóm:</div><div class="kfChips">'+
+        (g.sku||[]).map(function(s,i){ return '<span class="kfChip" title="'+esc(s)+'">'+esc(gt(s))+' <a href="#" onclick="BG_SUA[\''+k+'\'].sku.splice('+i+',1);veBac_();return false">✕</a></span>' }).join('')+
+        '<input placeholder="+ mã" style="width:110px" onchange="kfBacThemMa_(\''+k+'\',this.value)"></div>'+
+        '<table class="kfBac"><tr><th>Từ (số '+dv+')</th><th>Giá 1 '+(g.goi?'gói':'túi')+'</th>'+(g.goi?'':'<th>Giá 1 tải</th>')+'<th></th></tr>'+
+        g.bac.map(function(b,bi){ var n=g.bac[bi+1];
+          return '<tr><td><input inputmode="numeric" value="'+(b[0]||1)+'" style="width:80px" onchange="BG_SUA[\''+k+'\'].bac['+bi+'][0]=n2(this.value);veBac_()"><span class="sm">'+(n?' – '+(n[0]-1):' trở lên')+'</span></td>'+
+            '<td><input inputmode="numeric" value="'+b[1]+'" style="width:100px" onchange="BG_SUA[\''+k+'\'].bac['+bi+'][1]=n2(this.value);veBac_()"></td>'+(g.goi?'':'<td>'+f0_(b[1]*(g.tai||1))+'</td>')+
+            '<td><a href="#" onclick="BG_SUA[\''+k+'\'].bac.splice('+bi+',1);veBac_();return false">✕</a></td></tr>' }).join('')+'</table>'+
+        '<button class="btn2" onclick="var b=BG_SUA[\''+k+'\'].bac,l=b[b.length-1]||[0,0];b.push([(l[0]||1)+1,l[1]]);veBac_()">+ Thêm bậc</button>'+
+        '<label style="display:block;margin-top:6px">Áp dụng tới (để trống = không hạn)<input type="date" value="'+esc(g.den||'')+'" onchange="BG_SUA[\''+k+'\'].den=this.value||undefined"></label>'+
+        '<div style="text-align:right;margin-top:6px"><a href="#" style="color:var(--bad)" onclick="if(confirm(\'Bỏ nhóm bậc giá '+esc(g.ten).replace(/'/g,'')+'?\')){delete BG_SUA[\''+k+'\'];veBac_()}return false">Bỏ nhóm này</a></div></section>' }).join('')+
+    '<section class="kfK" style="padding:12px 14px"><b>Quà tặng theo tải</b><div class="kf3" style="margin-top:6px"><label>Mã quà<input value="'+esc(Q?Q.sku:'')+'" onchange="kfBacQua_(\'sku\',this.value)"></label>'+
+      '<label>Mỗi … túi<input inputmode="numeric" value="'+(Q?Q.moi:'')+'" onchange="kfBacQua_(\'moi\',n2(this.value))"></label>'+
+      '<label>Tính theo nhóm<select onchange="kfBacQua_(\'dong\',this.value)">'+ks.map(function(k){ return '<option value="'+k+'"'+(Q&&Q.dong===k?' selected':'')+'>'+esc(BG_SUA[k].ten)+'</option>' }).join('')+'</select></label></div>'+
+      (Q&&Q.sku?'<div class="sm">Đủ '+Q.moi+' túi '+esc((BG_SUA[Q.dong]||{}).ten||'')+' tặng 1 '+esc(gt(Q.sku))+'. Combo được đếm: '+
+        Object.keys(Q.combo||{}).map(function(s){ return esc(gt(s))+' = '+Q.combo[s]+' túi' }).join(', ')+'</div>':'<div class="sm">Không có quà (để trống mã quà).</div>')+'</section>'+
+    '<div class="kf2"><button class="btn2" onclick="BG_SUA[\'n\'+Date.now()]={ten:\'Nhóm mới\',tai:1,sku:[],bac:[[0,0,\'\']]};veBac_()">+ Nhóm bậc giá mới</button><button class="btn" onclick="kfLuuBac_()">Lưu bậc giá</button></div><div id="kfBacErr"></div>';
 }
-function kfBacThemMa_(gi,v){ var s=String(v||'').trim(); if(!s) return; if(!GIA[s]){ alert('Không có mã '+s+' trong bảng giá.'); veBac_(); return }
-  var hs=prompt('1 '+(GIA[s].dvt||'đơn vị')+' của mã này bằng bao nhiêu đv lẻ khi đếm bậc? (combo 3 túi = 3)','1'); if(hs===null) return;
-  var n=n2(hs)||1; BG_SUA[gi].ma.push([s,n,n===1?1:0]); veBac_() }
-function kfBacQua_(gi,f,v){ var g=BG_SUA[gi]; if(f==='sku'&&!String(v).trim()){ delete g.qua; return veBac_() } g.qua=g.qua||{sku:'',moi:g.hs,sl:1}; g.qua[f]=v; veBac_() }
+function kfBacThemMa_(k,v){ var s=String(v||'').trim(); if(!s) return; if(!GIA[s]){ alert('Không có mã '+s+' trong bảng giá.'); veBac_(); return }
+  var g=BG_SUA[k]; g.sku=g.sku||[]; if(g.sku.indexOf(s)<0) g.sku.push(s); veBac_() }
+function kfBacQua_(f,v){ if(f==='sku'&&!String(v).trim()){ delete BG_SUA.qua; return veBac_() }
+  var Q=BG_SUA.qua=BG_SUA.qua||{sku:'',moi:7,dong:'city',combo:{}}; Q[f]=f==='sku'?String(v).trim():v; veBac_() }
 function kfLuuBac_(){
-  for(var i=0;i<BG_SUA.length;i++){ var g=BG_SUA[i], b=g.bac;
-    for(var j=0;j<b.length;j++){ if(!b[j][1]||(j&&b[j][0]<=b[j-1][0])){ $('kfBacErr').innerHTML='<div class="msg er">Nhóm "'+esc(g.ten)+'": bậc '+(j+1)+' chưa có giá hoặc "từ" không lớn hơn bậc trước.</div>'; return } } }
-  set('bacgia',BG_SUA); BG_SUA=null; veBac_(); $('kfBacErr').innerHTML='<div class="msg ok">✓ Đã lưu bậc giá. Máy nhân viên nhận bản mới trong giây lát.</div>' }
+  var ks=Object.keys(BG_SUA).filter(function(k){ return k!=='qua' });
+  for(var i=0;i<ks.length;i++){ var g=BG_SUA[ks[i]], b=g.bac;
+    if(!(g.sku||[]).length){ $('kfBacErr').innerHTML='<div class="msg er">Nhóm "'+esc(g.ten)+'" chưa có mã nào.</div>'; return }
+    for(var j=0;j<b.length;j++){ if(!b[j][1]||(j&&b[j][0]<=b[j-1][0])){ $('kfBacErr').innerHTML='<div class="msg er">Nhóm "'+esc(g.ten)+'": bậc '+(j+1)+' chưa có giá hoặc "từ" không lớn hơn bậc trước.</div>'; return } }
+    if(b[0]) b[0][0]=0; bacNhan_(b) }
+  if(BG_SUA.qua&&(!BG_SUA.qua.sku||!GIA[BG_SUA.qua.sku])){ $('kfBacErr').innerHTML='<div class="msg er">Mã quà tặng không có trong bảng giá.</div>'; return }
+  set('bac',BG_SUA); BG_SUA=null; veBac_(); $('kfBacErr').innerHTML='<div class="msg ok">✓ Đã lưu bậc giá. Máy nhân viên nhận bản mới trong giây lát.</div>' }
 
-/* ── ĐỀ NGHỊ CỦA NHÂN VIÊN (đổi giá bán…) — hộp Cần duyệt, tab "Đề nghị NV" ── */
+/* ── ĐỀ NGHỊ CỦA NHÂN VIÊN — hộp Cần duyệt, tab "Đề nghị NV". Dòng máy chủ: {id,luc,may,nv,loai:'gia,bac',sku:'a|b',gia:'{json}',lydo,vi,ttin,gc,sdt,gio:'[json]'} ── */
 var DN_DS=get('denghi',[])||[];
+var DN_TEN={gia:'Cập nhật giá',vi:'Cập nhật vị, phiên bản',tt:'Sửa thông tin sản phẩm',bac:'Nâng bậc giá sỉ cho đơn',khac:'Vấn đề khác'};
+function dnJ_(s,m){ try{ return typeof s==='string'?JSON.parse(s||'null')||m:(s||m) }catch(e){ return m } }
 function veDeNghi_(){
-  $('dsDan').innerHTML=DN_DS.length?'Nhân viên đề nghị đổi giá bán. Duyệt = đổi giá ở Bảng giá cho mọi khách (máy tự lưu + phát). Từ chối thì giữ giá cũ.':'Không có đề nghị nào đang chờ.';
-  $('dsThan').innerHTML=DN_DS.map(function(x,i){ var p=GIA[x.sku]||{}, ch=x.gbCu?Math.round((x.gbMoi-x.gbCu)/x.gbCu*100):0;
-    return '<div class="cdThe" style="--cn:'+mauNhom_(p.nhom||'KHÁC')+'"><div class="sm">'+esc(x.nv)+' · '+esc(x.may)+' · '+esc(String(x.luc||''))+'</div>'+
-      '<b>'+esc(p.ten||x.ten)+'</b> <span class="sm">'+esc(x.sku)+'</span>'+
-      '<div style="margin:4px 0">Giá bán '+f0_(x.gbCu)+'đ → <b>'+f0_(x.gbMoi)+'đ</b> <span class="sm" style="color:'+(ch<0?'var(--bad)':'var(--ok)')+'">'+(ch>0?'+':'')+ch+'%</span>'+
-      (p.von?' <span class="sm">· vốn '+f0_(p.von)+'đ, lãi sau đổi '+(x.gbMoi?Math.round((x.gbMoi-p.von)/x.gbMoi*100):0)+'%</span>':'')+
-      (p.gb&&p.gb!==x.gbCu?' <span class="sm" style="color:var(--warn)">· giá hiện tại đã là '+f0_(p.gb)+'đ</span>':'')+'</div>'+
+  $('dsDan').innerHTML=DN_DS.length?'Nhân viên gửi đề nghị. "Duyệt" giá mới = đổi giá bán ở Bảng giá cho mọi khách (máy tự lưu + phát). Việc khác: anh làm xong rồi bấm Duyệt để đánh dấu.':'Không có đề nghị nào đang chờ.';
+  $('dsThan').innerHTML=DN_DS.map(function(x,i){ var L=String(x.loai||'').split(',').filter(Boolean), sku=String(x.sku||'').split('|').filter(Boolean),
+      gia=dnJ_(x.gia,{}), gio=dnJ_(x.gio,[]), p0=GIA[sku[0]]||{};
+    var dongGia=Object.keys(gia).map(function(s){ var p=GIA[s]||{}, ch=p.gb?Math.round((gia[s]-p.gb)/p.gb*100):0;
+      return '<div style="margin:3px 0">'+esc(p.ten||s)+' <span class="sm">'+esc(s)+'</span><br>Giá bán '+f0_(p.gb||0)+'đ → <b>'+f0_(gia[s])+'đ</b> <span class="sm" style="color:'+(ch<0?'var(--bad)':'var(--ok)')+'">'+(ch>0?'+':'')+ch+'%</span>'+
+        (p.von?' <span class="sm">· vốn '+f0_(p.von)+'đ, lãi sau đổi '+Math.round((gia[s]-p.von)/gia[s]*100)+'%</span>':'')+'</div>' }).join('');
+    return '<div class="cdThe" style="--cn:'+mauNhom_(p0.nhom||'KHÁC')+'"><div class="sm">'+esc(x.nv)+' · '+esc(x.may)+' · '+esc(String(x.luc||''))+'</div>'+
+      '<div class="kfChips" style="margin:4px 0">'+L.map(function(l){ return '<span class="kfChip">'+esc(DN_TEN[l]||l)+'</span>' }).join('')+'</div>'+
+      (dongGia||'<b>'+esc(sku.length>1?(kfDs_().filter(function(k){ return k.ds.some(function(d){ return d[0]===sku[0] }) })[0]||{}).goc||(p0.ten||sku[0]):(p0.ten||sku[0]||''))+'</b>'+(sku.length>1?' <span class="sm">· '+sku.length+' lựa chọn</span>':''))+
       (x.lydo?'<div class="sm">Lý do: '+esc(x.lydo)+'</div>':'')+
+      (x.vi?'<div style="margin-top:3px">Vị / phiên bản: '+esc(x.vi)+'</div>':'')+(x.ttin?'<div style="margin-top:3px">Thông tin cần sửa: '+esc(x.ttin)+'</div>':'')+
+      (L.indexOf('bac')>=0?'<div style="margin-top:3px">Nâng bậc cho đơn'+(x.sdt?' khách '+esc(x.sdt):'')+': '+gio.map(function(g){ return esc((GIA[g.sku]||{}).ten||g.sku)+' × '+g.sl+(g.hs>1?' ('+g.hs+')':'') }).join(', ')+'</div>':'')+
+      (x.gc?'<div class="sm" style="margin-top:3px">Ghi chú: '+esc(x.gc)+'</div>':'')+
       '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><input id="dnGhi'+i+'" placeholder="Ghi chú (không bắt buộc)" style="flex:1;min-width:160px">'+
-      '<button class="btn2" onclick="xuLyDN_('+i+',0)">Từ chối</button><button class="btn" onclick="xuLyDN_('+i+',1)">Duyệt</button></div></div>' }).join('');
+      '<button class="btn2" onclick="xuLyDN_('+i+',0)">Từ chối</button><button class="btn" onclick="xuLyDN_('+i+',1)">'+(dongGia?'Duyệt giá mới':'Đã làm xong')+'</button></div></div>' }).join('');
 }
-async function xuLyDN_(i,ok){ var x=DN_DS[i]; if(!x) return; var ghi=($('dnGhi'+i)||{}).value||'';
+async function xuLyDN_(i,ok){ var x=DN_DS[i]; if(!x) return; var ghi=($('dnGhi'+i)||{}).value||'', gia=dnJ_(x.gia,{});
   if(!QCFG.url||!QCFG.key){ bao('dsErr','Cần link và mật khẩu quản lý.','er'); return }
   try{ var j=JSON.parse(await (await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'duyetdenghi',ds:[{id:x.id,tt:ok?'DA DUYET':'TU CHOI',ghi:ghi}]})})).text());
     if(!j.ok) throw new Error(j.loi||'Sheet từ chối') }catch(e){ bao('dsErr','Chưa ghi được: '+esc(e.message)+'. Bấm lại sau.','er'); return }
-  var p=GIA[x.sku];
-  if(ok&&p){ var qdTu=p.qd_sl&&p.qd_gb===p.qd_sl*p.gb; p.gb=x.gbMoi; if(qdTu) p.qd_gb=p.qd_sl*x.gbMoi; set('gia',GIA); henDayVon_(); try{ veGia() }catch(e){} }
+  var doi=[];
+  if(ok) Object.keys(gia).forEach(function(s){ var p=GIA[s]; if(!p||!(gia[s]>0)) return; var qdTu=p.qd_sl&&p.qd_gb===p.qd_sl*p.gb; p.gb=gia[s]; if(qdTu) p.qd_gb=p.qd_sl*gia[s]; doi.push(s+' '+f0_(gia[s])+'đ') });
+  if(doi.length){ set('gia',GIA); henDayVon_(); try{ veGia() }catch(e){} }
   DN_DS.splice(i,1); set('denghi',DN_DS); veCDKhac_();
-  $('dsErr').innerHTML='<div class="msg ok">✓ '+(ok?'Đã duyệt: '+esc(x.sku)+' giá bán '+f0_(x.gbMoi)+'đ. Máy tự lưu + phát cho nhân viên.':'Đã từ chối đề nghị '+esc(x.sku)+'.')+'</div>' }
+  $('dsErr').innerHTML='<div class="msg ok">✓ '+(ok?(doi.length?'Đã duyệt giá mới: '+esc(doi.join(', '))+'. Máy tự lưu + phát cho nhân viên.':'Đã đánh dấu xong.'):'Đã từ chối.')+'</div>' }
 
 var DH_QL={};
 /* ═══ THÊM SẢN PHẨM NHIỀU PHÂN LOẠI — 23/11/2026 chủ (demo BfVAradwHCkM83kwD2EeMK): tạo 1 lần, máy tách ra nhiều sản phẩm. ═══ */
@@ -9037,7 +9055,8 @@ var CAP_NHAT=[
   vaPhieu:[],
   muc:[['moi','Bảng giá → Công cụ → <b>🧩 Khung sản phẩm</b>: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi). Bấm tên cỡ hoặc ô để sửa; giá thùng/bao tự điền = số gói × giá lẻ, gõ đè được. Thêm vị/cỡ mới máy tự cấp mã và điền sẵn giá theo ô cùng cỡ.'],
        ['moi','Công cụ → <b>📶 Bậc giá sỉ</b>: bảng bậc CITYCAT 8L (tải 7), Bigpaw 8L (tải 6), Men Catlife (13 bậc), quà Catlife theo tải — sửa được, lưu xong máy nhân viên nhận ngay.'],
-       ['moi','Hộp <b>Cần duyệt</b> có thêm tab <b>Đề nghị NV</b>: nhân viên đề nghị đổi giá bán, anh duyệt là đổi giá cho mọi khách, từ chối thì giữ.']]},
+       ['moi','Hộp <b>Cần duyệt</b> có thêm tab <b>Đề nghị NV</b>: nhân viên đề nghị đổi giá, thêm vị, sửa thông tin, nâng bậc cho đơn; duyệt giá mới là đổi giá cho mọi khách, việc khác anh làm xong bấm "Đã làm xong".'],
+       ['moi','Sửa đơn ở Sổ cái mà nhân viên vừa sửa chen: khung sửa tự mở lại với bản mới nhất và báo ngay trong khung (trước câu báo nằm ở tab Nạp đơn, không thấy).']]},
  {ban:'20261211b', ngay:'11/12/2026', ten:'Giá vốn sửa tay và cài đặt không còn bị ghi đè',
   vaPhieu:[],
   muc:[['sua','Nhân viên sửa đơn cũ (kể cả chỉ đổi ghi chú) không còn làm giá vốn đơn đó nhảy theo giá nhập hôm nay. Máy quản lý mới mở (hoặc vừa xoá dữ liệu trình duyệt) nhận đủ giá vốn anh đã sửa tay.'],
