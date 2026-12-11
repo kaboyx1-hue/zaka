@@ -6012,7 +6012,7 @@ function nhanTuoi_(o,ten){ var t=tuoiCua_(o,ten); if(!t) return ''; var x=kd(o+'
 function boTuoi_(s){ return String(s||'').replace(/\(\s*(?:kitten|puppy|adult|junior|mèo con|mèo lớn|chó con|chó lớn|trưởng thành)\s*\)/gi,'')
   .replace(/(^|[·\-–]|\s)\s*(?:(?:mèo|chó)\s+(?:con|lớn)|trưởng thành|mẹ\s*(?:&|và)\s*con|kitten|puppy|adult)\s*(?=[·\-–(]|$)/gi,'$1')
   .replace(/\s*([·\-–])\s*(?:[·\-–]\s*)+/g,' $1 ').replace(/^\s*[·\-–]\s*|\s*[·\-–]\s*$/g,'').replace(/\s{2,}/g,' ').trim() }
-function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='o'&&M.ki===ki&&M.i===i, ch=laChiet_(x[1])||(p&&laChiet_(p.ten)), tn=(ch?boChiet_(x[1]):x[1])||x[1]||'—', tt=nhanTuoi_(tn,p?p.ten:''), tn2=boTuoi_(tn); if(tt&&tn2) tn=tn2; else tt='';
+function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='o'&&M.ki===ki&&M.i===i, ch=laChiet_(x[1])||(p&&laChiet_(p.ten)), tn=(ch?boChiet_(x[1]):x[1])||x[1]||'—', tt=nhanTuoi_(tn,p?p.ten:''); if(tt) tn=boTuoi_(tn)||'—';
   return '<button class="kfO'+(ch?' coChiet':'')+(on?' chon':'')+(xem?' loi':'')+(p&&p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'o\',ki:'+ki+',i:'+i+'})" title="'+esc(xem)+'">'+
     (ch?'<i class="chietTag">CHIẾT</i>':'')+'<b>'+esc(tn)+'</b><span class="ma">'+esc(x[0])+(p&&p.ngung?' · ngừng bán':'')+'</span>'+
     (p?'<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+

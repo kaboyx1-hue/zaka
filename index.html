@@ -3139,7 +3139,7 @@ function veKhung_(g,k,lt,fn){
       var g1=gr?gr.gia:(lt[p.sku]||p.gb); if(g1!==p.gb) coRieng=true;
       var nh=x.o; if(nhieuCo&&x.co) nh=nh.replace(x.co.raw,'').replace(/\s*[-–·]\s*$|^\s*[-–·]\s*/g,'').trim()||x.o;
       var ch=laChiet_(p.ten)||laChiet_(nh); if(ch) nh=boChiet_(nh)||nh;
-      var tt=nhanTuoi_(nh,p.ten), nh2=boTuoi_(nh); if(tt&&nh2) nh=nh2; else tt='';
+      var tt=nhanTuoi_(nh,p.ten); if(tt) nh=boTuoi_(nh);   // tên chỉ có chữ tuổi → ô chỉ còn giá + nhãn tuổi
       if((nh.match(/\(/g)||[]).length!==(nh.match(/\)/g)||[]).length) nh=nh.replace(/[()]/g,'');
       dai=Math.max(dai,nh.length); daiHet=Math.max(daiHet,nh.length);
       var mc=mauOpt_(nh,g.loai,p.ten)||mc0, st=mc?' style="border:1.5px solid '+mc+';background:color-mix(in srgb,'+mc+' 18%,var(--c2))"':'';
