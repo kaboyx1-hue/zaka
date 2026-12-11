@@ -1078,7 +1078,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211f';
+var APP_VER='20261211g';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1412,9 +1412,10 @@ var MK_PHIEN='', DANG_DN=false;
   KH0.forEach(function(k){KH[k.sdt]={sdt:k.sdt,ten:k.ten,kenh:k.kenh,dc:k.dc,gia:{}}});
   if(cu){ Object.keys(cu).forEach(function(sdt){
       var o=cu[sdt];
-      if(KH[sdt]){ KH[sdt].gia=o.gia||{}; if(o.kenh)KH[sdt].kenh=o.kenh;
-                   if(o.thu)KH[sdt].thu=o.thu; if(o.lh)KH[sdt].lh=o.lh; }
-      else KH[sdt]=o;                     // khach nhan vien tu them -> giu lai
+      // 12/12/2026 (N3): bản trên máy (đã sửa / kéo từ Sheet) thắng bản seed — trước đây tên/địa chỉ seed đè lại và mất canDay,
+      // lần lên đơn sau đẩy địa chỉ cũ đè Sheet. Seed chỉ điền ô máy đang trống.
+      if(KH[sdt]){ var s0=KH[sdt]; ['ten','kenh','dc'].forEach(function(f){ if(o[f]==null||o[f]==='') o[f]=s0[f] }); o.gia=o.gia||{} }
+      KH[sdt]=o;                          // khach nhan vien tu them -> giu lai
     }); }
   Object.keys(KH).forEach(function(s){ var g=KH[s].gia||{};   // ngày giá riêng cũ dạng ISO → ngày VN
     Object.keys(g).forEach(function(k){ g[k].luc=ngayVN_(g[k].luc); g[k].het=ngayVN_(g[k].het) }) });
@@ -1788,23 +1789,29 @@ async function guiGoi(url,goi){
   }
 }
 
+function goiDonCua_(d){
+    // ngayDayDu: bản đầy đủ "dd/mm/yyyy HH:MM:SS" dựng lại lúc kéo đơn về
+    // (xem giải thích ở taiDon). Đơn tự tạo trên máy không có trường này nên
+    // dùng d.ngay như cũ — không đổi gì với đơn mới.
+    return {ma:d.ma,ngay:d.ngayDayDu||d.ngay,iso:d.iso,kenh:d.kenh,sdt:d.sdt,khach:d.khach,dc:d.dc||'',
+      ship:d.ship,giam:d.giam,phiChanh:d.phiChanh||0,shipShop:d.shipShop||0,nguoiGiao:d.nguoiGiao||'',tong:d.tong,sualan:d.sualan||0,gc:d.ghichu||'',
+      tt:d.tt||'CHUA',ttHt:d.ttHt||'',tkNhan:d.tkNhan||'',daTra:d.daTra||0,inLan:d.inLan||0,inLuc:d.inLuc||'',
+      tgGiao:tgGiaoCua(d),daGiao:d.daGiao||null,dot:d.dot||null,
+      goc:d.goc==null?undefined:d.goc,
+      ls:(d.lichSu||[]).map(lsChuoi_).join(' || '),
+      dong:d.dong};
+}
 async function dayLen(im,lanHai){
   if(DANGDAY||!MK_PHIEN) return;
   var ds=chuaDay(); if(!ds.length){ if(im)bao('outMsg','Không có đơn nào đang chờ đẩy.','wa'); return }
   var url=CFG.url||URL_DRIVE; if(!url){ if(im)bao('outMsg','Chưa có link điểm nhận đơn. Vào Cài đặt dán link.','er'); return }
   DANGDAY=true;
   try{
-    var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'gui',don:ds.map(function(d){
-      // ngayDayDu: bản đầy đủ "dd/mm/yyyy HH:MM:SS" dựng lại lúc kéo đơn về
-      // (xem giải thích ở taiDon). Đơn tự tạo trên máy không có trường này nên
-      // dùng d.ngay như cũ — không đổi gì với đơn mới.
-      return {ma:d.ma,ngay:d.ngayDayDu||d.ngay,iso:d.iso,kenh:d.kenh,sdt:d.sdt,khach:d.khach,dc:d.dc||'',
-        ship:d.ship,giam:d.giam,phiChanh:d.phiChanh||0,shipShop:d.shipShop||0,nguoiGiao:d.nguoiGiao||'',tong:d.tong,sualan:d.sualan||0,gc:d.ghichu||'',
-        tt:d.tt||'CHUA',ttHt:d.ttHt||'',tkNhan:d.tkNhan||'',daTra:d.daTra||0,inLan:d.inLan||0,inLuc:d.inLuc||'',
-        tgGiao:tgGiaoCua(d),daGiao:d.daGiao||null,dot:d.dot||null,
-        goc:d.goc==null?undefined:d.goc,
-        ls:(d.lichSu||[]).map(lsChuoi_).join(' || '),
-        dong:d.dong}})});
+    var goiDon=ds.map(goiDonCua_);
+    /* 12/12/2026 (N1): chụp từng đơn lúc gửi. Gói đang bay mà đơn bị sửa tiếp (lần 2) thì KHÔNG coi là đã gửi —
+       trước đây xoá suaSauDay/day trên chính object nên bản sửa lần 2 không bao giờ lên Sheet. */
+    var chup=goiDon.map(function(x){ return JSON.stringify(x) });
+    var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'gui',don:goiDon});
 
     if(kq.mang===false){
       LOI_DONGBO={luc:Date.now(),msg:'Đẩy đơn lên thất bại — mất mạng hoặc Sheet không phản hồi.'};
@@ -1886,7 +1893,13 @@ async function dayLen(im,lanHai){
         '<br><span class="sm">Chưa chắc Sheet đã nhận nên đơn vẫn còn trong hàng đợi, máy sẽ tự gửi lại — mở trang NHAT_KY trong Sheet để kiểm chứng ngay nếu cần chắc chắn.</span>','wa');
       return;
     }
-    ds.forEach(function(d){d.day=true;d.suaSauDay=false;delete d.goc;d.dayLuc=nowStr()});
+    var conDoi=0;
+    ds.forEach(function(d0,i){
+      var d=getDon(d0.ma)||d0, g=goiDon[i];
+      if(chup[i]===JSON.stringify(goiDonCua_(d))){ d.day=true;d.suaSauDay=false;delete d.goc;d.dayLuc=nowStr(); return }
+      conDoi++; if((d.sualan||0)>(g.sualan||0)) d.goc=g.sualan||0;   // Sheet đã có bản vừa gửi → lần sửa mới tính tiếp từ bản đó; cờ chờ gửi giữ nguyên
+    });
+    if(conDoi) setTimeout(function(){ dayLen(false) },800);
     set('don',DON); dem(); veOut(); veDon(); vePG();
     if(kq.j && kq.j.ok){
       var j=kq.j;
@@ -2670,7 +2683,8 @@ window.addEventListener('beforeunload',function(e){
 async function dayHuy(im){
   if(!HUY.length){ if(im)bao('outMsg','Không có lệnh huỷ nào đang chờ.','wa'); return }
   var url=CFG.url||URL_DRIVE; if(!url) return;
-  var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'huy',huy:HUY});
+  var gui=HUY.slice();
+  var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'huy',huy:gui});
   if(kq.mang===false){ if(im)bao('outMsg','Mất mạng — lệnh huỷ nằm chờ, có mạng sẽ tự gửi.','wa'); return }
   if(kq.doc && kq.j && kq.j.ok===false){
     if(im)bao('outMsg','Sheet từ chối lệnh huỷ: '+esc(kq.j.loi||''),'er'); return }
@@ -2684,7 +2698,11 @@ async function dayHuy(im){
     if(im)bao('outMsg','Đã gửi lệnh huỷ nhưng trình duyệt không đọc được câu trả lời của Sheet — chưa chắc chắn, sẽ tự gửi lại.','wa');
     return;
   }
-  var so=HUY.length; HUY=[]; set('huy',HUY); veOut(); dem();
+  /* 12/12/2026 (N2): chỉ bỏ đúng các lệnh vừa gửi (lệnh thêm trong lúc gửi vẫn giữ). Mã Sheet chưa có (đơn còn đang trên đường gửi)
+     thì giữ lại gửi tiếp tối đa 6 lượt (~3 phút) — đơn tới sau vẫn bị đóng dấu huỷ. */
+  var khong={}; ((kq.j&&kq.j.khongThay)||[]).forEach(function(m){ khong[m]=1 });
+  var so=0; HUY=HUY.filter(function(h){ if(gui.indexOf(h)<0) return true; if(khong[h.ma] && (h.thu=(h.thu||0)+1)<6) return true; so++; return false });
+  set('huy',HUY); veOut(); dem();
   if(im) bao('outMsg','Đã báo Sheet đóng dấu ĐÃ HUỶ cho <b>'+so+' đơn</b>.','ok');
 }
 setInterval(function(){ if(navigator.onLine){ dayLen(false); dayHuy(false) } },30000);
@@ -3997,7 +4015,8 @@ function xoaDon(ma,tuPG){
   /* 11/12/2026 (huyma): đơn đã lên Sheet rồi sửa (giao đợt, sửa đơn…) thì d.day=false trong lúc chờ gửi lại — vẫn phải báo Sheet huỷ */
   var daLen=!!(d.day||d.dayLuc||d.suaSauDay||d.tuSheet);
   DON=DON.filter(function(x){return x.ma!==ma}); set('don',DON);
-  if(daLen){ HUY.push({ma:ma,lydo:ly,nv:CFG.ten,luc:nowStr()}); set('huy',HUY); dayHuy(false) }
+  // 12/12/2026 (N2): LUÔN gửi lệnh huỷ — đơn có thể đang trên đường gửi / gửi mù mà máy chưa biết; Sheet không có mã thì bỏ qua, không hại gì
+  HUY.push({ma:ma,lydo:ly,nv:CFG.ten,luc:nowStr()}); set('huy',HUY); dayHuy(false);
   if(ED&&ED.ma===ma) ED=null;
   veDon();vePG();veOut();dem();
   bao(o,'Đã xoá đơn <b>'+esc(ma)+'</b>. '+(daLen
@@ -4807,6 +4826,7 @@ function luuSuaTT(){
   d.ttChuaDay=true;
   tangLan_(d);
   d.lichSu.push({lan:d.sualan,luc:nowStr(),nguoi:CFG.ten,td:td});
+  if(d.day) d.suaSauDay=true;   // 12/12/2026 (N4): đã tăng lần sửa thì phải gửi bản đơn mới (sualan) — không thì máy khác bỏ lỡ 1 lần sửa
   if(d.xuat) d.guiLai=true;
   set('don',DON);
   $('dlgTT').close();
@@ -5631,9 +5651,10 @@ async function dayTT(){
   var ds=DON.filter(function(d){return d.ttChuaDay});
   if(!ds.length) return;
   var url=CFG.url||URL_DRIVE; if(!url) return;
-  var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'thanhtoan',
-    tt:ds.map(function(d){return {ma:d.ma,tt:d.tt,ttHt:d.ttHt,daTra:d.daTra,tkNhan:d.tkNhan||''}})});   // 11/12/2026 (tk): tài khoản nhận lên Sheet
-  if(kq.doc&&kq.j&&kq.j.ok){ ds.forEach(function(d){delete d.ttChuaDay}); set('don',DON) }
+  var goiTT=function(d){return {ma:d.ma,tt:d.tt,ttHt:d.ttHt,daTra:d.daTra,tkNhan:d.tkNhan||''}}, gui=ds.map(goiTT), chup=gui.map(function(x){return JSON.stringify(x)});
+  var kq=await guiGoi(url,{may:CFG.ma,nv:CFG.ten,hanhdong:'thanhtoan',tt:gui});   // 11/12/2026 (tk): tài khoản nhận lên Sheet
+  // 12/12/2026 (N1): thanh toán đổi tiếp trong lúc gói đang bay → vẫn chờ gửi
+  if(kq.doc&&kq.j&&kq.j.ok){ ds.forEach(function(d0,i){ var d=getDon(d0.ma)||d0; if(JSON.stringify(goiTT(d))===chup[i]) delete d.ttChuaDay }); set('don',DON) }
 }
 
 function boIn(ma){
@@ -6492,6 +6513,12 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211g', ngay:'11/12/2026', ten:'Đơn sửa nhanh liên tiếp không còn bị sót',
+  vaPhieu:[],
+  muc:[['sua','Sửa đơn lần 2 trong lúc lần 1 đang gửi: máy gửi tiếp bản mới, không còn coi như đã gửi xong.'],
+   ['sua','Xoá đơn vừa tạo (còn đang gửi) giờ vẫn báo máy chủ huỷ, đơn không sống lại.'],
+   ['sua','Tên, địa chỉ khách đã sửa không bị danh bạ gốc đè lại khi mở máy.'],
+   ['sua','Sửa thanh toán của đơn cũng gửi bản đơn mới, máy khác thấy đủ các lần sửa.']]},
  {ban:'20261211f', ngay:'11/12/2026', ten:'Máy nhẹ hơn, thẻ đơn dễ nhìn, khách và địa chỉ không lạc',
   vaPhieu:[],
   muc:[['sua','Máy chỉ giữ đơn 60 ngày gần nhất cùng mọi đơn còn nợ, giao dở hay chưa gửi xong. Huy hiệu khách, số lần mua, giá lần trước vẫn tính đủ cả lịch sử.'],

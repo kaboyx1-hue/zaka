@@ -1420,7 +1420,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261211d';
+var APP_VER='20261211e';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -1718,7 +1718,7 @@ function suaHsGop(sku){
   if(hs===cu) return;
   if(hs===1) delete ALIAS_HS[sku]; else ALIAS_HS[sku]=hs;
   p.ngung=false; set('aliashs',ALIAS_HS); set('gia',GIA);
-  dongBoQuyDoi_(); tinhLaiToanBoSO();
+  dongBoQuyDoi_(); tinhLaiIm_();
   veGia(); veSo(); veBC(); veCB(); henDayVon_();
   bao('giaMsg','Đã đổi quy đổi <b>'+esc(p.ten)+'</b>: 1 '+esc(p.dvt||'')+' = '+String(hs).replace('.',',')+' '+esc(g.dvt||'')+
     ' — lãi các đơn cũ của món này đã tính lại.','ok');
@@ -2251,7 +2251,7 @@ async function nhanSP(i){
     GIA[x.sku]={sku:x.sku, ten:x.ten, brand:x.brand||'', nhom:x.nhom||'KHÁC',
       dvt:x.dvt||'', gb:Number(x.gb)||0, von:von, suaTay:true, vonLuc:nowStr(),
       vonLyDo:'duyệt hàng nhân viên thêm', qd_dv:'', qd_sl:0, qd_gb:0, qd_von:0, moi:false};
-    set('gia',GIA); tinhLaiToanBoSO();
+    set('gia',GIA); tinhLaiIm_();
     veGia(); veCB(); veSo(); veBC(); vePhat(); veLam(); moDuyetSP();
     henDayVon_();   // 03/11/2026 chủ: nhập vốn lúc duyệt mà Bảng giá không có — trước chỉ lưu máy này, lần đồng bộ sau Sheet đè mất
     bao('giaMsg','Đã nhận <b>'+esc(x.ten)+'</b> vào bảng giá, giá nhập '+tien(von)+'. Đang tự lưu lên Sheet và phát cho máy nhân viên.','ok');
@@ -2682,7 +2682,7 @@ function gomVaDon_(phu, chinh, lyDo, hs){
   NHAT_KY_GOM.push(g);
   if(lyDo){ LY_DO_GOM[phu]={chinh:chinh,lyDo:lyDo,luc:nowStr()}; set('lydogom',LY_DO_GOM) }
   set('alias',ALIAS); set('gia',GIA);
-  tinhLaiToanBoSO();
+  tinhLaiIm_();
   return g;
 }
 function traLoiGom(cungMon){
@@ -2716,7 +2716,7 @@ function hoanTacGom(i){
   if(g.daXoa && g.banCu){ GIA[g.phu]=JSON.parse(JSON.stringify(g.banCu)) }  // dựng lại y nguyên dòng đã xoá
   if(GIA[g.phu]){ GIA[g.phu].ngung=false; delete GIA[g.phu].gopVao }
   set('alias',ALIAS); set('gia',GIA); henDayVon_();
-  tinhLaiToanBoSO();
+  tinhLaiIm_();
   NHAT_KY_GOM.splice(i,1);
   veCB(); veSo(); veBC(); veGia(); vePhat(); veLam();
   bao('lamMsg','Đã tách ra như cũ.','ok');
@@ -2779,7 +2779,7 @@ function gopHetNhomChac(){
     });
   });
   set('alias',ALIAS); set('gia',GIA);
-  tinhLaiToanBoSO();
+  tinhLaiIm_();
   veCB(); veSo(); veBC(); veGia(); vePhat(); henDayVon_();
   bao('inMsg','Đã gộp gọn <b>'+viec.length+' nhóm</b> ('+soMa+' mã phụ). Đơn cũ đã được tính lại giá vốn '+
     'theo mã chính — những đơn trước đây treo "chờ vốn" vì mã chưa có giá vốn giờ đã có số. '+
@@ -5729,7 +5729,7 @@ function lsHoanTac_(id){
     if(GIA[k]){ GIA[k].ngung=!!(e.snap&&e.snap[k]&&e.snap[k].ngung); delete GIA[k].gopVao }
     else if(e.snap&&e.snap[k]){ GIA[k]=e.snap[k]; delete GIA[k].gopVao }
   });
-  set('alias',ALIAS); set('aliashs',ALIAS_HS); set('gia',GIA); tinhLaiToanBoSO();
+  set('alias',ALIAS); set('aliashs',ALIAS_HS); set('gia',GIA); tinhLaiIm_();
   suaLS_(id,{hoanTac:nowStr()}); henDayVon_(); veCB(); veSo(); veBC(); veGia(); vePhat(); veLS_();
 }
 function lsKhoiPhuc_(id){
@@ -6608,7 +6608,7 @@ function banLai(sku){
       'Tiếp tục?')) return;
     delete ALIAS[sku]; set('alias',ALIAS);
     ttVuaDoi_(sku,'gop','ban'); delete GIA[sku].gopVao;
-    tinhLaiToanBoSO(); veCB(); veSo(); veBC();
+    tinhLaiIm_(); veCB(); veSo(); veBC();
   }
   if(!TT_CHOP) ttVuaDoi_(sku,'ngung','ban');
   GIA[sku].ngung=false; set('gia',GIA); giaLai(); henDayVon_();
@@ -6899,7 +6899,7 @@ function hoanTacNapGia(){
   if(!NAP_BAN_CU){ bao('giaMsg','Không còn bản trước để quay lại.','wa'); return }
   if(!confirm('Trả bảng giá về đúng như trước?\n\nMọi thay đổi của lần vừa rồi sẽ mất.')) return;
   GIA=JSON.parse(JSON.stringify(NAP_BAN_CU)); NAP_BAN_CU=null;
-  set('gia',GIA); tinhLaiToanBoSO(); henDayVon_();
+  set('gia',GIA); tinhLaiIm_(); henDayVon_();
   veGia(); vePhat(); veCB(); veSo(); veBC(); veLam();
   bao('giaMsg','Đã trả bảng giá về như trước — máy tự lưu lên Sheet và phát lại cho nhân viên.','ok');
 }
@@ -8874,14 +8874,17 @@ async function pinGo_(){
   var v=PIN_GO, url=urlQL_(), loi='Sai mật mã'; PIN_BAN=true; $('pinErr').textContent='';
   if(navigator.onLine && url){
     try{
-      var j=await (await fetch(url+'?pinql='+encodeURIComponent(v))).json();
+      var the=get('pinthe','');   // 12/12/2026: "thẻ máy" máy chủ cấp khi mở đúng PIN — có thẻ thì người lạ gõ sai không khoá được máy này
+      var j=await (await fetch(url+'?pinql='+encodeURIComponent(v)+(the?'&tb='+encodeURIComponent(the):''))).json();
+      if(j.tb) set('pinthe',j.tb);
       if(j.ok && j.key){
         var c=get('qcfg',{}); c.url=url; c.key=j.key; set('qcfg',c); set('mkql',j.key);
         var muoi=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(function(x){return x.toString(16)}).join('');
         set('pinql',{muoi:muoi,bam:await bamPin_(v,muoi)});
         PIN_BAN=false; PIN_GO=''; vaoQL(); return;
       }
-      if(j.chuaCoPin) loi='Máy chủ chưa có mã PIN — đặt MA_PIN_QL trong Apps Script';
+      if(j.ban) loi=j.loi||'Máy chủ đang bận, thử lại';
+      else if(j.chuaCoPin) loi='Máy chủ chưa có mã PIN — đặt MA_PIN_QL trong Apps Script';
       else
       loi=j.khoa?'Tạm khoá 15 phút vì gõ sai nhiều lần':('Sai mật mã'+(j.conLan>=0?' — còn '+j.conLan+' lần thử':''));
     }catch(e){ loi='Không kết nối được máy chủ — thử lại' }
@@ -9194,6 +9197,10 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211e', ngay:'11/12/2026', ten:'Giữ giá vốn đơn cũ khi gộp/hoàn tác; máy quen mở PIN không bị khoá oan',
+  vaPhieu:[],
+  muc:[['sua','Gộp món, hoàn tác gộp, bán lại, duyệt món nhân viên, trả bảng giá về như trước: đơn đã có giá vốn giữ nguyên, chỉ điền vốn cho đơn đang chờ vốn.'],
+   ['sua','Máy đã từng mở đúng PIN được máy chủ nhớ: người lạ gõ sai PIN nhiều lần cũng không khoá được máy này.']]},
  {ban:'20261211d', ngay:'11/12/2026', ten:'Bảng giá hiện dạng khung',
   vaPhieu:[],
   muc:[['moi','Mở <b>Bảng giá</b> là thấy ngay dạng khung: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi), xếp theo nhóm hàng. Món chưa vào khung nằm cuối mỗi nhóm. Ô tìm, lọc nhóm, thương hiệu, trạng thái vẫn dùng được. Bấm ô hoặc tên cỡ để sửa.'],
