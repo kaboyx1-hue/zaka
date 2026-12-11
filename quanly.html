@@ -5928,7 +5928,7 @@ function kfVeSide_(){
   kfQdGan_(function(){ return n2($('kfGb').value) },function(){ return n2($('kfV').value) }); nv2(); setTimeout(function(){ (moiCo?$('kfOCo'):$('kfOVi')).focus() },30);
 }
 function demDonMon_(sku){ var n=0; (SO||[]).forEach(function(d){ if(!d.huy&&(d.dong||[]).some(function(x){ return skuChinh(x.sku)===sku })) n++ }); return n }
-function kfTenDu_(k,co,vi){ return [k.goc, String(co||'').trim(), String(vi||'').trim()].filter(function(x){ return x && kd(k.goc).indexOf(kd(x))<0 }).join(' - ') }
+function kfTenDu_(k,co,vi){ return [k.goc].concat([String(co||'').trim(), String(vi||'').trim()].filter(function(x){ return x && kd(k.goc).indexOf(kd(x))<0 })).join(' - ') }
 function kfGhiGia_(sku,gb,v,qd){ var p=GIA[sku]; if(!p) return;
   if(v!==(p.von||0)){ p.von=v; p.suaTay=true; p.vonLuc=nowStr(); p.vonLyDo='sửa ở Khung sản phẩm'; p.moi=false }
   p.gb=gb; Object.assign(p,qd) }
