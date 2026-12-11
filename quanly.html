@@ -25,9 +25,9 @@
 --okBg:#16301F;--badBg:#2E1E19;--warnBg:#2E2618;--purBg:#1F2140;--infoBg:#152C3C;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(95,200,150,.4)}
 /* Chế độ sáng — bảng "Mùn cưa": tinh thần ấm/mộc, nhạt hơn một bậc so với bản đầu
    để dịu mắt khi dùng lâu, cùng bộ brand/info như bản tối. */
-body.sang{--bg:#F8F4EA;--bg2:#F2EBD9;--card:#FFFDF8;--c2:#F3EAD6;--line:#E7DAB9;--tx:#4A3B28;--tx2:#8D7C5C;
+body.sang{--bg:#F8F4EA;--bg2:#F2EBD9;--card:#FFFDF8;--c2:#F3EAD6;--line:#E7DAB9;--line2:#C9B385;--tx:#4A3B28;--tx2:#75654A;
 --acc:#BE8A55;--acc2:#C98098;--brand:#9C6636;--brandTx:#FFF8EC;
---ok:#4C8F58;--warn:#C2790F;--bad:#BC5A3C;--pur:#8A62A8;--info:#3E76A6;
+--ok:#3A7446;--warn:#8C5A0B;--bad:#A64A2E;--pur:#7A5498;--info:#3E76A6;   /* 11/12 astryx: tx2/ok/warn/bad sẫm hơn cùng tông để chữ nhỏ đạt ≥4,5:1 trên nền be */
 --okBg:#E5F0E2;--badBg:#F6E2DA;--warnBg:#F7EAD0;--purBg:#EEE4F3;--infoBg:#E3EDF5;--shadow:0 10px 26px -16px rgba(120,90,40,.20);--btnGlow:0 6px 16px -8px rgba(190,138,85,.38)}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -870,6 +870,18 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
 .ctyTag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;border-radius:4px;background:#D3E4F7;color:#123E6B;border:1px solid #6E9BCB}
 .nhanDuoi{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.nhanDuoi>i{margin:0!important}
 .kfNm label{display:block;margin:6px 0 0}.kfNm select{width:100%}
+/* 11/12 astryx — chế độ sáng: ô có viền rõ (≥2:1 với thẻ), ô đang chọn đổi nền + viền nâu đậm 2px (≥4:1), thẻ khung nổi nhẹ khỏi nền trang */
+body.sang .kfK{box-shadow:0 1px 2px rgba(74,59,40,.08)}
+body.sang .btn{background:var(--brand);color:var(--brandTx)}   /* nút chính một màu nâu đậm (chữ ≥4,5:1); gradient cam-hồng cũ chỉ đạt 3:1 */
+body.sang .btn:hover{background:#86552B}
+body.sang .kfO,body.sang .kfLe1{border-color:var(--line2)}
+body:not(.sang) .kfO,body:not(.sang) .kfLe1{border-color:#4A5550}   /* tối: viền ô ~2:1 với thẻ (trước 1,4) */
+body.sang .kfO:hover{border-color:var(--brand)}
+body.sang .kfO.chon{background:var(--card);border:2px solid var(--brand);box-shadow:0 0 0 3px rgba(156,102,54,.18);padding:6px 8px}
+body.sang .kfCo{color:var(--brand)}
+body.sang .kfCo:hover,body.sang .kfCo.on{border-color:var(--brand)}
+body.sang .kfThem{border-color:var(--line2);color:var(--tx2)}
+.kfQd{min-width:0;max-width:100%}.kfSide{box-sizing:border-box;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere}.kfSide select,.kfSide input{max-width:100%;min-width:0;box-sizing:border-box}.kf2>label{min-width:0}   /* 11/12: fieldset mặc định giãn theo chữ dài nhất trong ô chọn → hộp sửa tràn mép phải */
 .kfO.coChiet{position:relative}.kfO.coChiet>.chietTag{position:absolute;top:-8px;right:6px;margin:0}
 .kfLe1{width:200px}.kfLe1 b{font-size:13px;font-weight:600}
 .kfLeRow{grid-template-columns:minmax(0,1fr)!important}
@@ -6112,17 +6124,17 @@ function kfVeSide_(){
       '<div class="kf2" style="margin-top:12px"><button class="btn2 xoa" onclick="kfBoCo_()">Bỏ cỡ khỏi khung</button><button class="btn" onclick="kfLuuCo_()">Lưu</button></div>';
     kfQdGan_(function(){ return m.gb||0 },function(){ return m.von||0 }); return }
   if(M.kieu==='o'){ var x=k.ds[M.i], p=GIA[x[0]]||{};
-    s.innerHTML='<p class="sm" style="margin:0">'+esc(k.goc)+' · mã '+esc(x[0])+' · '+demDonMon_(x[0])+' đơn đã bán</p><h3>'+esc(x[2]||'—')+' · '+esc(x[1])+'</h3>'+
+    s.innerHTML='<p class="sm" style="margin:0">'+esc(k.goc)+' · mã '+esc(x[0])+' · '+demDonMon_(x[0])+' đơn đã bán</p><h3>'+(x[2]?esc(x[2])+' · ':'')+esc(x[1])+'</h3>'+
       (kfXem_(GIA[x[0]])?'<div class="kfCanh">'+esc(kfXem_(GIA[x[0]]))+'</div>':'')+
       '<label>Tên hàng (in trên đơn, nhân viên thấy khi tìm)<input id="kfOTen" value="'+esc(p.ten||'')+'"></label>'+
       '<button class="btn2 kfLayTen" onclick="$(\'kfOTen\').value=kfTenGy_(kfDs_()['+M.ki+'],$(\'kfOCo\').value,$(\'kfOVi\').value)">Lấy theo khung: <span id="kfTenGy">'+esc(kfTenGy_(k,x[2],x[1]))+'</span></button>'+
-      '<div class="kf2"><label>Cỡ<input id="kfOCo" value="'+esc(x[2]||'')+'" list="kfCoL"></label><label>'+esc(k.loai||'Vị')+'<input id="kfOVi" value="'+esc(x[1])+'"></label></div>'+
+      '<div class="kf2"><label>Cỡ<input id="kfOCo" value="'+esc(x[2]||'')+'" placeholder="khung 1 cỡ, để trống" list="kfCoL"></label><label>'+esc(k.loai||'Vị')+'<input id="kfOVi" value="'+esc(x[1])+'"></label></div>'+
       '<datalist id="kfCoL">'+cos.map(function(c){ return '<option value="'+esc(c)+'">' }).join('')+'</datalist>'+
       '<div class="kf2"><label>Giá bán 1 '+esc(dvLe)+'<input id="kfGb" inputmode="numeric" value="'+(p.gb||'')+'"></label><label>Giá vốn 1 '+esc(dvLe)+'<input id="kfV" inputmode="numeric" value="'+(p.von||'')+'"></label></div>'+
       kfQdHTML_(p,dvLe)+nmHTML_(x[0],x[1],p.ten||'',laChiet_(x[1])||laChiet_(p.ten||''))+'<div class="kfNv" id="kfNv"></div>'+
       '<div class="kf3" style="margin-top:12px"><button class="btn2" onclick="kfNgung_()">'+(p.ngung?'Bán lại':'Ngừng bán')+'</button><button class="btn2 xoa" onclick="kfBoO_()">Bỏ khỏi khung</button><button class="btn" onclick="kfLuuO_()">Lưu</button></div>'+
       '<p class="sm">Xoá hẳn mã: dùng nút Xoá ở Bảng giá (máy báo trước đơn nào đang dùng).</p>';
-    var nv=function(){ $('kfTenGy').textContent=kfTenGy_(k,$('kfOCo').value,$('kfOVi').value); $('kfNv').innerHTML='Nhân viên sẽ thấy ở hàng <b>'+esc($('kfOCo').value||'—')+'</b>: <span class="kfNvO">'+esc($('kfOVi').value)+' · <b>'+f0_(n2($('kfGb').value))+'đ</b></span>'+
+    var nv=function(){ $('kfTenGy').textContent=kfTenGy_(k,$('kfOCo').value,$('kfOVi').value); $('kfNv').innerHTML=($('kfOCo').value?'Nhân viên sẽ thấy ở hàng <b>'+esc($('kfOCo').value)+'</b>: ':'Nhân viên sẽ thấy: ')+'<span class="kfNvO">'+esc($('kfOVi').value)+' · <b>'+f0_(n2($('kfGb').value))+'đ</b></span>'+
       ($('kfQCo').checked&&n2($('kfQSl').value)?' <span class="kfNvO">'+esc($('kfQDv').value)+' '+n2($('kfQSl').value)+' · <b>'+f0_(n2($('kfQGb').value))+'đ</b></span>':'') };
     s.querySelectorAll('input').forEach(function(o){ o.addEventListener('input',nv) });
     kfQdGan_(function(){ return n2($('kfGb').value) },function(){ return n2($('kfV').value) }); nv(); return }
