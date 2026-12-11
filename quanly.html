@@ -5936,7 +5936,7 @@ function moKhung_(tab){ KF.tab=tab||'khung'; if(KF.tab!=='bac'){ datKieuGia_('kh
 function kfTab_(t){ moKhung_(t) }
 function veKhung_(){ if(KF.tab==='bac'){ $('kfTabs').innerHTML=''; return veBac_() } veGia() }
 /* 11/12/2026 chủ: "sao vẫn giữ nguyên giao diện cũ ở bên phần bảng giá" → Bảng giá mặc định hiện dạng KHUNG ngay trên trang
-   (không phải hộp thoại). Lọc/tìm vẫn đi qua veGia() (danh sách KF_DS đã lọc + xếp); món chưa vào khung nào là thẻ 1 ô cuối nhóm.
+   (không phải hộp thoại). Lọc/tìm vẫn đi qua veGia() (danh sách KF_DS đã lọc + xếp); món lẻ (không có phân loại nào khác) là thẻ 1 ô cuối nhóm.
    Nút "Xem dạng bảng cũ" giữ bảng cũ cho sửa hàng loạt, tích chọn gộp/xoá, kéo thứ tự. Chọn dạng nhớ riêng từng máy. */
 var GIA_KIEU=(function(){ try{ return localStorage.getItem('giakieu')||'khung' }catch(e){ return 'khung' } })(), KF_DS=[], KF_LIM=1e9;
 function datKieuGia_(t){ GIA_KIEU=t; try{ localStorage.setItem('giakieu',t) }catch(e){} KF.M=null; giaReset() }
@@ -5983,10 +5983,10 @@ function kfVeDs_(){
   if(rong.length) h+='<h3 class="kfNhom">Khung mới (chưa có món)</h3>'+rong.map(function(ki){ return kfKhungHTML_(K[ki],ki,co).h }).join('');
   thu.forEach(function(n){ var g=G[n]; if(!g||dem>=KF_LIM) return;
     g.k.sort(function(a,b){ return a.i0-b.i0 });
-    h+='<h3 class="kfNhom" style="--cn:'+mauNhom_(n)+'">'+esc(n)+' <span class="sm">'+g.k.length+' khung'+(g.le.length?' · '+g.le.length+' món chưa vào khung':'')+'</span></h3>';
+    h+='<h3 class="kfNhom" style="--cn:'+mauNhom_(n)+'">'+esc(n)+' <span class="sm">'+g.k.length+' khung'+(g.le.length?' · '+g.le.length+' món lẻ':'')+'</span></h3>';
     g.k.forEach(function(o){ if(dem>=KF_LIM) return; var r=kfKhungHTML_(K[o.ki],o.ki,co); dem+=r.n; h+=r.h });
     if(g.le.length&&dem<KF_LIM){ var le=g.le.slice(0,KF_LIM-dem); dem+=le.length;
-      h+='<section class="kfK" style="--cn:'+mauNhom_(n)+'"><div class="kfH"><b>Món chưa vào khung</b><span class="kfTag">'+g.le.length+' món</span></div>'+
+      h+='<section class="kfK" style="--cn:'+mauNhom_(n)+'"><div class="kfH"><b>Món lẻ</b><span class="kfTag">'+g.le.length+' món</span></div>'+
         '<div class="kfRow kfLeRow"><div class="kfOs">'+le.map(kfLeO_).join('')+'</div></div></section>' } });
   if(dem<KF_DS.length) h+='<div style="text-align:center;padding:12px 0"><button class="btn2" onclick="KF_LIM+=240;kfVeDs_();kfVeSide_()">Xem thêm · còn khoảng '+(KF_DS.length-dem).toLocaleString('vi-VN')+' ô</button> '+
     '<button class="btn2" onclick="KF_LIM=1e9;kfVeDs_();kfVeSide_()">Xem tất cả</button></div>';
@@ -6025,7 +6025,7 @@ function kfVeSide_(){
   s.classList.toggle('trong',!M);
   if(M) setTimeout(function(){ var t=$('kfSide'); if(t&&!t.querySelector('.kfX')) t.insertAdjacentHTML('afterbegin','<button class="kfX" onclick="kfDong_()" title="Đóng">✕</button>') },0);
   if(M&&M.kieu==='le'){ var pl=GIA[M.sku]; if(!pl){ KF.M=null; return kfVeSide_() } var dl=(pl.dvt||'gói').toLowerCase();
-    s.innerHTML='<p class="sm" style="margin:0">mã '+esc(skuHien_(pl.sku))+' · '+demDonMon_(pl.sku)+' đơn đã bán · chưa vào khung nào</p><h3>'+esc(pl.ten)+'</h3>'+
+    s.innerHTML='<p class="sm" style="margin:0">mã '+esc(skuHien_(pl.sku))+' · '+demDonMon_(pl.sku)+' đơn đã bán · món lẻ</p><h3>'+esc(pl.ten)+'</h3>'+
       (kfXem_(pl)?'<div class="kfCanh">'+esc(kfXem_(pl))+'</div>':'')+
       '<label>Tên hàng<input id="kfLTen" value="'+esc(pl.ten)+'"></label>'+
       '<div class="kf2"><label>Giá bán 1 '+esc(dl)+'<input id="kfGb" inputmode="numeric" value="'+(pl.gb||'')+'"></label><label>Giá vốn 1 '+esc(dl)+'<input id="kfV" inputmode="numeric" value="'+(pl.von||'')+'"></label></div>'+
@@ -7914,7 +7914,10 @@ function napVonTuSheet(ds,ver){
   /* 28/11/2026: máy không còn "bản gốc" (GIA_GOC — bị xoá khi bộ nhớ đầy) thì không biết ô nào mình sửa, ô nào chỉ là bản cũ
      → luôn lấy lại nguyên bảng từ Sheet. Trước đây máy đó lưu đè cả bảng cũ lên Sheet (26/11: 22 món đổi nhóm, bàn cào móng về "Khác"). */
   var coGoc=GIA_GOC&&Object.keys(GIA_GOC).length;
-  if(!ver||(coGoc&&ver===get('vonver','')&&ver===get('giaok',''))) return;   // giaok: bảng giá của bản này đã THẬT SỰ ghi được vào máy
+  /* 11/12/2026: bảng giá trên máy còn chưa tới nửa bản gốc (mất dữ liệu máy) → không gộp theo kiểu "ô máy này sửa" (sẽ coi như máy này xoá hết, kẹt 0 món mãi), lấy nguyên bảng từ Sheet */
+  var matGia=coGoc>20&&Object.keys(GIA||{}).length<coGoc/2;
+  if(matGia){ VON_CHO_DAY=false; clearTimeout(VON_HEN_BG) }
+  if(!ver||(coGoc&&!matGia&&ver===get('vonver','')&&ver===get('giaok',''))) return;   // giaok: bảng giá của bản này đã THẬT SỰ ghi được vào máy
   /* 02/12/2026 chủ: máy kia điền giá vốn (hộp Cần duyệt) đã lên Sheet mà máy này không thấy. Trước đây máy còn sửa chưa gửi
      (VON_CHO_DAY) là BỎ QUA hẳn bảng mới — lần lưu mà kẹt (mạng, Sheet từ chối) thì không bao giờ nhận giá máy kia nữa.
      Nay gộp TỪNG Ô: ô máy này đang sửa giữ nguyên chờ gửi, ô khác lấy theo Sheet; gốc chuyển sang bản Sheet mới. */
@@ -9214,10 +9217,12 @@ var CAP_NHAT=[
   muc:[['sua','Gộp món, hoàn tác gộp, bán lại, duyệt món nhân viên, trả bảng giá về như trước: đơn đã có giá vốn giữ nguyên, chỉ điền vốn cho đơn đang chờ vốn.'],
    ['sua','Máy đã từng mở đúng PIN được máy chủ nhớ: người lạ gõ sai PIN nhiều lần cũng không khoá được máy này.'],
    ['sua','Bảng giá dạng khung: khung chỉ có 1 cỡ (tên đã ghi 2kg, 8L…) không lặp nhãn cỡ bên dưới nữa. Đổi tên cỡ, quy đổi thùng/bao: bấm ✎ Tên khung → Cỡ chung.'],
-   ['sua','Bảng giá dạng khung: bấm 1 ô là sửa được <b>tên hàng</b> (tên in trên đơn, nhân viên thấy khi tìm), có nút điền nhanh theo tên khung. Bấm thẳng vào tên khung để sửa khung; mũi tên bên phải để thu gọn. Hàng combo không có cỡ ghi "Combo".']]},
+   ['sua','Bảng giá dạng khung: bấm 1 ô là sửa được <b>tên hàng</b> (tên in trên đơn, nhân viên thấy khi tìm), có nút điền nhanh theo tên khung. Bấm thẳng vào tên khung để sửa khung; mũi tên bên phải để thu gọn. Hàng combo không có cỡ ghi "Combo".'],
+   ['sua','Món không có phân loại khác gọi là <b>Món lẻ</b>, nằm cuối mỗi nhóm như món bình thường. Cần gom vào khung thì vẫn làm được ở "✎ Tên khung · đưa món có sẵn vào".'],
+   ['sua','Bảng giá trên máy bị mất phần lớn món (bộ nhớ máy) giờ tự lấy lại nguyên bảng từ Sheet, không kẹt ở 0 món.']]},
  {ban:'20261211d', ngay:'11/12/2026', ten:'Bảng giá hiện dạng khung',
   vaPhieu:[],
-  muc:[['moi','Mở <b>Bảng giá</b> là thấy ngay dạng khung: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi), xếp theo nhóm hàng. Món chưa vào khung nằm cuối mỗi nhóm. Ô tìm, lọc nhóm, thương hiệu, trạng thái vẫn dùng được. Bấm ô hoặc tên cỡ để sửa.'],
+  muc:[['moi','Mở <b>Bảng giá</b> là thấy ngay dạng khung: mỗi khung chia hàng theo cỡ, mỗi ô là 1 mã (giá, vốn, lãi, quy đổi), xếp theo nhóm hàng. Món lẻ (không có phân loại khác) nằm cuối mỗi nhóm. Ô tìm, lọc nhóm, thương hiệu, trạng thái vẫn dùng được. Bấm ô hoặc tên cỡ để sửa.'],
        ['moi','Cần sửa hàng loạt, tích chọn gộp/xoá, đổi mã, VAT hay vốn theo ngày thì bấm <b>☰ Xem dạng bảng cũ</b>. Máy nhớ dạng anh chọn lần trước.'],
        ['sua','<b>Điện thoại</b>: bấm 1 ô thì khung sửa trượt lên từ dưới, không phải kéo xuống cuối trang.']]},
  {ban:'20261211c', ngay:'11/12/2026', ten:'Khung sản phẩm, bậc giá sỉ, đề nghị của nhân viên',
