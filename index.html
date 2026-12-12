@@ -654,6 +654,7 @@ body.ks-chi *{cursor:crosshair!important}
 <main>
 
 <section id="pg-new">
+  <div id="choDB"></div>
   <div id="newMsg"></div>
   <div id="inNgay"></div>
   <div id="tabNhap" class="tabnhap-bar"></div>
@@ -1086,7 +1087,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212a';
+var APP_VER='20261212b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1712,7 +1713,8 @@ function vaoApp(){
   veChips(); chonTT(get('ttchon','CHUA')); timSP(); veGio(); banner(); veDon(); veKH(); veOut(); dem(); veHinhThucTT();
   // Keo toan bo du lieu tu Sheet ve ngay sau dang nhap — dam bao du lieu luon moi nhat
   // du la browser moi hay may moi, khong can lam gi them
-  setTimeout(function(){ dongBo(false); },800);
+  veChoDB_();
+  setTimeout(function(){ dongBo(false); veChoDB_() },800);
   setTimeout(kiemTraTrongTron_, 4000);
 }
 /* ═══ KHÔNG BAO GIỜ ĐỂ MÀN HÌNH TRỐNG MÀ KHÔNG NÓI GÌ — thêm 10/09/2026 ═══
@@ -1961,7 +1963,8 @@ async function dongBo(im){
       '&app='+encodeURIComponent(APP_VER)+'&bgv='+encodeURIComponent(VER.bg||''));   // 26/11/2026: cho máy quản lý biết máy này đang chạy bản nào, giữ bảng giá nào
     var j=JSON.parse(await r.text());
     if(!j.ok){ if(j.canDN) dangNhapLai_(j.loi); if(im)bao('cfgMsg','Máy chủ từ chối: '+esc(j.loi||''),'er'); return }
-    var v=j.ver||{}, doi=[];
+    var v=j.ver||{}, doi=[], choDB=chuaCoDB_();
+    DB_RONG={kh:!v.kh,gr:!v.gr};
 
     if(v.kt && v.kt!==VER.kt && VER.kt){ await nhanKhaiTruong(v.kt); return }
     VER.kt=v.kt||'';
@@ -1972,6 +1975,7 @@ async function dongBo(im){
     DN_MAY_CHU=('dn' in v); guiDeNghi_();
     if(v.kh!==VER.kh){ if(await taiKH(v.kh)) doi.push('danh bạ khách') }
     if(v.gr!==VER.gr){ if(await taiGR(v.gr)) doi.push('giá riêng khách') }
+    if(choDB&&!chuaCoDB_()){ set('ver',VER); coDB_() }
     if(v.ship!==VER.ship){ if(await taiShip()) doi.push('danh sách shipper') }
     if(v.tk!==VER.tk){ if(await taiTaiKhoan()) doi.push('danh sách tài khoản') }
     if(v.spcd!==VER.spcd){ if(await taiSPCD(v.spcd)) doi.push('sản phẩm chờ duyệt') }
@@ -2011,7 +2015,7 @@ async function dongBo(im){
     if(im) bao('cfgMsg','Chưa hỏi được máy chủ: '+esc(e.message)+
       '<br><span class="sm">Vẫn bán bình thường bằng dữ liệu đang có.</span>','wa');
     thuLaiDongBoSauLoi();
-  } finally{ DANGDB=false }
+  } finally{ DANGDB=false; veChoDB_() }
 }
 /* Tu thu dong bo lai NHANH sau khi that bai, thay vi phai doi du 60 giay
    (Apps Script hay bi "khoi dong nguoi" cham vai giay ngay lan goi dau tien
@@ -2078,6 +2082,31 @@ function gopSdtMat0_(){
   });
 }
 
+/* ══ MÁY CHƯA CÓ DANH BẠ — 12/12/2026 ══
+   Danh sách khách không còn nằm sẵn trong seed_nv.js (file công khai). Máy mới / máy bị xoá dữ liệu có vài giây chưa biết ai là
+   khách cũ: lưu đơn lúc đó sẽ coi là khách mới, tính giá lẻ và đè tên/địa chỉ trên Sheet. Nên đợi nhận xong mới cho lưu,
+   quá 20 giây hoặc mất mạng thì hỏi: vẫn lưu được (không khoá chết máy), hồ sơ khách giữ lại máy tới khi có danh bạ. */
+var DB_RONG={}, BO_CHO_DB=false, CHO_DB_TU=0;
+function chuaCoDB_(){ return !((VER.kh||DB_RONG.kh)&&(VER.gr||DB_RONG.gr)) }
+function veChoDB_(){ var o=$('choDB'); if(!o) return;
+  o.innerHTML=(CFG.ma&&MK_PHIEN&&chuaCoDB_())?'<div class="msg wa">⏳ '+(DANGDB?'Đang tải danh bạ khách và giá riêng…':'Chưa tải được danh bạ khách.')+
+    ' Đợi xong hãy lưu đơn, để máy nhận ra khách cũ.'+(DANGDB?'':' <button onclick="dongBo(false);veChoDB_()" style="padding:6px 12px;margin-left:6px">Thử lại</button>')+'</div>':'' }
+function choDB_(){   // true = được lưu
+  if(BO_CHO_DB||!chuaCoDB_()) return true;
+  if(!CHO_DB_TU) CHO_DB_TU=Date.now();
+  dongBo(false); veChoDB_();
+  if(navigator.onLine&&Date.now()-CHO_DB_TU<20000){ bao('newMsg','Đang tải danh bạ khách, đợi vài giây rồi bấm Lưu lại. Đơn đang gõ vẫn còn nguyên.','wa'); window.scrollTo(0,0);
+    $('btnLuu').textContent='⏳ Đang tải danh bạ…'; setTimeout(banner,2500); return false }
+  BO_CHO_DB=confirm('Máy này chưa tải được danh bạ khách.\n\nVẫn lưu đơn? Máy chưa biết khách có giá riêng hay không, anh/chị tự kiểm giá.\n\nOK = vẫn lưu\nHuỷ = đợi thêm');
+  return BO_CHO_DB;
+}
+function coDB_(){ CHO_DB_TU=0; BO_CHO_DB=false;
+  if(!$('sdt').value||SUA) return;
+  var s=$('sdt').value.replace(/\D/g,''), dc=$('dc').value.trim(), ten=$('khten').value;
+  if(!KH[s]&&!KH_GOP_[s]){ return }
+  $('sdt').dispatchEvent(new Event('input')); if(dc) $('dc').value=dc;
+  bao('newMsg','Đã có danh bạ: số này là khách <b>'+esc($('khten').value||ten)+'</b>.'+(GIO.length?' Món đã bỏ vào giỏ trước đó đang theo giá bảng, kiểm lại giá rồi hãy lưu.':''),'wa');
+}
 async function taiKH(ver){
   var j=await hoi('kh=1&ver='+encodeURIComponent(VER.kh||''));
   if(!j.ok||!j.moi) return false;
@@ -2086,11 +2115,14 @@ async function taiKH(ver){
     var sdt=sdtCo0_(k.sdt); if(!sdt) return;
     KH[sdt]=KH[sdt]||{sdt:sdt,gia:{}};
     // may nao dang go do (canDay) thi giu ban tai cho, khong de Sheet de len — 10/12/2026: ca ten/kenh/dia chi (truoc chi giu thu/lh)
+    var may0=(!VER.kh&&KH[sdt].canDay)?KH[sdt].dc:null;   // lưu lúc chưa có danh bạ: tên/kênh theo Sheet, địa chỉ chỉ THÊM
+    if(may0!==null) delete KH[sdt].canDay;
     if(!KH[sdt].canDay){
       KH[sdt].ten=k.ten||KH[sdt].ten; KH[sdt].kenh=k.kenh||KH[sdt].kenh;
       KH[sdt].dc=k.dc||KH[sdt].dc; KH[sdt].dcGoc=k.dc||''; KH[sdt].dongBo=true;   // dcGoc: 11/12/2026 (diachi)
       if(k.thu!==undefined&&k.thu!=='') KH[sdt].thu=String(k.thu);
       if(k.lh !==undefined&&k.lh !=='') KH[sdt].lh =String(k.lh);
+      if(may0&&themDc_(KH[sdt],may0)) KH[sdt].canDay=true;
     }
   });
   apGopKH_(j.gop);
@@ -2397,6 +2429,7 @@ function doiLS(t){
 }
 
 async function dayKhach(){
+  if(chuaCoDB_()) return;   // chưa nhận danh bạ mà gửi lên là đè tên/địa chỉ khách cũ trên Sheet
   var cho=Object.keys(KH).filter(function(s){return KH[s].canDay});
   if(!cho.length) return;
   var gui=cho.map(function(s){var k=KH[s];
@@ -2411,6 +2444,7 @@ async function dayKhach(){
 }
 
 async function dayGiaRieng(){
+  if(chuaCoDB_()) return;
   var ds=[];
   Object.keys(KH).forEach(function(s){
     var g=KH[s].gia||{};
@@ -2852,7 +2886,7 @@ $('sdt').addEventListener('input',function(){
         }).join('')+'</div>':'')+
       '</div>';
     CHI_NHANH_DS=dsCN; DC_MO=false; DC_HOI=-1; dcVe_();
-  } else { if(!KH[s])$('dc').value=''; CHI_NHANH_DS=null; DC_MO=false; dcVe_(); $('khInfo').innerHTML=s.length>=9?'<div class="khbox" style="color:var(--warn)">Khách mới — gõ tên và địa chỉ, lưu đơn xong hệ thống tự thêm vào danh sách</div>':''; }
+  } else { if(!KH[s])$('dc').value=''; CHI_NHANH_DS=null; DC_MO=false; dcVe_(); $('khInfo').innerHTML=s.length>=9&&chuaCoDB_()?'<div class="khbox" style="color:var(--warn)">Chưa tải xong danh bạ, chưa biết khách này mới hay cũ.</div>':s.length>=9?'<div class="khbox" style="color:var(--warn)">Khách mới — gõ tên và địa chỉ, lưu đơn xong hệ thống tự thêm vào danh sách</div>':''; }
   veGio();   // KHÔNG dùng veLai() — nó nhả con trỏ, gõ số bị đứt sau mỗi chữ
 });
 var CHI_NHANH_DS=null;
@@ -3928,6 +3962,7 @@ async function luuMoi(){
 /* ── LƯU ĐƠN ── */
 function luu(){
   if(!GIO.length)return;
+  if(!SUA&&!choDB_()) return;
   if(!hoiTang0_(GIO)) return;
   /* LỖI ĐÃ GẶP (08/09/2026): trước đây khi khách không để lại số điện thoại,
      code tự gán một số giả CỐ ĐỊNH "9999999999" cho MỌI đơn kiểu này — nghĩa là
@@ -6647,6 +6682,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',
+  vaPhieu:[],
+  muc:[['sua','Máy mới hoặc máy bị xoá dữ liệu: đợi tải xong danh bạ khách rồi mới lưu đơn, để không nhầm khách cũ thành khách mới. Mạng yếu quá thì máy hỏi, vẫn lưu được.']]},
  {ban:'20261212a', ngay:'12/12/2026', ten:'Hàng tặng tự thêm vào đơn',
   vaPhieu:[],
   muc:[['moi','Hàng tặng: mua đủ theo quy định thì máy tự thêm dòng quà 0đ, không phải bấm gì. Khách không lấy quà thì bấm "Khách không lấy".'],
