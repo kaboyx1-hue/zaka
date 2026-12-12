@@ -1099,7 +1099,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212g';
+var APP_VER='20261212h';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1408,7 +1408,9 @@ function set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v)); if(LUU_HONG[k
   return false}}
 /* ═══ KHO LỚN — 12/12/2026 ═══ App nhân viên và app quản lý chung một địa chỉ nên chung 1 kho localStorage (~5,2 triệu ký tự);
    riêng sổ đơn máy quản lý đã ~4 triệu → máy mở cả hai thì đầy. Sổ đơn máy quản lý ('dql_so') nay nằm ở IndexedDB (kho lớn cùng trình duyệt).
-   Luật: localStorage còn 'dql_so' thì bản đó là bản MỚI hơn (bản app cũ vừa ghi) → chép sang kho lớn xong mới xoá. CHÉP Y HỆT ở cả 2 file. */
+   Luật: localStorage còn 'dql_so' thì bản đó là bản MỚI hơn (bản app cũ vừa ghi) → chép sang kho lớn xong mới xoá,
+   bản đang nằm trong kho lớn cất thành 'dql_so_truoc'. Dấu 'dql_sokho' = sổ đã nằm ở kho lớn: có dấu mà không đọc được thì KHÔNG được coi là sổ rỗng
+   (vốn lúc bán của đơn cũ chỉ có ở đây). CHÉP Y HỆT ở cả 2 file. */
 function moKho_(){ return new Promise(function(ok){ setTimeout(function(){ ok(null) },5000);
   try{ var r=indexedDB.open('zaka',1); r.onupgradeneeded=function(){ r.result.createObjectStore('kv') };
     r.onsuccess=function(){ ok(r.result) }; r.onerror=function(){ ok(null) } }catch(e){ ok(null) } }) }
@@ -1416,7 +1418,9 @@ function khoDoc_(db,k){ return new Promise(function(ok,hong){ var q=db.transacti
 function khoGhi_(db,k,v){ return new Promise(function(ok,hong){ var t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k);
   t.oncomplete=function(){ ok() }; t.onerror=t.onabort=function(){ hong(t.error) } }) }
 async function doiSoQL_(db){ var s=localStorage.getItem('dql_so'); if(!s) return false;
-  await khoGhi_(db,'dql_so',s); if(localStorage.getItem('dql_so')===s) localStorage.removeItem('dql_so'); return true }
+  var cu=await khoDoc_(db,'dql_so'); if(cu&&cu!==s) await khoGhi_(db,'dql_so_truoc',cu);
+  await khoGhi_(db,'dql_so',s); if(localStorage.getItem('dql_so')===s) localStorage.removeItem('dql_so');
+  localStorage.setItem('dql_sokho','1'); return true }
 /* Đầy thật: dời sổ đơn app quản lý (nếu máy này có) sang kho lớn rồi ghi lại những gì vừa ghi hỏng. */
 var LUU_HONG={}, DANG_NHA=false;
 async function nhaCho_(){
@@ -6735,7 +6739,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212g', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
+ {ban:'20261212h', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
   vaPhieu:[],
   muc:[['sua','Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ. Máy đầy mà còn đơn chưa gửi thì không tự tải lại.'],['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',

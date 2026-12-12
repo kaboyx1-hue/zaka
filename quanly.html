@@ -1472,7 +1472,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261212c';
+var APP_VER='20261212d';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3081,7 +3081,9 @@ function dinhDangTien(el){
 }
 /* ═══ KHO LỚN — 12/12/2026 ═══ App nhân viên và app quản lý chung một địa chỉ nên chung 1 kho localStorage (~5,2 triệu ký tự);
    riêng sổ đơn máy quản lý đã ~4 triệu → máy mở cả hai thì đầy. Sổ đơn máy quản lý ('dql_so') nay nằm ở IndexedDB (kho lớn cùng trình duyệt).
-   Luật: localStorage còn 'dql_so' thì bản đó là bản MỚI hơn (bản app cũ vừa ghi) → chép sang kho lớn xong mới xoá. CHÉP Y HỆT ở cả 2 file. */
+   Luật: localStorage còn 'dql_so' thì bản đó là bản MỚI hơn (bản app cũ vừa ghi) → chép sang kho lớn xong mới xoá,
+   bản đang nằm trong kho lớn cất thành 'dql_so_truoc'. Dấu 'dql_sokho' = sổ đã nằm ở kho lớn: có dấu mà không đọc được thì KHÔNG được coi là sổ rỗng
+   (vốn lúc bán của đơn cũ chỉ có ở đây). CHÉP Y HỆT ở cả 2 file. */
 function moKho_(){ return new Promise(function(ok){ setTimeout(function(){ ok(null) },5000);
   try{ var r=indexedDB.open('zaka',1); r.onupgradeneeded=function(){ r.result.createObjectStore('kv') };
     r.onsuccess=function(){ ok(r.result) }; r.onerror=function(){ ok(null) } }catch(e){ ok(null) } }) }
@@ -3089,17 +3091,31 @@ function khoDoc_(db,k){ return new Promise(function(ok,hong){ var q=db.transacti
 function khoGhi_(db,k,v){ return new Promise(function(ok,hong){ var t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k);
   t.oncomplete=function(){ ok() }; t.onerror=t.onabort=function(){ hong(t.error) } }) }
 async function doiSoQL_(db){ var s=localStorage.getItem('dql_so'); if(!s) return false;
-  await khoGhi_(db,'dql_so',s); if(localStorage.getItem('dql_so')===s) localStorage.removeItem('dql_so'); return true }
-var SO_DB=null, SO_CHO=false, SO_DANG=false;
-async function docSo_(){
-  var db=await moKho_(); if(!db){ SO=get('so',[]); return }
-  try{ await doiSoQL_(db); var s=await khoDoc_(db,'dql_so'); SO=s?JSON.parse(s):[]; SO_DB=db }
-  catch(e){ console.warn('kho lon',e); SO=get('so',[]) }
+  var cu=await khoDoc_(db,'dql_so'); if(cu&&cu!==s) await khoGhi_(db,'dql_so_truoc',cu);
+  await khoGhi_(db,'dql_so',s); if(localStorage.getItem('dql_so')===s) localStorage.removeItem('dql_so');
+  localStorage.setItem('dql_sokho','1'); return true }
+var SO_DB=null, SO_CHO=false, SO_DANG=false, SO_SAN=false;   // SO_SAN: đã đọc xong sổ, được phép ghi
+async function docSo_(){   // true = SO đã đúng, chạy tiếp được
+  var dau=localStorage.getItem('dql_sokho');
+  for(var lan=0;lan<(dau?4:1);lan++){
+    if(lan) await new Promise(function(ok){ setTimeout(ok,500*lan) });
+    var db=await moKho_(); if(!db) continue;
+    try{ await doiSoQL_(db); var s=await khoDoc_(db,'dql_so');
+      if(!s&&localStorage.getItem('dql_sokho')) throw new Error('kho lon trong');
+      SO=s?JSON.parse(s):[]; SO_DB=db; return SO_SAN=true }
+    catch(e){ console.warn('kho lon',e) }
+  }
+  if(!localStorage.getItem('dql_so')&&localStorage.getItem('dql_sokho')) return false;
+  SO=get('so',[]); return SO_SAN=true;
 }
 async function ghiSo_(){ SO_CHO=true; if(SO_DANG) return; SO_DANG=true;
-  try{ while(SO_CHO){ SO_CHO=false; await khoGhi_(SO_DB,'dql_so',JSON.stringify(SO)) } }
+  try{ while(SO_CHO){ SO_CHO=false; await khoGhi_(SO_DB,'dql_so',JSON.stringify(SO)); localStorage.setItem('dql_sokho','1') } }
   catch(e){ console.warn('kho lon hong, quay ve localStorage',e); SO_DB=null; SO_CHO=false; set('so',SO) }
   SO_DANG=false }
+function baoSo_(html,kin){ var e=$('bnSo'); if(!e){ e=document.createElement('div'); e.id='bnSo';
+    e.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c62828;color:#fff;padding:12px 14px;font-weight:600;font-size:14px;line-height:1.5;text-align:center';
+    document.body.appendChild(e) } e.style.bottom=kin?'0':'auto'; e.style.paddingTop=kin?'30vh':'12px'; e.innerHTML=html }
+window.addEventListener('beforeunload',function(e){ if(SO_DANG||SO_CHO){ e.preventDefault(); e.returnValue='' } });   // đang ghi dở sổ đơn
 function get(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
 function set(k,v){
   /* SỬA 09/09/2026: dữ liệu đổi thì xoá bộ nhớ đệm của mấy phép tính nặng
@@ -3108,10 +3124,12 @@ function set(k,v){
   if(k==='gia'||k==='alias'||k==='so') xoaDemNang_();
   /* 27/11/2026: bộ nhớ trình duyệt đầy thì lần ghi âm thầm hỏng — bảng giá trong máy đứng ở bản cũ mà số "bản" vẫn mới,
      F5 nạp lại bảng cũ và không kéo Sheet nữa. Nay hỏng thì nhường chỗ của bản chụp 'giagoc' rồi ghi lại; trả về đã ghi được hay chưa. */
+  if(k==='so'&&!SO_SAN){ console.warn('chua doc xong so, khong ghi'); return false }
   if(k==='so'&&SO_DB){ ghiSo_(); return true }   // luôn ghi đúng biến SO
   var ok=true, s=JSON.stringify(v);
   try{localStorage.setItem(K+k,s)}catch(e){ ok=false;
     if(k!=='giagoc') try{ localStorage.removeItem(K+'giagoc'); localStorage.setItem(K+k,s); ok=true }catch(e2){}
+    if(!ok&&k==='so') baoSo_('⚠ MÁY NÀY KHÔNG CẤT ĐƯỢC SỔ ĐƠN. Đừng đóng tab; vào Sổ cái bấm "Sao lưu toàn bộ" rồi báo kỹ sư. Dữ liệu trên Sheet không ảnh hưởng.');
     if(!ok) console.warn('Bộ nhớ trình duyệt đầy — chưa lưu được "'+k+'" vào máy này (dữ liệu trên Sheet không ảnh hưởng)');
   }
   if(typeof CD_KHOA!=='undefined'&&CD_KHOA&&CD_KHOA.indexOf(k)>=0) cdHenDay_();
@@ -3478,6 +3496,7 @@ function apDungKeoVe(j, luc){
   ksGuiLenSheet_();   // phiếu kỹ sư của máy này còn kẹt thì gửi bù
 }
 async function keoDon(im){
+  if(!SO_SAN) return false;
   luuQCfg();
   if(!QCFG.url||!QCFG.key){ if(im)bao('inMsg','Cần dán link và mật khẩu quản lý','er'); return }
   $('keoInfo').innerHTML='Đang kéo…';
@@ -3501,7 +3520,14 @@ async function keoDon(im){
   $('khKey').focus();
 })();
 
-function khoiDongQL(){ docSo_().then(khoiDongQL2_) }   // sổ đơn đọc từ kho lớn (không đồng bộ) xong mới chạy tiếp
+/* Sổ đơn đọc từ kho lớn xong mới chạy tiếp. Không đọc được thì DỪNG: không kéo Sheet, không ghi gì, chỉ cho thử lại. */
+async function khoiDongQL(){
+  if(await docSo_()){ var b=$('bnSo'); if(b) b.remove();
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}) }catch(e){}
+    khoiDongQL2_(); return }
+  baoSo_('⚠ CHƯA MỞ ĐƯỢC SỔ ĐƠN TRÊN MÁY NÀY. Máy tạm dừng để không tính sai lãi đơn cũ; dữ liệu chưa bị đổi. Bấm thử lại, hoặc đóng hẳn trình duyệt rồi mở lại. Vẫn vậy thì báo kỹ sư.<br>'+
+    '<button type="button" onclick="this.disabled=true;this.textContent=\'Đang thử…\';khoiDongQL()" style="margin-top:8px;background:#fff;color:#c62828;border:0;border-radius:8px;padding:6px 16px;font-weight:700">Thử lại</button>',true);
+}
 function khoiDongQL2_(){
   cnKiemTra();
   QCFG=get('qcfg',{url:typeof URL_DRIVE!=='undefined'?URL_DRIVE:'',key:''});
@@ -9571,7 +9597,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212c', ngay:'12/12/2026', ten:'Hết báo bộ nhớ đầy',
+ {ban:'20261212d', ngay:'12/12/2026', ten:'Hết báo bộ nhớ đầy',
   vaPhieu:[],
   muc:[['sua','Sổ đơn chuyển sang kho lớn của trình duyệt. Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ.']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Nhãn hoá đơn gọn lại',
