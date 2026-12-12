@@ -592,6 +592,8 @@ body.ks-chi *{cursor:crosshair!important}
   #cnNut{grid-template-columns:1fr 1fr!important;gap:8px;margin-top:10px}
   #cnNut>*{padding:10px 8px;font-size:13.5px}
 }
+/* 12/12/2026: chữ báo màu vàng trên nền kem chỉ 2,9:1 → sẫm cùng tông, chỉ chế độ sáng */
+body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[style*="--warn"]{color:#7A4B06!important}
 </style></head><body>
 
 <div class="demo" id="mangBar"></div>
@@ -2090,12 +2092,12 @@ var DB_RONG={}, BO_CHO_DB=false, CHO_DB_TU=0;
 function chuaCoDB_(){ return !((VER.kh||DB_RONG.kh)&&(VER.gr||DB_RONG.gr)) }
 function veChoDB_(){ var o=$('choDB'); if(!o) return;
   o.innerHTML=(CFG.ma&&MK_PHIEN&&chuaCoDB_())?'<div class="msg wa">⏳ '+(DANGDB?'Đang tải danh bạ khách và giá riêng…':'Chưa tải được danh bạ khách.')+
-    ' Đợi xong hãy lưu đơn, để máy nhận ra khách cũ.'+(DANGDB?'':' <button onclick="dongBo(false);veChoDB_()" style="padding:6px 12px;margin-left:6px">Thử lại</button>')+'</div>':'' }
+    ' Đợi xong hãy lưu đơn, để máy nhận ra khách cũ.'+(DANGDB?'':' <button onclick="dongBo(false);veChoDB_()" style="padding:6px 12px;margin-left:6px;background:var(--card);color:var(--tx);border:1px solid currentColor">Thử lại</button>')+'</div>':'' }
 function choDB_(){   // true = được lưu
   if(BO_CHO_DB||!chuaCoDB_()) return true;
   if(!CHO_DB_TU) CHO_DB_TU=Date.now();
   dongBo(false); veChoDB_();
-  if(navigator.onLine&&Date.now()-CHO_DB_TU<20000){ bao('newMsg','Đang tải danh bạ khách, đợi vài giây rồi bấm Lưu lại. Đơn đang gõ vẫn còn nguyên.','wa'); window.scrollTo(0,0);
+  if(navigator.onLine&&Date.now()-CHO_DB_TU<20000){ bao('newMsg','Chưa lưu đơn. Có danh bạ khách rồi bấm Lưu lại, đơn đang gõ vẫn còn nguyên.','wa'); window.scrollTo(0,0);
     $('btnLuu').textContent='⏳ Đang tải danh bạ…'; setTimeout(banner,2500); return false }
   BO_CHO_DB=confirm('Máy này chưa tải được danh bạ khách.\n\nVẫn lưu đơn? Máy chưa biết khách có giá riêng hay không, anh/chị tự kiểm giá.\n\nOK = vẫn lưu\nHuỷ = đợi thêm');
   return BO_CHO_DB;
