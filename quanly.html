@@ -920,6 +920,8 @@ body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}
     box-shadow:0 -10px 30px rgba(0,0,0,.35);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   #dsGia .kfSide.trong{display:none}
 }
+@media(max-width:1100px){ #dsGia .kfSide{padding-bottom:0}.kfNut{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))} }
+@media(max-width:420px){ .kfNut.kf3{grid-template-columns:1fr 1fr 1fr}.kfNut button{padding-left:6px;padding-right:6px;font-size:14px} }
 @media(max-width:480px){ .kfLe1{width:auto}.kfThem{width:auto;min-height:56px}.kfH{padding:10px}.kfFoot{padding:8px 10px;flex-wrap:nowrap;gap:6px}.kfFoot .btn2{flex:1;font-size:12px;padding:8px 6px;min-height:0;width:auto}.giaKieu .sm{flex-basis:100%} }
 </style></head><body>
 <div id="khoa">
