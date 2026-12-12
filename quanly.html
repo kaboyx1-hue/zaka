@@ -2169,7 +2169,7 @@ async function dongBoDuyetSP_(){
   }catch(e){} finally{ SPD_DANG_GUI=false }
 }
 async function quyDoiSPCho(i,k){
-  var ds=spChoDuyet_(), x=ds[i]; if(!x||!GIA[k]) return;
+  var x=spdMon_(i); if(!x||!GIA[k]) return;
   var a=luongTrongTen_(x.ten), b=luongTrongTen_(GIA[k].ten), goiY=(a&&b)?Math.round(a/b*1000)/1000:'';
   var t=prompt('1 '+(x.dvt||'đơn vị')+' "'+x.ten+'" bằng bao nhiêu '+(GIA[k].dvt||'đơn vị')+' "'+GIA[k].ten+'"?\n\n'+
     'Vd bao 5kg của gói 1kg thì điền 5. Giá vốn bao sẽ tự = số này × giá vốn món gốc.', String(goiY).replace('.',','));
@@ -2177,7 +2177,7 @@ async function quyDoiSPCho(i,k){
   var hs=Number(String(t).replace(',','.'));
   if(!(hs>0)){ bao('dsErr','Hệ số phải là số lớn hơn 0.','er'); return }
   if(hs===1){ bao('dsErr','Hệ số 1 nghĩa là cùng một món — dùng nút <b>Chính là món này</b>.','er'); return }
-  try{ await guiDuyetSP_(x.sku,'DA DUYET','') }catch(e){ bao('dsErr','Không ghi được lên Sheet: '+esc(e.message),'er'); return }
+  try{ if(!(await guiDuyetSP_(x.sku,'DA DUYET',''))) return }catch(e){ bao('dsErr','Không ghi được lên Sheet: '+esc(e.message),'er'); return }
   if(!GIA[x.sku]) GIA[x.sku]={sku:x.sku,ten:x.ten,brand:x.brand||'',nhom:x.nhom||GIA[k].nhom||'KHÁC',dvt:x.dvt||'',
     gb:Number(x.gb)||0,von:null,qd_dv:'',qd_sl:0,qd_gb:0,qd_von:0};
   GIA[x.sku].moi=false;
@@ -2187,7 +2187,31 @@ async function quyDoiSPCho(i,k){
   bao('giaMsg','Đã nhận <b>'+esc(x.ten)+'</b> là quy đổi của <b>'+esc(GIA[k].ten)+'</b>: 1 '+esc(x.dvt||'')+' = '+String(hs).replace('.',',')+' '+
     esc(GIA[k].dvt||'')+' → giá vốn tự '+(GIA[x.sku].von?tien(GIA[x.sku].von):'theo món gốc')+'. Nhân viên bán được ngay.','ok');
 }
+/* 12/12/2026 SỰ CỐ: duyệt liên tiếp, món sau mang tên/giá/vốn của món trước (16/11 "Khay vệ sinh" 50.000/25.000 chép sang
+   "Súp thìa silverpoon"). Ô nhập và nút trước đây tìm món theo SỐ THỨ TỰ trong danh sách chờ; danh sách dồn lên (vừa duyệt xong 1 món,
+   máy kia duyệt, đồng bộ nền) mà hộp chưa vẽ lại thì số thứ tự trỏ sang món khác. Nay mỗi thẻ ghi sẵn mã món (data-sku), tra theo mã. */
+function spdMon_(i){
+  var o=$('spd'+i), s=o&&o.getAttribute('data-sku'), x=s&&spChoDuyet_().filter(function(y){ return y.sku===s })[0];
+  if(x) return x;
+  moDuyetSP(); bao('dsErr','Món này vừa được xử lý ở chỗ khác rồi — danh sách đã làm mới, chưa đổi gì.','wa'); return null;
+}
+function soGo_(v){ return /[0-9]/.test(String(v==null?'':v))?n2(v):null }   // ô trống = null, gõ số 0 = 0
+function spdDoc_(i){ function o(f){ var e=$('spd'+f+i); return e?e.value:'' }
+  return {ten:o('Ten').trim(), nhom:o('Nhom'), gb:soGo_(o('Gb')), von:soGo_(o('Von'))} }
+function spdVaoGia_(x,o){
+  GIA[x.sku]={sku:x.sku, ten:o.ten||x.ten, brand:x.brand||'', nhom:o.nhom||x.nhom||'KHÁC', dvt:x.dvt||'',
+    gb:o.gb===null?(Number(x.gb)||0):o.gb, von:o.von, suaTay:true, vonLuc:nowStr(), vonLyDo:'duyệt hàng nhân viên thêm',
+    qd_dv:'', qd_sl:0, qd_gb:0, qd_von:0, moi:false};
+}
+var SPD_BAN=false;
+async function spdKhoa_(viec){   // đang gửi thì khoá mọi nút trong hộp, bấm thêm không có tác dụng
+  if(SPD_BAN) return; SPD_BAN=true;
+  function dat(b){ [].forEach.call($('dlgSPD').querySelectorAll('button'),function(n){ n.disabled=b }) }
+  dat(true); try{ await viec() } finally{ SPD_BAN=false; dat(false) }
+}
 function moDuyetSP(){
+  var dangGo={}; if($('dlgSPD').open) [].forEach.call($('dsThan').querySelectorAll('[data-sku]'),function(o){   // vẽ lại không làm mất số đang gõ ở món khác
+    dangGo[o.getAttribute('data-sku')]=[].map.call(o.querySelectorAll('input[id],select[id]'),function(e){ return [e.id.replace(/\d+$/,''),e.value] }) });
   dongBoDuyetSP_(); CD_TAB='nv'; veCDTabs_();
   var ds=spChoDuyet_();
   $('dsDan').innerHTML = ds.length
@@ -2201,7 +2225,7 @@ function moDuyetSP(){
        món cũng đang chờ duyệt thì ghi rõ để khỏi tưởng là món đã có trong bảng giá. */
     var choSku={}; ds.forEach(function(y){ choSku[y.sku]=1 });
     var goiY=timGanGiong_(x.ten).filter(function(k){ return k!==x.sku });
-    return '<div class="card" style="padding:12px;margin-bottom:10px" id="spd'+i+'">'+
+    return '<div class="card" style="padding:12px;margin-bottom:10px" id="spd'+i+'" data-sku="'+esc(x.sku)+'">'+
       '<div class="sm" style="color:var(--tx2)">'+esc(x.luc||'')+' · máy <b>'+esc(x.mayTao||'')+'</b>'+
         ' · <b>'+esc(x.nguoiTao||'')+'</b> · mã tạm <code>'+esc(x.sku)+'</code></div>'+
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 3px">'+
@@ -2232,12 +2256,13 @@ function moDuyetSP(){
       '<label class="mt">Nếu từ chối thì vì sao? (nhân viên đọc được)</label>'+
       '<input id="spdLy'+i+'" placeholder="Ví dụ: món này đã có rồi, dùng mã CAT-0012">'+
       '<div class="row mt" style="gap:7px">'+
-        '<button class="btn" onclick="nhanSP('+i+')">Nhận vào bảng giá</button>'+
-        '<button class="btn2" style="color:var(--bad)" onclick="tuChoiSP('+i+')">Từ chối</button>'+
+        '<button class="btn" onclick="spdKhoa_(function(){return nhanSP('+i+')})">Nhận vào bảng giá</button>'+
+        '<button class="btn2" style="color:var(--bad)" onclick="spdKhoa_(function(){return tuChoiSP('+i+')})">Từ chối</button>'+
       '</div></div>';
   }).join('') : '<div class="empty">Không còn món nào chờ duyệt.</div>';
+  ds.forEach(function(x,i){ (dangGo[x.sku]||[]).forEach(function(a){ var e=$(a[0]+i); if(e&&a[0]!=='spdTim') e.value=a[1] }) });
   $('dsErr').innerHTML='';
-  $('dsNut').innerHTML=(ds.length>1?'<button class="btn" onclick="duyetHetCD_()">✓ Duyệt hết các món đã điền giá vốn</button>':'')+
+  $('dsNut').innerHTML=(ds.length>1?'<button class="btn" onclick="spdKhoa_(duyetHetCD_)">✓ Duyệt hết các món đã điền giá vốn</button>':'')+
     '<button class="btn2 rong" onclick="document.getElementById(\'dlgSPD\').close()">Để đó, lát duyệt</button>';
   if(!$('dlgSPD').open) $('dlgSPD').showModal();
 }
@@ -2267,21 +2292,12 @@ async function guiDuyetSP_(sku, tt, lyDo){
   set('spcd',SPCD);
   return true;
 }
-async function nhanSPMot_(x, o){
-  if(!(await guiDuyetSP_(x.sku,'DA DUYET',''))) throw new Error('chưa có link / mật khẩu');
-  GIA[x.sku]={sku:x.sku, ten:(o.ten||'').trim()||x.ten, brand:x.brand||'', nhom:o.nhom||x.nhom||'KHÁC',
-    dvt:x.dvt||'', gb:(o.gb||o.gb===0)&&o.gb!==null?o.gb:(Number(x.gb)||0), von:o.von, suaTay:true, vonLuc:nowStr(),
-    vonLyDo:'duyệt hàng nhân viên thêm', qd_dv:'', qd_sl:0, qd_gb:0, qd_von:0, moi:false};
-  set('gia',GIA); henDayVon_();
-}
 async function nhanSP(i){
-  var ds=spChoDuyet_(), x=ds[i]; if(!x) return;
-  var von=n2(($('spdVon'+i)&&$('spdVon'+i).value)||'');
+  var x=spdMon_(i); if(!x) return;
+  var sua=spdDoc_(i), von=sua.von;
   if(!von){ bao('dsErr','Chưa điền giá nhập cho <b>'+esc(x.ten)+'</b>. Không có giá nhập thì đơn bán món này sẽ treo, không tính được lời.','er'); return }
-  var sua={ten:$('spdTen'+i)&&$('spdTen'+i).value, nhom:$('spdNhom'+i)&&$('spdNhom'+i).value, gb:$('spdGb'+i)?n2($('spdGb'+i).value):null};
-  if(sua.ten&&sua.ten.trim()) x.ten=sua.ten.trim(); if(sua.nhom) x.nhom=sua.nhom; if(sua.gb) x.gb=sua.gb;
   try{
-    await guiDuyetSP_(x.sku,'DA DUYET','');
+    if(!(await guiDuyetSP_(x.sku,'DA DUYET',''))) return;
   }catch(e){ bao('dsErr','Không ghi được lên Sheet: '+esc(e.message),'er'); return }
   /* Ghi lên Sheet đã XONG ở trên — từ đây chỉ còn cập nhật màn hình máy này.
      Tách riêng try/catch: lỗi ở đoạn vẽ lại (nếu có) không được phép báo nhầm
@@ -2289,24 +2305,22 @@ async function nhanSP(i){
      chưa kịp vẽ lại, bấm lại nút "Duyệt sản phẩm chờ" hoặc tải lại trang là thấy
      đúng. Bug thật chủ gặp 23/09/2026: thông báo sai khiến tưởng mất dữ liệu. */
   try{
-    GIA[x.sku]={sku:x.sku, ten:x.ten, brand:x.brand||'', nhom:x.nhom||'KHÁC',
-      dvt:x.dvt||'', gb:Number(x.gb)||0, von:von, suaTay:true, vonLuc:nowStr(),
-      vonLyDo:'duyệt hàng nhân viên thêm', qd_dv:'', qd_sl:0, qd_gb:0, qd_von:0, moi:false};
+    spdVaoGia_(x,sua);
     set('gia',GIA); tinhLaiIm_();
     veGia(); veCB(); veSo(); veBC(); vePhat(); veLam(); moDuyetSP();
     henDayVon_();   // 03/11/2026 chủ: nhập vốn lúc duyệt mà Bảng giá không có — trước chỉ lưu máy này, lần đồng bộ sau Sheet đè mất
-    bao('giaMsg','Đã nhận <b>'+esc(x.ten)+'</b> vào bảng giá, giá nhập '+tien(von)+'. Đang tự lưu lên Sheet và phát cho máy nhân viên.','ok');
+    bao('giaMsg','Đã nhận <b>'+esc(GIA[x.sku].ten)+'</b> vào bảng giá, giá nhập '+tien(von)+'. Đang tự lưu lên Sheet và phát cho máy nhân viên.','ok');
   }catch(e){
     console.error('Loi ve lai giao dien sau khi duyet SP (da ghi Sheet xong):', e);
     bao('dsErr','Đã ghi lên Sheet thành công, nhưng màn hình chưa vẽ lại đúng ('+esc(e.message)+'). Tải lại trang để xem đúng.','wa');
   }
 }
 async function tuChoiSP(i){
-  var ds=spChoDuyet_(), x=ds[i]; if(!x) return;
+  var x=spdMon_(i); if(!x) return;
   var ly=(($('spdLy'+i)&&$('spdLy'+i).value)||'').trim();
   if(!ly){ bao('dsErr','Ghi giúp một câu lý do — nhân viên đọc được, để lần sau khỏi thêm nhầm nữa.','er'); return }
   try{
-    await guiDuyetSP_(x.sku,'TU CHOI',ly);
+    if(!(await guiDuyetSP_(x.sku,'TU CHOI',ly))) return;
   }catch(e){ bao('dsErr','Không ghi được lên Sheet: '+esc(e.message),'er'); return }
   try{
     veLam(); moDuyetSP();
@@ -2322,7 +2336,7 @@ async function tuChoiSP(i){
 function timGopSP(i){
   var o=$('spdTim'+i), box=$('spdKQ'+i); if(!o||!box) return;
   var q=kd((o.value||'').trim());
-  var ds=spChoDuyet_(), x=ds[i];
+  var the=$('spd'+i), x={sku:the&&the.getAttribute('data-sku')};
   if(!q){ box.innerHTML='<div style="opacity:.6;padding:6px 2px">Gõ vài chữ để tìm…</div>'; return }
   var kq=Object.keys(GIA).filter(function(k){
     if(x && k===x.sku) return false;
@@ -2347,7 +2361,7 @@ function timGopSP(i){
 }
 
 async function gopSPCho(i, skuChinhCu){
-  var ds=spChoDuyet_(), x=ds[i]; if(!x||!GIA[skuChinhCu]) return;
+  var x=spdMon_(i); if(!x||!GIA[skuChinhCu]) return;
   /* 16/11/2026: đi qua hộp gộp mới — xem từng đơn trước; xác nhận xong mới báo nhân viên dùng mã cũ */
   if(!GIA[x.sku]) GIA[x.sku]={sku:x.sku,ten:x.ten,brand:x.brand||'',nhom:x.nhom||'KHÁC',
     dvt:x.dvt||'',gb:Number(x.gb)||0,von:null,qd_dv:'',qd_sl:0,qd_gb:0,qd_von:0,moi:true};
@@ -5921,9 +5935,9 @@ function veCDKhac_(){
   if(!dlg.open) dlg.showModal();
 }
 async function duyetHetCD_(){
-  var ds=spChoDuyet_(), lam=[];
-  ds.forEach(function(x,i){ var v=n2(($('spdVon'+i)&&$('spdVon'+i).value)||''); if(v) lam.push({sku:x.sku, von:v,
-    nhom:$('spdNhom'+i)&&$('spdNhom'+i).value, gb:$('spdGb'+i)?n2($('spdGb'+i).value):null, ten:$('spdTen'+i)&&$('spdTen'+i).value}) });
+  var cho={}, lam=[]; spChoDuyet_().forEach(function(x){ cho[x.sku]=x });
+  [].forEach.call($('dsThan').querySelectorAll('[data-sku]'),function(o){ var x=cho[o.getAttribute('data-sku')], d=x&&spdDoc_(o.id.replace('spd',''));
+    if(d&&d.von){ d.sku=x.sku; d.x=x; lam.push(d) } });
   if(!lam.length){ bao('dsErr','Chưa món nào điền giá vốn. Điền ô "Giá nhập" của từng món trước rồi bấm lại.','er'); return }
   if(!QCFG.url||!QCFG.key){ bao('dsErr','Cần dán link và mật khẩu quản lý ở tab Vận hành trước.','er'); return }
   /* 16/11/2026 chủ: bấm "Duyệt hết" không thấy gì. Trước gửi TỪNG món một (Sheet thật 2–5 giây/lần → chờ rất lâu,
@@ -5943,11 +5957,8 @@ async function duyetHetCD_(){
   }
   var ten=[];
   lam.forEach(function(o){
-    var x=SPCD.filter(function(y){ return y.sku===o.sku })[0]; if(!x) return;
-    x.tt='DA DUYET'; x.lyDo=''; ten.push(o.ten||x.ten);
-    GIA[x.sku]={sku:x.sku, ten:(o.ten||'').trim()||x.ten, brand:x.brand||'', nhom:o.nhom||x.nhom||'KHÁC',
-      dvt:x.dvt||'', gb:o.gb||Number(x.gb)||0, von:o.von, suaTay:true, vonLuc:nowStr(),
-      vonLyDo:'duyệt hàng nhân viên thêm', qd_dv:'', qd_sl:0, qd_gb:0, qd_von:0, moi:false};
+    SPCD.forEach(function(y){ if(y.sku===o.sku){ y.tt='DA DUYET'; y.lyDo='' } });
+    spdVaoGia_(o.x,o); ten.push(GIA[o.sku].ten);
   });
   set('spcd',SPCD); set('gia',GIA); tinhLaiIm_(); henDayVon_();
   moDuyetSP(); veGia(); capNhatCD_();
@@ -6278,7 +6289,7 @@ function veDeNghi_(){
     var dongGia=Object.keys(gia).map(function(s){ var p=GIA[s]||{}, ch=p.gb?Math.round((gia[s]-p.gb)/p.gb*100):0;
       return '<div style="margin:3px 0">'+esc(p.ten||s)+' <span class="sm">'+esc(s)+'</span><br>Giá bán '+f0_(p.gb||0)+'đ → <b>'+f0_(gia[s])+'đ</b> <span class="sm" style="color:'+(ch<0?'var(--bad)':'var(--ok)')+'">'+(ch>0?'+':'')+ch+'%</span>'+
         (p.von?' <span class="sm">· vốn '+f0_(p.von)+'đ, lãi sau đổi '+Math.round((gia[s]-p.von)/gia[s]*100)+'%</span>':'')+'</div>' }).join('');
-    return '<div class="cdThe" style="--cn:'+mauNhom_(p0.nhom||'KHÁC')+'"><div class="sm">'+esc(x.nv)+' · '+esc(x.may)+' · '+esc(String(x.luc||''))+'</div>'+
+    return '<div class="cdThe" id="dn'+i+'" data-id="'+esc(x.id)+'" style="--cn:'+mauNhom_(p0.nhom||'KHÁC')+'"><div class="sm">'+esc(x.nv)+' · '+esc(x.may)+' · '+esc(String(x.luc||''))+'</div>'+
       '<div class="kfChips" style="margin:4px 0">'+L.map(function(l){ return '<span class="kfChip">'+esc(DN_TEN[l]||l)+'</span>' }).join('')+'</div>'+
       (dongGia||'<b>'+esc(sku.length>1?(kfDs_().filter(function(k){ return k.ds.some(function(d){ return d[0]===sku[0] }) })[0]||{}).goc||(p0.ten||sku[0]):(p0.ten||sku[0]||''))+'</b>'+(sku.length>1?' <span class="sm">· '+sku.length+' lựa chọn</span>':''))+
       (x.lydo?'<div class="sm">Lý do: '+esc(x.lydo)+'</div>':'')+
@@ -6286,9 +6297,10 @@ function veDeNghi_(){
       (L.indexOf('bac')>=0?'<div style="margin-top:3px">Nâng bậc cho đơn'+(x.sdt?' khách '+esc(x.sdt):'')+': '+gio.map(function(g){ return esc((GIA[g.sku]||{}).ten||g.sku)+' × '+g.sl+(g.hs>1?' ('+g.hs+')':'') }).join(', ')+'</div>':'')+
       (x.gc?'<div class="sm" style="margin-top:3px">Ghi chú: '+esc(x.gc)+'</div>':'')+
       '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><input id="dnGhi'+i+'" placeholder="Ghi chú (không bắt buộc)" style="flex:1;min-width:160px">'+
-      '<button class="btn2" onclick="xuLyDN_('+i+',0)">Từ chối</button><button class="btn" onclick="xuLyDN_('+i+',1)">'+(dongGia?'Duyệt giá mới':'Đã làm xong')+'</button></div></div>' }).join('');
+      '<button class="btn2" onclick="spdKhoa_(function(){return xuLyDN_('+i+',0)})">Từ chối</button><button class="btn" onclick="spdKhoa_(function(){return xuLyDN_('+i+',1)})">'+(dongGia?'Duyệt giá mới':'Đã làm xong')+'</button></div></div>' }).join('');
 }
-async function xuLyDN_(i,ok){ var x=DN_DS[i]; if(!x) return; var ghi=($('dnGhi'+i)||{}).value||'', gia=dnJ_(x.gia,{});
+async function xuLyDN_(i,ok){ var the=$('dn'+i), id=the&&the.getAttribute('data-id'), x=DN_DS.filter(function(y){ return String(y.id)===id })[0];   // 12/12: theo id đề nghị, không theo số thứ tự
+  if(!x){ veCDKhac_(); bao('dsErr','Đề nghị này vừa được xử lý ở chỗ khác rồi — danh sách đã làm mới, chưa đổi gì.','wa'); return } var ghi=($('dnGhi'+i)||{}).value||'', gia=dnJ_(x.gia,{});
   if(!QCFG.url||!QCFG.key){ bao('dsErr','Cần link và mật khẩu quản lý.','er'); return }
   try{ var j=JSON.parse(await (await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'duyetdenghi',ds:[{id:x.id,tt:ok?'DA DUYET':'TU CHOI',ghi:ghi}]})})).text());
@@ -6296,7 +6308,7 @@ async function xuLyDN_(i,ok){ var x=DN_DS[i]; if(!x) return; var ghi=($('dnGhi'+
   var doi=[];
   if(ok) Object.keys(gia).forEach(function(s){ var p=GIA[s]; if(!p||!(gia[s]>0)) return; var qdTu=p.qd_sl&&p.qd_gb===p.qd_sl*p.gb; p.gb=gia[s]; if(qdTu) p.qd_gb=p.qd_sl*gia[s]; doi.push(s+' '+f0_(gia[s])+'đ') });
   if(doi.length){ set('gia',GIA); henDayVon_(); try{ veGia() }catch(e){} }
-  DN_DS.splice(i,1); set('denghi',DN_DS); veCDKhac_();
+  DN_DS=DN_DS.filter(function(y){ return String(y.id)!==id }); set('denghi',DN_DS); veCDKhac_();
   $('dsErr').innerHTML='<div class="msg ok">✓ '+(ok?(doi.length?'Đã duyệt giá mới: '+esc(doi.join(', '))+'. Máy tự lưu + phát cho nhân viên.':'Đã đánh dấu xong.'):'Đã từ chối.')+'</div>' }
 
 var DH_QL={};
@@ -9315,7 +9327,7 @@ function ksTaiVe(){
 var CAP_NHAT=[
  {ban:'20261212a', ngay:'12/12/2026', ten:'Vốn đơn combo cũ đúng',
   vaPhieu:[],
-  muc:[['sua','Đơn cũ bán bằng mã combo cũ (vd 050.3 3TUI) tính vốn đúng 3 túi, không còn lấy nhầm vốn tải 7.'],['sua','Ô bảng giá ghi "Tải 7: …" thay vì "Tải 7 7: …".']]},
+  muc:[['sua','Đơn cũ bán bằng mã combo cũ (vd 050.3 3TUI) tính vốn đúng 3 túi, không còn lấy nhầm vốn tải 7.'],['sua','Duyệt món nhân viên thêm, duyệt đề nghị và phiếu báo lỗi: luôn vào đúng món đang bấm, không còn chép tên/giá/vốn của món trước sang món sau. Đang gửi thì nút khoá; số đang gõ ở món khác không bị mất.'],['sua','Ô bảng giá ghi "Tải 7: …" thay vì "Tải 7 7: …".']]},
  {ban:'20261211f', ngay:'11/12/2026', ten:'Nhiều mức quy đổi cho một món',
   vaPhieu:[],
   muc:[['moi','Hộp sửa ô ở Bảng giá có thêm phần Mức quy đổi thêm (combo…): tự thêm, sửa, bỏ từng mức; vốn tự tính theo số túi.'],['sua','Giá vốn dòng bán theo combo tính đúng theo số túi, không lấy nhầm vốn của tải.'],['sua','Bảng giá khung xếp dọc, ô cùng cỡ; chế độ sáng chữ rõ hơn, ô đang sửa nổi bật.']]},
@@ -10083,7 +10095,7 @@ function moPhieuNV(){
     'cái nào đúng là lỗi thì bấm <b>Đúng là lỗi</b> để chuyển cho kỹ sư. Cái nào không phải thì '+
     '<b>Bỏ qua</b>. Anh/chị ghi thêm gì thì kỹ sư đọc được luôn.';
   $('ksThan').innerHTML=ds.length? ds.map(function(x,i){
-    return '<div class="card" style="padding:12px;margin-bottom:10px" id="pnv'+i+'">'+
+    return '<div class="card" style="padding:12px;margin-bottom:10px" id="pnv'+i+'" data-k="'+esc(String(x.may||'')+'|'+String(x.noi||'').trim())+'">'+
       '<div class="sm" style="color:var(--tx2)">'+esc(x.luc||'')+' · máy <b>'+esc(x.may||'')+'</b>'+
         ' · <b>'+esc(x.nv||'')+'</b> · màn hình '+esc(x.man||'')+
         ((x.ban&&x.ban.length>1)?' · <span class="tag w">gộp '+x.ban.length+' bản trùng</span>':'')+'</div>'+
@@ -10103,7 +10115,8 @@ function moPhieuNV(){
   $('dlgKS').showModal();
 }
 async function duyetPhieuNV(i,dung){
-  var ds=phieuNVChoDuyet(), x=ds[i]; if(!x) return;
+  var the=$('pnv'+i), k=the&&the.getAttribute('data-k');   // 12/12: theo nội dung phiếu ghi trên thẻ, không theo số thứ tự
+  var x=phieuNVChoDuyet().filter(function(y){ return String(y.may||'')+'|'+String(y.noi||'').trim()===k })[0]; if(!x) return;
   var ghi=($('pnvGhi'+i)&&$('pnvGhi'+i).value||'').trim();
   if(!QCFG.url||!QCFG.key){ $('ksErr').innerHTML='<div class="msg er">Cần dán link và mật khẩu quản lý ở tab Nạp đơn trước.</div>'; return }
   var o=document.getElementById('pnv'+i);
