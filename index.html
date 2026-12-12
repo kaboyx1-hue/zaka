@@ -263,7 +263,15 @@ h2{font-size:15px;margin:0 0 10px}
 .spDau{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.spDau>.br{flex:1 1 auto;min-width:0;padding-top:4px}.spDau .n{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.spDau .bgNut{flex:0 0 auto;white-space:nowrap}   /* 11/12/2026 chủ: nút Đề nghị admin ở góc phải, ngang tên */
 .bgNut{background:var(--warnBg);color:var(--warnInk,var(--warn));border:1px solid var(--warn);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600}
 .khCo{width:100%;display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:start;padding:6px 0}.khCo>span{font-weight:700;font-size:13px;padding-top:9px}
-@media(min-width:601px){ .khCo>.opts,.khO{display:grid;grid-template-columns:repeat(auto-fill,176px);gap:7px;justify-content:start} .khCo>.opts>.opt,.khO>.opt{min-width:0;width:176px;min-height:54px} .khO>.khCo{grid-column:1/-1} }   /* 11/12 chủ: ô khung CÙNG MỘT CỠ ở mọi khung, lưới thẳng cột (không giãn ô to) */
+@media(min-width:601px){ .khCo>.opts,.khO{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px} .khCo>.opts>.opt,.khO>.opt{min-width:0;min-height:54px} .khO>.khCo{grid-column:1/-1} }   /* 11/12 chủ: ô khung CÙNG MỘT CỠ ở mọi khung, lưới thẳng cột (không giãn ô to) */
+/* 12/12 chủ "2 bên còn trống nhiều, expand ra được không": riêng tab Lên đơn dùng hết bề ngang; ô lấp kín hàng, khung 1 cỡ chừa đúng cột nhãn cỡ để ô mọi khung bằng nhau và thẳng cột */
+@media(min-width:601px){ main:has(> #pg-new:not(.hide)){max-width:none;width:100%;margin:0} #pg-new .khO:not(:has(> .khCo)){padding-left:66px} }
+@media(min-width:1180px){
+  #pg-new>.cKh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:14px;align-items:start}
+  .cKh>*{grid-column:1/-1}.cKh>.row{grid-column:span 5}.cKh>.cRong{grid-column:span 7}.cKh>.cRong.mtDau{margin-top:0}
+  #pg-new .cTien>div{flex:1 1 20%!important}
+  #gio{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:0 14px;align-items:start}#gio>:not(.line){grid-column:1/-1}.cKh>.card{margin-top:14px;margin-bottom:0}.cKh>.card+.card{margin-top:14px}
+}
 /* 12/12 chủ: ô bự không cần thiết → nhãn nằm cùng dòng giá, bỏ chiều cao tối thiểu 100px */
 .khO .opt{padding:7px 9px;line-height:1.35}.khO .oTen{display:block}.khO .opt b{display:inline-block;margin-right:5px}.khO .nhanDuoi{display:inline-flex;gap:3px;margin-top:0;vertical-align:2px}.khO .nhanDuoi>i{padding:1px 5px}.khCo>span>small{font-size:12px;margin-left:4px}@media(min-width:601px){.khCo>span>small{display:block;margin-left:0}}
 .dongTang{background:var(--warnBg)}.hoiTang{margin-top:5px;font-size:13px;color:var(--warnInk)}.nutTang{display:block;margin-top:5px}.hoiTang .btn-nho,.nutTang,.oTang .btn-nho{min-height:36px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--tx);background:var(--card);border:1px solid var(--tx2)}.oTang{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.oTang .ck,.el .nm .oTang .ck{display:inline-block;margin:0}.slTu{min-width:44px;text-align:center;font-size:15px}.bacKhoi{border-left:3px solid var(--acc);font-size:12.5px}
@@ -663,12 +671,12 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div id="inNgay"></div>
   <div id="tabNhap" class="tabnhap-bar"></div>
   <div id="suaBar"></div>
-  <div class="card"><h2>Khách hàng</h2>
+  <div class="card cKh"><h2>Khách hàng</h2>
     <div class="row">
       <div><label>Số điện thoại</label><input id="sdt" inputmode="tel" placeholder="Gõ số → tự ra tên" autocomplete="off"></div>
       <div><label>Tên khách</label><input id="khten" placeholder="Khách mới thì gõ tên"></div>
     </div>
-    <div class="mt"><label>Địa chỉ giao hàng</label>
+    <div class="mt cRong mtDau"><label>Địa chỉ giao hàng</label>
       <div class="dcwrap"><input id="dc" placeholder="Tự điền theo khách — sửa được nếu giao chỗ khác">
         <button type="button" class="dcnut" id="dcNut" hidden onclick="dcMoDong_()"></button></div>
       <div id="dcDs"></div></div>
@@ -676,7 +684,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
       <div><label>Kênh bán</label><select id="kenh"></select></div>
       <div><label>Ghi chú</label><input id="ghichu"></div>
     </div>
-    <div class="mt"><label>Thanh toán</label>
+    <div class="mt cRong"><label>Thanh toán</label>
       <div class="ttchon" id="ttChon">
         <button type="button" class="ttb on" data-tt="CHUA" onclick="chonTT('CHUA')">Chưa trả — thu khi giao</button>
         <button type="button" class="ttb" data-tt="DA" onclick="chonTT('DA')">Đã trả đủ</button>
@@ -708,7 +716,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
 
   <div class="card"><h2>Đơn hàng <span id="soDong" class="pill"></span></h2>
     <div id="gio"></div>
-    <div class="row mt" style="flex-wrap:wrap">
+    <div class="row mt cTien" style="flex-wrap:wrap">
       <div style="flex:1 1 40%"><label>Tiền ship</label><input id="ship" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()"></div>
       <div style="flex:1 1 40%"><label>Phí giao chành</label><input id="phiChanh" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()"></div>
       <div style="flex:1 1 40%"><label>Ship shop chịu</label><input id="shipShop" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()" title="Tiền ship / thuê xe ngoài cửa hàng tự trả — trừ vào lãi, không cộng vào tiền khách trả"></div>
@@ -6689,7 +6697,7 @@ function ksTaiVe(){
 var CAP_NHAT=[
  {ban:'20261212c', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
   vaPhieu:[],
-  muc:[['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
+  muc:[['moi','Trang Lên đơn giãn hết bề ngang màn hình.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',
   vaPhieu:[],
   muc:[['sua','Máy mới hoặc máy bị xoá dữ liệu: đợi tải xong danh bạ khách rồi mới lưu đơn, để không nhầm khách cũ thành khách mới. Mạng yếu quá thì máy hỏi, vẫn lưu được.']]},
