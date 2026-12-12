@@ -478,9 +478,10 @@ body.sang .badge.breeder{background:#e9f3e0;color:#47702a}body.sang .mtag{filter
 .el .x{background:none;color:var(--bad);padding:0 4px;font-size:19px;line-height:1}
 .eadd{display:flex;gap:7px;margin:9px 0}
 .eres{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;margin-bottom:9px}
-.eres div{padding:8px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line)}
-.eres div:hover{background:var(--c2);color:var(--acc)}
-.eres div:last-child{border:0}
+.eres>div{padding:8px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line)}
+.eres>div:not(.edKhung):hover{background:var(--c2);color:var(--acc)}
+.eres>div:last-child{border:0}
+.eres>.edKhung{padding:4px;cursor:auto}.eres:has(.edKhung){max-height:min(420px,60vh)}   /* 12/12/2026: khung món trong Sửa đơn từng bị thụt nhiều lớp, điện thoại bóp méo */
 .lnk{color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lnk:hover{color:#7cc0ff}
 #dlgKH{max-width:640px}
@@ -1109,7 +1110,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212i';
+var APP_VER='20261212j';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1149,7 +1150,7 @@ function veBangBanMoi_(){
   if(!o){
     o=document.createElement('div'); o.id='banMoiBox';
     o.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:100000;'+
-      'max-width:min(560px,94vw);padding:14px 16px;border-radius:16px;'+
+      'width:max-content;max-width:min(560px,94vw);padding:14px 16px;border-radius:16px;'+
       'background:#12351f;color:#eafaf0;border:1px solid #3f8f63;'+
       'box-shadow:0 10px 40px -8px rgba(0,0,0,.6);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
     document.body.appendChild(o);
@@ -6749,9 +6750,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212i', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
+ {ban:'20261212j', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
   vaPhieu:[],
-  muc:[['moi','Chế độ sáng đổi màu: nền dịu hơn cho đỡ lóa, mục đang chọn và giá tiền đậm màu hơn. Bố cục giữ nguyên.'],['sua','Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ. Máy đầy mà còn đơn chưa gửi thì không tự tải lại.'],['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
+  muc:[['sua','Sửa đơn trên điện thoại: khung chọn món không còn bị bóp méo.'],['moi','Chế độ sáng đổi màu: nền dịu hơn cho đỡ lóa, mục đang chọn và giá tiền đậm màu hơn. Bố cục giữ nguyên.'],['sua','Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ. Máy đầy mà còn đơn chưa gửi thì không tự tải lại.'],['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',
   vaPhieu:[],
   muc:[['sua','Máy mới hoặc máy bị xoá dữ liệu: đợi tải xong danh bạ khách rồi mới lưu đơn, để không nhầm khách cũ thành khách mới. Mạng yếu quá thì máy hỏi, vẫn lưu được.']]},
