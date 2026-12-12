@@ -1099,7 +1099,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212d';
+var APP_VER='20261212e';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1982,7 +1982,7 @@ async function dongBo(im){
     VER.kt=v.kt||'';
 
     if(v.nv!==VER.nv){ if(await taiNV(v.nv)) doi.push('danh sách nhân viên') }
-    if(v.bg!==VER.bg||(get('bgngung',null)===null||get('bgmasan',null)===null)){ var k=await taiGia(v.bg); if(k) doi.push(k) }
+    if(v.bg!==VER.bg||bgThieu_()){ var k=await taiGia(v.bg); if(k) doi.push(k) }
     guiBanLaiCho_();
     DN_MAY_CHU=('dn' in v); guiDeNghi_();
     if(v.kh!==VER.kh){ if(await taiKH(v.kh)) doi.push('danh bạ khách') }
@@ -2555,11 +2555,13 @@ function veBG(){
     ? '<b>'+BG.so.toLocaleString('vi-VN')+' mặt hàng</b> · bản <b>'+esc(BG.ver)+'</b><br>nhận lúc '+esc(BG.luc)
     : 'Chưa nhận bản nào từ máy chủ — đang dùng bảng giá kèm sẵn trong file ('+SP.length.toLocaleString('vi-VN')+' mặt hàng).';
 }
+// App vừa lên bản mới thì xin lại cả bảng 1 lần: bản cũ bỏ qua các phần nó chưa biết (vd giacu) mà đã ghi "nhận rồi" nên không bao giờ xin lại.
+function bgThieu_(){ return get('bgngung',null)===null||get('bgmasan',null)===null||get('bgapp','')!==APP_VER }
 async function taiGia(ver){
-  var j=await hoi('bg=1&ver='+encodeURIComponent((get('bgngung',null)===null||get('bgmasan',null)===null)?'':(VER.bg||'')));
+  var j=await hoi('bg=1&ver='+encodeURIComponent(bgThieu_()?'':(VER.bg||'')));
   if(!j.ok||!j.moi) return '';
   if(j.ngung) set('bgngung',(j.ngung||[]).map(spTuMay_));
-  if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu);
+  if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); set('bgapp',APP_VER);
   if(j.khung){ set('bgkhung',j.khung); KIDX__=null } if(j.bac) set('bgbac',j.bac); if(j.nhomhien) set('bgnhomhien',j.nhomhien);
   set('bgmasan',j.masan||maSanNV_());   // máy chủ cũ không gửi masan → giữ bảng cố định, không xin lại cả bảng mãi
   var b=(j.bang||[]).filter(function(p){return p&&p.sku}).map(spTuMay_);
@@ -6703,7 +6705,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212d', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
+ {ban:'20261212e', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
   vaPhieu:[],
   muc:[['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',
