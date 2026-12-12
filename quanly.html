@@ -661,6 +661,7 @@ tr.hgThua td{background:color-mix(in srgb,var(--warn) 15%,transparent)}
 .cdTabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .cdTabs button{border:1px solid var(--line);background:var(--c2);color:var(--tx);border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
 .cdTabs button.on{background:var(--acc);color:var(--codTx,#fff);border-color:var(--acc)}
+.cdO label{display:flex;flex-direction:column;gap:4px;margin:0;text-align:left}.cdO input,.cdO select{width:100%!important;margin:0}@media(max-width:700px){.cdO label{flex:none!important;min-width:0!important}}
 .cdTabs span{background:rgba(0,0,0,.15);border-radius:999px;padding:0 7px;font-size:12px;margin-left:3px}
 .cdThe{border:1px solid var(--line);border-left:5px solid var(--cn);border-radius:10px;padding:9px 11px;margin-bottom:8px}
 /* 23/11/2026 — trạng thái bán trong Bảng giá + hiệu ứng */
@@ -2249,7 +2250,7 @@ function moDuyetSP(){
     return '<div class="card" style="padding:12px;margin-bottom:10px" id="spd'+i+'" data-sku="'+esc(x.sku)+'">'+
       '<div class="sm" style="color:var(--tx2)">'+esc(x.luc||'')+' · máy <b>'+esc(x.mayTao||'')+'</b>'+
         ' · <b>'+esc(x.nguoiTao||'')+'</b> · mã tạm <code>'+esc(x.sku)+'</code></div>'+
-      '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 3px">'+
+      '<div class="row cdO" style="gap:8px;flex-wrap:wrap;margin:6px 0 3px">'+
         '<label class="sm" style="flex:2;min-width:180px">Tên<input id="spdTen'+i+'" value="'+esc(x.ten||'')+'"></label>'+
         '<label class="sm">Nhóm<select id="spdNhom'+i+'" style="border-left:5px solid '+mauNhom_(x.nhom||'KHÁC')+'">'+NHOM.map(function(n){ return '<option'+(n===(x.nhom||'KHÁC')?' selected':'')+'>'+esc(n)+'</option>' }).join('')+'</select></label>'+
         '<label class="sm">Giá bán / '+esc(x.dvt||'—')+'<input id="spdGb'+i+'" inputmode="numeric" value="'+f0_(g)+'" style="width:110px" oninput="dinhDangTien(this)"></label></div>'+
