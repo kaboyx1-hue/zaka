@@ -3118,7 +3118,7 @@ async function docSo_(){   // true = SO đã đúng, chạy tiếp được
   SO=get('so',[]); return SO_SAN=true;
 }
 async function ghiSo_(){ SO_CHO=true; if(SO_DANG) return; SO_DANG=true;
-  try{ while(SO_CHO){ SO_CHO=false; await khoGhi_(SO_DB,'dql_so',JSON.stringify(SO)); localStorage.setItem('dql_sokho','1') } }
+  try{ while(SO_CHO){ SO_CHO=false; await khoGhi_(SO_DB,'dql_so',JSON.stringify(SO)); try{ localStorage.setItem('dql_sokho','1') }catch(e){} } }   // sổ đã cất xong; bộ nhớ nhỏ đầy không ghi được dấu thì lần sau ghi, không phải hỏng sổ
   catch(e){ console.warn('kho lon hong, quay ve localStorage',e); SO_DB=null; SO_CHO=false; set('so',SO) }
   SO_DANG=false }
 function baoSo_(html,kin){ var e=$('bnSo'); if(!e){ e=document.createElement('div'); e.id='bnSo';
