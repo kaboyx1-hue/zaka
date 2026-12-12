@@ -1472,7 +1472,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261212a';
+var APP_VER='20261212b';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -6108,7 +6108,7 @@ function nhanTuoi_(o,ten,sku){ var c=tuoiMa_(o,ten,sku); return c?'<i class="tuo
 function chietMon_(sku,tuDong){ var c=nmCua_(sku).chiet; return c==='co'?true:c==='khong'?false:!!tuDong }
 function hdTD_(sku){ return !!maShopee_(sku) }
 function hdMon_(sku){ var c=nmCua_(sku).hd; return c==='co'?true:c==='khong'?false:hdTD_(sku) }
-function nhanCty_(sku){ return hdMon_(sku)?'<i class="ctyTag" title="Hàng công ty, có hoá đơn chứng từ">Cty · có HĐ</i>':'' }
+function nhanCty_(sku){ return hdMon_(sku)?'<i class="ctyTag" title="Hàng công ty, có hoá đơn chứng từ">Có HĐ</i>':'' }
 function nhRaw_(sku){ return (get('nhomhien',null)||{})[sku]||'' }
 function boTuoi_(s){ return String(s||'').replace(/\(\s*(?:kitten|puppy|adult|junior|mèo con|mèo lớn|chó con|chó lớn|trưởng thành)\s*\)/gi,'')
   .replace(/(^|[·\-–]|\s)\s*(?:(?:mèo|chó)\s+(?:con|lớn)|trưởng thành|mẹ\s*(?:&|và)\s*con|kitten|puppy|adult)\s*(?=[·\-–(]|$)/gi,'$1')
@@ -6126,7 +6126,7 @@ function nmHTML_(sku,o,ten,chA){ var n=nmCua_(sku), aT=tuoiTD_(o,ten,sku), aH=hd
   return '<fieldset class="kfQd kfNm"><legend>Nhãn nhân viên thấy</legend>'+
     '<label>Độ tuổi<select id="kfNmT">'+op('','Tự động · đang ra: '+(aT?NM_TUOI_[aT]:'không gắn'),n.tuoi)+Object.keys(NM_TUOI_).map(function(k){ return op(k,NM_TUOI_[k],n.tuoi) }).join('')+op('khong','Không gắn',n.tuoi)+'</select></label>'+
     '<label>Hàng chiết<select id="kfNmC">'+op('','Tự động · đang ra: '+(chA?'có':'không'),n.chiet)+op('co','Có — hiện nhãn CHIẾT',n.chiet)+op('khong','Không',n.chiet)+'</select></label>'+
-    '<label>Hàng công ty có hoá đơn<select id="kfNmH">'+op('','Tự động · đang ra: '+(aH?'có (có mã Shopee)':'không'),n.hd)+op('co','Có — hiện nhãn Cty · có HĐ',n.hd)+op('khong','Không',n.hd)+'</select></label>'+
+    '<label>Hàng công ty có hoá đơn<select id="kfNmH">'+op('','Tự động · đang ra: '+(aH?'có (có mã Shopee)':'không'),n.hd)+op('co','Có — hiện nhãn Có HĐ',n.hd)+op('khong','Không',n.hd)+'</select></label>'+
     '<p class="sm" style="margin:6px 0 0">Tự động: tuổi theo tên và nhóm hàng, chiết theo chữ "chiết" trong tên, có HĐ theo mã Shopee. Chọn khác thì máy theo lựa chọn này.</p></fieldset>' }
 /* 12/12/2026 chủ: "toàn bộ sản phẩm này có hóa đơn không lẽ bấm từng cái sao?" — gắn nhãn cả khung / cả cỡ một lần, cùng đường lưu với Sửa hàng loạt.
    Nút riêng, không đi chung nút Lưu của khung/cỡ (Lưu cỡ ghi lại quy đổi của cả hàng). */
@@ -6145,7 +6145,7 @@ function nmLoGan_(){ var a=nmLay_('lo'), M=get('nhanmon',null)||{}, n=nmLoMa_().
 var HD_HT=null;
 function hdMa_(k,co){ return k.ds.filter(function(x){ return GIA[x[0]]&&(co===null||(x[2]||'')===co) }).map(function(x){ return x[0] }) }
 function hdNut_(k,ki,co){ var ds=hdMa_(k,co), n=ds.filter(hdMon_).length, N=ds.length; if(!N) return ''; var du=n===N, a=ki+','+(co===null?'null':kfQ_(co)), ht=HD_HT&&HD_HT.goc===k.goc&&HD_HT.co===co;
-  return '<button class="hdNut'+(du?' du':'')+'" onclick="hdGan_('+a+')" title="'+(du?'Cả '+N+' món đang có nhãn — bấm để gỡ':'Bấm: cả '+N+' món có nhãn Cty · có HĐ')+'">'+(du?'✓ ':'+ ')+'Cty · có HĐ'+(n&&!du?' '+n+'/'+N:'')+'</button>'+(ht?'<button class="hdNut" onclick="hdHoan_()">↶ Hoàn tác</button>':'') }
+  return '<button class="hdNut'+(du?' du':'')+'" onclick="hdGan_('+a+')" title="'+(du?'Cả '+N+' món đang có nhãn — bấm để gỡ':'Bấm: cả '+N+' món có nhãn Có HĐ')+'">'+(du?'✓ ':'+ ')+'Có HĐ'+(n&&!du?' '+n+'/'+N:'')+'</button>'+(ht?'<button class="hdNut" onclick="hdHoan_()">↶ Hoàn tác</button>':'') }
 function hdGan_(ki,co){ var k=kfDs_()[ki], ds=hdMa_(k,co), v=ds.every(hdMon_)?'khong':'co', M=get('nhanmon',null)||{}; HD_HT={goc:k.goc,co:co,luu:{}};
   ds.forEach(function(s){ HD_HT.luu[s]=M[s]?JSON.parse(JSON.stringify(M[s])):null; if(hdMon_(s)!==(v==='co')) nmGhi_(M,s,{hd:v}) }); set('nhanmon',M); kfVeDs_(); if(KF.M) kfVeSide_() }
 function hdHoan_(){ var M=get('nhanmon',null)||{}; Object.keys(HD_HT.luu).forEach(function(s){ if(HD_HT.luu[s]) M[s]=HD_HT.luu[s]; else delete M[s] }); HD_HT=null; set('nhanmon',M); kfVeDs_(); if(KF.M) kfVeSide_() }
@@ -7332,7 +7332,7 @@ function xemTruocSuaLo(){
     var ngMoi = ngung==='' ? p.ngung : (ngung==='1');
     if(ngung!=='' && !!p.ngung!==!!ngMoi) doi.push({nhan:'Ngừng bán',cu:p.ngung?'có':'không',moi:ngMoi?'có':'không'});
     var nmCu=nmCua_(p.sku), nmAp={};
-    [['tuoi',nmT,'Độ tuổi'],['chiet',nmC,'Hàng chiết'],['hd',nmH,'Cty có HĐ']].forEach(function(a){ if(!a[1]) return; var m=a[1]==='td'?'':a[1];
+    [['tuoi',nmT,'Độ tuổi'],['chiet',nmC,'Hàng chiết'],['hd',nmH,'Có HĐ']].forEach(function(a){ if(!a[1]) return; var m=a[1]==='td'?'':a[1];
       if((nmCu[a[0]]||'')!==m){ nmAp[a[0]]=m; doi.push({nhan:a[2],cu:nmChu_(a[0],nmCu[a[0]]),moi:nmChu_(a[0],m)}) } });
     if(!doi.length) return;
     var canh=[];
@@ -9547,6 +9547,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261212b', ngay:'12/12/2026', ten:'Nhãn hoá đơn gọn lại',
+  vaPhieu:[],
+  muc:[['sua','Nhãn "Cty · có HĐ" ghi gọn thành "Có HĐ".']]},
  {ban:'20261212a', ngay:'12/12/2026', ten:'Hàng tặng, một tên cho mỗi món, lọc và sửa nhanh ngay trên khung',
   vaPhieu:[],
   muc:[['moi','Bảng giá → Công cụ → <b>🎁 Hàng tặng</b>: tự đặt quy định kiểu "mua 1 tải CITYCAT tặng 1 men", bật/tắt từng cái; chọn món nhân viên được bấm Tặng. Đơn đủ điều kiện thì máy nhân viên tự thêm quà.'],['moi','Báo cáo có thẻ <b>🎁 Hàng tặng</b>: tổng vốn, số lượng, số đơn theo món, theo khách, theo người tặng; bấm dòng để xem đơn.'],['moi','Sửa đơn: dòng quà có nhãn Hàng tặng; dòng 0đ bấm <b>🎁 Là hàng tặng</b> để đánh dấu; sửa giá thì hết là quà.'],['sua','Đơn cũ bán bằng mã combo cũ (vd 050.3 3TUI) tính vốn đúng 3 túi, không còn lấy nhầm vốn tải 7.'],['moi','Giá vốn gõ <b>0</b> được hiểu là vốn 0 đồng thật (hàng tặng…): món không bị báo thiếu vốn, đơn không treo. Xoá trắng ô = chưa có vốn.'],['sua','Duyệt món nhân viên thêm, duyệt đề nghị và phiếu báo lỗi: luôn vào đúng món đang bấm, không còn chép tên/giá/vốn của món trước sang món sau. Đang gửi thì nút khoá; số đang gõ ở món khác không bị mất.'],['sua','Ô bảng giá ghi "Tải 7: …" thay vì "Tải 7 7: …".'],
