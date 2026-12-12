@@ -3,7 +3,6 @@
    Sửa ba dòng dưới đây bằng Notepad là xong. Không cần biết code.
      ten : tên hiện trong danh sách và ghi vào đơn
      ma  : mã máy — PHẢI trùng với MAY_NHANVIEN trong Apps Script
-     key : mã đăng nhập riêng của người đó
    Thêm người thì chép thêm một dòng, nhớ dấu phẩy ở cuối dòng trước.
    Bớt người thì xoá nguyên dòng đó — bản file họ giữ cũng hết vào được.
    ═══════════════════════════════════════════════════════════════ */
@@ -14,9 +13,9 @@ var MA_MAY='NV01';
 /* Danh sách nhân viên dự phòng — chỉ dùng khi máy chưa nối được với Sheet.
    Bình thường máy tự tải danh sách thật từ Sheet về, chủ duyệt ai thì người đó vào được. */
 var NHANVIEN=[
-  {ten:'Văn',  ma:'NV01', key:'1234'},
-  {ten:'Hằng', ma:'NV02', key:'1234'},
-  {ten:'Ngọc', ma:'NV03', key:'1234'}
+  {ten:'Văn',  ma:'NV01'},
+  {ten:'Hằng', ma:'NV02'},
+  {ten:'Ngọc', ma:'NV03'}
 ];
 
 var URL_DRIVE="https://script.google.com/macros/s/AKfycbwZuyw-OJizrNiMQgCxE9DI7aKsaTB548Uf6fV98eow-JWyBaVEfnkmh62QqaH8dqaRIA/exec";
