@@ -33,15 +33,17 @@
 :root{--bg:#0F1713;--bg2:#141F19;--card:#182420;--c2:#1F2F28;--line:#2C4239;--tx:#E4EFE8;--tx2:#93AC9E;
 --acc:#5FC896;--acc2:#7FAEDD;--brand:#1F5B44;--brandTx:#EAF8EF;
 --ok:#57D49B;--warn:#E7B75C;--bad:#E68B72;--pur:#A6A6EA;--info:#6FA9DE;
+--trenAcc:#03121f;--trenOk:#04241a;
 --okBg:#16301F;--badBg:#2E1E19;--warnBg:#2E2618;--purBg:#1F2140;--infoBg:#152C3C;
 --okInk:#57D49B;--warnInk:#E7B75C;--badInk:#E68B72;--purInk:#A6A6EA;--mutInk:#93AC9E;
 --vien:#2C4239;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(95,200,150,.4)}
-body.sang{--bg:#F8F4EA;--bg2:#F2EBD9;--card:#FFFDF8;--c2:#F3EAD6;--line:#E7DAB9;--tx:#4A3B28;--tx2:#8D7C5C;
---acc:#BE8A55;--acc2:#C98098;--brand:#9C6636;--brandTx:#FFF8EC;
---ok:#4C8F58;--warn:#C2790F;--bad:#BC5A3C;--pur:#8A62A8;--info:#3E76A6;
+/* 12/12/2026 chủ chọn "mẫu 5": nền dịu bớt lóa, điểm nhấn nâu cà phê (--dam), giá nâu đỏ (--gia). Chỉ chế độ sáng. */
+body.sang{--bg:#EDE4D3;--bg2:#E6DBC5;--card:#FAF4E8;--c2:#F0E6D2;--line:#DBCBAA;--tx:#35281A;--tx2:#705F47;--dam:#4A3423;--gia:#7A3B12;
+--acc:#8F5D2C;--acc2:#A65A73;--trenAcc:#FFF8EC;--trenOk:#FFF8EC;--brand:#4A3423;--brandTx:#FFF8EC;
+--ok:#35703F;--warn:#955808;--bad:#A4472C;--pur:#7A5398;--info:#2F6592;
 --okBg:#E5F0E2;--badBg:#F6E2DA;--warnBg:#F7EAD0;--purBg:#EEE4F3;--infoBg:#E3EDF5;
---okInk:#2F6B3B;--warnInk:#8A5208;--badInk:#9A4128;--purInk:#6C4789;--mutInk:#75664A;
---vien:#E7DAB9;--shadow:0 10px 26px -16px rgba(120,90,40,.20);--btnGlow:0 6px 16px -8px rgba(190,138,85,.38)}
+--okInk:#2F6B3B;--warnInk:#8A5208;--badInk:#9A4128;--purInk:#6C4789;--mutInk:#645439;
+--vien:#DBCBAA;--shadow:0 10px 26px -16px rgba(120,90,40,.20);--btnGlow:0 6px 16px -8px rgba(190,138,85,.38)}
 body.sang{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* SỬA 09/09/2026: chặn cử chỉ vuốt-lùi-trang (edge-swipe-back) của trình duyệt.
@@ -230,7 +232,7 @@ main{padding:13px;padding-bottom:120px;max-width:900px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
 h2{font-size:15px;margin:0 0 10px}
 .srow{display:flex;gap:8px}.srow input{flex:1}
-.plus{background:var(--ok);color:#04241a;font-weight:700;font-size:20px;line-height:1;padding:0 16px;flex:none}
+.plus{background:var(--ok);color:var(--trenOk);font-weight:700;font-size:20px;line-height:1;padding:0 16px;flex:none}
 #kqBox{max-height:max(326px,calc(100vh - 230px));overflow-y:auto;margin-top:9px;border:1px solid var(--line);border-radius:11px;padding:8px;background:var(--bg2)}
 #kqBox::-webkit-scrollbar{width:9px}#kqBox::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
 #timBar{position:sticky;top:0;z-index:15;background:var(--card);
@@ -241,7 +243,7 @@ h2{font-size:15px;margin:0 0 10px}
 .tabnhap-bar{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;align-items:center}
 .tabnhap{background:var(--c2);color:var(--tx2);padding:7px 10px;border-radius:9px;font-size:13px;
   white-space:nowrap;flex-shrink:0;cursor:pointer;display:flex;align-items:center;gap:6px}
-.tabnhap.on{background:var(--acc);color:#03121f;font-weight:600}
+.tabnhap.on{background:var(--acc);color:var(--trenAcc);font-weight:600}
 .tabnhap a{color:inherit;opacity:.6;text-decoration:none;font-weight:700;padding:0 2px}
 .tabnhap a:hover{opacity:1}
 .tabnhap-them{background:transparent;border:1px dashed var(--line);color:var(--tx2);
@@ -278,6 +280,7 @@ h2{font-size:15px;margin:0 0 10px}
 #dlgBG .opt.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .edKhung .sp{margin:4px 0}
 .chietTag{display:inline-block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.35;padding:1px 5px;margin-left:6px;vertical-align:middle;border-radius:4px;background:#F3E7C6;color:#5A3E0B;border:1px solid #B8892E}
+.opt[data-mau]{border:1.5px solid var(--mv);background:color-mix(in srgb,var(--mv) 18%,var(--c2))}.coN{color:var(--mv)}
 .opt.coChiet{position:relative}.opt.coChiet .chietTag{position:absolute;top:-8px;right:6px;margin:0}
 #inKhung .chietTag{background:#fff!important;color:#000!important;border:1.5px solid #000!important}
 .tuoiTag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;margin-left:6px;vertical-align:middle;border-radius:999px}
@@ -300,7 +303,7 @@ h2{font-size:15px;margin:0 0 10px}
 .pr{margin-left:auto;text-align:right}.pr input{width:104px;text-align:right;padding:6px;font-size:13px}
 .tt{font-weight:600;color:var(--tx);font-size:13.5px;margin-top:3px;font-variant-numeric:tabular-nums}
 .dcwrap{position:relative}.dcwrap #dc{padding-right:112px}
-.dcnut{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--acc);color:#03121f;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer}
+.dcnut{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--acc);color:var(--trenAcc);border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer}
 .dcdd{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .dcdd .hd{font-size:12px;color:var(--tx2);padding:6px 10px;background:var(--c2)}
 .dcdong{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid var(--line)}
@@ -331,7 +334,14 @@ h2{font-size:15px;margin:0 0 10px}
 .badge.quen{background:var(--okBg);color:var(--ok)}
 .badge.si{background:var(--purBg);color:var(--pur)}
 .badge.breeder{background:#20361c;color:#8fd66a}
-body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
+body.sang #kqBox{background:#CBB896;border-color:#A4917A}body.sang .sp{background:#F8F2E5}
+body.sang .opt[data-mau]{background:color-mix(in srgb,var(--mv) 15%,#FCF7EC);border-color:color-mix(in srgb,var(--mv) 55%,#CDBE9C)}
+body.sang .khO .opt b{color:var(--gia)}body.sang .coN,body.sang .sp .n{color:var(--dam)}body.sang .sp .br{color:var(--mutInk)}body.sang .khO .opt small{color:#6A5A40}
+body.sang .sp .ck-nhat,body.sang .chip.on,body.sang .side nav button.on{background:var(--dam);border-color:var(--dam);color:#FBF5E8}
+body.sang .tag.kh{background:#553A6B;color:#F6EDFB}body.sang .ls{background:var(--bg2);border-color:var(--line)}body.sang .pgh{background:var(--infoBg);color:var(--tx)}body.sang #kDs .hd[style*="2a2440"]{background:var(--purBg)!important}body.sang .chietTag{background:#5A3E0B;border-color:#5A3E0B;color:#FFF1CF}
+body.sang .tuoiTag.t-lon{background:#E6EFE3;color:#35593F}body.sang .tuoiTag.t-con{background:#F8E1EA;color:#7A2E52}body.sang .ctyTag{background:#EAF1F8;color:#2F567F;border-color:#BCD0E4}
+body.sang .bgNut{background:var(--card);color:var(--dam);border-color:#A9987F}body.sang #btnLuu:not(:disabled){background:var(--dam);color:#FBF5E8}
+body.sang .badge.breeder{background:#e9f3e0;color:#47702a}body.sang .mtag{filter:brightness(.62) saturate(1.2)}
 .total{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 13px;z-index:30}
 .total .in{max-width:1099px;margin:0 auto;display:flex;align-items:center;gap:9px}
 .total .sum{flex:1;min-width:0}.total .sum small{color:var(--tx2);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -342,7 +352,7 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
    lên hiện ra, đứng nổi trên mọi nội dung, đi theo màn hình khi cuộn. */
 .fabin{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);
   transition:transform .2s ease;z-index:35;display:flex;gap:8px;align-items:center;
-  background:var(--acc);color:#03121f;font-weight:700;padding:12px 20px;border-radius:999px;
+  background:var(--acc);color:var(--trenAcc);font-weight:700;padding:12px 20px;border-radius:999px;
   box-shadow:0 10px 26px -8px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap;max-width:92vw}
 .fabin.hien{transform:translate(-50%,0)}
 .fabin .fabx{background:rgba(0,0,0,.16);color:inherit;font-weight:700;padding:4px 9px;
@@ -353,7 +363,7 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
 .fabin .fabnx{background:rgba(0,0,0,.28);color:inherit;font-weight:700;padding:6px 11px;
   border-radius:999px;font-size:12.5px;line-height:1}
 .fabin .fabnx:hover{background:rgba(0,0,0,.4)}
-.total .go{background:var(--ok);color:#04241a;font-weight:700;padding:12px 18px}
+.total .go{background:var(--ok);color:var(--trenOk);font-weight:700;padding:12px 18px}
 .total .go:disabled{background:var(--line);color:var(--tx2)}
 .khbox{background:var(--c2);border-radius:10px;padding:10px 12px;margin-top:9px;font-size:13px}
 .khbox b{color:var(--acc)}
@@ -418,11 +428,11 @@ body.sang .badge.breeder{background:#e9f3e0;color:#5c8a3a}
 /* Nút thao tác trong đơn — cùng một kiểu, chỉ khác màu chữ */
 .na{background:var(--c2);color:var(--tx2);padding:8px 14px;font-size:13px;font-weight:600;
     border-radius:9px;border:1px solid var(--line)}
-.na-chinh{background:var(--acc);color:#03121f;border-color:transparent}
+.na-chinh{background:var(--acc);color:var(--trenAcc);border-color:transparent}
 .na-them{margin-left:auto}
 /* Nút chụp ảnh gửi quản lý — để màu đặc cho nổi hẳn giữa hàng nút xám, vì đây là
    việc nhân viên làm cho MỌI đơn chốt xong (thêm 12/09/2026). */
-.na-anh{background:var(--info);color:#04121d;border-color:transparent;font-weight:700;
+.na-anh{background:var(--info);color:var(--trenAcc);border-color:transparent;font-weight:700;
   padding:8px 14px;font-size:13px;border-radius:10px;border:1px solid transparent}
 /* Mỗi ảnh trong bảng xem trước — thêm 12/09/2026 khi đổi sang XUẤT ẢNH RỜI
    (trước đây gộp nhiều đơn vào một ảnh dài, chủ yêu cầu tách file riêng). */
@@ -744,7 +754,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
           <option value="2">2 phiếu / tờ A4</option>
           <option value="1">1 phiếu / tờ A4</option>
           <option value="A5">2 phiếu / tờ A5 (vẫn khổ 10×15cm)</option></select>
-        <button class="btn" id="btnInNhieu" onclick="inDaChon()" style="background:var(--acc);color:#03121f;font-weight:600;padding:8px 15px;font-size:13px">In 0 phiếu đã chọn</button>
+        <button class="btn" id="btnInNhieu" onclick="inDaChon()" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:8px 15px;font-size:13px">In 0 phiếu đã chọn</button>
         <button class="btn" onclick="inGuiDaChon()" style="background:var(--purBg);color:var(--pur);font-weight:600;padding:8px 15px;font-size:13px">In phiếu gửi nhà xe</button>
         <button class="btn-nho" onclick="thuGonTatCa('pg',false)">Mở rộng mọi đơn</button>
         <button class="btn-nho" onclick="thuGonTatCa('pg',true)">Thu gọn lại</button>
@@ -786,7 +796,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
           <option value="2">2 phiếu / tờ A4</option>
           <option value="1">1 phiếu / tờ A4</option>
           <option value="A5">2 phiếu / tờ A5 (vẫn khổ 10×15cm)</option></select>
-        <button class="btn" id="btnInNhieuLS" onclick="inPhieu(dsChonInLS(),$('moiTrangLS').value)" style="background:var(--acc);color:#03121f;font-weight:600;padding:8px 15px;font-size:13px">In 0 phiếu đã chọn</button>
+        <button class="btn" id="btnInNhieuLS" onclick="inPhieu(dsChonInLS(),$('moiTrangLS').value)" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:8px 15px;font-size:13px">In 0 phiếu đã chọn</button>
         <button class="btn" onclick="moKienHang(dsChonInLS(),$('moiTrangLS').value)" style="background:var(--purBg);color:var(--pur);font-weight:600;padding:8px 15px;font-size:13px">In phiếu gửi nhà xe</button>
       </div>
       <div class="intoolbar" style="margin-top:8px">
@@ -824,7 +834,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
 <section id="pg-out" class="hide">
   <div id="outMsg"></div>
   <div class="card"><h2>Gửi đơn cho quản lý</h2><div id="outInfo"></div>
-    <button class="btn-main mt" onclick="dayLen(true)" style="background:var(--ok);color:#04241a">Đẩy đơn lên Drive ngay</button>
+    <button class="btn-main mt" onclick="dayLen(true)" style="background:var(--ok);color:var(--trenOk)">Đẩy đơn lên Drive ngay</button>
     <button class="btn-main mt" onclick="dayLaiTatCa()" style="background:var(--c2);color:var(--warn)">Đẩy lại TẤT CẢ đơn</button>
     <div class="sm" style="margin:-4px 0 10px">Dùng khi nghi đơn cũ chưa lên tới Sheet. Đơn Sheet đã có sẽ tự bỏ qua, không nhân đôi.</div>
     <button class="btn-main mt" onclick="xuat()" id="btnXuat">Xuất file CSV (dự phòng)</button>
@@ -840,7 +850,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
       <input id="cpMuc" placeholder="Lý do / mục chi (VD: Xăng xe giao hàng)">
       <input id="cpTien" inputmode="numeric" placeholder="Số tiền (đ)" oninput="dinhDangTien(this)">
     </div>
-    <button type="button" class="btn mt" onclick="var b=this;b.style.opacity=0.5;setTimeout(function(){b.style.opacity=1},200);ghiChiPhi()" style="background:var(--acc);color:#03121f;font-weight:600">Ghi nhận khoản chi</button>
+    <button type="button" class="btn mt" onclick="var b=this;b.style.opacity=0.5;setTimeout(function(){b.style.opacity=1},200);ghiChiPhi()" style="background:var(--acc);color:var(--trenAcc);font-weight:600">Ghi nhận khoản chi</button>
   </div>
   <div class="card"><h2>Các khoản đã ghi</h2><div id="dsChiPhi"></div></div>
 </section>
@@ -870,7 +880,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
     <label>Link Apps Script <span style="opacity:.6">(để trống thì chỉ tải file về máy)</span></label>
     <input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec">
     <button class="btn-main mt" onclick="luuUrl()">Lưu link</button>
-    <button class="btn-nho mt" onclick="dungLinkChuan()" style="background:var(--warn);color:#2a1a00;font-weight:600">Dùng link chuẩn</button>
+    <button class="btn-nho mt" onclick="dungLinkChuan()" style="background:var(--warn);color:var(--trenAcc);font-weight:600">Dùng link chuẩn</button>
     <div class="sm">Có link thì bấm Xuất là file <b>vừa tải về máy, vừa bay thẳng lên Drive của chủ</b>.
     Không có link thì chỉ tải về, anh tự gửi.</div></div>
 
@@ -920,7 +930,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
         <input id="ttdDaTra" inputmode="numeric" value="0" oninput="dinhDangTien(this)"></div>
     </div>
   </div>
-  <button class="btn mt" onclick="luuSuaTT()" style="background:var(--acc);color:#03121f;font-weight:600">Lưu thay đổi</button>
+  <button class="btn mt" onclick="luuSuaTT()" style="background:var(--acc);color:var(--trenAcc);font-weight:600">Lưu thay đổi</button>
 </dialog>
 
 <!-- Đánh dấu ĐÃ THU nhanh (nút ở thẻ đơn) — trước đây dùng prompt() của trình
@@ -945,7 +955,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div class="mt"><label>Ship shop chịu / thuê xe ngoài (không bắt buộc)</label>
     <input id="ttNhanhShipShop" inputmode="numeric" value="0" oninput="dinhDangTien(this)">
   </div>
-  <button class="btn mt" onclick="xacNhanThuTienNhanh()" style="background:var(--acc);color:#03121f;font-weight:600">Xác nhận đã thu</button>
+  <button class="btn mt" onclick="xacNhanThuTienNhanh()" style="background:var(--acc);color:var(--trenAcc);font-weight:600">Xác nhận đã thu</button>
 </dialog>
 
 <dialog id="dlgGD">
@@ -960,7 +970,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   </div>
   <div class="sm" style="opacity:.75;margin-bottom:10px">Chỉ cần chọn từng món khi giao KHÔNG ĐỦ — giao hết luôn thì bấm 1 nút bên dưới, khỏi phải nhập tay từng dòng.</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-    <button type="button" onclick="gdGiaoDu()" style="background:var(--acc);color:#03121f;font-weight:600;padding:9px 14px">✅ Giao đủ phần còn lại</button>
+    <button type="button" onclick="gdGiaoDu()" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:9px 14px">✅ Giao đủ phần còn lại</button>
     <button type="button" onclick="gdToggleTungPhan()" style="background:var(--c2);color:var(--tx);padding:9px 14px" id="gdBtnTungPhan">✏️ Giao từng phần</button>
   </div>
   <div id="gdBang" style="max-height:46vh;overflow-y:auto;display:none"></div>
@@ -969,7 +979,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div style="margin-top:8px"><input id="gdGc" placeholder="Ghi chú cho đợt này (không bắt buộc)"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px">
     <div class="sm" id="gdTong"></div>
-    <button onclick="luuGiaoDot()" style="background:var(--acc);color:#03121f;font-weight:600;padding:9px 16px">Lưu đợt giao</button>
+    <button onclick="luuGiaoDot()" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:9px 16px">Lưu đợt giao</button>
   </div>
   <div class="sm" style="margin-top:7px">Mặc định điền sẵn <b>phần còn lại</b>. Sửa xuống nếu đợt này giao ít hơn.
   Muốn đổi mùi hoặc biến thể thì bấm <b>Đổi SP</b> — chỉ đổi được phần chưa giao.</div>
@@ -997,7 +1007,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div id="kienBang" style="max-height:50vh;overflow-y:auto"></div>
   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
     <button class="btn-nho" onclick="huyKien()">Huỷ</button>
-    <button onclick="xacNhanKien()" style="background:var(--acc);color:#03121f;font-weight:600;padding:9px 16px">In phiếu gửi</button>
+    <button onclick="xacNhanKien()" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:9px 16px">In phiếu gửi</button>
   </div>
 </dialog>
 
@@ -1014,7 +1024,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div id="anhXem" style="max-height:56vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:14px"></div>
   <div id="anhMsg"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-    <button id="anhChep" onclick="chepAnh(0)" style="background:var(--acc);color:#03121f;font-weight:600;padding:9px 16px">Chép ảnh (rồi Ctrl+V)</button>
+    <button id="anhChep" onclick="chepAnh(0)" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:9px 16px">Chép ảnh (rồi Ctrl+V)</button>
     <button id="anhChiaSe" onclick="chiaSeAnh()" class="hide" style="background:var(--infoBg);color:var(--info);font-weight:600;padding:9px 16px">Chia sẻ…</button>
     <button id="anhLuu" onclick="luuAnh()" class="btn-nho" style="padding:9px 14px">Lưu về máy</button>
     <button onclick="dongAnh()" class="btn-nho" style="padding:9px 14px;margin-left:auto">Đóng</button>
@@ -1099,7 +1109,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212h';
+var APP_VER='20261212i';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -2764,7 +2774,7 @@ function veKetCa(){
       (xong?'<b>Xong ca. Tắt máy thoải mái.</b>'
            :'<b>Chưa xong — đừng tắt máy.</b><br><span class="sm">Xử lý nốt mấy dòng vàng ở trên rồi bấm lại Kết ca.</span>')+
     '</div>'+
-    '<button class="btn-nho" style="margin-top:12px;width:100%;padding:11px;background:var(--acc);color:#03121f;font-weight:600" '+
+    '<button class="btn-nho" style="margin-top:12px;width:100%;padding:11px;background:var(--acc);color:var(--trenAcc);font-weight:600" '+
       'onclick="inKetCa()">In phiếu kết ca</button>'+
     '<div class="sm" style="margin-top:6px">Hiện tổng đơn hôm nay, chia theo Tiền mặt/CK HKD/CK Cty/Chưa thu, '+
     'kèm số shipper còn phải nộp lại — để đối tiền, cộng sổ, check đơn.</div>';
@@ -3111,7 +3121,7 @@ function lichSuKH(sdt){
       '</div>'+
     '</div>'+
     '<div style="display:flex;gap:8px;align-items:center;margin:8px 0">'+
-      '<button class="btn-nho" onclick="luuHoSo(\''+sdt+'\')" style="background:var(--acc);color:#03121f;font-weight:600">Lưu hồ sơ khách</button>'+
+      '<button class="btn-nho" onclick="luuHoSo(\''+sdt+'\')" style="background:var(--acc);color:var(--trenAcc);font-weight:600">Lưu hồ sơ khách</button>'+
       (mn?'<span class="sm">Mốc hỏi thăm: <b>'+esc(mn.split('-').reverse().join('/'))+'</b>'+
         (canNhac(sdt)?' — <b style="color:var(--warn)">đến hạn rồi</b>':'')+'</span>':'')+
       (canNhac(sdt)?'<button class="btn-nho" onclick="daHoiTham(\''+sdt+'\')">Đã hỏi thăm</button>':'')+
@@ -3248,10 +3258,10 @@ function veKhung_(g,k,lt,fn){
       var tt=nhanTuoi_(nh,p.ten,p.sku); if(tt) nh=boTuoi_(nh)||nh;   // bỏ chữ tuổi xong trống tên thì giữ tên cũ
       if((nh.match(/\(/g)||[]).length!==(nh.match(/\)/g)||[]).length) nh=nh.replace(/[()]/g,'');
       dai=Math.max(dai,nh.length); daiHet=Math.max(daiHet,nh.length);
-      var mc=mauOpt_(nh,g.loai,p.ten)||((theoLoai||nhieuCo)?PAL[VK.indexOf(viKhoa_(x.o))%PAL.length]:mc0), st=mc?' style="border:1.5px solid '+mc+';background:color-mix(in srgb,'+mc+' 18%,var(--c2))"':'';
+      var mc=mauOpt_(nh,g.loai,p.ten)||((theoLoai||nhieuCo)?PAL[VK.indexOf(viKhoa_(x.o))%PAL.length]:mc0), st=mc?' data-mau style="--mv:'+mc+'"':'';
       return '<button class="opt'+(ch?' coChiet':'')+'"'+st+' title="'+esc(p.ten)+' · '+esc(skuHienNV_(p.sku))+'" onclick="'+fn+'(\''+p.sku+'\',0)">'+(ch?'<i class="chietTag">CHIẾT</i>':'')+'<span class="oTen">'+esc(nh)+'</span><b>'+tien(g1)+'</b>'+(g1!==p.gb?'<small>bảng '+tien(p.gb)+'</small>':'')+((tt||hdMon_(p.sku))?'<span class="nhanDuoi">'+tt+nhanCty_(p.sku)+'</span>':'')+'</button>' }).join('');
     if(!nhieuCo) return o;
-    return '<div class="khCo'+(dai<=12?' ngan':'')+'"'+(ci?' style="border-top:1px dashed var(--line)"':'')+'><span style="color:'+mc0+'">'+esc(c.nhan||(c.ch?'Chiết':'Khác'))+(c.ch&&c.nhan&&!laChiet_(c.nhan)?'<small>chiết</small>':'')+'</span><div class="opts" style="margin:0">'+o+'</div></div>' }).join('');
+    return '<div class="khCo'+(dai<=12?' ngan':'')+'"'+(ci?' style="border-top:1px dashed var(--line)"':'')+'><span class="coN" style="--mv:'+mc0+'">'+esc(c.nhan||(c.ch?'Chiết':'Khác'))+(c.ch&&c.nhan&&!laChiet_(c.nhan)?'<small>chiết</small>':'')+'</span><div class="opts" style="margin:0">'+o+'</div></div>' }).join('');
   return '<div class="sp"><div class="sp3"><div class="sp-ten"><div class="br">'+esc(nhomHien_(ds[0].p))+'</div>'+
     '<div class="spDau"><div class="n">'+esc(g.goc)+'</div>'+nutBaoGia_(ds.map(function(x){return x.p.sku}))+'</div><span class="ck ck-nhat">'+ds.length+' '+esc(String(g.loai||'lựa chọn').toLowerCase())+'</span>'+
     (coRieng?' <span class="tag kh">Có giá riêng</span>':'')+'</div></div>'+
@@ -4528,7 +4538,7 @@ function veEdit(){
       (ED.ship?' + ship '+tien(ED.ship):'')+(ED.giam?' − giảm '+tien(ED.giam):'')+
       ' = <b style="color:var(--tx);font-size:15px">'+tien(t+ED.ship-ED.giam)+'</b></div>'+
     '<div style="display:flex;gap:7px;margin-top:11px">'+
-      '<button onclick="edLuu()" style="background:var(--ok);color:#04241a;font-weight:700;padding:9px 16px">Lưu thay đổi</button>'+
+      '<button onclick="edLuu()" style="background:var(--ok);color:var(--trenOk);font-weight:700;padding:9px 16px">Lưu thay đổi</button>'+
       '<button onclick="edHuy()" style="background:var(--c2);color:var(--tx2);padding:9px 14px">Huỷ</button></div></div>';
   box.classList.remove('hide');
 }
@@ -4814,7 +4824,7 @@ function veDon(){
   var tong=ds.length;
   if(ds.length>LS_HIEN) ds=ds.slice(0,LS_HIEN);
   $('dsDon').innerHTML='<div class="intoolbar" style="margin-bottom:9px">'+
-    '<button id="btnDongBo" class="btn-nho" onclick="dongBoNgay()" style="background:var(--acc);color:#03121f;font-weight:600">⟳ Đồng bộ đơn</button>'+
+    '<button id="btnDongBo" class="btn-nho" onclick="dongBoNgay()" style="background:var(--acc);color:var(--trenAcc);font-weight:600">⟳ Đồng bộ đơn</button>'+
     '<button class="btn-nho" onclick="thuGonTatCa(\'ls\',true)" style="background:var(--pur);color:#fff">▾ Thu gọn tất cả</button>'+
     '<button class="btn-nho" onclick="thuGonTatCa(\'ls\',false)">▸ Mở rộng tất cả</button></div>'+
     (tong>ds.length?'<div class="sm" style="margin-bottom:8px">Đang hiện <b>'+ds.length+'</b> đơn mới nhất '+
@@ -6739,9 +6749,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212h', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
+ {ban:'20261212i', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
   vaPhieu:[],
-  muc:[['sua','Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ. Máy đầy mà còn đơn chưa gửi thì không tự tải lại.'],['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
+  muc:[['moi','Chế độ sáng đổi màu: nền dịu hơn cho đỡ lóa, mục đang chọn và giá tiền đậm màu hơn. Bố cục giữ nguyên.'],['sua','Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ. Máy đầy mà còn đơn chưa gửi thì không tự tải lại.'],['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',
   vaPhieu:[],
   muc:[['sua','Máy mới hoặc máy bị xoá dữ liệu: đợi tải xong danh bạ khách rồi mới lưu đơn, để không nhầm khách cũ thành khách mới. Mạng yếu quá thì máy hỏi, vẫn lưu được.']]},
