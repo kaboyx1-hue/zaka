@@ -2464,7 +2464,7 @@ function spNgungKhop_(q){
   if(!q) return [];
   var co={}; SP.forEach(function(p){ co[p.sku]=1 });
   return (get('bgngung',[])||[]).filter(function(p){ return !co[p.sku] && (!LOC||p.nhom===LOC) &&
-    String(q).split(/\s+/).every(function(w){ return kd(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku)).indexOf(w)>=0 }) }).slice(0,10);
+    khopTim_(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku), q) }).slice(0,10);
 }
 function veNgung_(p){
   return '<div class="sp" style="opacity:.75;border-style:dashed"><div class="sp3"><div class="sp-ten">'+(p.nhom?'<div class="br">'+esc(p.nhom)+'</div>':'')+
@@ -3359,13 +3359,13 @@ function timSP(){
   $('cnt').innerHTML = kq.length
     ? 'Hiện <b>'+Math.min(kq.length,SLIM).toLocaleString('vi-VN')+'</b> / <b>'+kq.length.toLocaleString('vi-VN')+'</b> sản phẩm'
     : '';
-  if(!kq.length && spNgungKhop_(q).length){ $('kq').innerHTML=spNgungKhop_(q).map(veNgung_).join(''); return }
+  if(!kq.length && spNgungKhop_($('q').value).length){ $('kq').innerHTML=spNgungKhop_($('q').value).map(veNgung_).join(''); return }
   if(!kq.length){
     $('kq').innerHTML='<div class="empty">Không tìm thấy'+(LOC?' trong nhóm <b>'+esc(LOC)+'</b>':'')+'.<br>'+
       (LOC?'<button class="opt" style="margin-top:8px" onclick="datLoc(\'\')">Tìm trong tất cả nhóm</button><br>':'')+
       '<span class="sm">Hoặc bấm nút <b style="color:var(--ok)">+</b> để thêm sản phẩm mới.</span></div>';return}
   var k=khHienTai(), ltMap=(k&&k.sdt)?giaLanTruocMap_(k.sdt):{};
-  var kqNg=spNgungKhop_(q);
+  var kqNg=spNgungKhop_($('q').value);
   var cungMa=q?kq.filter(function(p){ return p.sku&&kd(skuHienNV_(p.sku))===q }):[];
   $('kq').innerHTML=(cungMa.length>1?'<div class="sm" style="background:var(--warnBg);color:var(--warn);border-radius:8px;padding:6px 10px;margin-bottom:6px">⚠ SKU <b>'+esc(skuHienNV_(cungMa[0].sku))+'</b> có <b>'+cungMa.length+' món</b> dùng chung — xem kỹ <b>tên</b> rồi mới chọn.</div>':'')+kq.slice(0,SLIM).map(function(p){
     if(p.khung) return veKhung_(p.khung,k,ltMap,'them');
