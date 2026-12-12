@@ -9502,9 +9502,15 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212a', ngay:'12/12/2026', ten:'Hàng tặng: quy định tự thêm quà, báo cáo vốn quà',
+ {ban:'20261212a', ngay:'12/12/2026', ten:'Hàng tặng, một tên cho mỗi món, lọc và sửa nhanh ngay trên khung',
   vaPhieu:[],
-  muc:[['moi','Bảng giá → Công cụ → <b>🎁 Hàng tặng</b>: tự đặt quy định kiểu "mua 1 tải CITYCAT tặng 1 men", bật/tắt từng cái; chọn món nhân viên được bấm Tặng. Đơn đủ điều kiện thì máy nhân viên tự thêm quà.'],['moi','Báo cáo có thẻ <b>🎁 Hàng tặng</b>: tổng vốn, số lượng, số đơn theo món, theo khách, theo người tặng; bấm dòng để xem đơn.'],['moi','Sửa đơn: dòng quà có nhãn Hàng tặng; dòng 0đ bấm <b>🎁 Là hàng tặng</b> để đánh dấu; sửa giá thì hết là quà.'],['sua','Đơn cũ bán bằng mã combo cũ (vd 050.3 3TUI) tính vốn đúng 3 túi, không còn lấy nhầm vốn tải 7.'],['moi','Giá vốn gõ <b>0</b> được hiểu là vốn 0 đồng thật (hàng tặng…): món không bị báo thiếu vốn, đơn không treo. Xoá trắng ô = chưa có vốn.'],['sua','Duyệt món nhân viên thêm, duyệt đề nghị và phiếu báo lỗi: luôn vào đúng món đang bấm, không còn chép tên/giá/vốn của món trước sang món sau. Đang gửi thì nút khoá; số đang gõ ở món khác không bị mất.'],['sua','Ô bảng giá ghi "Tải 7: …" thay vì "Tải 7 7: …".']]},
+  muc:[['moi','Bảng giá → Công cụ → <b>🎁 Hàng tặng</b>: tự đặt quy định kiểu "mua 1 tải CITYCAT tặng 1 men", bật/tắt từng cái; chọn món nhân viên được bấm Tặng. Đơn đủ điều kiện thì máy nhân viên tự thêm quà.'],['moi','Báo cáo có thẻ <b>🎁 Hàng tặng</b>: tổng vốn, số lượng, số đơn theo món, theo khách, theo người tặng; bấm dòng để xem đơn.'],['moi','Sửa đơn: dòng quà có nhãn Hàng tặng; dòng 0đ bấm <b>🎁 Là hàng tặng</b> để đánh dấu; sửa giá thì hết là quà.'],['sua','Đơn cũ bán bằng mã combo cũ (vd 050.3 3TUI) tính vốn đúng 3 túi, không còn lấy nhầm vốn tải 7.'],['moi','Giá vốn gõ <b>0</b> được hiểu là vốn 0 đồng thật (hàng tặng…): món không bị báo thiếu vốn, đơn không treo. Xoá trắng ô = chưa có vốn.'],['sua','Duyệt món nhân viên thêm, duyệt đề nghị và phiếu báo lỗi: luôn vào đúng món đang bấm, không còn chép tên/giá/vốn của món trước sang món sau. Đang gửi thì nút khoá; số đang gõ ở món khác không bị mất.'],['sua','Ô bảng giá ghi "Tải 7: …" thay vì "Tải 7 7: …".'],
+   ['moi','Bảng giá khung: món chỉ còn <b>một tên</b>. Sửa ô Tên hàng là tên trên khung, trên máy nhân viên và trên đơn mới đổi theo.'],
+   ['moi','Đầu khung và đầu mỗi hàng cỡ có nút <b>Có hoá đơn</b>: bấm 1 lần gắn cho cả khung hoặc cả cỡ, có nút Hoàn tác.'],
+   ['moi','Đầu khung và đầu mỗi hàng cỡ có nút <b>Sửa hàng loạt</b>: chỉ sửa đúng các món của khung hoặc cỡ đó.'],
+   ['moi','Bảng giá có nút <b>Lọc theo chỉ số</b>: mức lãi, giá vốn, giá bán, lần bán cuối, hoá đơn, tuổi mèo…'],
+   ['sua','Sửa giá vốn của đơn: chỉ ghi đúng dòng đã sửa. Đơn còn món chưa có giá vốn thì vẫn báo chờ vốn, không tính là lãi.'],
+   ['sua','Tính giá sàn: chọn món chưa có giá vốn thì để trống ô vốn và báo, không tự điền 0.']]},
  {ban:'20261211f', ngay:'11/12/2026', ten:'Nhiều mức quy đổi cho một món',
   vaPhieu:[],
   muc:[['moi','Hộp sửa ô ở Bảng giá có thêm phần Mức quy đổi thêm (combo…): tự thêm, sửa, bỏ từng mức; vốn tự tính theo số túi.'],['sua','Giá vốn dòng bán theo combo tính đúng theo số túi, không lấy nhầm vốn của tải.'],['sua','Bảng giá khung xếp dọc, ô cùng cỡ; chế độ sáng chữ rõ hơn, ô đang sửa nổi bật.']]},

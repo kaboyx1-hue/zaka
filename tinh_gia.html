@@ -2811,11 +2811,12 @@ $('timSp').addEventListener('input', function(){
   var p = CATALOG_MAP[this.value];
   SP_DANG_CHON = p || null;
   if (!p) { $('giaLeInfo').textContent = ''; return; }
-  $('vonSp').value = p.von || 0;
+  $('vonSp').value = p.chuaVon ? '' : (p.von || 0);
   $('niemYet').value = '';
   $('giaLeInfo').innerHTML = p.gb
     ? 'Giá bán lẻ tại cửa hàng: <b>' + vnd(p.gb) + '</b>' + (p.brand ? ' · ' + p.brand : '')
     : '<span style="color:var(--loss)">Sản phẩm này chưa có giá bán lẻ trong hệ thống.</span>';
+  if (p.chuaVon) $('giaLeInfo').innerHTML += ' <span style="color:var(--loss)">Món này chưa có giá vốn, nhập tay để tính đúng lãi.</span>';
   render();
 });
 
