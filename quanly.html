@@ -1617,9 +1617,11 @@ var HAN_THU=get('hanthu',7);     // giao du roi ma qua bao nhieu ngay chua thu d
 /* 12/12/2026: dòng TẶNG đếm riêng — trước đây mua 5 + tặng 2 cùng món dùng chung một ô, giao xong 5 gói mua là báo giao đủ, khách mất quà.
    Sổ ghi từ bản cũ không có đuôi |T: chỉ đọc lại số đó khi đơn không có dòng mua cùng món. */
 function khoaDong(x){ return String(x.sku||'')+'|'+String(x.dv||'')+(laTang_(x)?'|T':'') }
-function slGiao_(m,d,x){ var k=khoaDong(x), g=k.slice(0,-2); m=m||{};
-  if(m[k]===undefined&&laTang_(x)&&!(d.dong||[]).some(function(y){return khoaDong(y)===g})) return Number(m[g])||0;
-  return Number(m[k])||0 }
+function slGiao_(m,d,x){ var k=khoaDong(x), g=k.slice(0,-2), ds=d.dong||[], v; m=m||{};
+  v=m[k]===undefined&&laTang_(x)&&!ds.some(function(y){return khoaDong(y)===g})?m[g]:m[k]; v=Number(v)||0;
+  var i=ds.indexOf(x); if(i<0) return v; var cung=ds.filter(function(y){return khoaDong(y)===k}); if(cung.length<2) return v;
+  for(var j=0;j<cung.length;j++){ if(cung[j]===x) break; v-=Number(cung[j].sl)||0 }   // 2 dòng trùng món + đơn vị: số đã giao rót lần lượt từ dòng trên xuống
+  return Math.max(0,Math.min(v,Number(x.sl)||0)) }
 function daGiaoDong(d,x){
   if(!d.daGiao) return Number(x.sl)||0;
   return slGiao_(d.daGiao,d,x);
