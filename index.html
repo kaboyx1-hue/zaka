@@ -1099,7 +1099,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212e';
+var APP_VER='20261212f';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3577,12 +3577,12 @@ async function timDonCu_(){
   }catch(e){ if(CU_Q===q) CU_TIM={loi:e.message||String(e)} }
   veDon();
 }
-/* 12/12/2026 — đổi giá bảng: máy chủ gửi 'giacu' {sku:{g:[giá bảng cũ], m:giá mới, d:'YYYY-MM-DD HH:MM' lúc đổi, h}}.
-   Lần mua cuối TRƯỚC lúc đổi mà đúng bằng giá bảng cũ thì đó không phải giá ưu đãi → bỏ, lấy giá bảng mới. Giá khác (NV sửa, giảm cho khách) giữ.
-   h=1 (chủ: "Nekko chỉ bán 14.9k ở mọi khung giá"): mọi giá lần trước dưới giá mới đều bỏ. */
+/* 12/12/2026 — đổi giá bảng: máy chủ gửi 'giacu' {sku:{g:[giá bảng cũ], m:giá mới, d:'YYYY-MM-DD HH:MM' lúc đổi}}.
+   Lần mua cuối TRƯỚC lúc đổi mà đúng bằng giá bảng cũ thì đó không phải giá ưu đãi → bỏ, lấy giá bảng mới. Giá khác (NV sửa, giảm cho khách) giữ; giá riêng còn hạn luôn giữ. */
+function giaRiengHan_(sdt,sku){ var g=((KH[sdt]||{}).gia||{})[sku]; return g&&Number(g.gia)>0&&g.het>=today()?g:null }
 function laGiaBangCu_(sku,gia,moc){ var c=(get('bggiacu',null)||{})[sku];
   if(!c||!c.d||String(moc)>=c.d) return false;
-  return c.h?gia<c.m:(c.g||[]).indexOf(gia)>=0 }
+  return (c.g||[]).indexOf(gia)>=0 }
 function giaLanTruocMap_(sdt){
   var khoa=sdt+'|'+DON.length+'|'+DTT.v+'|'+(VER.bg||''); if(LT_NHO.k===khoa) return LT_NHO.m;
   var tot={};
@@ -4447,7 +4447,7 @@ function datLaiDon(ma){
     // tuCu:true — coi như "giá lấy từ lịch sử": nếu bán lại đúng giá này thì
     // luu() sẽ tự gia hạn thêm giá riêng cho khách 90 ngày, giống hệt hành vi
     // khi nhân viên tự gõ lại đúng SĐT + món cũ (xem them()).
-    var p=(x.hs||1)===1&&laGiaBangCu_(x.sku,Number(x.gia),moc)?SP.filter(function(s){return s.sku===x.sku})[0]:null, gia=p&&p.gb>0?p.gb:x.gia;   // giá bảng đã đổi từ lần đó → giá mới
+    var p=(x.hs||1)===1&&laGiaBangCu_(x.sku,Number(x.gia),moc)?SP.filter(function(s){return s.sku===x.sku})[0]:null, gr=p&&giaRiengHan_(d.sdt,x.sku), gia=gr?gr.gia:(p&&p.gb>0?p.gb:x.gia);   // giá bảng đã đổi từ lần đó → giá mới; giá riêng còn hạn luôn thắng
     return {sku:x.sku,ten:x.ten,brand:x.brand||'',dv:x.dv,hs:x.hs||1,gia:gia,goc:gia,sl:x.sl,riêng:false,tuCu:gia===x.gia};
   });
   NHAP.push({tenTab:'Lại '+ma,g:g,ship:0,giam:0,phiChanh:0,shipShop:0,
@@ -4618,7 +4618,8 @@ function edLuu(){
   if(k){ k.gia=k.gia||{};
     ED.dong.forEach(function(x){ if(!(Number(x.gia)>0)) return; if(!laQdChinh_(x.sku,x.hs)) return; if(x.hs>1){ var kq=x.sku+'@'+x.hs;
         if(x.gia!==x.goc) k.gia[kq]={gia:x.gia/x.hs,luc:today(),het:addD(today(),HAN),canDay:true}; return }
-      if(x.gia===x.goc&&laGiaBangCu_(x.sku,x.gia,mocDon_(d))) return;   // sửa đơn cũ mà không đụng dòng này: đừng ghi giá bảng cũ ngược vào giá riêng
+      var gr=giaRiengHan_(d.sdt,x.sku);
+      if(x.gia===x.goc&&laGiaBangCu_(x.sku,x.gia,mocDon_(d))&&!(gr&&gr.gia===x.gia)) return;   // sửa đơn cũ mà không đụng dòng này: đừng ghi giá bảng cũ ngược vào giá riêng
       if(x.gia!==x.goc||(k.gia[x.sku]&&k.gia[x.sku].het>=today()))
         k.gia[x.sku]={gia:x.gia,luc:today(),het:addD(today(),HAN),canDay:true} });
     set('kh',KH) }
@@ -6705,7 +6706,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212e', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
+ {ban:'20261212f', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
   vaPhieu:[],
   muc:[['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',
