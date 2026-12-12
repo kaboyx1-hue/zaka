@@ -1089,7 +1089,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261211h';
+var APP_VER='20261211i';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1415,7 +1415,9 @@ var DTT=get('dontt',null)||{kh:{},n:0,v:0};   // tóm tắt theo khách của c�
    KHÔNG lưu xuống máy — đóng tab là hết, đúng luật "lần nào mở cũng gõ mã".
    Chưa đăng nhập thì không hỏi/gửi gì cả: đơn chờ vẫn nằm yên trong máy. */
 var MK_PHIEN='', DANG_DN=false;
-(function(){
+/* 12/12/2026: trước đây khối mở app chạy NGAY TẠI ĐÂY, khi hàng chục biến khai phía dưới còn trống → tải lại trang lúc giỏ còn món
+   là script dừng giữa chừng, đăng nhập trống mã máy (đã dính 2 lần: 16/11 và 11/12). Nay gọi ở CUỐI script, mọi thứ đã sẵn sàng. */
+function khoiDongNV_(){
   napSangToi();
   CFG=get('cfg',CFG); DON=get('don',[]);
   // Reset VER.don moi lan mo app — buoc hoi Sheet xem co don moi khong.
@@ -1547,7 +1549,7 @@ var MK_PHIEN='', DANG_DN=false;
   if(tam){ MK_PHIEN=tam; $('setup').classList.add('hide'); setTimeout(vaoApp,0) }
   else { $('setup').classList.remove('hide');
     setTimeout(function(){ var k=$('sKey'); if(k) k.focus() },120) }
-})();
+}
 
 function dsNV(){
   var t=get('nvds',null);
@@ -6569,6 +6571,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261211i', ngay:'12/12/2026', ten:'Tải lại trang không mất giỏ',
+  vaPhieu:[],
+  muc:[['sua','Tải lại trang khi giỏ còn món không còn bị trống mã máy, mất giỏ.']]},
  {ban:'20261211h', ngay:'11/12/2026', ten:'Nhiều cách bán cho một món (combo, tải)',
   vaPhieu:[],
   muc:[['moi','Một món có nhiều cách bán: túi CITYCAT có Túi / Combo 3 / Tải 7, cát Buddy Ấn có Gói / Túi 5kg / Túi 10kg, Apro có Combo 2. Bấm nút ngay ở dòng trong đơn để đổi.'],['moi','Combo tính vào bậc giá tải; mua nhiều mà giá bậc rẻ hơn thì combo tự lấy giá bậc.'],['sua','Khung sản phẩm xếp dọc, ô cùng một cỡ, thẳng cột.']]},
@@ -7109,6 +7114,7 @@ function cnKhoiVa(){
     };
   }
 })();
+khoiDongNV_();
 </script>
 <div id="inKhung"></div>
 <div style="position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.35;pointer-events:none;z-index:99">v1.0-zaka</div>
