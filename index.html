@@ -5004,7 +5004,7 @@ function veGiaoDot(){
   $('gdTen').textContent='Giao đợt '+soDot+' — đơn '+d.ma;
   $('gdTom').innerHTML=esc(d.khach||'KHÁCH LẺ')+' · '+esc(d.sdt||'')+
     (d.daGiao?'':' <span style="color:var(--tx2)">(đơn này chưa mở sổ giao đợt — mặc định coi như giao đủ một lần)</span>');
-  var dat=tongDat(d), giaoXong=tongDaGiao(d), giaoThem=GD.sl.reduce(function(a,b){return a+(b||0)},0);
+  var dat=tongDat(d), giaoXong=d.daGiao?tongDaGiao(d):0, giaoThem=GD.sl.reduce(function(a,b){return a+(b||0)},0);
   var sau=giaoXong+giaoThem, pctHT=dat?Math.round(giaoXong/dat*100):0, pctSau=dat?Math.round(sau/dat*100):0;
   $('gdTienDoText').innerHTML = giaoThem
     ? 'Đang giao <b>'+giaoXong+'/'+dat+'</b> món ('+pctHT+'%) → sau khi lưu: <b>'+sau+'/'+dat+'</b> ('+pctSau+'%)'
