@@ -1099,7 +1099,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212f';
+var APP_VER='20261212g';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1174,6 +1174,7 @@ function layPhienTam_(){
   return '';
 }
 function capNhatNgay_(){
+  if(seMat_()){ alert('Máy đang đầy bộ nhớ và còn đơn chưa gửi lên Sheet. Giữ mạng, đợi gửi xong rồi bấm lại.'); return }
   if(dangBanDo_() && !confirm('Đang dở việc — cập nhật bây giờ có thể mất phần đang gõ.\n\nVẫn cập nhật?')) return;
   try{ sessionStorage.setItem('zaka_hoan_ban_moi','') }catch(e){}
   giuPhienTam_();
@@ -1206,6 +1207,7 @@ function tuCapNhatDuoc_(){
   var a=document.activeElement;
   if(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && a.type!=='checkbox' && a.type!=='radio') return false;   // ô đang có chữ gõ dở
   if(dangBanDo_()) return false;
+  if(seMat_()) return false;   // máy đầy, đơn chưa gửi không cất được → không tự tải lại
   // đơn chưa gửi nằm sẵn trong máy, tải lại vẫn tự gửi tiếp
   return Date.now()-LAN_THAO_TAC_>20000;
 }
@@ -1401,9 +1403,31 @@ function bao(el,t,cl){$(el).innerHTML='<div class="msg '+(cl||'ok')+'">'+t+'</di
 function get(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
 /* 11/12/2026 (lỗi bộ nhớ đầy): set() trả true/false. Ghi hỏng sổ đơn / bảng giá / khách / giỏ → hiện băng đỏ,
    không im lặng nữa (trước đây bảng giá ghi hỏng mà máy vẫn ghi "đã nhận" → tải lại trang bán giá cũ). */
-function set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){
-  if(/^(don|bgsp|bg|kh|gio|nhap|huy|dontt)$/.test(k)) baoDay_(k);
+function set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v)); if(LUU_HONG[k]){ delete LUU_HONG[k]; var bd=$('bnDay'); if(bd&&!Object.keys(LUU_HONG).length) bd.remove() } return true}catch(e){
+  if(/^(don|bgsp|bg|kh|gio|nhap|huy|dontt)$/.test(k)){ LUU_HONG[k]=v; baoDay_(k); nhaCho_() }
   return false}}
+/* ═══ KHO LỚN — 12/12/2026 ═══ App nhân viên và app quản lý chung một địa chỉ nên chung 1 kho localStorage (~5,2 triệu ký tự);
+   riêng sổ đơn máy quản lý đã ~4 triệu → máy mở cả hai thì đầy. Sổ đơn máy quản lý ('dql_so') nay nằm ở IndexedDB (kho lớn cùng trình duyệt).
+   Luật: localStorage còn 'dql_so' thì bản đó là bản MỚI hơn (bản app cũ vừa ghi) → chép sang kho lớn xong mới xoá. CHÉP Y HỆT ở cả 2 file. */
+function moKho_(){ return new Promise(function(ok){ setTimeout(function(){ ok(null) },5000);
+  try{ var r=indexedDB.open('zaka',1); r.onupgradeneeded=function(){ r.result.createObjectStore('kv') };
+    r.onsuccess=function(){ ok(r.result) }; r.onerror=function(){ ok(null) } }catch(e){ ok(null) } }) }
+function khoDoc_(db,k){ return new Promise(function(ok,hong){ var q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=function(){ ok(q.result) }; q.onerror=function(){ hong(q.error) } }) }
+function khoGhi_(db,k,v){ return new Promise(function(ok,hong){ var t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k);
+  t.oncomplete=function(){ ok() }; t.onerror=t.onabort=function(){ hong(t.error) } }) }
+async function doiSoQL_(db){ var s=localStorage.getItem('dql_so'); if(!s) return false;
+  await khoGhi_(db,'dql_so',s); if(localStorage.getItem('dql_so')===s) localStorage.removeItem('dql_so'); return true }
+/* Đầy thật: dời sổ đơn app quản lý (nếu máy này có) sang kho lớn rồi ghi lại những gì vừa ghi hỏng. */
+var LUU_HONG={}, DANG_NHA=false;
+async function nhaCho_(){
+  if(DANG_NHA||!localStorage.getItem('dql_so')) return; DANG_NHA=true;
+  try{ var db=await moKho_(); if(db&&await doiSoQL_(db)){ if(LUU_HONG.don) LUU_HONG.don=DON; Object.keys(LUU_HONG).forEach(function(k){ set(k,LUU_HONG[k]) }) } }catch(e){ console.warn('nhaCho_',e) }
+  DANG_NHA=false;
+}
+/* Có thứ chưa lên Sheet mà máy cũng KHÔNG cất được → tải lại / đóng tab là mất. */
+function seMat_(){ return !!(LUU_HONG.don||LUU_HONG.huy||LUU_HONG.nhap) &&
+  (DON.some(function(d){ return !d.day||d.suaSauDay||d.ttChuaDay||d.inChuaDay })||HUY.length>0||GIO.length>0) }
+window.addEventListener('beforeunload',function(e){ if(seMat_()){ e.preventDefault(); e.returnValue='' } });
 function baoDay_(k){
   try{
     var e=$('bnDay');
@@ -1769,6 +1793,10 @@ function dungLinkChuan(){
 
 /* Bảng chẩn đoán — mọi thứ cần biết để tìm ra vì sao một máy bị thiếu đơn,
    gói gọn trong một lần bấm, không cần mở công cụ lập trình viên. */
+/* kho localStorage chung cho mọi app cùng địa chỉ: tổng + 4 phần nặng nhất (giới hạn ~5,2 triệu ký tự) */
+function boNho_(){ var ds=Object.keys(localStorage).map(function(k){ return [k,k.length+localStorage.getItem(k).length] }).sort(function(a,b){ return b[1]-a[1] });
+  var t=ds.reduce(function(s,x){ return s+x[1] },0); function tr(n){ return (n/1e6).toFixed(2).replace('.',',') }
+  return '<b'+(t>4.7e6?' style="color:var(--bad)"':'')+'>'+tr(t)+' / 5,24 triệu</b><br><span class="sm">'+ds.slice(0,4).map(function(x){ return esc(x[0])+' '+tr(x[1]) }).join(' · ')+'</span>' }
 function chanDoan(){
   var chuan=(typeof URL_DRIVE!=='undefined')?URL_DRIVE:'';
   var dungChuan=(CFG.url===chuan);
@@ -1790,6 +1818,7 @@ function chanDoan(){
     d('Đơn chờ gửi lên Sheet', chuaDay().length)+
     d('Dấu mốc bản đơn', esc(VER.don||'(trống)'))+
     d('Lỗi đồng bộ gần nhất', loi)+
+    d('Bộ nhớ trình duyệt', boNho_())+
     '</div>';
 }
 
@@ -6706,9 +6735,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261212f', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
+ {ban:'20261212g', ngay:'12/12/2026', ten:'Khung sản phẩm gọn hơn',
   vaPhieu:[],
-  muc:[['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
+  muc:[['sua','Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ. Máy đầy mà còn đơn chưa gửi thì không tự tải lại.'],['moi','Bảng giá đổi thì khách từng mua đúng giá cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm vẫn giữ giá của họ.'],['moi','Trang Lên đơn rộng thêm khoảng 25%, nhìn được nhiều món hơn.'],['moi','Hàng chiết gom thành một khu riêng, không còn xen giữa hàng nguyên gói cùng cỡ.'],['sua','Ô chọn món thấp lại, nhìn được nhiều món hơn. Nhãn hoá đơn ghi gọn "Có HĐ".']]},
  {ban:'20261212b', ngay:'12/12/2026', ten:'Máy mới đợi danh bạ khách',
   vaPhieu:[],
   muc:[['sua','Máy mới hoặc máy bị xoá dữ liệu: đợi tải xong danh bạ khách rồi mới lưu đơn, để không nhầm khách cũ thành khách mới. Mạng yếu quá thì máy hỏi, vẫn lưu được.']]},
