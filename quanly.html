@@ -1472,7 +1472,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261212d';
+var APP_VER='20261212e';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -2505,6 +2505,15 @@ function veLam(){
     ham:"moCanDuyet_('von')"
   });
 
+  var ket=choKet_(), dauKet=ket.map(function(m){ return m+MAYCHO[m].n+MAYCHO[m].tu }).join();
+  if(ket.length && get('anviec',{}).cho!==dauKet) viec.unshift({
+    an:['cho',dauKet], do:true,
+    ten:'Có '+ket.length+' máy nhân viên còn đơn chưa lên Sheet',
+    vi:ket.map(function(m){ return '<b>'+esc(m)+'</b>: '+MAYCHO[m].n+' việc chưa gửi, từ '+gioVN_(MAYCHO[m].tu) }).join('<br>')+
+       '<br>Việc chưa gửi gồm đơn mới, bản sửa, đơn huỷ, đánh dấu thu tiền và in. Bảo nhân viên mở lại app trên đúng máy đó, đăng nhập và giữ mạng. <b>Đừng xoá dữ liệu trình duyệt.</b>',
+    nut:'Xem máy nhân viên',
+    ham:'xemNhanGia()'
+  });
   if(PHAT_KET) viec.push({
     ten:'Bảng giá CHƯA phát được cho nhân viên — '+PHAT_KET+' món giá sỉ vô lý',
     vi:'Máy đã tự lưu giá lên Sheet nhưng không phát xuống máy bán hàng vì còn món bán sỉ rẻ hơn 50% hoặc đắt hơn giá lẻ. '+
@@ -3451,6 +3460,7 @@ async function hoiNhanh(){
       VERQL={don:v.don||'',von:v.von||'',sv:v.sv||'',nv:v.nv||'',kt:v.kt||'',ship:v.ship||'',tk:v.tk||'',cp:v.cp||'',tg:v.tg||'',vc:v.vc||'',trv:v.trv||'',trn:v.trn||'',qt:v.qt||'',cd:v.cd||'',dn:v.dn||''};
       set('verql',VERQL);
     }
+    try{ nhanChoNV_(v.cho) }catch(eC){}
     try{ await kiemBangNV_(v) }catch(eB){}
     dayGopGR_();   // 11/12/2026 (gopgr): gửi lại phần chuyển giá riêng còn treo
   }catch(e){
@@ -9033,7 +9043,7 @@ async function taiMayNV_(bam){
   MAYNV_DANG=1; if($('mayNVLuc')) $('mayNVLuc').textContent='đang xem…';
   try{
     var r=await fetch(QCFG.url+'?maynv=1&may=QUANLY&key='+encodeURIComponent(QCFG.key)), j=JSON.parse(await r.text());
-    if(j.ok){ j.taiLuc=Date.now(); MAYNV=j; set('maynv',j) }
+    if(j.ok){ j.taiLuc=Date.now(); MAYNV=j; set('maynv',j); nhanChoNV_(j.cho) }
   }catch(e){}
   try{ if(bam||!NV_APP_MOI){ var h=await (await fetch('index.html?'+Date.now(),{cache:'no-store'})).text(), m=h.match(/var APP_VER=['"]([^'"]+)['"]/); if(m) NV_APP_MOI=m[1] } }catch(e){}
   MAYNV_DANG=0; veMayGui(); try{ vePhat() }catch(e){}
@@ -9048,6 +9058,10 @@ function verMs_(v){ var m=String(v||'').match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d
 function gioVN_(ms){ if(!ms) return '—'; var d=new Date(ms+7*36e5), h=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2),
   n=new Date(Date.now()+7*36e5); return d.toISOString().slice(0,10)===n.toISOString().slice(0,10)? h : ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+' '+h }
 function truoc_(ms){ var p=(Date.now()-ms)/6e4; return p<1.5?'vừa xong':p<60?Math.round(p)+' phút trước':p<36*60?Math.round(p/60)+' giờ trước':Math.round(p/1440)+' ngày trước' }
+/* 12/12/2026 — việc chưa gửi của từng máy nhân viên (máy chủ giữ số báo cuối, máy tắt vẫn còn). Quá 10 phút = kẹt. */
+var MAYCHO={}, MAYCHO_DAU='';
+function choKet_(){ return Object.keys(MAYCHO||{}).filter(function(m){ return Date.now()-MAYCHO[m].tu>600000 }).sort() }
+function nhanChoNV_(c){ if(!c) return; var dau=JSON.stringify(c); MAYCHO=c; dau+=choKet_(); if(dau===MAYCHO_DAU) return; MAYCHO_DAU=dau; veLam(); if(MAYNV) veMayGui() }
 function ttMayNV_(m){
   var J=MAYNV||{}, t=(J.thay||{})[m], nh=(J.nhan||{})[m], g=(J.gui||{})[m]||(MAYGUI||{})[m], bgv=J.bg||'', now=Date.now();
   var cuoi=Math.max(t?t.luc:0, nh?lucMs_(nh.luc):0, g?lucMs_(g.luc):0);
@@ -9056,7 +9070,7 @@ function ttMayNV_(m){
   var o={m:m,ten:ten||'—',cuoi:cuoi,ok:ok,mo:mo,
     bg:(ok?'<b>✓ mới nhất</b>':'<b>✗ bản cũ</b>')+(nhanLuc?' · nhận '+gioVN_(nhanLuc):''),
     app:!t?'—':!t.app?'<b>✗ bản cũ</b>':(NV_APP_MOI&&t.app!==NV_APP_MOI?'<b>✗ '+esc(t.app)+'</b>':'<b>✓ '+esc(t.app)+'</b>')};
-  if(!cuoi){ o.cls='mute'; o.tag='Chưa dùng'; o.phu='chưa thấy hoạt động' }
+  var ch=(MAYCHO||{})[m]; if(!cuoi){ o.cls='mute'; o.tag='Chưa dùng'; o.phu='chưa thấy hoạt động' }
   else if(mo){ o.phu='đang mở app';
     if(ok){ o.cls='ok'; o.tag='Ổn' }
     else if(now-verMs_(bgv)>600000){ o.cls='bad'; o.tag='Kẹt'; o.goi='Đang mở mà quá 10 phút vẫn chưa nhận bảng giá mới → bảo nhân viên tải lại trang (F5). Còn bị thì báo kỹ sư.' }
@@ -9065,6 +9079,8 @@ function ttMayNV_(m){
   else { o.phu='đóng app từ '+gioVN_(cuoi);
     if(ok){ o.cls='ok'; o.tag='Đã có bản mới' }
     else { o.cls='warn'; o.tag='Chưa mở lại'; o.goi='Mở app lên là tự nhận bảng giá mới và tự lên bản mới, không cần làm gì.' } }
+  if(ch){ var ket=now-ch.tu>600000; o.cho='Còn <b>'+ch.n+' việc chưa gửi</b>, từ '+gioVN_(ch.tu); if(!cuoi) o.cuoi=ch.luc;
+    if(ket){ o.cls='bad'; o.tag='Kẹt đơn'; o.goi='Mở lại app trên đúng máy này, đăng nhập, giữ mạng — đơn tự lên Sheet. Đừng xoá dữ liệu trình duyệt.' } }
   return o;
 }
 function dsMayNV_(){ var J=MAYNV||{}; return (J.may||Object.keys(MAYGUI||{})).map(ttMayNV_).filter(function(o){ return o.cuoi })
@@ -9077,7 +9093,7 @@ function veMayGui(){
   el.innerHTML=ds.length? '<div class="mnDs">'+ds.map(function(o){
     return '<div class="mnMay mn-'+o.cls+'"><div class="mnMa">'+esc(o.m)+'</div><div class="mnAi">'+esc(o.ten)+'<small>'+esc(o.phu)+'</small></div><span class="mnTag">'+o.tag+'</span>'+
       '<div class="mnCt"><div><i>Bảng giá</i>'+o.bg+'</div><div><i>Bản app</i>'+o.app+'</div><div><i>Hoạt động cuối</i>'+(o.cuoi?gioVN_(o.cuoi)+' · '+truoc_(o.cuoi):'—')+'</div></div>'+
-      (o.goi?'<div class="mnGoi">'+o.goi+'</div>':'')+'</div>' }).join('')+'</div>'
+      (o.cho?'<div class="mnGoi">'+o.cho+'</div>':'')+(o.goi?'<div class="mnGoi">'+o.goi+'</div>':'')+'</div>' }).join('')+'</div>'
     : '<div class="sm">Chưa thấy máy nhân viên nào hoạt động.</div>';
 }
 
@@ -9597,6 +9613,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261212e', ngay:'12/12/2026', ten:'Thấy máy nào còn đơn chưa gửi',
+  vaPhieu:[],
+  muc:[['moi','Nhân sự → Máy nhân viên ghi rõ máy nào còn việc chưa lên Sheet, từ lúc nào. Quá 10 phút thì báo đỏ và hiện ở Cần làm.']]},
  {ban:'20261212d', ngay:'12/12/2026', ten:'Hết báo bộ nhớ đầy',
   vaPhieu:[],
   muc:[['sua','Sổ đơn chuyển sang kho lớn của trình duyệt. Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ.']]},
