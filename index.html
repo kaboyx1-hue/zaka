@@ -79,7 +79,7 @@ dialog:modal{position:fixed}
   border-radius:50%;border:1px solid var(--line);background:var(--c2);color:var(--tx2);
   font-size:16px;line-height:1;cursor:pointer;z-index:5}
 .dlgX:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
-dialog>h2:first-of-type{padding-right:44px}
+dialog>h2:first-of-type,.dlgX+div>h2{padding-right:44px}
 /* SỬA 10/09/2026 — HÀNG NÚT TRONG BẢNG "BÁO CHO KỸ SƯ" BỊ ÉP DẸP.
    Lớp .row bên máy nhân viên KHÔNG có xuống dòng: bốn cái nút chen nhau trên
    một hàng, hai nút đầu bị bóp lại còn một chữ mỗi dòng và bị hai nút sau đè
@@ -877,7 +877,6 @@ body.ks-chi *{cursor:crosshair!important}
   <button class="dlgX" onclick="document.getElementById('dlgKH').close()" title="Đóng">✕</button>
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
     <h2 style="margin:0" id="kTen"></h2>
-    <button onclick="document.getElementById('dlgKH').close()" style="background:var(--c2);color:var(--tx2);padding:6px 12px">Đóng</button>
   </div>
   <div class="sm" id="kTom" style="margin:6px 0 12px"></div>
   <div id="kHoSo"></div>
@@ -888,7 +887,6 @@ body.ks-chi *{cursor:crosshair!important}
   <button class="dlgX" onclick="document.getElementById('dlgTT').close()" title="Đóng">✕</button>
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
     <h2 style="margin:0" id="ttdTen"></h2>
-    <button onclick="document.getElementById('dlgTT').close()" style="background:var(--c2);color:var(--tx2);padding:6px 12px">Đóng</button>
   </div>
   <div class="mt"><label>Tình trạng</label>
     <div class="ttchon" id="ttdChon">
@@ -916,7 +914,6 @@ body.ks-chi *{cursor:crosshair!important}
   <button class="dlgX" onclick="document.getElementById('dlgThuTien').close()" title="Đóng">✕</button>
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
     <h2 style="margin:0" id="ttNhanhTen">Đánh dấu đã thu</h2>
-    <button onclick="document.getElementById('dlgThuTien').close()" style="background:var(--c2);color:var(--tx2);padding:6px 12px">Đóng</button>
   </div>
   <div class="mt"><label>Đã thu bằng hình thức nào?</label>
     <select id="ttNhanhHt"><option>Tiền mặt</option><option>CK HKD</option><option>CK Cty</option></select>
@@ -939,7 +936,6 @@ body.ks-chi *{cursor:crosshair!important}
   <button class="dlgX" onclick="document.getElementById('dlgGD').close()" title="Đóng">✕</button>
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
     <h2 style="margin:0" id="gdTen"></h2>
-    <button onclick="document.getElementById('dlgGD').close()" style="background:var(--c2);color:var(--tx2);padding:6px 12px">Đóng</button>
   </div>
   <div class="sm" id="gdTom" style="margin:6px 0 8px"></div>
   <div class="sm" id="gdTienDoText" style="margin-bottom:4px"></div>
@@ -967,7 +963,6 @@ body.ks-chi *{cursor:crosshair!important}
   <button class="dlgX" onclick="document.getElementById('dlgGDQ').close()" title="Đóng">✕</button>
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
     <h2 style="margin:0" id="gdqTen"></h2>
-    <button onclick="document.getElementById('dlgGDQ').close()" style="background:var(--c2);color:var(--tx2);padding:6px 12px">Đóng</button>
   </div>
   <div class="sm" style="margin:6px 0 8px">Phần đã giao vẫn giữ sản phẩm cũ. Chỉ phần chưa giao mang sản phẩm mới.
   Nếu giá khác giá đang bán thì <b>bắt buộc ghi lý do</b>.</div>
@@ -977,10 +972,9 @@ body.ks-chi *{cursor:crosshair!important}
 </dialog>
 
 <dialog id="dlgKien">
-  <button class="dlgX" onclick="document.getElementById('dlgKien').close()" title="Đóng">✕</button>
+  <button class="dlgX" onclick="huyKien()" title="Đóng">✕</button>
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
     <h2 style="margin:0">Số kiện hàng gửi nhà xe</h2>
-    <button onclick="huyKien()" style="background:var(--c2);color:var(--tx2);padding:6px 12px">Đóng</button>
   </div>
   <div class="sm" style="margin:6px 0 10px">Bỏ trống thì phiếu vẫn in số món như cũ — không bắt buộc điền.
   Điền vào đây thì phiếu in ra <b>"N kiện"</b> thay cho số món, đúng cái nhà xe đếm khi nhận hàng.</div>
@@ -6629,6 +6623,7 @@ var CAP_NHAT=[
   muc:[['moi','Hàng tặng: mua đủ theo quy định thì máy tự thêm dòng quà 0đ, không phải bấm gì. Khách không lấy quà thì bấm "Khách không lấy".'],
    ['moi','Món được phép tặng có nút 🎁 Tặng ngay ở dòng trong đơn. Dòng tặng ghi rõ chữ HÀNG TẶNG trên đơn và phiếu in.'],
    ['sua','Giao nhiều đợt: hàng mua và hàng tặng cùng món đếm riêng; đổi món giữa chừng số giao không còn lệch dòng.'],
+   ['sua','Các hộp nổi chỉ còn một nút đóng ✕, không còn hai nút đè lên nhau.'],
    ['sua','Sửa tay giá dòng combo (Combo 3…) không còn bị nhớ thành giá riêng của khách, tránh áp nhầm cho đơn sau.']]},
  {ban:'20261211i', ngay:'12/12/2026', ten:'Tải lại trang không mất giỏ',
   vaPhieu:[],
