@@ -1478,7 +1478,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261212e';
+var APP_VER='20261214a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3415,6 +3415,7 @@ function napCaiDat_(ds){
   ALIAS=get('alias',{}); KHAC_MON=get('khacmon',{}); KS_XONG=get('ksxong',{})||{}; LY_DO_GOM=get('lydogom',{});
   HAN_THU=get('hanthu',7); NGUONG_HH_=get('nguongHuyHieu',NGUONG_HH_MACDINH_); CPCD=get('cpcd',{}); ALIAS_HS=get('aliashs',{}); MAU_NHOM=get('maunhom',{}); LS_BG=get('lsbg',[]); DH_XET=get('dongxet',{});
   NGUONG_QUEN_=NGUONG_HH_.quen; NGUONG_VIP_=NGUONG_HH_.vip; NGUONG_VVIP_BREEDER_=NGUONG_HH_.vvipBreeder;
+  if(GIA&&GIA['CAT-0062']&&!lanDau){ var K62=kfDs_(), s62=0; K62.forEach(function(k){ k.ds.forEach(function(x){ if(x[0]==='CAT-0062'&&x[1]==='Sỉ'){ x[1]=GIA[x[0]].ten; s62=1 } }) }); if(s62) set('khung',K62) }   // 14/12/2026: ô đã lỡ bị rút còn "Sỉ" → hiện đủ tên
   if(GIA){ if(donAlias_() && !lanDau) henDayVon_();   // 16/11/2026: dọn tự gộp vào chính nó / gộp vòng tròn / quy đổi cũ
     var va=false; Object.keys(ALIAS).forEach(function(k){ if(GIA[k]&&!GIA[k].gopVao&&ALIAS[k]!==k){ GIA[k].gopVao=skuChinh(k); GIA[k].ngung=true; va=true } });
     if(goSotGop_()) va=true; if(va) set('gia',GIA); dongBoQuyDoi_() }
@@ -6369,7 +6370,9 @@ function kfRut_(goc,co,ten){
   return ds.filter(Boolean).join(' · ').replace(/\(\s*\)/g,'').replace(/\s+\)/g,')').replace(/^[\s,.·–-]+|[\s,·–-]+$/g,'').replace(/\s{2,}/g,' ') }
 function kfChu_(k,i,ten,co){ var x=k.ds[i], p=GIA[x[0]]||{}, t; ten=String(ten||'').trim(); co=String(co||'').trim(); if(!ten||ten===p.ten) return x[1];
   var trung=function(c){ return k.ds.some(function(y,j){ return j!==i&&(y[2]||'')===co&&kd(y[1]).trim()===kd(c).trim() }) };
-  t=kfRut_(k.goc,co,ten)||ten; t=t.charAt(0).toUpperCase()+t.slice(1); if(trung(t)) t=ten; return trung(t)?ten+' ('+x[0]+')':t }
+  /* 14/12/2026 chủ: "tại sao việc đặt tên cho sản phẩm lại khó khăn vậy" (gõ "Mùn cưa thơm sỉ" → ô chỉ còn "Sỉ"): gõ sao hiện vậy.
+     Chỉ rút gọn khi tên viết theo khuôn "tên khung - vị" (có dấu gạch ngăn). */
+  t=/\s[-–|]\s|[^\d\s][-–]\s/.test(ten)?kfRut_(k.goc,co,ten)||ten:ten; t=t.charAt(0).toUpperCase()+t.slice(1); if(trung(t)) t=ten; return trung(t)?ten+' ('+x[0]+')':t }
 /* sửa tên ở chỗ khác (bảng cũ) thì chữ trên khung đổi theo luôn — gọi TRƯỚC khi ghi tên mới vào GIA */
 function kfTenMoi_(sku,ten){ var K=kfDs_(), doi=false; K.forEach(function(k){ k.ds.forEach(function(x,i){ if(x[0]!==sku) return; var c=kfChu_(k,i,ten,x[2]); if(c!==x[1]){ x[1]=c; doi=true } }) }); if(doi) set('khung',K) }
 function kfTenDu_(k,co,vi){ return [k.goc].concat([String(co||'').trim(), String(vi||'').trim()].filter(function(x){ return x && kd(k.goc).indexOf(kd(x))<0 })).join(' - ') }
@@ -9661,6 +9664,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214a', ngay:'14/12/2026', ten:'Đặt tên sao hiện đúng vậy',
+  vaPhieu:[],
+  muc:[['sua','Khung sản phẩm: gõ tên nào thì ô hiện đúng tên đó, máy không tự cắt chữ nữa. Riêng tên viết có dấu gạch như "Pate Snappy Tom - Cá ngừ" thì ô vẫn hiện gọn "Cá ngừ".']]},
  {ban:'20261212e', ngay:'12/12/2026', ten:'Thấy máy nào còn đơn chưa gửi',
   vaPhieu:[],
   muc:[['moi','Bảng giá dạng khung: <b>nhấn giữ ô rồi kéo</b> sang hàng cỡ khác trong cùng khung. Chỉ đổi chỗ xếp, không đổi tên, giá, vốn hay đơn cũ; có nút Hoàn tác.'],['moi','Nhân sự → Máy nhân viên ghi rõ máy nào còn việc chưa lên Sheet, từ lúc nào. Quá 10 phút thì báo đỏ và hiện ở Cần làm.']]},
