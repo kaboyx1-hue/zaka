@@ -3312,7 +3312,7 @@ function veKhung_(g,k,lt,fn){
   var daiHet=0, chip=CO.map(function(c,ci){ var mc0=nhieuCo?MAUCO[ci%MAUCO.length]:null, dai=0;
     var o=c.ds.map(function(x){ var p=x.p, gr=k&&k.gia&&k.gia[p.sku]&&k.gia[p.sku].het>=today()?k.gia[p.sku]:null;
       var g1=gr?gr.gia:(lt[p.sku]||p.gb); if(g1!==p.gb) coRieng=true;
-      var nh=x.o; if(nhieuCo&&x.co) nh=nh.replace(x.co.raw,'').replace(/\s*[-–·]\s*$|^\s*[-–·]\s*/g,'').trim()||x.o;
+      var nh=x.o; if(nhieuCo&&x.co&&!/[×x*]\s*$/i.test(nh.split(x.co.raw)[0])) nh=nh.replace(x.co.raw,'').replace(/\s*[-–·]\s*$|^\s*[-–·]\s*/g,'').trim()||x.o;
       var ch=x.ch; if(laChiet_(nh)) nh=boChiet_(nh)||nh;
       var tt=nhanTuoi_(nh,p.ten,p.sku); if(tt) nh=boTuoi_(nh)||nh;   // bỏ chữ tuổi xong trống tên thì giữ tên cũ
       if((nh.match(/\(/g)||[]).length!==(nh.match(/\)/g)||[]).length) nh=nh.replace(/[()]/g,'');
