@@ -759,6 +759,12 @@ tr:hover .spThem,.spThem:focus{opacity:.8}
 .kfCo span{font-size:12px;color:var(--tx2)}.kfCo:hover,.kfCo.on{border-color:var(--acc,var(--tx))}
 .kfOs{display:flex;flex-wrap:wrap;gap:8px}
 .kfO{width:164px;text-align:left;background:var(--c2);border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--tx);cursor:pointer;font:inherit}
+.kfO[data-i]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body.kfKeo,body.kfKeo *{cursor:grabbing!important}.kfO.dangKeo{opacity:.35}
+.kfBong{position:fixed;z-index:9999;pointer-events:none;margin:0!important;box-shadow:0 10px 28px rgba(0,0,0,.45);opacity:.95}
+.kfRow.keoDc,.kfCoMoi.keoDc{outline:2px dashed var(--line);outline-offset:-3px}.kfRow.keoVao,.kfCoMoi.keoVao{outline:3px solid var(--ok);outline-offset:-3px;background:var(--c2)}
+#kfKeoBar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);background:var(--card);color:var(--tx);border:1.5px solid var(--ok);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#kfKeoBar[hidden]{display:none}#kfKeoBar button{min-height:40px;white-space:nowrap}
 .kfO b{display:block;font-size:14px;line-height:1.25}.kfO .ma{font-size:11px;color:var(--tx2)}
 .kfO .gia{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums}
 .kfO .lai{color:var(--ok)}.kfO .lai.am{color:var(--bad)}.kfO .qd{display:block;font-size:11px;color:var(--tx2)}
@@ -6111,10 +6117,10 @@ function kfKhungHTML_(k,ki,co){
   var VT={}; k.ds.forEach(function(x,i){ var kk=viKhoa_(x[1]); if(!(kk in VT)) VT[kk]=i });   // 11/12 chủ: vị cố định cùng chỗ ở mọi hàng cỡ
   var mot=cos.length===1;   // 12/12/2026 chủ: tên khung đã có cỡ (2kg, 8L) thì không lặp nhãn cỡ bên dưới — sửa cỡ qua "✎ Tên khung"
   h+=cos.filter(function(c){ return cosHien.indexOf(c)>=0 || !k.ds.length }).map(function(c){ var on=M&&M.kieu==='co'&&M.ki===ki&&M.co===c;
-    return '<div class="kfRow'+(mot?' mot':'')+'">'+(mot?'':'<div class="kfCoL"><button class="kfCo'+(on?' on':'')+'" onclick="kfChon_({kieu:\'co\',ki:'+ki+',co:'+kfQ_(c)+'})">'+esc(c||(o.filter(function(e){ return !(e.x[2]||'') }).every(function(e){ return /combo/i.test(e.x[1]+' '+((GIA[e.x[0]]||{}).ten||'')) })?'Combo':'—'))+' <span>✎</span></button>'+hdNut_(k,ki,c)+slNut_(ki,c)+'</div>')+'<div class="kfOs">'+
+    return '<div class="kfRow'+(mot?' mot':'')+'" data-ki="'+ki+'" data-co="'+esc(c)+'">'+(mot?'':'<div class="kfCoL"><button class="kfCo'+(on?' on':'')+'" onclick="kfChon_({kieu:\'co\',ki:'+ki+',co:'+kfQ_(c)+'})">'+esc(c||(o.filter(function(e){ return !(e.x[2]||'') }).every(function(e){ return /combo/i.test(e.x[1]+' '+((GIA[e.x[0]]||{}).ten||'')) })?'Combo':'—'))+' <span>✎</span></button>'+hdNut_(k,ki,c)+slNut_(ki,c)+'</div>')+'<div class="kfOs">'+
       o.slice().sort(function(a,b){ return VT[viKhoa_(a.x[1])]-VT[viKhoa_(b.x[1])] }).map(function(e){ if((e.x[2]||'')!==c) return ''; n++; return kfO_(k,ki,e.x,e.i) }).join('')+
       '<button class="kfThem" onclick="kfChon_({kieu:\'themVi\',ki:'+ki+',co:'+kfQ_(c)+'})">+ '+esc((k.loai||'Vị').toLowerCase())+(mot?'':' '+esc(c))+'</button></div></div>' }).join('')+
-    '<div class="kfFoot"><button class="btn2" onclick="kfChon_({kieu:\'themCo\',ki:'+ki+'})">+ Thêm cỡ mới</button>'+
+    '<div class="kfFoot"><button class="btn2 kfCoMoi" data-ki="'+ki+'" onclick="kfChon_({kieu:\'themCo\',ki:'+ki+'})">+ Thêm cỡ mới</button>'+
     '<button class="btn2" onclick="kfChon_({kieu:\'khung\',ki:'+ki+'})">✎ Tên khung · đưa món có sẵn vào</button></div></section>';
   return {h:h, n:Math.max(n,1)};
 }
@@ -6174,7 +6180,7 @@ function boTuoi_(s){ return String(s||'').replace(/\(\s*(?:kitten|puppy|adult|ju
   .replace(/(^|[·\-–]|\s)\s*(?:(?:mèo|chó)\s+(?:con|lớn)|trưởng thành|mẹ\s*(?:&|và)\s*con|kitten|puppy|adult)\s*(?=[·\-–(]|$)/gi,'$1')
   .replace(/\s*([·\-–])\s*(?:[·\-–]\s*)+/g,' $1 ').replace(/^\s*[·\-–]\s*|\s*[·\-–]\s*$/g,'').replace(/\s{2,}/g,' ').trim() }
 function kfO_(k,ki,x,i){ var p=GIA[x[0]], l=kfLai_(p), xem=kfXem_(p), M=KF.M, on=M&&M.kieu==='o'&&M.ki===ki&&M.i===i, ch=chietMon_(x[0],laChiet_(x[1])||(p&&laChiet_(p.ten))), tn=(laChiet_(x[1])?boChiet_(x[1]):x[1])||x[1]||'—', tt=nhanTuoi_(tn,p?p.ten:'',x[0]); if(tt) tn=boTuoi_(tn)||tn;
-  return '<button class="kfO'+(ch?' coChiet':'')+(on?' chon':'')+(xem?' loi':'')+(p&&p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'o\',ki:'+ki+',i:'+i+'})" title="'+esc(xem)+'">'+
+  return '<button data-ki="'+ki+'" data-i="'+i+'" class="kfO'+(ch?' coChiet':'')+(on?' chon':'')+(xem?' loi':'')+(p&&p.ngung?' ngung':'')+'" onclick="kfChon_({kieu:\'o\',ki:'+ki+',i:'+i+'})" title="'+esc(xem)+'">'+
     (ch?'<i class="chietTag">CHIẾT</i>':'')+'<b>'+esc(tn)+'</b><span class="ma">'+esc(x[0])+(p&&p.ngung?' · ngừng bán':'')+'</span>'+
     (p?'<span class="gia"><span>'+f0_(p.gb)+'đ</span><span class="lai'+(l!==null&&l<10?' am':'')+'">'+(l===null?'':'lãi '+l+'%')+'</span></span>'+
       '<span class="qd">vốn '+(coVon_(p)?f0_(p.von)+'đ':'chưa có')+'</span>'+
@@ -6307,6 +6313,48 @@ function kfVeSide_(){ setTimeout(kfCao_,0);
   s.querySelectorAll('input').forEach(function(o){ o.addEventListener('input',nv2) });
   kfQdGan_(function(){ return n2($('kfGb').value) },function(){ return n2($('kfV').value) }); nv2(); setTimeout(function(){ (moiCo?$('kfOCo'):$('kfOVi')).focus() },30);
 }
+/* 14/12/2026 chủ: "nhấn giữ ô sản phẩm sau đó kéo xuống phân loại mong muốn" — đổi hàng cỡ của ô (ds[i][2]) trong CÙNG khung.
+   Không đụng tên, giá, vốn, đơn. Chuột: kéo là chạy; điện thoại: giữ 0,3 giây (kéo ngay thì vẫn là cuộn trang). Thả vào "+ Thêm cỡ mới" = hỏi tên cỡ. */
+var KEO=null, KEO_XONG=0, KEO_HT=null, KEO_HEN=0;
+function keoDat_(ki,sku,co,im){ var K=kfDs_(), k=K[ki], i=k?k.ds.map(function(x){ return x[0] }).indexOf(sku):-1; if(i<0) return false;
+  var x=k.ds[i], cu=x[2]||''; co=String(co||'').trim(); if(co===cu) return false;
+  var gioCo=kfCos_(k).filter(function(c){ return kd(c).replace(/\s/g,'')===kd(co).replace(/\s/g,'') })[0]; if(gioCo!==undefined) co=gioCo;   // gõ "1 KG" thì vào đúng hàng "1kg" đang có
+  if(co===cu||!co&&!im&&kfCos_(k).indexOf('')<0) return false;
+  x[2]=co; set('khung',K); var M=KF.M;
+  if(M&&M.ki===ki){ if(M.kieu==='o'&&M.i===i){ if($('kfOCo')) $('kfOCo').value=co } else if(M.kieu!=='o'){ KF.M=null; kfVeSide_() } }   // hộp sửa đang mở đúng ô này: chỉ đổi ô Cỡ, giữ chữ đang gõ
+  kfVeDs_(); keoBar_(im?null:{ki:ki,sku:sku,cu:cu,co:co,ten:x[1]}); return true }
+function keoBar_(o){ KEO_HT=o; var b=$('kfKeoBar'); if(!b){ b=document.createElement('div'); b.id='kfKeoBar'; b.setAttribute('role','status'); document.body.appendChild(b) }
+  clearTimeout(KEO_HEN); b.hidden=!o; if(!o) return;
+  b.innerHTML='<span>Đã chuyển <b>'+esc(o.ten)+'</b> sang hàng <b>'+esc(o.co||'—')+'</b></span><button class="btn2" onclick="keoDat_(KEO_HT.ki,KEO_HT.sku,KEO_HT.cu,1)">↶ Hoàn tác</button>';
+  KEO_HEN=setTimeout(function(){ keoBar_(null) },20000) }
+function keoHoi_(K){ keoBar_({ki:K.ki,sku:K.sku,cu:K.co}); clearTimeout(KEO_HEN);
+  $('kfKeoBar').innerHTML='<label style="display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap">Cỡ mới <input id="kfKeoCo" placeholder="vd 2kg" style="width:90px"></label><button class="btn" onclick="keoDat_(KEO_HT.ki,KEO_HT.sku,$(\'kfKeoCo\').value)">Chuyển</button><button class="btn2" onclick="keoBar_(null)">Huỷ</button>';
+  var o=$('kfKeoCo'); o.onkeydown=function(e){ if(e.key==='Enter') keoDat_(K.ki,K.sku,o.value); if(e.key==='Escape') keoBar_(null) }; setTimeout(function(){ o.focus() },30) }
+function keoDich_(x,y){ var e=document.elementFromPoint(x,y), d=e&&e.closest&&e.closest('.kfRow[data-ki],.kfCoMoi'); return d&&+d.dataset.ki===KEO.ki?d:null }
+function keoVe_(){ var d=keoDich_(KEO.x,KEO.y); KEO.bong.style.left=(KEO.x-KEO.dx)+'px'; KEO.bong.style.top=(KEO.y-KEO.dy)+'px';
+  [].forEach.call(document.querySelectorAll('.kfRow[data-ki],.kfCoMoi'),function(r){ var c=+r.dataset.ki===KEO.ki&&r.dataset.co!==KEO.co; r.classList.toggle('keoDc',c); r.classList.toggle('keoVao',c&&r===d) }) }
+function keoLan_(){ if(!KEO||!KEO.on) return; var v=KEO.y<90?-12:KEO.y>innerHeight-70?12:0;   // gần mép thì tự cuộn (khung cao hơn màn hình)
+  if(v){ var p=KEO.cuon; if(p) p.scrollTop+=v; else scrollBy(0,v); keoVe_() } requestAnimationFrame(keoLan_) }
+function keoBat_(){ var K=KEO, r=K.el.getBoundingClientRect(); K.on=1; K.dx=K.x0-r.left; K.dy=K.y0-r.top; K.el.classList.add('dangKeo');
+  K.bong=K.el.cloneNode(true); K.bong.classList.add('kfBong'); K.bong.classList.remove('dangKeo'); K.bong.style.width=r.width+'px'; document.body.appendChild(K.bong);
+  for(var p=K.el.parentElement;p&&p!==document.body;p=p.parentElement) if(p.scrollHeight>p.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p).overflowY)){ K.cuon=p; break }
+  document.body.classList.add('kfKeo'); if(navigator.vibrate) try{ navigator.vibrate(15) }catch(e){} keoVe_(); requestAnimationFrame(keoLan_) }
+function keoTat_(){ var K=KEO; if(!K) return; KEO=null; clearTimeout(K.hen); if(!K.on) return; KEO_XONG=Date.now(); K.bong.remove(); document.body.classList.remove('kfKeo');
+  [].forEach.call(document.querySelectorAll('.dangKeo,.keoDc,.keoVao'),function(e){ e.classList.remove('dangKeo','keoDc','keoVao') }) }
+document.addEventListener('pointerdown',function(e){ var o=e.target.closest&&e.target.closest('.kfO[data-i]'); if(KEO) return keoTat_(); if(!o||e.button||!e.isPrimary) return;
+  var k=kfDs_()[+o.dataset.ki], x=k&&k.ds[+o.dataset.i]; if(!x) return;
+  KEO={el:o,ki:+o.dataset.ki,sku:x[0],co:x[2]||'',x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,chuot:e.pointerType==='mouse',hen:setTimeout(function(){ if(KEO&&!KEO.on) keoBat_() },300)} });
+document.addEventListener('pointermove',function(e){ if(!KEO||!e.isPrimary) return; KEO.x=e.clientX; KEO.y=e.clientY;
+  if(!KEO.on){ if(Math.hypot(KEO.x-KEO.x0,KEO.y-KEO.y0)<8) return; if(!KEO.chuot) return keoTat_(); keoBat_() } keoVe_() });
+document.addEventListener('pointerup',function(e){ if(!KEO||!e.isPrimary) return; if(!KEO.on) return keoTat_();
+  var d=keoDich_(e.clientX,e.clientY), K=KEO; keoTat_(); if(!d) return; var co=d.dataset.co;
+  if(d.classList.contains('kfCoMoi')){ return keoHoi_(K) }
+  keoDat_(K.ki,K.sku,co) });
+document.addEventListener('pointercancel',keoTat_);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&KEO&&KEO.on){ e.preventDefault(); keoTat_() } });
+document.addEventListener('touchmove',function(e){ if(KEO&&KEO.on&&e.cancelable) e.preventDefault() },{passive:false});
+document.addEventListener('contextmenu',function(e){ if(KEO&&!KEO.chuot) e.preventDefault() });
+document.addEventListener('click',function(e){ if(Date.now()-KEO_XONG<400&&e.target.closest&&e.target.closest('#kfDs')){ e.stopPropagation(); e.preventDefault() } },true);   // thả tay xong trình duyệt bắn thêm click → khỏi mở hộp sửa
 function demDonMon_(sku){ var n=0; (SO||[]).forEach(function(d){ if(!d.huy&&(d.dong||[]).some(function(x){ return skuChinh(x.sku)===sku })) n++ }); return n }
 /* 12/12/2026 chủ: "tại sao lại rắc rối vậy, tôi không thích hoạt động kiểu đó" — mỗi món chỉ MỘT tên. Chữ trên ô = tên hàng bỏ phần trùng tên khung và cỡ;
    chữ đã soát trước đây giữ nguyên tới khi tên món đó được sửa. */
@@ -9615,7 +9663,7 @@ function ksTaiVe(){
 var CAP_NHAT=[
  {ban:'20261212e', ngay:'12/12/2026', ten:'Thấy máy nào còn đơn chưa gửi',
   vaPhieu:[],
-  muc:[['moi','Nhân sự → Máy nhân viên ghi rõ máy nào còn việc chưa lên Sheet, từ lúc nào. Quá 10 phút thì báo đỏ và hiện ở Cần làm.']]},
+  muc:[['moi','Bảng giá dạng khung: <b>nhấn giữ ô rồi kéo</b> sang hàng cỡ khác trong cùng khung. Chỉ đổi chỗ xếp, không đổi tên, giá, vốn hay đơn cũ; có nút Hoàn tác.'],['moi','Nhân sự → Máy nhân viên ghi rõ máy nào còn việc chưa lên Sheet, từ lúc nào. Quá 10 phút thì báo đỏ và hiện ở Cần làm.']]},
  {ban:'20261212d', ngay:'12/12/2026', ten:'Hết báo bộ nhớ đầy',
   vaPhieu:[],
   muc:[['sua','Sổ đơn chuyển sang kho lớn của trình duyệt. Máy mở cả app quản lý lẫn app bán hàng không còn bị đầy bộ nhớ.']]},
