@@ -4554,7 +4554,7 @@ function datLaiDon(ma){
     // tuCu:true — coi như "giá lấy từ lịch sử": nếu bán lại đúng giá này thì
     // luu() sẽ tự gia hạn thêm giá riêng cho khách 90 ngày, giống hệt hành vi
     // khi nhân viên tự gõ lại đúng SĐT + món cũ (xem them()).
-    var p=(x.hs||1)===1&&laGiaBangCu_(x.sku,Number(x.gia),moc)?SP.filter(function(s){return s.sku===x.sku})[0]:null, gr=p&&giaRiengHan_(d.sdt,x.sku), gia=gr?gr.gia:(p&&p.gb>0?p.gb:x.gia);   // giá bảng đã đổi từ lần đó → giá mới; giá riêng còn hạn luôn thắng
+    var p=(x.hs||1)===1&&laGiaBangCu_(x.sku,Number(x.gia),moc,d.bgv)?SP.filter(function(s){return s.sku===x.sku})[0]:null, gr=p&&giaRiengHan_(d.sdt,x.sku), gia=gr?gr.gia:(p&&p.gb>0?p.gb:x.gia);   // giá bảng đã đổi từ lần đó → giá mới; giá riêng còn hạn luôn thắng
     return {sku:x.sku,ten:x.ten,brand:x.brand||'',dv:x.dv,hs:x.hs||1,gia:gia,goc:gia,sl:x.sl,riêng:false,tuCu:gia===x.gia};
   });
   NHAP.push({tenTab:'Lại '+ma,g:g,ship:0,giam:0,phiChanh:0,shipShop:0,
