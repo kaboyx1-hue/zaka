@@ -6462,8 +6462,8 @@ function kfGomHt_(){ var o=KF.ht; KF.ht=null; if(!o) return; if(JSON.stringify(k
 function kfDuaVao_(s){ var K=kfDs_(), k=K[KF.M.ki], p=GIA[s]; if(!p||!k) return; var tu=K.filter(function(o){ return o!==k&&o.ds.some(function(x){ return x[0]===s }) })[0];
   kfGom_(K,k,function(){ var x=null; if(tu){ x=tu.ds.filter(function(y){ return y[0]===s })[0]; tu.ds=tu.ds.filter(function(y){ return y[0]!==s }); if(!tu.ds.length) tu.trong_=1 } k.ds.push(kfO1_(k,s,tu,x)) },
     'Đã '+(tu?'chuyển':'đưa')+' '+esc(skuHien_(s))+' vào khung <b>'+esc(k.goc)+'</b>.'+(tu&&tu.ds.length===1?' Khung "'+esc(tu.goc)+'" hết món nên đã bỏ.':'')) }
-function kfGopKhung_(goc){ var K=kfDs_(), k=K[KF.M.ki], tu=K.filter(function(o){ return o!==k&&o.goc===goc&&o.ds.length })[0]; if(!k||!tu) return; var n=tu.ds.length;
-  if(!confirm('Gộp cả khung "'+goc+'" ('+n+' món) vào khung "'+k.goc+'"?\n\nTrên ô sẽ ghi: '+tu.ds.slice(0,4).map(function(x){ return kfO1_(k,x[0],tu,x)[1] }).join(', ')+(n>4?'…':'')+'\n\nKhung cũ bỏ đi. Tên hàng, mã, giá, vốn, đơn giữ nguyên. Có nút Hoàn tác.')) return;
+function kfGopKhung_(goc){ var K=kfDs_(), k=K[KF.M.ki], tu=K.filter(function(o){ return o!==k&&o.goc===goc&&o.ds.length })[0]; if(!k||!tu) return; var n=tu.ds.length, chu=[]; tu.ds.forEach(function(x){ var v=kfO1_(k,x[0],tu,x)[1]; if(chu.indexOf(v)<0) chu.push(v) });
+  if(!confirm('Gộp cả khung "'+goc+'" ('+n+' món) vào khung "'+k.goc+'"?\n\nTrên ô sẽ ghi: '+chu.slice(0,4).join(', ')+(chu.length>4?'…':'')+'\n\nKhung cũ bỏ đi. Tên hàng, mã, giá, vốn, đơn giữ nguyên. Có nút Hoàn tác.')) return;
   kfGom_(K,k,function(){ tu.ds.forEach(function(x){ k.ds.push(kfO1_(k,x[0],tu,x)) }); tu.ds=[]; tu.trong_=1 },'Đã gộp '+n+' món của khung "'+esc(goc)+'" vào <b>'+esc(k.goc)+'</b>.') }
 
 /* ── BẬC GIÁ SỈ — cùng khuôn máy nhân viên đọc (bg=1 → j.bac):
