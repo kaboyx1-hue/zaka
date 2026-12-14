@@ -1110,7 +1110,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261214c';
+var APP_VER='20261214e';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3004,7 +3004,9 @@ $('sdt').addEventListener('input',function(){
     CHI_NHANH_DS=dsCN; DC_MO=false; DC_HOI=-1; dcVe_();
   } else { if(!KH[s])$('dc').value=''; CHI_NHANH_DS=null; DC_MO=false; dcVe_(); $('khInfo').innerHTML=s.length>=9&&chuaCoDB_()?'<div class="khbox" style="color:var(--warn)">Chưa tải xong danh bạ, chưa biết khách này mới hay cũ.</div>':s.length>=9?'<div class="khbox" style="color:var(--warn)">Khách mới — gõ tên và địa chỉ, lưu đơn xong hệ thống tự thêm vào danh sách</div>':''; }
   veGio();   // KHÔNG dùng veLai() — nó nhả con trỏ, gõ số bị đứt sau mỗi chữ
+  if(/^0\d{9}$/.test(s)) doiKhach_();   // đủ 10 số mới tính lại giá; số dở dang, xoá trống, máy bàn thì đợi rời ô
 });
+$('sdt').addEventListener('change',function(){ doiKhach_() });
 var CHI_NHANH_DS=null;
 /* ══ DANH SÁCH ĐỊA CHỈ CỦA KHÁCH — 28/09/2026 (chủ duyệt qua demo) ══
    Nguồn DUY NHẤT vẫn là ô Địa chỉ trong danh bạ khách (k.dc, nhiều dòng "[Tên] địa chỉ" như chi nhánh
@@ -3337,7 +3339,7 @@ var CHU_TANG_=' — HÀNG TẶNG';
 function laTang_(x){ return !!x&&(!!x.tang||(!(Number(x.gia)>0)&&String(x.ten||'').indexOf('HÀNG TẶNG')>=0)) }
 function boChuTang_(t){ return String(t||'').replace(/\s*—\s*HÀNG TẶNG/g,'') }
 /* bấm tặng thì cất nguyên phần giá của dòng (giá sửa tay, giá bậc, giá riêng theo tải) vào x.truoc, bỏ tặng trả lại y như cũ */
-var GIA_DONG_=['gia','goc','bac','tuTai','gia0','goc0','tay','giaLS','tuCu'];
+var GIA_DONG_=['gia','goc','bac','tuTai','gia0','goc0','tay','tayKh','giaLS','tuCu'];
 function datTang_(x,on,kh){
   if(on){ if(Number(x.gia)>0){ x.truoc={}; GIA_DONG_.forEach(function(f){ if(x[f]!==undefined) x.truoc[f]=x[f] }) }
     GIA_DONG_.forEach(function(f){ delete x[f] }); x.ten=boChuTang_(x.ten)+CHU_TANG_; x.gia=0; x.goc=0; x.tang=1; return }
@@ -3750,8 +3752,9 @@ function them(sku,dungQD,giaEp){
   var c=GIO.filter(function(x){return x.sku===sku&&x.dv===dv&&!x.tang})[0];   // không cộng vào dòng quà tặng
   var idx;
   if(c){ c.sl++; if(giaEp>0) c.gia=giaEp; idx=GIO.indexOf(c) }
-  else { GIO.push({sku:sku,ten:p.ten,brand:p.brand||'',dv:dv,hs:hs,gia:gia,goc:giaGoc,sl:1,bg:BG.ver||'',
+  else { GIO.push({sku:sku,ten:p.ten,brand:p.brand||'',dv:dv,hs:hs,gia:gia,goc:giaGoc,sl:1,bg:BG.ver||'',kh:chuanSdt_($('sdt').value),
                    riêng:!!(gr||tuLichSu), tuCu:tuLichSu, giaLS:(tuLichSu&&!dungQD)?giaCu:0}); idx=GIO.length-1; if(mq){ GIO[idx].muc=1; GIO[idx]['riêng']=false } }
+  if(giaEp>0&&giaEp!==giaGoc){ GIO[idx].tay=true; GIO[idx].tayKh=GIO[idx].kh }
   if(tuLichSu && !giaEp) bao('newMsg','Khách này lần trước mua <b>'+esc(p.ten)+'</b> giá <b>'+tien(giaCu)+
     '</b> — đã lấy sẵn giá đó. Sửa lại được bình thường nếu lần này khác.','wa');
   $('q').value=''; timSP(); veGio();
@@ -3769,7 +3772,40 @@ function dvLe_(sku){ var p=SP.filter(function(x){return x.sku===sku})[0]; var u=
   return u?u.replace(/^1\s*(?=\D)/,''):'đơn vị lẻ' }
 function slSo_(v){ var n=parseFloat(String(v==null?'':v).replace(',','.')); return isFinite(n)?Math.round(n*1000)/1000:0 }
 function slSet(i,v){GIO[i].sl=slSo_(v)>0?slSo_(v):1;veLai()}
-function giaSet(i,v){GIO[i].gia=so(v);GIO[i].tay=true;veLai()}
+function giaSet(i,v){var g=GIO[i];g.gia=so(v);g.tay=true;g.tayKh=chuanSdt_($('sdt').value);veLai()}
+/* 14/12/2026 — đổi sang KHÁCH KHÁC khi giỏ đã có món (gõ lại SĐT, hoặc Đặt lại đơn rồi đổi SĐT): giá của khách trước từng dính sang khách sau
+   rồi thành giá riêng 90 ngày. Mỗi dòng nhớ nó đang theo giá khách nào (g.kh = SĐT chuẩn hoá); khác khách đang chọn thì tính lại.
+   Dòng gõ tay giữ nguyên, nhưng gõ cho khách trước (tayKh) thì không nhớ thành giá riêng của khách sau. g.nho = giá theo từng khách đã qua, quay lại khách cũ thì trả đúng. */
+var DK_LUC=0;
+function tayCuaKhac_(g){ return !!(g.tay&&g.tayKh&&g.tayKh!==g.kh) }
+function giaDongKhach_(g,k){   // giá như lúc mới bỏ món vào giỏ cho khách k (cùng thứ tự với them())
+  var p=SP.filter(function(x){return x.sku===g.sku})[0]; if(!p) return null;
+  var hs=g.hs||1, gr=k&&k.gia&&k.gia[g.sku]&&k.gia[g.sku].het>=today()?k.gia[g.sku]:null, le=gr?gr.gia:p.gb;
+  if(hs>1){ var m=mucDv_(p).filter(function(x){return x.sl===hs})[0], v=m&&m.gb||(m&&m.them?p.gb:le)*hs; return {gia:v,goc:v,'riêng':!!gr&&!g.muc} }
+  var ls=!gr&&k&&k.sdt?giaLanTruoc_(k.sdt,g.sku):0; if(ls===p.gb) ls=0;
+  return {gia:ls||le,goc:le,giaLS:ls,tuCu:ls>0,'riêng':!!(gr||ls)} }
+function doiKhach_(){   // true = có giá đổi hoặc có giá gõ tay của khách trước, đã báo nhân viên
+  var m=chuanSdt_($('sdt').value), k=khHienTai(), F=['gia','goc','giaLS','tuCu','riêng','bg'], xem=[], tay=[];
+  if(SUA||!GIO.some(function(g){return g.kh!==m})) return false;
+  GIO.forEach(function(g){
+    var tu=g.kh===undefined?m:g.kh; g.kh=m; if(tu===m) return;
+    if(g.tang){ if(g.truoc&&!g.truoc.tay) delete g.truoc; return }   // bỏ tặng thì tính theo khách mới
+    if(g.tay){ if(tayCuaKhac_(g)) tay.push(g); return }
+    xem.push([g,g.gia]);
+    if(g.gia0!==undefined){ g.gia=g.gia0; g.goc=g.goc0 } ['gia0','goc0','bac','tuTai'].forEach(function(x){ delete g[x] });   // giá bậc / giá tải: veGio() áp lại
+    g.nho=g.nho||{}; var n=g.nho[tu]={hs:g.hs||1}; F.forEach(function(x){ n[x]=g[x] });
+    var c=m&&g.nho[m], v=c&&c.hs===(g.hs||1)?c:giaDongKhach_(g,k);
+    if(!v||!(v.goc>0)){ if(tu){ g.tay=true; g.tayKh=tu; xem.pop(); tay.push(g) } return }   // món không còn trong bảng giá: giữ giá, coi như giá của khách trước
+    g.bg=BG.ver||''; F.forEach(function(x){ if(v[x]!==undefined) g[x]=v[x]; else if(x!=='bg') delete g[x] });
+  });
+  veGio();
+  var ten=function(g){ return '<b>'+esc(g.ten)+'</b>' }, doi=xem.filter(function(x){ return x[0].gia!==x[1] });
+  if(!doi.length&&!tay.length) return false;
+  DK_LUC=Date.now();
+  bao('newMsg',(m?'Giỏ hàng chuyển sang khách <b>'+esc(k&&k.ten||$('sdt').value)+'</b>. ':'Đơn không còn số điện thoại khách. ')+
+    (doi.length?'Đã tính lại giá: '+doi.map(function(x){ return ten(x[0])+' '+tien(x[1])+' → '+tien(x[0].gia) }).join('; ')+'. ':'')+
+    (tay.length?'Giá gõ tay lúc chọn khách trước đang giữ: '+tay.map(function(g){ return ten(g)+' '+tien(g.gia) }).join('; ')+' (chỉ dùng cho đơn này, muốn máy nhớ thì gõ lại giá). ':'')+'Xem lại giá rồi lưu đơn.','wa');
+  return true }
 /* 09/12/2026 chủ: "quy đổi giá riêng của tải thành giá túi, sau đó nhớ, đến khi cần thì quy đổi ngược lại giá thành tải vẫn đúng"
    + "khách mua ít hơn số lượng lúc đầu ... phải quay về giá bán lẻ niêm yết" + "nhân viên chỉnh giá rẻ hơn thì vẫn được overwrite".
    Giá riêng theo tải nằm ở KH.gia["sku@n"] = giá 1 đv lẻ (giữ số lẻ) — chỉ áp khi dòng đủ n đv lẻ (sl × hs ≥ n).
@@ -3806,7 +3842,7 @@ function napNhap(i,khoiDong){
   if(!khoiDong) luuGio();   // chup lai dung luc roi tab — khong doi onchange tung o
   NHAP_DANG=i; set('nhapdang',NHAP_DANG);
   var n=NHAP[i]||{};
-  GIO=n.g||[];
+  GIO=n.g||[]; GIO.forEach(function(g){ if(g.kh===undefined) g.kh=chuanSdt_(n.sdt) });   // nháp của bản cũ chưa ghi giá theo khách nào
   $('ship').value=so(n.ship).toLocaleString('vi-VN'); $('giam').value=so(n.giam).toLocaleString('vi-VN');
   $('phiChanh').value=so(n.phiChanh).toLocaleString('vi-VN'); $('shipShop').value=so(n.shipShop).toLocaleString('vi-VN');
   $('sdt').value=n.sdt||''; $('khten').value=n.khten||''; $('dc').value=n.dc||'';
@@ -3869,7 +3905,7 @@ function veGio(){
       (bang>0&&g.gia>0&&g.gia!==bang&&!g.tang?'<div class="gbBot'+(g.gia>bang?' cao':'')+'">Giá bảng '+soVN_(bang)+'/'+esc(String(g.dv).toLowerCase())+' → '+
         (g.gia<bang?'giảm '+soVN_((bang-g.gia)*g.sl):'cao hơn '+soVN_((g.gia-bang)*g.sl))+'</div>':'')+
       (g.tuTai?'<span class="tag kh">Giá riêng theo tải (từ '+g.tuTai+' '+esc(dvLe_(g.sku))+')</span>':'')+
-      (doi&&g.gia>0&&!g.tang?'<span class="tag qd">đã sửa giá — sẽ nhớ cho khách này</span>':'')+
+      (tayCuaKhac_(g)&&!g.tang?'<span class="tag qd">giá gõ tay của khách trước — chỉ dùng cho đơn này</span>':doi&&g.gia>0&&!g.tang?'<span class="tag qd">đã sửa giá — sẽ nhớ cho khách này</span>':'')+
       tangHTML_(g,i,'tangGio_')+
       '</div><button class="del" onclick="xoa('+i+')">&times;</button></div><div class="qty">'+
       (g.tang&&g.qd?'<b class="slTu" title="Số quà máy tự tính theo quy định">'+g.sl+'</b>':
@@ -4091,6 +4127,7 @@ function luu(){
   if(!GIO.length)return;
   if(!SUA&&!choDB_()) return;
   if(!hoiTang0_(GIO)) return;
+  if(!SUA&&(doiKhach_()||Date.now()-DK_LUC<1500)){ DK_LUC=0; window.scrollTo({top:0,behavior:'smooth'}); return }   // giá vừa đổi theo khách mới: cho xem lại đã, bấm Lưu lần nữa là lưu
   /* LỖI ĐÃ GẶP (08/09/2026): trước đây khi khách không để lại số điện thoại,
      code tự gán một số giả CỐ ĐỊNH "9999999999" cho MỌI đơn kiểu này — nghĩa là
      tất cả khách lẻ không có SĐT, dù là những người hoàn toàn khác nhau, đều bị
@@ -4167,6 +4204,7 @@ function luu(){
        nhánh riêng không (mặc định KHÔNG mất dữ liệu cũ nếu bấm Huỷ). */
     if(dc) themDc_(k,dc);
     GIO.forEach(function(g){
+      if(tayCuaKhac_(g)) return;       // giá gõ cho khách trước: bán đơn này thôi, không nhớ cho khách này
       if(!(Number(g.gia)>0)) return;   // quà tặng / giá 0 không nhớ thành giá riêng
       if(g.bac&&!g.tay) return;        // giá sỉ theo bậc tải: bảng bậc quyết, không nhớ thành giá riêng
       if(g.tuTai&&!g.tay){ var kt=g.sku+'@'+g.tuTai; if(k.gia[kt]) k.gia[kt]={gia:k.gia[kt].gia,luc:today(),het:addD(today(),HAN),canDay:true}; return }
@@ -4555,7 +4593,7 @@ function datLaiDon(ma){
     // luu() sẽ tự gia hạn thêm giá riêng cho khách 90 ngày, giống hệt hành vi
     // khi nhân viên tự gõ lại đúng SĐT + món cũ (xem them()).
     var p=(x.hs||1)===1&&laGiaBangCu_(x.sku,Number(x.gia),moc,d.bgv)?SP.filter(function(s){return s.sku===x.sku})[0]:null, gr=p&&giaRiengHan_(d.sdt,x.sku), gia=gr?gr.gia:(p&&p.gb>0?p.gb:x.gia);   // giá bảng đã đổi từ lần đó → giá mới; giá riêng còn hạn luôn thắng
-    return {sku:x.sku,ten:x.ten,brand:x.brand||'',dv:x.dv,hs:x.hs||1,gia:gia,goc:gia,sl:x.sl,riêng:false,tuCu:gia===x.gia};
+    return {sku:x.sku,ten:x.ten,brand:x.brand||'',dv:x.dv,hs:x.hs||1,gia:gia,goc:gia,sl:x.sl,riêng:false,tuCu:gia===x.gia,kh:chuanSdt_(d.sdt)};
   });
   NHAP.push({tenTab:'Lại '+ma,g:g,ship:0,giam:0,phiChanh:0,shipShop:0,
     sdt:d.sdt||'',khten:d.khach||'',dc:d.dc||'',kenh:d.kenh||'',gc:''});
@@ -6813,6 +6851,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214e', ngay:'14/12/2026', ten:'Đổi khách thì giá đổi theo',
+  vaPhieu:[],
+  muc:[['sua','Giỏ đã có món mà đổi số điện thoại sang khách khác (kể cả sau khi Đặt lại đơn): máy tính lại giá theo khách mới và báo món nào đổi. Giá gõ tay vẫn giữ.']]},
  {ban:'20261214c', ngay:'14/12/2026', ten:'Khách quen theo giá mới',
   vaPhieu:[],
   muc:[['sua','Quản lý đổi giá bán thì khách từng mua đúng giá bảng cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm thì giữ giá của họ.']]},
