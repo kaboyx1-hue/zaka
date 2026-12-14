@@ -3005,9 +3005,11 @@ $('sdt').addEventListener('input',function(){
     CHI_NHANH_DS=dsCN; DC_MO=false; DC_HOI=-1; dcVe_();
   } else { if(!KH[s])$('dc').value=''; CHI_NHANH_DS=null; DC_MO=false; dcVe_(); $('khInfo').innerHTML=s.length>=9&&chuaCoDB_()?'<div class="khbox" style="color:var(--warn)">Chưa tải xong danh bạ, chưa biết khách này mới hay cũ.</div>':s.length>=9?'<div class="khbox" style="color:var(--warn)">Khách mới — gõ tên và địa chỉ, lưu đơn xong hệ thống tự thêm vào danh sách</div>':''; }
   veGio();   // KHÔNG dùng veLai() — nó nhả con trỏ, gõ số bị đứt sau mỗi chữ
-  if(/^0\d{9}$/.test(s)) doiKhach_();   // đủ 10 số mới tính lại giá; số dở dang, xoá trống, máy bàn thì đợi rời ô
+  if(/^0\d{9}$/.test(s)) khDoi_();   // đủ 10 số mới tính lại giá; số dở dang, xoá trống, máy bàn thì đợi rời ô
 });
-$('sdt').addEventListener('change',function(){ doiKhach_() });
+$('sdt').addEventListener('change',khDoi_);
+var KH_TIM=null;   // khung chọn món đang hiện giá của khách nào
+function khDoi_(){ var m=chuanSdt_($('sdt').value); if(m!==KH_TIM){ KH_TIM=m; timSP() } return doiKhach_() }
 var CHI_NHANH_DS=null;
 /* ══ DANH SÁCH ĐỊA CHỈ CỦA KHÁCH — 28/09/2026 (chủ duyệt qua demo) ══
    Nguồn DUY NHẤT vẫn là ô Địa chỉ trong danh bạ khách (k.dc, nhiều dòng "[Tên] địa chỉ" như chi nhánh
@@ -3851,6 +3853,7 @@ function napNhap(i,khoiDong){
   if(n.kenh) $('kenh').value=n.kenh; else if($('kenh').options.length) $('kenh').selectedIndex=0;
   $('ghichu').value=n.gc||''; $('khInfo').innerHTML='';
   veGio(); veTabNhap();
+  if(!khoiDong||KH_TIM!=null){ KH_TIM=null; khDoi_() }   // khung chọn món theo khách của tab này
 }
 function themTabNhap(){
   if(SUA){ alert('Đang sửa đơn '+SUA+'. Bấm "Huỷ sửa" trước khi mở đơn nháp mới.'); return }
@@ -4129,7 +4132,7 @@ function luu(){
   if(!GIO.length)return;
   if(!SUA&&!choDB_()) return;
   if(!hoiTang0_(GIO)) return;
-  if(!SUA&&(doiKhach_()||Date.now()-DK_LUC<1500)){ DK_LUC=0; window.scrollTo({top:0,behavior:'smooth'}); return }   // giá vừa đổi theo khách mới: cho xem lại đã, bấm Lưu lần nữa là lưu
+  if(!SUA&&(khDoi_()||Date.now()-DK_LUC<1500)){ DK_LUC=0; window.scrollTo({top:0,behavior:'smooth'}); return }   // giá vừa đổi theo khách mới: cho xem lại đã, bấm Lưu lần nữa là lưu
   /* LỖI ĐÃ GẶP (08/09/2026): trước đây khi khách không để lại số điện thoại,
      code tự gán một số giả CỐ ĐỊNH "9999999999" cho MỌI đơn kiểu này — nghĩa là
      tất cả khách lẻ không có SĐT, dù là những người hoàn toàn khác nhau, đều bị
