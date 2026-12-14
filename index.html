@@ -1110,7 +1110,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261212k';
+var APP_VER='20261214a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3246,7 +3246,7 @@ function khungDs_(){ return get('bgkhung',null)||KHUNG_MD_() }
 function bacDs_(){ return get('bgbac',null)||BAC_MD_() }
 var KIDX__=null;
 function KIDX_(){ if(KIDX__) return KIDX__; KIDX__={}; khungDs_().forEach(function(g,i){ g.i=i; g.ds.forEach(function(x){ KIDX__[x[0]]=g }) }); return KIDX__ }
-function nhomHien_(p){ var d=p.de||(get('bgnhomhien',null)||NHOM_HIEN_MD_())[p.sku];
+function nhomHien_(p){ var d=p.de||p.nhom==='THỨC ĂN'&&(get('bgnhomhien',null)||NHOM_HIEN_MD_())[p.sku];   // 14/12: admin đổi món sang nhóm khác thì không còn là hạt/pate mèo
   if(d==='PATE MÈO') return '🐱 Pate mèo'; if(d==='HẠT MÈO') return '🐱 Hạt mèo'; if(d==='ĐỒ SẤY / SNACK') return '🍖 Đồ sấy · snack'; if(d==='THỨC ĂN CHÓ') return '🐶 Thức ăn chó'; if(p.nhom==='THÚ NHỎ') return '🐹 Thú nhỏ';
   return p.nhom||'' }
 function coCua_(s){ var m=String(s||'').match(/(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|l)\b/i); if(!m) return null;
@@ -3290,7 +3290,7 @@ function chietMon_(sku,tuDong){ var c=nmCua_(sku).chiet; return c==='co'?true:c=
 function hdTD_(sku){ return hdDs_(sku) }
 function hdMon_(sku){ var c=nmCua_(sku).hd; return c==='co'?true:c==='khong'?false:hdTD_(sku) }
 function nhanCty_(sku){ return hdMon_(sku)?'<i class="ctyTag" title="Hàng công ty, có hoá đơn chứng từ">Có HĐ</i>':'' }
-function nhRaw_(sku){ return (get('bgnhomhien',null)||NHOM_HIEN_MD_())[sku]||'' }
+function nhRaw_(sku){ var h=(get('bgnhomhien',null)||NHOM_HIEN_MD_())[sku]||''; return h&&!SP.some(function(p){ return p.sku===sku&&p.nhom!=='THỨC ĂN' })?h:'' }
 function boTuoi_(s){ return String(s||'').replace(/\(\s*(?:kitten|puppy|adult|junior|mèo con|mèo lớn|chó con|chó lớn|trưởng thành)\s*\)/gi,'')
   .replace(/(^|[·\-–]|\s)\s*(?:(?:mèo|chó)\s+(?:con|lớn)|trưởng thành|mẹ\s*(?:&|và)\s*con|kitten|puppy|adult)\s*(?=[·\-–(]|$)/gi,'$1')
   .replace(/\s*([·\-–])\s*(?:[·\-–]\s*)+/g,' $1 ').replace(/^\s*[·\-–]\s*|\s*[·\-–]\s*$/g,'').replace(/\s{2,}/g,' ').trim() }
@@ -6808,6 +6808,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214a', ngay:'14/12/2026', ten:'Nhóm hàng theo quản lý',
+  vaPhieu:[],
+  muc:[['sua','Quản lý đổi món sang nhóm nào thì máy hiện đúng nhóm đó.']]},
  {ban:'20261212k', ngay:'12/12/2026', ten:'Đơn chưa gửi không mất khi tắt máy',
   vaPhieu:[],
   muc:[['moi','Máy đầy bộ nhớ mà mất mạng hoặc tắt máy: đơn chưa gửi được cất riêng, mở lại app và đăng nhập là tự gửi tiếp.']]},
