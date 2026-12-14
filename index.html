@@ -320,7 +320,7 @@ h2{font-size:15px;margin:0 0 10px}
 .bgKh{margin-top:6px}.bgKh>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:9px;background:#2a2440;color:var(--pur);font-size:13px;font-weight:600;cursor:pointer;list-style:none;user-select:none}
 .bgKh>summary::-webkit-details-marker{display:none}.bgKh>summary::after{content:'▾'}.bgKh[open]>summary::after{content:'▴'}.bgKh>summary:focus-visible{outline:2px solid var(--pur);outline-offset:2px}body.sang .bgKh>summary{background:#553A6B;color:#F6EDFB}
 .bgKh table{width:100%;max-width:560px;border-collapse:collapse;margin-top:8px;font-size:13.5px;font-weight:400}.bgKh table+table,.bgKh p+table{margin-top:16px}.bgKh p{margin:6px 0 0;max-width:560px;color:var(--tx2);font-size:12.5px;font-weight:400;line-height:1.45}.bgKh caption{text-align:left;font-weight:600;padding-bottom:4px}.bgKh th,.bgKh td{padding:6px 8px 6px 0;text-align:left;vertical-align:top;border-bottom:0;border-top:1px solid var(--line)}.bgKh th{color:var(--tx2);font-size:12px;font-weight:600}
-.bgKh :is(th,td):nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bgKh caption small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--tx)}.bgTagN{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;border-radius:4px;background:#2E2546;color:#D9C8FF;border:1px solid #7A63B8}body.sang .bgTagN{background:#553A6B;color:#F6EDFB;border-color:#553A6B}
+.bgKh :is(th,td):nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bgKh caption small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--tx)}.bgTagN{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;border-radius:4px;background:var(--bgN);color:var(--bgC);border:1px solid var(--bgV)}body{--bgN:#2E2546;--bgC:#D9C8FF;--bgV:#7A63B8}body.sang{--bgN:#553A6B;--bgC:#F6EDFB;--bgV:#553A6B}
 .bgKh td small{display:block;color:var(--tx2);font-size:12px}
 .tag.qd{background:var(--okBg);color:var(--ok)}
 .tag.ls{background:var(--warnBg);color:var(--warn)}
@@ -1115,7 +1115,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261214h';
+var APP_VER='20261214i';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3314,7 +3314,7 @@ function bangGiaKh_(ds,k,skus){   // skus: mã trong khung → có bảng giá s
   var kMo=(k&&k.sdt||'')+'|'+skus[0];
   return '<details class="bgKh"'+(BG_MO===kMo?' open':'')+' ontoggle="if(this.isConnected){ if(this.open) BG_MO=\''+kMo+'\'; else if(BG_MO===\''+kMo+'\') BG_MO=\'\' }"><summary>Có bảng giá</summary>'+
     si.map(function(n){ var b=B[n], le=b.goi?'gói':'tải', mot=b.goi?'gói':'túi', tai=b.goi?0:b.tai, thieu=skus.filter(function(s){ return b.sku.indexOf(s)<0 });
-      return bang('Giá sỉ theo số lượng · '+esc(b.ten)+(thieu.length?'<small>Chỉ áp cho: <b>'+skus.filter(function(s){ return b.sku.indexOf(s)>=0 }).map(function(s){ return esc(tenOpt_(s)||s) }).join(', ')+'</b></small>':''),['Mua','Giá 1 '+mot].concat(tai?['Cả tải '+tai+' túi']:[]),
+      return bang('Giá sỉ theo số lượng: '+esc(b.ten)+(thieu.length?'<small>Chỉ áp cho: <b>'+skus.filter(function(s){ return b.sku.indexOf(s)>=0 }).map(function(s){ return esc(tenOpt_(s)||s) }).join(', ')+'</b></small>':''),['Mua','Giá 1 '+mot].concat(tai?['Cả tải '+tai+' túi']:[]),
         b.bac.map(function(x){ return '<tr><td>'+esc(x[2])+' '+le+'</td><td><b>'+tien(x[1])+'</b></td>'+(tai?'<td>'+tien(x[1]*tai)+'</td>':'')+'</tr>' }).join(''),
         (b.sku.length>1?'Cộng mọi mùi trong đơn. ':'')+(tai?'Túi lẻ quy ra phần của tải. ':'')+(b.den?'Áp dụng tới hết '+b.den.split('-').reverse().join('/')+'.':'')) }).join('')+
     (ds.length?bang('Giá của '+esc(k.ten||k.sdt||'khách này'),['Món','Khách này','Giá bảng'],ds.map(function(x){ return '<tr><td>'+esc(x[0])+'<small>'+esc(x[1])+'</small></td><td><b>'+tien(x[2])+'</b></td><td>'+tien(x[3])+'</td></tr>' }).join('')):'')+'</details>' }
@@ -6880,6 +6880,8 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214i', ngay:'14/12/2026', ten:'Chỉnh lại chữ ở bảng giá sỉ',
+  muc:[['sua','Tên bảng giá sỉ viết gọn lại cho dễ đọc. Giá và cách bấm giữ nguyên.']]},
  {ban:'20261214h', ngay:'14/12/2026', ten:'Bấm xem bảng giá',
   vaPhieu:[],
   muc:[['moi','Hàng có giá theo số lượng (CITYCAT, Bigpaw, Catlife, mùn cưa thơm sỉ…) có nút "Có bảng giá": bấm là ra từng mức, chưa chọn khách cũng xem được.'],

@@ -786,11 +786,13 @@ body.kfKeo,body.kfKeo *{cursor:grabbing!important}.kfO.dangKeo{opacity:.35}
 .quaCau{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:14px}.quaCau input{width:60px;padding:8px;text-align:center;flex:none}.quaCau select{width:auto;max-width:100%;padding:8px}
 .quaTim{position:relative;flex:1 1 200px;min-width:0;max-width:420px}.quaCau .quaTim input{width:100%;text-align:left}.quaTat{opacity:.6}.quaCau .kfChip,.quaChon .kfChip{font-size:13px;padding:6px 10px;overflow-wrap:anywhere;min-width:0}.kfChip a{padding:4px;color:var(--bad);text-decoration:none}
 .kfChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kfChip{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--c2)}
-.bgTag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;line-height:1.3;padding:4px 8px;border-radius:5px;background:#2E2546;color:#D9C8FF;border:1px solid #7A63B8;cursor:pointer}.bgTag::after{content:'▸';margin-left:4px}
-body.sang .bgTag{background:#553A6B;color:#F6EDFB;border-color:#553A6B}.hdNut.bgTag{font-size:inherit;padding:6px 10px}.kfO .bgTag:hover,.bgTag:hover{filter:brightness(1.15)}
+body{--bgN:#2E2546;--bgC:#D9C8FF;--bgV:#7A63B8}body.sang{--bgN:#553A6B;--bgC:#F6EDFB;--bgV:#553A6B}
+.bgTag{position:relative;display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;line-height:1.3;padding:4px 8px;border-radius:4px;background:var(--bgN);color:var(--bgC);border:1px solid var(--bgV);cursor:pointer}.bgTag:hover{filter:brightness(1.15)}.bgTag:focus-visible{outline:2px solid var(--acc,var(--tx));outline-offset:2px}
+.hdNut.bgTag{font-size:12px;padding:6px 10px;border:1px solid var(--bgV);background:var(--bgN);color:var(--bgC)}
+@media(max-width:760px){.kfO .bgTag{min-height:32px;padding:4px 10px}.kfO .bgTag::before{content:'';position:absolute;inset:-8px -6px}}   /* ngón tay: vùng chạm 44px dù nút nhìn gọn */
 /* nằm trong #dsGia nên phải gỡ kiểu thẻ điện thoại + đầu bảng dính của bảng giá cũ */
 #dsGia table.bgBang{display:table;table-layout:auto;width:100%}#dsGia .bgBang tbody{display:table-row-group}#dsGia table.bgBang tr,#dsGia .bgBang tr:first-child:has(th){display:table-row}#dsGia table.bgBang tr>:is(td,th){display:table-cell!important;width:auto}#dsGia .bgBang th{position:static;background:none}#dsGia .bgBang td:nth-child(2){min-width:0}.nhanDuoi{align-items:center}
-.bgBang td,.bgBang th{font-variant-numeric:tabular-nums}.bgBang :is(td,th):nth-child(n+2){text-align:right;white-space:nowrap}.bgBang .duong{color:var(--ok)}.bgBang .am{color:var(--bad);font-weight:700}.kfK.bgDang{outline:2px solid #7A63B8;outline-offset:1px;scroll-margin-top:8px}
+.bgBang td,.bgBang th{font-variant-numeric:tabular-nums}.bgBang :is(td,th):nth-child(n+2){text-align:right;white-space:nowrap}.bgBang .duong{color:var(--ok)}.bgBang .am{color:var(--bad);font-weight:700}.kfK.bgDang{outline:2px solid var(--bgV);outline-offset:1px;scroll-margin-top:8px}
 .kfBac{width:100%;border-collapse:collapse;margin:8px 0}.kfBac td,.kfBac th{padding:4px 6px;border-top:1px solid var(--line);text-align:left;font-size:13px}
 
 /* 11/12/2026 — ĐIỆN THOẠI ≤480px: Bảng giá thành THẺ mỗi món (chủ chụp màn điện thoại: bảng 9 cột bị bóp, chữ/nút đè nhau).
@@ -1483,7 +1485,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261214e';
+var APP_VER='20261214f';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -6480,17 +6482,17 @@ function kfGopKhung_(goc){ var K=kfDs_(), k=K[KF.M.ki], tu=K.filter(function(o){
 function bgHet_(g){ return !!g.den&&new Date(Date.now()+252e5).toISOString().slice(0,10)>g.den }
 function bgKhoa_(sku){ var B=get('bac',null)||{}; return bacNhom_(B).filter(function(k){ return (B[k].sku||[]).indexOf(sku)>=0 })[0]||'' }
 function bgNhom_(sku){ var k=bgKhoa_(sku); return k&&!bgHet_(get('bac',null)[k])?k:'' }
-function bgTag_(sku){ return bgNhom_(sku)?'<span class="bgTag" role="button" onclick="event.stopPropagation();bgXem_('+kfQ_(sku)+')" title="Bấm xem giá theo số lượng">Có bảng giá</span>':'' }
+function bgTag_(sku){ return bgNhom_(sku)?'<span class="bgTag" role="button" tabindex="0" onclick="event.stopPropagation();bgXem_('+kfQ_(sku)+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();bgXem_('+kfQ_(sku)+')}" title="Bấm xem giá theo số lượng">Có bảng giá</span>':'' }
 function bgDau_(k){ var ds=k.ds.map(function(x){ return x[0] }).filter(function(s){ return GIA[s]&&!GIA[s].ngung }), n=ds.length?bgNhom_(ds[0]):'';   // cả khung chung một bảng mới hiện ở đầu khung
   return n&&ds.every(function(s){ return bgNhom_(s)===n })?'<button class="hdNut bgTag" onclick="bgXem_('+kfQ_(ds[0])+',1)" title="Cả khung chung một bảng giá theo số lượng">Có bảng giá</button>':'' }
 /* cả=1: lãi tính cho mọi món trong nhóm (vốn khác nhau thì ghi khoảng) */
 function bgBang_(g,sku,ca){ var mot=g.goi?'gói':'túi', dv=g.goi?'gói':'tải', tai=g.goi?0:(g.tai||1),
     von=(ca?g.sku||[]:[sku]).map(function(s){ return GIA[s] }).filter(function(p){ return p&&!p.ngung&&coVon_(p) }).map(function(p){ return p.von });
-  return '<table class="kfBac bgBang"><tr><th>Mua</th><th>Giá 1 '+mot+'</th>'+(tai?'<th>Cả tải '+tai+'</th>':'')+'<th>Lãi</th></tr>'+g.bac.map(function(b,i){ var n=g.bac[i+1], a=von.map(function(v){ return Math.round((b[1]-v)/b[1]*100) }), t=Math.min.apply(0,a), c=Math.max.apply(0,a);
-    return '<tr><td>'+(n?(b[0]||1)+'–'+(n[0]-1):'từ '+(b[0]||1))+' '+dv+'</td><td><b>'+f0_(b[1])+'</b></td>'+(tai?'<td>'+f0_(b[1]*tai)+'</td>':'')+'<td class="'+(!a.length?'':t<10?'am':'duong')+'">'+(!a.length?'—':t===c?t+'%':t+'–'+c+'%')+'</td></tr>' }).join('')+'</table>'+
+  return '<table class="kfBac bgBang"><tr><th>Mua</th><th>Giá 1 '+mot+'</th>'+(tai?'<th>Cả tải '+tai+'</th>':'')+'<th>Lãi</th></tr>'+g.bac.map(function(b){ var a=von.map(function(v){ return Math.round((b[1]-v)/b[1]*100) }), t=Math.min.apply(0,a), c=Math.max.apply(0,a);
+    return '<tr><td>'+esc(b[2])+' '+dv+'</td><td><b>'+f0_(b[1])+'</b></td>'+(tai?'<td>'+f0_(b[1]*tai)+'</td>':'')+'<td class="'+(!a.length?'':t<10?'am':'duong')+'">'+(!a.length?'—':t===c?t+'%':t+'–'+c+'%')+'</td></tr>' }).join('')+'</table>'+
     '<p class="sm" style="margin:4px 0 0">'+(g.den?(bgHet_(g)?'<b style="color:var(--bad)">Đã hết hạn '+ngayVi_(g.den)+'</b>, máy nhân viên không dùng bảng này nữa.':'Áp dụng tới hết '+ngayVi_(g.den)+'.'):'Không đặt hạn.')+((g.sku||[]).length>1?' Cộng chung số lượng của '+g.sku.length+' món trong nhóm.':'')+'</p>' }
 function bgXem_(sku,ca){ var k=bgKhoa_(sku), g=(get('bac',null)||{})[k]; if(!g) return;
-  $('bgThan').innerHTML='<h3 style="margin:0 44px 4px 0">Bảng giá · '+esc(g.ten)+'</h3><p class="sm" style="margin:0"><b>Áp cho:</b> '+(g.sku||[]).map(function(s){ return esc((GIA[s]||{}).ten||s) }).join('; ')+'</p>'+bgBang_(g,sku,ca)+
+  $('bgThan').innerHTML='<h3 style="margin:0 44px 4px 0">Bảng giá '+esc(g.ten)+'</h3><p class="sm" style="margin:0"><b>Áp cho:</b> '+(g.sku||[]).map(function(s){ return esc((GIA[s]||{}).ten||s) }).join('; ')+'</p>'+bgBang_(g,sku,ca)+
     '<div class="kf2 kfNut"><button class="btn2" onclick="$(\'dlgBG\').close()">Đóng</button><button class="btn" onclick="bgSua_('+kfQ_(sku)+')">Sửa bảng giá</button></div>';
   if(!$('dlgBG').open) $('dlgBG').showModal() }
 function bgHTML_(sku){ var k=bgKhoa_(sku), g=(get('bac',null)||{})[k];
@@ -9737,6 +9739,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214f', ngay:'14/12/2026', ten:'Nút Có bảng giá dễ bấm hơn',
+  vaPhieu:[],
+  muc:[['sua','Trên điện thoại, nút "Có bảng giá" ở từng ô to hơn, bấm ngón tay không bị mở nhầm hộp sửa món.']]},
  {ban:'20261214e', ngay:'14/12/2026', ten:'Thấy ngay món nào có bảng giá',
   vaPhieu:[],
   muc:[['moi','Bảng giá: món có giá theo số lượng (CITYCAT, Bigpaw, mùn cưa thơm sỉ…) có nút "Có bảng giá" ngay trên ô. Bấm ra từng mức giá và lãi từng mức.'],
