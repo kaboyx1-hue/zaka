@@ -1407,7 +1407,8 @@ function bao(el,t,cl){$(el).innerHTML='<div class="msg '+(cl||'ok')+'">'+t+'</di
  // nút "Đồng bộ đơn" nằm ở tab Lịch sử — bấm xong không thấy gì vì thông báo hiện
  // ở tab khác đang ẩn. Hiện thêm ở listMsg (tab Lịch sử) để bấm ở đâu thấy ở đó.
  if(el==='cfgMsg'&&$('listMsg')) $('listMsg').innerHTML='<div class="msg '+(cl||'ok')+'">'+t+'</div>';
- if(cl!=='er')setTimeout(function(){if($(el))$(el).innerHTML='';
+ var cua=$(el).firstChild;   // 14/12: hẹn giờ của dòng báo trước không được xoá dòng báo sau; 'giuLai' = đứng yên tới khi lưu / chuyển đơn
+ if(!/\ber\b|giuLai/.test(cl||''))setTimeout(function(){if(!$(el)||$(el).firstChild!==cua) return; $(el).innerHTML='';
    if(el==='outMsg'&&$('pgMsg'))$('pgMsg').innerHTML='';
    if(el==='cfgMsg'&&$('listMsg'))$('listMsg').innerHTML='';
  },6000)}
@@ -3784,6 +3785,7 @@ function giaDongKhach_(g,k){   // giá như lúc mới bỏ món vào giỏ cho 
   if(hs>1){ var m=mucDv_(p).filter(function(x){return x.sl===hs})[0], v=m&&m.gb||(m&&m.them?p.gb:le)*hs; return {gia:v,goc:v,'riêng':!!gr&&!g.muc} }
   var ls=!gr&&k&&k.sdt?giaLanTruoc_(k.sdt,g.sku):0; if(ls===p.gb) ls=0;
   return {gia:ls||le,goc:le,giaLS:ls,tuCu:ls>0,'riêng':!!(gr||ls)} }
+function boGiuLai_(){ var o=$('newMsg'); if(o&&o.querySelector('.giuLai')) o.innerHTML='' }
 function doiKhach_(){   // true = có giá đổi hoặc có giá gõ tay của khách trước, đã báo nhân viên
   var m=chuanSdt_($('sdt').value), k=khHienTai(), F=['gia','goc','giaLS','tuCu','riêng','bg'], xem=[], tay=[];
   if(SUA||!GIO.some(function(g){return g.kh!==m})) return false;
@@ -3800,11 +3802,11 @@ function doiKhach_(){   // true = có giá đổi hoặc có giá gõ tay của 
   });
   veGio();
   var ten=function(g){ return '<b>'+esc(g.ten)+'</b>' }, doi=xem.filter(function(x){ return x[0].gia!==x[1] });
-  if(!doi.length&&!tay.length) return false;
+  boGiuLai_(); if(!doi.length&&!tay.length) return false;
   DK_LUC=Date.now();
   bao('newMsg',(m?'Giỏ hàng chuyển sang khách <b>'+esc(k&&k.ten||$('sdt').value)+'</b>. ':'Đơn không còn số điện thoại khách. ')+
     (doi.length?'Đã tính lại giá: '+doi.map(function(x){ return ten(x[0])+' '+tien(x[1])+' → '+tien(x[0].gia) }).join('; ')+'. ':'')+
-    (tay.length?'Giá gõ tay lúc chọn khách trước đang giữ: '+tay.map(function(g){ return ten(g)+' '+tien(g.gia) }).join('; ')+' (chỉ dùng cho đơn này, muốn máy nhớ thì gõ lại giá). ':'')+'Xem lại giá rồi lưu đơn.','wa');
+    (tay.length?'Giá gõ tay lúc chọn khách trước đang giữ: '+tay.map(function(g){ return ten(g)+' '+tien(g.gia) }).join('; ')+' (chỉ dùng cho đơn này, muốn máy nhớ thì gõ lại giá). ':'')+'Xem lại giá rồi lưu đơn.','wa giuLai');
   return true }
 /* 09/12/2026 chủ: "quy đổi giá riêng của tải thành giá túi, sau đó nhớ, đến khi cần thì quy đổi ngược lại giá thành tải vẫn đúng"
    + "khách mua ít hơn số lượng lúc đầu ... phải quay về giá bán lẻ niêm yết" + "nhân viên chỉnh giá rẻ hơn thì vẫn được overwrite".
@@ -3842,7 +3844,7 @@ function napNhap(i,khoiDong){
   if(!khoiDong) luuGio();   // chup lai dung luc roi tab — khong doi onchange tung o
   NHAP_DANG=i; set('nhapdang',NHAP_DANG);
   var n=NHAP[i]||{};
-  GIO=n.g||[]; GIO.forEach(function(g){ if(g.kh===undefined) g.kh=chuanSdt_(n.sdt) });   // nháp của bản cũ chưa ghi giá theo khách nào
+  boGiuLai_(); GIO=n.g||[]; GIO.forEach(function(g){ if(g.kh===undefined) g.kh=chuanSdt_(n.sdt) });   // nháp của bản cũ chưa ghi giá theo khách nào
   $('ship').value=so(n.ship).toLocaleString('vi-VN'); $('giam').value=so(n.giam).toLocaleString('vi-VN');
   $('phiChanh').value=so(n.phiChanh).toLocaleString('vi-VN'); $('shipShop').value=so(n.shipShop).toLocaleString('vi-VN');
   $('sdt').value=n.sdt||''; $('khten').value=n.khten||''; $('dc').value=n.dc||'';
