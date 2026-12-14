@@ -6455,7 +6455,7 @@ function kfO1_(k,s,tu,x){ var p=GIA[s]||{}, co=x&&x[2]||kfCoTen_(p.ten)||(tu?kfC
   if(k.ds.some(function(y){ return (y[2]||'')===co&&kd(y[1])===kd(vi) })) vi=(p.ten||vi)+' ('+s+')';
   return [s,vi,co] }
 function kfGom_(K,k,doi,chu){ var truoc=JSON.stringify(kfDs_()); doi(); K=K.filter(function(o){ return o===k||!o.trong_ }); K.forEach(function(o){ delete o.trong_ });
-  set('khung',K); KF.dong={}; KF.M={kieu:'khung',ki:K.indexOf(k)}; kfVeDs_(); kfVeSide_(); $('kfTimKq').innerHTML='<div class="msg ok" role="status">✓ '+chu+' Bấm ô đó để sửa tên, cỡ. <button class="btn2" style="margin-top:6px" onclick="kfGomHt_()">↶ Hoàn tác</button></div>';
+  set('khung',K); KF.dong={}; KF.M={kieu:'khung',ki:K.indexOf(k)}; if($('gq').value.trim()) $('gq').value=k.goc; veGia(); kfVeSide_(); $('kfTimKq').innerHTML='<div class="msg ok" role="status">✓ '+chu+' Bấm ô đó để sửa tên, cỡ. <button class="btn2" style="margin-top:6px" onclick="kfGomHt_()">↶ Hoàn tác</button></div>';
   KF.ht={truoc:truoc,sau:JSON.stringify(K)} }
 function kfGomHt_(){ var o=KF.ht; KF.ht=null; if(!o) return; if(JSON.stringify(kfDs_())!==o.sau){ alert('Khung đã được sửa thêm sau đó nên không hoàn tác được. Anh chuyển lại từng món giúp em.'); return }
   set('khung',JSON.parse(o.truoc)); KF.dong={}; KF.M=null; veGia() }
