@@ -1478,7 +1478,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261214c';
+var APP_VER='20261214d';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -6753,14 +6753,15 @@ var CS_=[
 function csY_(c){ return c[2]||(c[0]==='ban'?MUC_BAN:Object.keys(NM_TUOI_).map(function(k){ return [k,NM_TUOI_[k]] }).concat([['x','Không ghi']])) }
 /* món qua được mọi bộ lọc đang bật (trừ trạng thái bán, tính ở giaNen_). bo = bỏ qua 1 nhóm chỉ số, để đếm số món cho từng ý của nhóm đó */
 function giaKhop_(bo){
-  var q=kd(($('gq').value||'').trim()), nh=$('gn').value, locN=Object.keys(LOC_NHOM), cs=CS_.filter(function(c){ return LOC_CS[c[0]]&&c[0]!==bo });
+  var q=kd(($('gq').value||'').trim()), nh=$('gn').value, locN=Object.keys(LOC_NHOM), cs=CS_.filter(function(c){ return LOC_CS[c[0]]&&c[0]!==bo }), tk={};
+  if(q&&GIA_KIEU==='khung') kfDs_().forEach(function(k){ if(khop_(k.goc,q)) k.ds.forEach(function(x){ tk[x[0]]=1 }) });   // 14/12: gõ đúng tên khung cũng ra khung
   return function(p){
     if(!locTH_(p)) return false;
     if(locN.length){ if(!LOC_NHOM[p.nhom||'KHÁC']) return false }
     else if(nh&&p.nhom!==nh) return false;
     for(var i=0;i<cs.length;i++) if(cs[i][3](p)!==LOC_CS[cs[i][0]]) return false;
     var ms=q?maShopee_(p.sku):'';
-    return khop_(p.ten+' '+(p.brand||'')+' '+p.sku+' '+ms+(ms?' shopee':'')+' '+(q?spId_(p.sku):'')+' '+(q?maCuCua_(p.sku).join(' '):''),q) } }
+    return tk[p.sku]===1||khop_(p.ten+' '+(p.brand||'')+' '+p.sku+' '+ms+(ms?' shopee':'')+' '+(q?spId_(p.sku):'')+' '+(q?maCuCua_(p.sku).join(' '):''),q) } }
 function giaNen_(){ return Object.keys(GIA).map(function(k){return GIA[k]}).filter(locTT_).filter(function(p){ return !LOCQD||LOCQD.indexOf(p.sku)>=0 }) }
 function veCS_(){ var el=$('banChip'); if(!el) return; var n=Object.keys(LOC_CS).length, khac=n||LOC_TH||LOCQD||Object.keys(LOC_NHOM).length||$('gn').value||$('gq').value.trim()||LOC_TT!=='ban';
   el.innerHTML='<button class="bgSel csNut'+(n?' on':'')+'" onclick="moCS_()">Lọc theo chỉ số'+(n?' ('+n+')':'')+' ▾</button>'+
@@ -9703,10 +9704,13 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214d', ngay:'14/12/2026', ten:'Tự chuyển món, gộp khung',
+  vaPhieu:[],
+  muc:[['moi','Ở hộp sửa khung, gõ tên món hoặc tên khung: chuyển được món đang nằm khung khác sang, hoặc gộp cả khung vào. Có nút Hoàn tác.'],
+   ['sua','Dạng khung: gõ đúng tên khung ở ô tìm là ra cả khung.']]},
  {ban:'20261214c', ngay:'14/12/2026', ten:'Chọn nhóm hàng ngay trên khung',
   vaPhieu:[],
-  muc:[['moi','Hộp sửa món, sửa ô, sửa khung và thêm món đều có ô "Nhóm hàng". Ở hộp sửa khung, chọn một nhóm là đổi cho mọi món trong khung, máy ghi rõ bao nhiêu món; lỡ tay thì vào Lịch sử bảng giá bấm "Trả nhóm cũ".'],
-   ['moi','Ở hộp sửa khung, gõ tên món hoặc tên khung: chuyển được món đang nằm khung khác sang, hoặc gộp cả khung vào. Có nút Hoàn tác.']]},
+  muc:[['moi','Hộp sửa món, sửa ô, sửa khung và thêm món đều có ô "Nhóm hàng". Ở hộp sửa khung, chọn một nhóm là đổi cho mọi món trong khung, máy ghi rõ bao nhiêu món; lỡ tay thì vào Lịch sử bảng giá bấm "Trả nhóm cũ".']]},
  {ban:'20261214b', ngay:'14/12/2026', ten:'Đặt tên sao hiện đúng vậy',
   vaPhieu:[],
   muc:[['sua','Khung sản phẩm: gõ tên nào thì ô hiện đúng tên đó, máy không tự cắt chữ nữa. Riêng tên viết có dấu gạch như "Pate Snappy Tom - Cá ngừ" thì ô vẫn hiện gọn "Cá ngừ".']]},

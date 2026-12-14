@@ -1110,7 +1110,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261214a';
+var APP_VER='20261214b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3500,9 +3500,9 @@ function skuDungChung_(sku){ var v=skuHienNV_(sku); return SP.filter(function(p)
 function timSP(){
   var q=kd($('q').value.trim());
   dhLai_();
-  var kq0=SP.filter(function(p){
+  var KT=KIDX_(), kq0=SP.filter(function(p){
     if(LOC&&p.nhom!==LOC)return false;
-    return !q||khopTim_(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku), $('q').value) });
+    return !q||khopTim_(p.ten+' '+(p.brand||'')+' '+p.sku+timThem_(p.sku), $('q').value)||KT[p.sku]&&khopTim_(KT[p.sku].goc, $('q').value) });   // 14/12: gõ đúng tên khung cũng ra khung
   // cùng dòng nhiều cỡ → chỉ 1 thẻ, mặc định cỡ nhỏ nhất, các cỡ khác là nút bên dưới
   var daDH={}, kq=[];
   var KX=KIDX_(), daK={};
@@ -4613,7 +4613,7 @@ function edTim(){
   /* SỬA 24/09/2026 — trước cắt cứng 12 kết quả đầu: gõ "hams" ra >12 loại cát hamster thì món cần
      tìm bị cắt mất, tưởng "không có" (ô lên đơn mới thì hiện đủ). Nay hiện hết + số đếm; khung tự cuộn. */
   var KX=KIDX_(), daK={}, kq=[];
-  SP.filter(function(p){return khopTim_(p.ten+' '+(p.brand||'')+' '+p.sku, $('edQ').value)}).forEach(function(p){ var g=KX[p.sku]; if(!g){ kq.push(p); return } if(!daK[g.i]){ daK[g.i]=1; kq.push({khung:g}) } });
+  SP.filter(function(p){return khopTim_(p.ten+' '+(p.brand||'')+' '+p.sku, $('edQ').value)||KX[p.sku]&&khopTim_(KX[p.sku].goc, $('edQ').value)}).forEach(function(p){ var g=KX[p.sku]; if(!g){ kq.push(p); return } if(!daK[g.i]){ daK[g.i]=1; kq.push({khung:g}) } });
   $('edKQ').innerHTML=kq.length?'<div class="sm" style="margin:4px 2px">'+kq.length+' sản phẩm khớp'+(kq.length>8?' — kéo xuống để xem hết, hoặc gõ thêm chữ cho gọn':'')+'</div>'+
     '<div class="eres">'+kq.map(function(p){
     if(p.khung) return '<div class="edKhung">'+veKhung_(p.khung,null,{},'edThem')+'</div>';
@@ -6808,6 +6808,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214b', ngay:'14/12/2026', ten:'Tìm theo tên khung',
+  vaPhieu:[],
+  muc:[['sua','Gõ đúng tên khung ở ô tìm (vd "hamster công thức") là ra cả khung, kể cả khi tên từng món không có chữ đó.']]},
  {ban:'20261214a', ngay:'14/12/2026', ten:'Nhóm hàng theo quản lý',
   vaPhieu:[],
   muc:[['sua','Quản lý đổi món sang nhóm nào thì máy hiện đúng nhóm đó.']]},
