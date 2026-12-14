@@ -1110,7 +1110,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261214b';
+var APP_VER='20261214c';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1925,7 +1925,7 @@ function goiDonCua_(d){
       ship:d.ship,giam:d.giam,phiChanh:d.phiChanh||0,shipShop:d.shipShop||0,nguoiGiao:d.nguoiGiao||'',tong:d.tong,sualan:d.sualan||0,gc:d.ghichu||'',
       tt:d.tt||'CHUA',ttHt:d.ttHt||'',tkNhan:d.tkNhan||'',daTra:d.daTra||0,inLan:d.inLan||0,inLuc:d.inLuc||'',
       tgGiao:tgGiaoCua(d),daGiao:d.daGiao||null,dot:d.dot||null,
-      goc:d.goc==null?undefined:d.goc,
+      goc:d.goc==null?undefined:d.goc, bgv:d.bgv||'',
       ls:(d.lichSu||[]).map(lsChuoi_).join(' || '),
       dong:d.dong};
 }
@@ -3682,7 +3682,11 @@ async function timDonCu_(){
 /* 12/12/2026 — đổi giá bảng: máy chủ gửi 'giacu' {sku:{g:[giá bảng cũ], m:giá mới, d:'YYYY-MM-DD HH:MM' lúc đổi}}.
    Lần mua cuối TRƯỚC lúc đổi mà đúng bằng giá bảng cũ thì đó không phải giá ưu đãi → bỏ, lấy giá bảng mới. Giá khác (NV sửa, giảm cho khách) giữ; giá riêng còn hạn luôn giữ. */
 function giaRiengHan_(sdt,sku){ var g=((KH[sdt]||{}).gia||{})[sku]; return g&&Number(g.gia)>0&&g.het>=today()?g:null }
-function laGiaBangCu_(sku,gia,moc){ var c=(get('bggiacu',null)||{})[sku];
+/* 14/12/2026: máy chủ tự ghi mỗi lần quản lý đổi giá, dạng [[giá, từ, đến], …] (số yyMMddHHmmss) = quãng giá đó là giá bảng.
+   Đơn lên lúc máy chưa nhận bảng giá mới: 'bgv' = bản bảng giá đơn đó dùng, nên giá cũ trên đơn vẫn nhận ra là giá bảng. */
+function so12_(s){ var m=String(s||'').match(/^(?:20)?(\d\d)-?(\d\d)-?(\d\d)(?:[- ]+(\d\d):?(\d\d):?(\d\d)?)?/); return m?Number(m[1]+m[2]+m[3]+(m[4]||'00')+(m[5]||'00')+(m[6]||'00')):0 }
+function laGiaBangCu_(sku,gia,moc,bgv){ var c=(get('bggiacu',null)||{})[sku];
+  if(Array.isArray(c)){ var den=so12_(String(moc).slice(0,16)), tu=so12_(bgv)||den; den=Math.max(den,tu); return c.some(function(x){ return x[0]===gia&&x[1]<=den&&x[2]>tu }) }
   if(!c||!c.d||String(moc)>=c.d) return false;
   return (c.g||[]).indexOf(gia)>=0 }
 function giaLanTruocMap_(sdt){
@@ -3690,10 +3694,10 @@ function giaLanTruocMap_(sdt){
   var tot={};
   DON.forEach(function(d){ if(d.huy||String(d.sdt||'')!==String(sdt)) return;
     var moc=mocDon_(d);
-    (d.dong||[]).forEach(function(x){ if((x.hs||1)>1||!(Number(x.gia)>0)) return; if(!tot[x.sku]||moc>tot[x.sku].moc) tot[x.sku]={moc:moc,gia:Number(x.gia)||0} }) });
+    (d.dong||[]).forEach(function(x){ if((x.hs||1)>1||!(Number(x.gia)>0)) return; if(!tot[x.sku]||moc>tot[x.sku].moc) tot[x.sku]={moc:moc,gia:Number(x.gia)||0,bgv:d.bgv} }) });
   var cu=ttKh_(sdt).sp||{};   // giá lần trước trong các đơn đã cắt khỏi máy
   Object.keys(cu).forEach(function(s){ var a=cu[s]; if(a[6]&&a[7]>0&&(!tot[s]||a[6]>tot[s].moc)) tot[s]={moc:a[6],gia:a[7]} });
-  var m={}; Object.keys(tot).forEach(function(s){ if(!laGiaBangCu_(s,tot[s].gia,tot[s].moc)) m[s]=tot[s].gia });
+  var m={}; Object.keys(tot).forEach(function(s){ if(!laGiaBangCu_(s,tot[s].gia,tot[s].moc,tot[s].bgv)) m[s]=tot[s].gia });
   LT_NHO={k:khoa,m:m}; return m }
 function giaLanTruoc_(sdt,sku){
   if(!sdt||!sku) return 0;
@@ -3705,12 +3709,12 @@ function giaLanTruoc_(sdt,sku){
       if(x.sku!==sku) return;
       if((x.hs||1)>1||!(Number(x.gia)>0)) return;   // quà 0đ bỏ qua; dòng bán quy đổi tính khác, bỏ qua
       var moc=mocDon_(d);
-      if(!tot||moc>tot.moc) tot={moc:moc,gia:Number(x.gia)||0};
+      if(!tot||moc>tot.moc) tot={moc:moc,gia:Number(x.gia)||0,bgv:d.bgv};
     });
   });
   var a=(ttKh_(sdt).sp||{})[sku];
   if(a&&a[6]&&a[7]>0&&(!tot||a[6]>tot.moc)) tot={moc:a[6],gia:a[7]};
-  return tot&&!laGiaBangCu_(sku,tot.gia,tot.moc)?tot.gia:0;
+  return tot&&!laGiaBangCu_(sku,tot.gia,tot.moc,tot.bgv)?tot.gia:0;
 }
 function them(sku,dungQD,giaEp){
   var p=SP.filter(function(x){return x.sku===sku})[0]; if(!p)return;
@@ -3746,7 +3750,7 @@ function them(sku,dungQD,giaEp){
   var c=GIO.filter(function(x){return x.sku===sku&&x.dv===dv&&!x.tang})[0];   // không cộng vào dòng quà tặng
   var idx;
   if(c){ c.sl++; if(giaEp>0) c.gia=giaEp; idx=GIO.indexOf(c) }
-  else { GIO.push({sku:sku,ten:p.ten,brand:p.brand||'',dv:dv,hs:hs,gia:gia,goc:giaGoc,sl:1,
+  else { GIO.push({sku:sku,ten:p.ten,brand:p.brand||'',dv:dv,hs:hs,gia:gia,goc:giaGoc,sl:1,bg:BG.ver||'',
                    riêng:!!(gr||tuLichSu), tuCu:tuLichSu, giaLS:(tuLichSu&&!dungQD)?giaCu:0}); idx=GIO.length-1; if(mq){ GIO[idx].muc=1; GIO[idx]['riêng']=false } }
   if(tuLichSu && !giaEp) bao('newMsg','Khách này lần trước mua <b>'+esc(p.ten)+'</b> giá <b>'+tien(giaCu)+
     '</b> — đã lấy sẵn giá đó. Sửa lại được bình thường nếu lần này khác.','wa');
@@ -4147,6 +4151,7 @@ function luu(){
     daTra:daTra,
     ma:ma,ngay:nowStr(),iso:today(),kenh:kenh,sdt:sdt,khach:ten,nv:CFG.ten,may:CFG.ma,
     sl:ts,tienHang:hang,ship:ship,giam:giam,phiChanh:phiChanh,shipShop:shipShop,tong:hang+ship-giam,dc:dc,ghichu:$('ghichu').value.trim(),
+    bgv:GIO.reduce(function(a,g){ return g.bg&&g.bg<a?g.bg:a },BG.ver||''),   // bản bảng giá cũ nhất trong giỏ
     dong:dong,xuat:false,sualan:0,lichSu:[]});
   // Không có SĐT → khách lẻ vãng lai, KHÔNG tạo/gộp vào hồ sơ danh bạ khách nào
   // cả (xem giải thích ở đầu hàm luu()). Có SĐT thật thì vẫn lưu vào danh bạ +
@@ -6808,6 +6813,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214c', ngay:'14/12/2026', ten:'Khách quen theo giá mới',
+  vaPhieu:[],
+  muc:[['sua','Quản lý đổi giá bán thì khách từng mua đúng giá bảng cũ tự lên giá mới. Khách có giá riêng hoặc từng được giảm thì giữ giá của họ.']]},
  {ban:'20261214b', ngay:'14/12/2026', ten:'Tìm theo tên khung',
   vaPhieu:[],
   muc:[['sua','Gõ đúng tên khung ở ô tìm (vd "hamster công thức") là ra cả khung, kể cả khi tên từng món không có chữ đó.']]},
