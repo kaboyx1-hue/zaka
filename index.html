@@ -317,6 +317,10 @@ h2{font-size:15px;margin:0 0 10px}
   letter-spacing:.02em;margin-right:1px}
 .tag{font-size:10.5px;padding:2px 7px;border-radius:6px;display:inline-block;margin-top:5px}
 .tag.kh{background:#2a2440;color:var(--pur)}
+.bgKh{margin-top:6px}.bgKh>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:9px;background:#2a2440;color:var(--pur);font-size:13px;font-weight:600;cursor:pointer;list-style:none;user-select:none}
+.bgKh>summary::-webkit-details-marker{display:none}.bgKh>summary::after{content:'▾'}.bgKh[open]>summary::after{content:'▴'}.bgKh>summary:focus-visible{outline:2px solid var(--pur);outline-offset:2px}body.sang .bgKh>summary{background:#553A6B;color:#F6EDFB}
+.bgKh table{width:100%;max-width:560px;border-collapse:collapse;margin-top:8px;font-size:13.5px;font-weight:400}.bgKh caption{text-align:left;font-weight:600;padding-bottom:4px}.bgKh th,.bgKh td{padding:6px 8px 6px 0;text-align:left;vertical-align:top;border-bottom:0;border-top:1px solid var(--line)}.bgKh th{color:var(--tx2);font-size:12px;font-weight:600}
+.bgKh :is(th,td):nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bgKh td small{display:block;color:var(--tx2);font-size:12px}
 .tag.qd{background:var(--okBg);color:var(--ok)}
 .tag.ls{background:var(--warnBg);color:var(--warn)}
 .opt .gbS{display:block;font-size:11.5px;color:var(--tx2);margin-top:1px}
@@ -1110,7 +1114,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261214e';
+var APP_VER='20261214f';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3300,10 +3304,14 @@ function boTuoi_(s){ return String(s||'').replace(/\(\s*(?:kitten|puppy|adult|ju
   .replace(/(^|[·\-–]|\s)\s*(?:(?:mèo|chó)\s+(?:con|lớn)|trưởng thành|mẹ\s*(?:&|và)\s*con|kitten|puppy|adult)\s*(?=[·\-–(]|$)/gi,'$1')
   .replace(/\s*([·\-–])\s*(?:[·\-–]\s*)+/g,' $1 ').replace(/^\s*[·\-–]\s*|\s*[·\-–]\s*$/g,'').replace(/\s{2,}/g,' ').trim() }
 function viKhoa_(s){ return kd(String(s||'').replace(/\([^)]*\)/g,'')).replace(/\d+/g,'').replace(/[^a-z]+/g,' ').trim() }   // 11/12 chủ: cùng vị cùng chỗ ở mọi hàng cỡ ("Mix vị" = "Mix 3 vị")
+/* 14/12/2026 chủ: "có giá riêng đổi thành: Có bảng giá, khi nhấn vào sẽ hiện ra" — <details> tự mở/gọn, vẽ lại theo khách đang chọn nên không giữ bảng của khách trước. Chỉ giá bán. */
+function bangGiaKh_(ds,k){ if(!ds.length) return '';
+  return '<details class="bgKh"><summary>Có bảng giá</summary><table><caption>Giá của '+esc(k.ten||k.sdt||'khách này')+'</caption><thead><tr><th>Món</th><th>Khách này</th><th>Giá bảng</th></tr></thead><tbody>'+
+    ds.map(function(x){ return '<tr><td>'+esc(x[0])+'<small>'+esc(x[1])+'</small></td><td><b>'+tien(x[2])+'</b></td><td>'+tien(x[3])+'</td></tr>' }).join('')+'</tbody></table></details>' }
 function veKhung_(g,k,lt,fn){
   var ds=g.ds.map(function(x){ return {p:SP.filter(function(s){return s.sku===x[0]})[0],o:x[1],sz:x[2]} }).filter(function(x){return x.p});
   if(!ds.length) return '';
-  var coRieng=false, CO=[], coMap={};
+  var BG_=[], CO=[], coMap={};
   ds.forEach(function(x){ var c=x.sz?szCo_(x.sz):(coCua_(x.o)||coCua_(x.p.ten)); x.co=c; x.ch=chietMon_(x.p.sku,laChiet_(x.p.ten)||laChiet_(x.o));
     var key=(c?(c.raw===''?'s:'+c.nhan:c.g):-1)+(x.ch?'|chiet':'');   // 12/12 chủ: hàng chiết gom thành khu riêng, không xen giữa hàng nguyên gói cùng cỡ
     if(!(key in coMap)){ coMap[key]=CO.length; CO.push({g:c?c.g:-1,nhan:c?c.nhan:'',ch:x.ch,ds:[]}) } CO[coMap[key]].ds.push(x) });
@@ -3316,11 +3324,14 @@ function veKhung_(g,k,lt,fn){
   var nhieuCo=CO.filter(function(c){return c.g>0}).length>1||(CO.length>1&&CO.some(function(c){return c.ch})), MAUCO=['#4f8fd6','#d9a441','#a77bd6','#3fb3a3','#d9706b','#7fb35a'];
   var daiHet=0, chip=CO.map(function(c,ci){ var mc0=nhieuCo?MAUCO[ci%MAUCO.length]:null, dai=0;
     var o=c.ds.map(function(x){ var p=x.p, gr=k&&k.gia&&k.gia[p.sku]&&k.gia[p.sku].het>=today()?k.gia[p.sku]:null;
-      var g1=gr?gr.gia:(lt[p.sku]||p.gb); if(g1!==p.gb) coRieng=true;
+      var g1=gr?gr.gia:(lt[p.sku]||p.gb); var tai=grTai_(k,p.sku);
       var nh=x.o; if(nhieuCo&&x.co&&!/[×x*]\s*$/i.test(nh.split(x.co.raw)[0])) nh=nh.replace(x.co.raw,'').replace(/\s*[-–·]\s*$|^\s*[-–·]\s*/g,'').trim()||x.o;
       var ch=x.ch; if(laChiet_(nh)) nh=boChiet_(nh)||nh;
       var tt=nhanTuoi_(nh,p.ten,p.sku); if(tt) nh=boTuoi_(nh)||nh;   // bỏ chữ tuổi xong trống tên thì giữ tên cũ
       if((nh.match(/\(/g)||[]).length!==(nh.match(/\)/g)||[]).length) nh=nh.replace(/[()]/g,'');
+      var tenBg=(nhieuCo&&c.nhan?c.nhan+' · ':'')+nh+(ch?' (chiết)':''), bs=bacDs_()[dongBac_(p.sku)], si=bs&&!(bs.den&&today()>bs.den)?', giỏ tính theo bảng sỉ':'', tuoi=NM_TUOI_[tuoiMa_(x.o,p.ten,p.sku)], dau=tuoi?tuoi+' · ':'';
+      if(g1!==p.gb) BG_.push([tenBg,dau+(gr?'giá riêng':'giá lần trước')+si,g1,p.gb]);
+      if(tai) BG_.push([tenBg,dau+'giá riêng, mua từ '+tai.n+' '+String(p.dvt||'').toLowerCase()+si,Math.round(tai.gia),p.gb]);
       dai=Math.max(dai,nh.length); daiHet=Math.max(daiHet,nh.length);
       var mc=mauOpt_(nh,g.loai,p.ten)||((theoLoai||nhieuCo)?PAL[VK.indexOf(viKhoa_(x.o))%PAL.length]:mc0), st=mc?' data-mau style="--mv:'+mc+'"':'';
       return '<button class="opt'+(ch?' coChiet':'')+'"'+st+' title="'+esc(p.ten)+' · '+esc(skuHienNV_(p.sku))+'" onclick="'+fn+'(\''+p.sku+'\',0)">'+(ch?'<i class="chietTag">CHIẾT</i>':'')+'<span class="oTen">'+esc(nh)+'</span><b>'+tien(g1)+'</b>'+(g1!==p.gb?'<small>bảng '+tien(p.gb)+'</small>':'')+((tt||hdMon_(p.sku))?'<span class="nhanDuoi">'+tt+nhanCty_(p.sku)+'</span>':'')+'</button>' }).join('');
@@ -3328,7 +3339,7 @@ function veKhung_(g,k,lt,fn){
     return '<div class="khCo'+(dai<=12?' ngan':'')+'"'+(ci?' style="border-top:1px dashed var(--line)"':'')+'><span class="coN" style="--mv:'+mc0+'">'+esc(c.nhan||(c.ch?'Chiết':'Khác'))+(c.ch&&c.nhan&&!laChiet_(c.nhan)?'<small>chiết</small>':'')+'</span><div class="opts" style="margin:0">'+o+'</div></div>' }).join('');
   return '<div class="sp"><div class="sp3"><div class="sp-ten"><div class="br">'+esc(nhomHien_(ds[0].p))+'</div>'+
     '<div class="spDau"><div class="n">'+esc(g.goc)+'</div>'+nutBaoGia_(ds.map(function(x){return x.p.sku}))+'</div><span class="ck ck-nhat">'+ds.length+' '+esc(String(g.loai||'lựa chọn').toLowerCase())+'</span>'+
-    (coRieng?' <span class="tag kh">Có giá riêng</span>':'')+'</div></div>'+
+    bangGiaKh_(BG_,k)+'</div></div>'+
     '<div class="opts khO'+(!nhieuCo&&daiHet<=12?' ngan':'')+'" style="margin-top:8px">'+chip+'</div></div>';
 }
 function tenOpt_(s){ var g=KIDX_()[s]; if(!g) return ''; var x=g.ds.filter(function(y){return y[0]===s})[0]; return x?x[1]:'' }
@@ -6856,6 +6867,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261214f', ngay:'14/12/2026', ten:'Bấm xem bảng giá của khách',
+  vaPhieu:[],
+  muc:[['moi','Khung sản phẩm mà khách có giá khác giá bảng thì hiện nút "Có bảng giá". Bấm vào là ra từng món: giá của khách, giá bảng, giá riêng hay giá lần trước.']]},
  {ban:'20261214e', ngay:'14/12/2026', ten:'Đổi khách thì giá đổi theo',
   vaPhieu:[],
   muc:[['sua','Giỏ đã có món mà đổi số điện thoại sang khách khác (kể cả sau khi Đặt lại đơn): máy tính lại giá theo khách mới và báo món nào đổi. Giá gõ tay vẫn giữ.']]},
