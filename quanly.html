@@ -949,6 +949,7 @@ body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}
   .kfRow.mot,.kfLeRow{padding-left:102px}   /* khung 1 cỡ / món lẻ: ô bắt đầu cùng cột với khung nhiều cỡ (78px nhãn + 10px + lề) */
   .kfH{flex-wrap:nowrap;min-height:63px;box-sizing:border-box}.kfH>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .kfFoot{justify-content:flex-start}
+  .kfK{container-type:inline-size}@container (max-width:640px){.kfH{flex-wrap:wrap}}   /* 15/12: khung hẹp (màn ~760–900px, phóng to) thì đầu khung xuống dòng, nút không tràn ra ngoài */
   #dsGia .kfGrid:has(>.kfSide.trong){grid-template-columns:minmax(0,1fr)}   /* chưa chọn ô thì bỏ cột sửa trống bên phải */
   #dsGia .kfSide.trong{display:none}
 }
@@ -966,35 +967,59 @@ body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}
 @media(max-width:1100px){ #dsGia .kfSide{padding-bottom:0}.kfNut{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))} }
 @media(max-width:420px){ .kfNut.kf3{grid-template-columns:1fr 1fr 1fr}.kfNut button{padding-left:6px;padding-right:6px;font-size:14px} }
 @media(max-width:480px){ .kfLe1{width:auto}.kfThem{width:auto;min-height:56px}.kfH{padding:10px}.kfFoot{padding:8px 10px;flex-wrap:nowrap;gap:6px}.kfFoot .btn2{flex:1;font-size:12px;padding:8px 6px;min-height:0;width:auto}.giaKieu .sm{flex-basis:100%} }
-/* 15/12/2026 BẢN THỬ chủ: "cảm giác giống ColorOS 17" — CHỈ tab Báo cáo (#bc.co), bật/tắt bằng nút Giao diện thử.
+/* 15/12/2026 BẢN THỬ chủ: "cảm giác giống ColorOS 17" — tab Báo cáo + Bảng giá (:is(#bc,#pg-gia).gdCo, dùng chung biến), bật/tắt bằng nút Giao diện thử.
    Kính mờ, góc bo lớn, viền sáng mảnh thay bóng tối, số to đậm, nhãn xám thường, màu nhấn tươi, chuyển động nảy nhẹ. */
 .bcGd{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px;color:var(--tx2)}
-#bc.co{--coNen:linear-gradient(165deg,#191B22 0%,#0E0F13 55%,#12161B 100%);--coThe:rgba(40,42,50,.62);--coO:rgba(255,255,255,.055);--coChon:rgba(255,255,255,.16);
+:is(#bc,#pg-gia).gdCo{--coNen:linear-gradient(165deg,#191B22 0%,#0E0F13 55%,#12161B 100%);--coThe:rgba(40,42,50,.62);--coO:rgba(255,255,255,.055);--coChon:rgba(255,255,255,.16);
   --coVien:rgba(255,255,255,.09);--coBong:0 10px 34px rgba(0,0,0,.28);--tx:#F2F3F5;--tx2:#A3A6AF;--line:rgba(255,255,255,.1);--c2:rgba(255,255,255,.06);
   --ok:#3DD17F;--info:#5B95FF;--warn:#FFB340;--bad:#FF6259;--acc:#3DD17F;
   background:var(--coNen);border-radius:28px;padding:14px;color:var(--tx);font-family:"Be Vietnam Pro",system-ui,sans-serif}
-body.sang #bc.co{--coNen:linear-gradient(165deg,#F5F6F9 0%,#ECEEF3 60%,#F1F3F7 100%);--coThe:rgba(255,255,255,.74);--coO:rgba(20,30,60,.045);--coChon:#fff;
+body.sang :is(#bc,#pg-gia).gdCo{--coNen:linear-gradient(165deg,#F5F6F9 0%,#ECEEF3 60%,#F1F3F7 100%);--coThe:rgba(255,255,255,.74);--coO:rgba(20,30,60,.045);--coChon:#fff;
   --coVien:rgba(255,255,255,.95);--coBong:0 6px 26px rgba(25,35,70,.07);--tx:#1C1D21;--tx2:#5E626D;--line:rgba(20,30,60,.1);--c2:rgba(20,30,60,.05);
   --ok:#0B8A50;--info:#2F6FE4;--warn:#D98300;--bad:#E2453C;--acc:#0B8A50}
-#bc.co .card{background:var(--coThe);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--coVien);border-radius:26px;box-shadow:var(--coBong),inset 0 1px 0 rgba(255,255,255,.06);padding:18px}
-#bc.co h2,#bc.co .spbd-ten,#bc.co .spbd-so,#bc.co .kpi small,#bc.co .kpi b,#bc.co .lr small,#bc.co .lr b,#bc.co th,#bc.co .chip,#bc.co .btn,#bc.co .btn2{font-family:inherit;text-transform:none;letter-spacing:0}
-#bc.co h2{font-size:17px;font-weight:700;color:var(--tx)}#bc.co h2::before{display:none}
-#bc.co .kpi{gap:12px}
-#bc.co .kpi div{background:var(--coO);border:0;border-radius:20px;padding:14px 16px;transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
-#bc.co .kpi div:hover{box-shadow:0 0 0 1px var(--coVien),0 0 22px color-mix(in srgb,var(--ok) 14%,transparent)}#bc.co .kpi div:active{transform:scale(.97)}
-#bc.co .kpi small{font-size:12.5px;color:var(--tx2);font-weight:500}
-#bc.co .kpi b{font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--tx);white-space:nowrap}
-#bc.co .kpi div{min-width:0}#bc.co .kpi small{white-space:nowrap}
+:is(#bc,#pg-gia).gdCo .card{background:var(--coThe);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--coVien);border-radius:26px;box-shadow:var(--coBong),inset 0 1px 0 rgba(255,255,255,.06);padding:18px}
+:is(#bc,#pg-gia).gdCo h2,:is(#bc,#pg-gia).gdCo .spbd-ten,:is(#bc,#pg-gia).gdCo .spbd-so,:is(#bc,#pg-gia).gdCo .kpi small,:is(#bc,#pg-gia).gdCo .kpi b,:is(#bc,#pg-gia).gdCo .lr small,:is(#bc,#pg-gia).gdCo .lr b,:is(#bc,#pg-gia).gdCo th,:is(#bc,#pg-gia).gdCo .chip,:is(#bc,#pg-gia).gdCo .btn,:is(#bc,#pg-gia).gdCo .btn2{font-family:inherit;text-transform:none;letter-spacing:0}
+:is(#bc,#pg-gia).gdCo h2{font-size:17px;font-weight:700;color:var(--tx)}:is(#bc,#pg-gia).gdCo h2::before{display:none}
+:is(#bc,#pg-gia).gdCo .kpi{gap:12px}
+:is(#bc,#pg-gia).gdCo .kpi div{background:var(--coO);border:0;border-radius:20px;padding:14px 16px;transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+:is(#bc,#pg-gia).gdCo .kpi div:hover{box-shadow:0 0 0 1px var(--coVien),0 0 22px color-mix(in srgb,var(--ok) 14%,transparent)}:is(#bc,#pg-gia).gdCo .kpi div:active{transform:scale(.97)}
+:is(#bc,#pg-gia).gdCo .kpi small{font-size:12.5px;color:var(--tx2);font-weight:500}
+:is(#bc,#pg-gia).gdCo .kpi b{font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--tx);white-space:nowrap}
+:is(#bc,#pg-gia).gdCo .kpi div{min-width:0}:is(#bc,#pg-gia).gdCo .kpi small{white-space:nowrap}
 
-#bc.co .chip{border:0;border-radius:999px;background:var(--coO);color:var(--tx);padding:7px 14px;transition:background .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
-#bc.co .chip.on{background:var(--coChon);color:var(--tx);font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.12)}#bc.co .chip:active{transform:scale(.95)}
-#bc.co input,#bc.co select{border:0;border-radius:14px;background:var(--coO);color:var(--tx)}
-#bc.co .vg-l>div{border-radius:14px}#bc.co .vg-l>div:hover{background:var(--coO)}
-#bc.co .vg-p{animation:coVe 1s cubic-bezier(.22,1,.36,1) both}
+:is(#bc,#pg-gia).gdCo .chip{border:0;border-radius:999px;background:var(--coO);color:var(--tx);padding:7px 14px;transition:background .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+:is(#bc,#pg-gia).gdCo .chip.on{background:var(--coChon);color:var(--tx);font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.12)}:is(#bc,#pg-gia).gdCo .chip:active{transform:scale(.95)}
+#bc.gdCo input,#bc.gdCo select,#pg-gia.gdCo .row :is(input,select){border:0;border-radius:14px;background:var(--coO);color:var(--tx)}
+:is(#bc,#pg-gia).gdCo .vg-l>div{border-radius:14px}:is(#bc,#pg-gia).gdCo .vg-l>div:hover{background:var(--coO)}
+:is(#bc,#pg-gia).gdCo .vg-p{animation:coVe 1s cubic-bezier(.22,1,.36,1) both}
 @keyframes coVe{from{stroke-dasharray:0 252}}
-#bc.co .vg svg text{font-family:inherit}
-@media(prefers-reduced-motion:reduce){#bc.co .vg-p{animation:none}#bc.co .kpi div,#bc.co .chip{transition:none}}
-@media(max-width:480px){#bc.co{padding:8px;border-radius:22px}#bc.co .card{padding:14px;border-radius:22px}#bc.co .kpi b{font-size:19px}}
+:is(#bc,#pg-gia).gdCo .vg svg text{font-family:inherit}
+@media(prefers-reduced-motion:reduce){:is(#bc,#pg-gia).gdCo .vg-p{animation:none}:is(#bc,#pg-gia).gdCo .kpi div,:is(#bc,#pg-gia).gdCo .chip{transition:none}}
+@media(max-width:480px){:is(#bc,#pg-gia).gdCo{padding:8px;border-radius:22px}:is(#bc,#pg-gia).gdCo .card{padding:14px;border-radius:22px}:is(#bc,#pg-gia).gdCo .kpi b{font-size:19px}}
+/* Bảng giá (dạng khung) — giữ nguyên cỡ ô 164px, lưới, cột nhãn cỡ; chỉ đổi bề mặt, góc bo, chữ */
+#pg-gia.gdCo :is(h3,.kfNhom,.kfH b,.kfTag,.kfCo,.kfThem,.bgPill,.giaKieu button,.bgCC>summary,.kfSide,.kfSide legend){font-family:inherit;text-transform:none;letter-spacing:0}
+#pg-gia.gdCo .kfK,#pg-gia.gdCo .kfSide{background:var(--coThe);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--coVien);border-radius:24px;box-shadow:var(--coBong),inset 0 1px 0 rgba(255,255,255,.06)}
+#pg-gia.gdCo .kfH{border-bottom-color:var(--line)}#pg-gia.gdCo .kfRow{border-bottom-color:var(--line)}#pg-gia.gdCo .kfRow:last-of-type{border-bottom:0}
+#pg-gia.gdCo .kfH b{font-size:16px;font-weight:700}
+#pg-gia.gdCo .kfNhom{border-left:0;padding-left:2px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+#pg-gia.gdCo .kfNhom::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:var(--cn,var(--tx2))}
+#pg-gia.gdCo .kfTag{border-left:0;border-radius:999px;background:var(--coO);padding:3px 10px}
+#pg-gia.gdCo .kfO{border-radius:16px;background:var(--coO);border:1px solid rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,border-color .2s}
+body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(20,30,60,.12)}
+#pg-gia.gdCo .kfO:hover{border-color:color-mix(in srgb,var(--acc) 55%,transparent)}#pg-gia.gdCo .kfO:active{transform:scale(.97)}
+#pg-gia.gdCo .kfO.chon{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent);background:var(--coChon);padding:7px 9px}
+#pg-gia.gdCo .kfO.loi{border-color:var(--warn)}
+#pg-gia.gdCo .kfO b{font-weight:600}#pg-gia.gdCo .kfO .gia>span:first-child{font-weight:700}
+#pg-gia.gdCo .kfCo{border-radius:14px}#pg-gia.gdCo .kfCo.on,#pg-gia.gdCo .kfCo:hover{background:var(--coO);border-color:transparent}
+#pg-gia.gdCo :is(.btn,.btn2,.kfThem,.hdNut,.csNut,.giaKieu button,.bgCC>summary,.bgPill){border-radius:999px}
+#pg-gia.gdCo .kfThem{border:1px dashed color-mix(in srgb,var(--tx2) 50%,transparent);background:transparent;color:var(--tx2)}
+#pg-gia.gdCo .btn2,#pg-gia.gdCo .giaKieu button,#pg-gia.gdCo .bgPill{background:var(--coO);border-color:transparent}
+#pg-gia.gdCo .giaKieu button.on{background:var(--coChon);color:var(--tx);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+#pg-gia.gdCo .bgCCds,#pg-gia.gdCo .kfQd{border-radius:18px;border-color:var(--coVien)}#pg-gia.gdCo .bgCCds{background:var(--coThe);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#pg-gia.gdCo #luuBar{border-radius:999px;background:var(--coThe);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--coVien)}
+#pg-gia.gdCo .kfSide :is(input,select){border-radius:12px}
+@media(prefers-reduced-motion:reduce){#pg-gia.gdCo .kfO{transition:none}}
+@media(max-width:480px){#pg-gia.gdCo{padding:8px;border-radius:22px}#pg-gia.gdCo .kfK{border-radius:20px}#pg-gia.gdCo #luuBar{border-radius:16px}}
 </style></head><body>
 <div id="khoa">
   <div class="logoMark">🐾</div>
@@ -1171,6 +1196,7 @@ body.sang #bc.co{--coNen:linear-gradient(165deg,#F5F6F9 0%,#ECEEF3 60%,#F1F3F7 1
   </div>
 </section>
 <section id="pg-gia" class="hide">
+  <div class="bcGd"></div>
   <div id="giaMsg"></div>
   <div id="luuBar" role="status" aria-live="polite"></div>
 
@@ -1545,7 +1571,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215f';
+var APP_VER='20261215g';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -4200,8 +4226,7 @@ function veBC(){
   BC_NHOM={daThu:daThuDs.map(function(d){return d.ma}),no:noDs.map(function(d){return d.ma}),ghiNhan:ok.map(function(d){return d.ma}),choGN:choGN.map(function(d){return d.ma}),huy:huy.map(function(d){return d.ma})};
   var khR=KY==='tuychinh'?[TU_NGAY||khoangKy_('tatca')[0], DEN_NGAY||'']:khoangKy_(KY), cdR=cpCoDinhKy_(khR[0],khR[1]),
       rongR=lai-phiChanh-shipShop-tongChiPhi-cdR.tong, suR=tndnSuat_(), truocR=rongR-thueTong.vatRong, tnR=Math.max(0,truocR)*suR/100, sauR=truocR-tnR;
-  var gd=get('bcgd','co');
-  var h='<div class="bcGd">Giao diện thử:'+[['cu','Hiện tại'],['co','ColorOS']].map(function(k){ return '<button class="chip'+(gd===k[0]?' on':'')+'" onclick="set(\'bcgd\',\''+k[0]+'\');veBC()">'+k[1]+'</button>' }).join('')+'</div>'+
+  var h='<div class="bcGd"></div>'+
     '<div class="card"><div class="chips" style="margin:-4px 0 12px">'+
     KYS_CHUNG.map(function(k){return '<button class="chip'+(KY===k[0]?' on':'')+'" onclick="datKy(\''+k[0]+'\')">'+k[1]+'</button>'}).join('')+
     '</div>'+
@@ -4351,7 +4376,7 @@ function veBC(){
         '</td><td class="r" style="color:var(--bad)">'+tien(Number(x.tien)||0)+'</td></tr>'}).join('')+
       '</table></div>';
   }
-  $('bc').innerHTML=h; $('bc').classList.toggle('co',gd==='co');
+  $('bc').innerHTML=h; gdVe_();
 }
 function toggleChiPhiBC(){ HIEN_CHI_PHI_BC=!HIEN_CHI_PHI_BC; veBC(); }
 
@@ -5428,7 +5453,7 @@ function hoaDauTen_(){
   if(doi) set('gia',GIA);
   return doi>0
 }
-function veGia(){ try{ veLuuBar_() }catch(e){}
+function veGia(){ try{ veLuuBar_() }catch(e){} gdVe_();
   try{ DH_QL=dongHangQL_() }catch(e){ DH_QL={} }
   var doiTen=hoaDauTen_();
   if((dongBoQuyDoi_()||doiTen) && !VON_CHO_DAY) henDayVon_();   // vốn món quy đổi đổi theo món gốc → lưu cho máy khác thấy
@@ -8482,6 +8507,11 @@ async function kiemXungDot(loaiVer, tenViec){
   }catch(e){ return true }   // mang loi thi khong chan, de fetch that su ben duoi tu bao loi
 }
 var LUU_LUC=0, CD_LOI='';   // lần lưu lên máy chủ thành công gần nhất (bảng giá hoặc cài đặt khung/nhãn), lỗi đường cài đặt
+// 15/12 bản thử: một nút Giao diện thử chung cho Báo cáo + Bảng giá
+function gdVe_(){ var gd=get('bcgd','co'); ['bc','pg-gia'].forEach(function(id){ var e=$(id); if(e) e.classList.toggle('gdCo',gd==='co') });
+  var h='Giao diện thử:'+[['cu','Hiện tại'],['co','ColorOS']].map(function(k){ return '<button class="chip'+(gd===k[0]?' on':'')+'" onclick="gdDat_(\''+k[0]+'\')">'+k[1]+'</button>' }).join('');
+  document.querySelectorAll('.bcGd').forEach(function(e){ e.innerHTML=h }) }
+function gdDat_(v){ set('bcgd',v); gdVe_(); try{ if(!$('pg-bc')||!$('pg-bc').classList.contains('hide')) veBC() }catch(e){} }
 function veLuuBar_(){
   var o=$('luuBar'); if(!o) return; var hd=document.querySelector('header'); o.style.top=(hd?(parseFloat(getComputedStyle(hd).top)||0)+hd.offsetHeight:0)+'px';
   var loi=DAYVON_LOI||CD_LOI, cls='', t;
@@ -9850,6 +9880,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215g', ngay:'15/12/2026', ten:'Bảng giá: thử giao diện ColorOS',
+  vaPhieu:[],
+  muc:[['moi','Nút <b>Giao diện thử</b> giờ áp cho cả tab <b>Bảng giá</b> (dạng khung): khung kính mờ, góc bo lớn, nút dạng viên thuốc. Cỡ ô và thứ tự giữ nguyên.']]},
  {ban:'20261215f', ngay:'15/12/2026', ten:'Báo cáo: ô số không tràn',
   vaPhieu:[],
   muc:[['sua','Dải ô đầu tab <b>Báo cáo</b> tự xuống dòng theo bề rộng màn hình, phóng to hay thu nhỏ trình duyệt số vẫn nằm gọn trong ô.']]},
