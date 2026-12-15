@@ -1486,7 +1486,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261214h';
+var APP_VER='20261214i';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -6657,26 +6657,24 @@ function veTangBC_(){
 
 /* ── ĐỀ NGHỊ CỦA NHÂN VIÊN — hộp Cần duyệt, tab "Đề nghị NV". Dòng máy chủ: {id,luc,may,nv,loai:'gia,bac',sku:'a|b',gia:'{json}',lydo,vi,ttin,gc,sdt,gio:'[json]'} ── */
 var DN_DS=get('denghi',[])||[];
-var DN_TEN={gia:'Cập nhật giá',vi:'Cập nhật vị, phiên bản',tt:'Sửa thông tin sản phẩm',bac:'Nâng bậc giá sỉ cho đơn',rgcao:'Giá riêng cao hơn bảng',khac:'Vấn đề khác'};
+var DN_TEN={gia:'Cập nhật giá',vi:'Cập nhật vị, phiên bản',tt:'Sửa thông tin sản phẩm',bac:'Nâng bậc giá sỉ cho đơn',khac:'Vấn đề khác'};
 function dnJ_(s,m){ try{ return typeof s==='string'?JSON.parse(s||'null')||m:(s||m) }catch(e){ return m } }
 function veDeNghi_(){
   $('dsDan').innerHTML=DN_DS.length?'Nhân viên gửi đề nghị. "Duyệt" giá mới = đổi giá bán ở Bảng giá cho mọi khách (máy tự lưu + phát). Việc khác: anh làm xong rồi bấm Duyệt để đánh dấu.':'Không có đề nghị nào đang chờ.';
   $('dsThan').innerHTML=DN_DS.map(function(x,i){ var L=String(x.loai||'').split(',').filter(Boolean), sku=String(x.sku||'').split('|').filter(Boolean),
-      gia=dnJ_(x.gia,{}), gio=dnJ_(x.gio,[]), p0=GIA[sku[0]]||{}, cao=L.indexOf('rgcao')>=0;
+      gia=dnJ_(x.gia,{}), gio=dnJ_(x.gio,[]), p0=GIA[sku[0]]||{};
     var dongGia=Object.keys(gia).map(function(s){ var p=GIA[s]||{}, ch=p.gb?Math.round((gia[s]-p.gb)/p.gb*100):0;
       return '<div style="margin:3px 0">'+esc(p.ten||s)+' <span class="sm">'+esc(s)+'</span><br>Giá bán '+f0_(p.gb||0)+'đ → <b>'+f0_(gia[s])+'đ</b> <span class="sm" style="color:'+(ch<0?'var(--bad)':'var(--ok)')+'">'+(ch>0?'+':'')+ch+'%</span>'+
         (coVon_(p)?' <span class="sm">· vốn '+f0_(p.von)+'đ, lãi sau đổi '+Math.round((gia[s]-p.von)/gia[s]*100)+'%</span>':'')+'</div>' }).join('');
     return '<div class="cdThe" id="dn'+i+'" data-id="'+esc(x.id)+'" style="--cn:'+mauNhom_(p0.nhom||'KHÁC')+'"><div class="sm">'+esc(x.nv)+' · '+esc(x.may)+' · '+esc(String(x.luc||''))+'</div>'+
       '<div class="kfChips" style="margin:4px 0">'+L.map(function(l){ return '<span class="kfChip">'+esc(DN_TEN[l]||l)+'</span>' }).join('')+'</div>'+
-      (cao?'<b>'+esc(x.lydo)+'</b>'+(x.sdt?' <span class="sm">'+esc(x.sdt)+'</span>':'')+gio.map(function(g){ return '<div style="margin:3px 0">'+esc((GIA[g.sku]||{}).ten||g.sku)+', '+g.sl+' '+esc(String(g.dv||'').toLowerCase())+'<br>Giá riêng '+f0_(g.rg)+'đ → <b>giá bảng '+f0_(g.bg)+'đ</b></div>' }).join('')+
-        '<div class="sm">Khách bớt '+f0_(gio.reduce(function(t,g){ return t+(g.rg-g.bg)*g.sl },0))+'đ. Nhân viên đã đồng ý, đơn đã lưu theo giá bảng. Giá riêng vẫn còn, lần sau cao hơn bảng thì máy hỏi lại nhân viên.</div>':
-      dongGia||'<b>'+esc(sku.length>1?(kfDs_().filter(function(k){ return k.ds.some(function(d){ return d[0]===sku[0] }) })[0]||{}).goc||(p0.ten||sku[0]):(p0.ten||sku[0]||''))+'</b>'+(sku.length>1?' <span class="sm">· '+sku.length+' lựa chọn</span>':''))+
-      (x.lydo&&!cao?'<div class="sm">Lý do: '+esc(x.lydo)+'</div>':'')+
+      (dongGia||'<b>'+esc(sku.length>1?(kfDs_().filter(function(k){ return k.ds.some(function(d){ return d[0]===sku[0] }) })[0]||{}).goc||(p0.ten||sku[0]):(p0.ten||sku[0]||''))+'</b>'+(sku.length>1?' <span class="sm">· '+sku.length+' lựa chọn</span>':''))+
+      (x.lydo?'<div class="sm">Lý do: '+esc(x.lydo)+'</div>':'')+
       (x.vi?'<div style="margin-top:3px">Vị / phiên bản: '+esc(x.vi)+'</div>':'')+(x.ttin?'<div style="margin-top:3px">Thông tin cần sửa: '+esc(x.ttin)+'</div>':'')+
       (L.indexOf('bac')>=0?'<div style="margin-top:3px">Nâng bậc cho đơn'+(x.sdt?' khách '+esc(x.sdt):'')+': '+gio.map(function(g){ return esc((GIA[g.sku]||{}).ten||g.sku)+' × '+g.sl+(g.hs>1?' ('+g.hs+')':'') }).join(', ')+'</div>':'')+
       (x.gc?'<div class="sm" style="margin-top:3px">Ghi chú: '+esc(x.gc)+'</div>':'')+
       '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><input id="dnGhi'+i+'" placeholder="Ghi chú (không bắt buộc)" style="flex:1;min-width:160px">'+
-      (cao?'':'<button class="btn2" onclick="spdKhoa_(function(){return xuLyDN_('+i+',0)})">Từ chối</button>')+'<button class="btn" onclick="spdKhoa_(function(){return xuLyDN_('+i+',1)})">'+(dongGia?'Duyệt giá mới':cao?'Đã xem':'Đã làm xong')+'</button></div></div>' }).join('');
+      '<button class="btn2" onclick="spdKhoa_(function(){return xuLyDN_('+i+',0)})">Từ chối</button><button class="btn" onclick="spdKhoa_(function(){return xuLyDN_('+i+',1)})">'+(dongGia?'Duyệt giá mới':'Đã làm xong')+'</button></div></div>' }).join('');
 }
 async function xuLyDN_(i,ok){ var the=$('dn'+i), id=the&&the.getAttribute('data-id'), x=DN_DS.filter(function(y){ return String(y.id)===id })[0];   // 12/12: theo id đề nghị, không theo số thứ tự
   if(!x){ veCDKhac_(); bao('dsErr','Đề nghị này vừa được xử lý ở chỗ khác rồi — danh sách đã làm mới, chưa đổi gì.','wa'); return } var ghi=($('dnGhi'+i)||{}).value||'', gia=dnJ_(x.gia,{});
@@ -9756,9 +9754,6 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261214h', ngay:'14/12/2026', ten:'Nhân viên đổi giá riêng về giá bảng',
-  vaPhieu:[],
-  muc:[['moi','Khách có giá riêng cao hơn bảng giá, nhân viên đồng ý bán theo bảng thì hộp Cần duyệt có tin: đơn nào, món nào, khách bớt bao nhiêu.']]},
  {ban:'20261214g', ngay:'14/12/2026', ten:'Bảng giá sỉ: khách có giá riêng',
   vaPhieu:[],
   muc:[['moi','Màn Bậc giá sỉ: mỗi nhóm chọn được khách đã có giá riêng thì theo giá riêng hay theo bảng. Nhóm cũ vẫn theo bảng, nhóm tạo mới thì theo giá riêng.'],
