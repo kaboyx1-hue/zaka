@@ -961,6 +961,35 @@ body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}
 @media(max-width:1100px){ #dsGia .kfSide{padding-bottom:0}.kfNut{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))} }
 @media(max-width:420px){ .kfNut.kf3{grid-template-columns:1fr 1fr 1fr}.kfNut button{padding-left:6px;padding-right:6px;font-size:14px} }
 @media(max-width:480px){ .kfLe1{width:auto}.kfThem{width:auto;min-height:56px}.kfH{padding:10px}.kfFoot{padding:8px 10px;flex-wrap:nowrap;gap:6px}.kfFoot .btn2{flex:1;font-size:12px;padding:8px 6px;min-height:0;width:auto}.giaKieu .sm{flex-basis:100%} }
+/* 15/12/2026 BẢN THỬ chủ: "cảm giác giống ColorOS 17" — CHỈ tab Báo cáo (#bc.co), bật/tắt bằng nút Giao diện thử.
+   Kính mờ, góc bo lớn, viền sáng mảnh thay bóng tối, số to đậm, nhãn xám thường, màu nhấn tươi, chuyển động nảy nhẹ. */
+.bcGd{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px;color:var(--tx2)}
+#bc.co{--coNen:linear-gradient(165deg,#191B22 0%,#0E0F13 55%,#12161B 100%);--coThe:rgba(40,42,50,.62);--coO:rgba(255,255,255,.055);--coChon:rgba(255,255,255,.16);
+  --coVien:rgba(255,255,255,.09);--coBong:0 10px 34px rgba(0,0,0,.28);--tx:#F2F3F5;--tx2:#A3A6AF;--line:rgba(255,255,255,.1);--c2:rgba(255,255,255,.06);
+  --ok:#3DD17F;--info:#5B95FF;--warn:#FFB340;--bad:#FF6259;--acc:#3DD17F;
+  background:var(--coNen);border-radius:28px;padding:14px;color:var(--tx);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+body.sang #bc.co{--coNen:linear-gradient(165deg,#F5F6F9 0%,#ECEEF3 60%,#F1F3F7 100%);--coThe:rgba(255,255,255,.74);--coO:rgba(20,30,60,.045);--coChon:#fff;
+  --coVien:rgba(255,255,255,.95);--coBong:0 6px 26px rgba(25,35,70,.07);--tx:#1C1D21;--tx2:#5E626D;--line:rgba(20,30,60,.1);--c2:rgba(20,30,60,.05);
+  --ok:#0B8A50;--info:#2F6FE4;--warn:#D98300;--bad:#E2453C;--acc:#0B8A50}
+#bc.co .card{background:var(--coThe);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--coVien);border-radius:26px;box-shadow:var(--coBong),inset 0 1px 0 rgba(255,255,255,.06);padding:18px}
+#bc.co h2,#bc.co .spbd-ten,#bc.co .spbd-so,#bc.co .kpi small,#bc.co .kpi b,#bc.co .lr small,#bc.co .lr b,#bc.co th,#bc.co .chip,#bc.co .btn,#bc.co .btn2{font-family:inherit;text-transform:none;letter-spacing:0}
+#bc.co h2{font-size:17px;font-weight:700;color:var(--tx)}#bc.co h2::before{display:none}
+#bc.co .kpi{gap:12px}
+#bc.co .kpi div{background:var(--coO);border:0;border-radius:20px;padding:14px 16px;transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+#bc.co .kpi div:hover{box-shadow:0 0 0 1px var(--coVien),0 0 22px color-mix(in srgb,var(--ok) 14%,transparent)}#bc.co .kpi div:active{transform:scale(.97)}
+#bc.co .kpi small{font-size:12.5px;color:var(--tx2);font-weight:500}
+#bc.co .kpi b{font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--tx);white-space:nowrap}
+#bc.co .kpi div{min-width:0}#bc.co .kpi small{white-space:nowrap}
+@media(min-width:1200px){#bc.co .kpi.kpi7{gap:10px}#bc.co .kpi.kpi7 div{padding:12px 14px}#bc.co .kpi.kpi7 b{font-size:clamp(17px,1.35vw,24px)}}
+#bc.co .chip{border:0;border-radius:999px;background:var(--coO);color:var(--tx);padding:7px 14px;transition:background .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+#bc.co .chip.on{background:var(--coChon);color:var(--tx);font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.12)}#bc.co .chip:active{transform:scale(.95)}
+#bc.co input,#bc.co select{border:0;border-radius:14px;background:var(--coO);color:var(--tx)}
+#bc.co .vg-l>div{border-radius:14px}#bc.co .vg-l>div:hover{background:var(--coO)}
+#bc.co .vg-p{animation:coVe 1s cubic-bezier(.22,1,.36,1) both}
+@keyframes coVe{from{stroke-dasharray:0 252}}
+#bc.co .vg svg text{font-family:inherit}
+@media(prefers-reduced-motion:reduce){#bc.co .vg-p{animation:none}#bc.co .kpi div,#bc.co .chip{transition:none}}
+@media(max-width:480px){#bc.co{padding:8px;border-radius:22px}#bc.co .card{padding:14px;border-radius:22px}#bc.co .kpi b{font-size:19px}}
 </style></head><body>
 <div id="khoa">
   <div class="logoMark">🐾</div>
@@ -1511,7 +1540,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215d';
+var APP_VER='20261215e';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -4166,7 +4195,9 @@ function veBC(){
   BC_NHOM={daThu:daThuDs.map(function(d){return d.ma}),no:noDs.map(function(d){return d.ma}),ghiNhan:ok.map(function(d){return d.ma}),choGN:choGN.map(function(d){return d.ma}),huy:huy.map(function(d){return d.ma})};
   var khR=KY==='tuychinh'?[TU_NGAY||khoangKy_('tatca')[0], DEN_NGAY||'']:khoangKy_(KY), cdR=cpCoDinhKy_(khR[0],khR[1]),
       rongR=lai-phiChanh-shipShop-tongChiPhi-cdR.tong, suR=tndnSuat_(), truocR=rongR-thueTong.vatRong, tnR=Math.max(0,truocR)*suR/100, sauR=truocR-tnR;
-  var h='<div class="card"><div class="chips" style="margin:-4px 0 12px">'+
+  var gd=get('bcgd','co');
+  var h='<div class="bcGd">Giao diện thử:'+[['cu','Hiện tại'],['co','ColorOS']].map(function(k){ return '<button class="chip'+(gd===k[0]?' on':'')+'" onclick="set(\'bcgd\',\''+k[0]+'\');veBC()">'+k[1]+'</button>' }).join('')+'</div>'+
+    '<div class="card"><div class="chips" style="margin:-4px 0 12px">'+
     KYS_CHUNG.map(function(k){return '<button class="chip'+(KY===k[0]?' on':'')+'" onclick="datKy(\''+k[0]+'\')">'+k[1]+'</button>'}).join('')+
     '</div>'+
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px">'+
@@ -4315,7 +4346,7 @@ function veBC(){
         '</td><td class="r" style="color:var(--bad)">'+tien(Number(x.tien)||0)+'</td></tr>'}).join('')+
       '</table></div>';
   }
-  $('bc').innerHTML=h;
+  $('bc').innerHTML=h; $('bc').classList.toggle('co',gd==='co');
 }
 function toggleChiPhiBC(){ HIEN_CHI_PHI_BC=!HIEN_CHI_PHI_BC; veBC(); }
 
@@ -9813,6 +9844,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215e', ngay:'15/12/2026', ten:'Báo cáo: thử giao diện ColorOS',
+  vaPhieu:[],
+  muc:[['moi','Tab <b>Báo cáo</b> có nút <b>Giao diện thử: Hiện tại / ColorOS</b> để so: kính mờ, góc bo lớn, số to, màu tươi. Chỉ tab Báo cáo đổi, các tab khác giữ nguyên.']]},
  {ban:'20261215d', ngay:'15/12/2026', ten:'Bảng giá: biết chắc đã lưu',
   vaPhieu:[],
   muc:[['moi','Đầu màn <b>Bảng giá</b> có dải trạng thái: <b>Đang lưu…</b> → <b>Đã lưu lúc …</b>, kèm bao nhiêu máy nhân viên đã nhận bảng giá mới. Lưu không được thì dải đỏ ghi lý do và có nút <b>Thử lại ngay</b>. Áp cho cả sửa giá, vốn lẫn đổi nhãn, kéo ô trong khung.']]},
