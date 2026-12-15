@@ -469,7 +469,12 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px) grayscale(
 .lr-o b{font-size:17px;font-variant-numeric:tabular-nums}
 .lr-o.lr-kq{border:2px solid var(--ok)}
 .kpi select{width:auto;padding:1px 4px;font-size:12px;margin-left:4px}
-@media(min-width:1200px){.kpi.kpi7{grid-template-columns:repeat(7,1fr)}}
+/* 15/12/2026 chủ: "chữ bị tràn, zoom lên hoặc thu nhỏ là co rút" — lưới tự xuống dòng theo bề rộng thật của khung, số co theo bề rộng ô (có sàn) */
+.kpi.kpi7{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+@media(max-width:480px){.kpi.kpi7{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi7>div{container-type:inline-size;min-width:0}
+.kpi7 b{display:block;white-space:nowrap;font-size:clamp(15px,11cqi,24px)!important}
+.kpi7 small{overflow-wrap:anywhere;font-size:12px}.kpi7 .sm{font-size:12px}
 /* 15/12/2026 chủ chọn hình vòng: 100 đồng bán ra chia về đâu */
 .vg{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
 .vg svg{width:210px;height:210px;flex:0 0 auto}
@@ -980,7 +985,7 @@ body.sang #bc.co{--coNen:linear-gradient(165deg,#F5F6F9 0%,#ECEEF3 60%,#F1F3F7 1
 #bc.co .kpi small{font-size:12.5px;color:var(--tx2);font-weight:500}
 #bc.co .kpi b{font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--tx);white-space:nowrap}
 #bc.co .kpi div{min-width:0}#bc.co .kpi small{white-space:nowrap}
-@media(min-width:1200px){#bc.co .kpi.kpi7{gap:10px}#bc.co .kpi.kpi7 div{padding:12px 14px}#bc.co .kpi.kpi7 b{font-size:clamp(17px,1.35vw,24px)}}
+
 #bc.co .chip{border:0;border-radius:999px;background:var(--coO);color:var(--tx);padding:7px 14px;transition:background .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
 #bc.co .chip.on{background:var(--coChon);color:var(--tx);font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.12)}#bc.co .chip:active{transform:scale(.95)}
 #bc.co input,#bc.co select{border:0;border-radius:14px;background:var(--coO);color:var(--tx)}
@@ -1540,7 +1545,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215e';
+var APP_VER='20261215f';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -4207,11 +4212,11 @@ function veBC(){
       '<input type="date" id="denNgay" value="'+esc(oNgay_(1))+'" onchange="datKhoangNgay()">'+
       (KY==='tuychinh'?'<button class="chip" onclick="TU_NGAY=\'\';DEN_NGAY=\'\';set(\'tungay\',\'\');set(\'denngay\',\'\');datKy(\'thangnay\')">Bỏ lọc ngày</button>':'')+
     '</div><div class="kpi kpi7">'+
-    '<div><small>Doanh thu GHI NHẬN</small><b>'+tien(hang)+'</b> '+huyHieu_(hang,truocDT)+
-      (truocDT?'<span class="sm" style="display:block;opacity:.65">kỳ trước '+tien(truocDT)+'</span>':'')+'</div>'+
+    '<div><small>Doanh thu ghi nhận</small><b>'+tien(hang)+'</b> '+huyHieu_(hang,truocDT)+
+      (truocDT?'<span class="sm" style="display:block;opacity:.65">kỳ trước <span style="white-space:nowrap">'+tien(truocDT)+'</span></span>':'')+'</div>'+
     '<div><small>Giá vốn</small><b>'+tien(von)+'</b></div>'+
     '<div><small>Lãi gộp</small><b style="color:var(--ok)">'+tien(lai)+'</b> '+huyHieu_(lai,truocLai)+
-      (truocLai?'<span class="sm" style="display:block;opacity:.65">kỳ trước '+tien(truocLai)+'</span>':'')+'</div>'+
+      (truocLai?'<span class="sm" style="display:block;opacity:.65">kỳ trước <span style="white-space:nowrap">'+tien(truocLai)+'</span></span>':'')+'</div>'+
     '<div><small>Biên lãi</small><b>'+(hang?(lai/hang*100).toFixed(1):0)+'%</b></div>'+
     '<div><small>Lãi trước thuế</small><b'+(truocR<0?' style="color:var(--bad)"':'')+'>'+tien(truocR)+'</b><span class="sm" style="display:block;opacity:.65">đã trừ chi phí, VAT</span></div>'+
     '<div><small>Thuế TNDN<select aria-label="Thuế suất TNDN" onchange="datTndn_(this.value)">'+[15,17,20].map(function(x){ return '<option value="'+x+'"'+(x===suR?' selected':'')+'>'+x+'%</option>' }).join('')+'</select></small><b>'+tien(tnR)+'</b></div>'+
@@ -9845,6 +9850,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215f', ngay:'15/12/2026', ten:'Báo cáo: ô số không tràn',
+  vaPhieu:[],
+  muc:[['sua','Dải ô đầu tab <b>Báo cáo</b> tự xuống dòng theo bề rộng màn hình, phóng to hay thu nhỏ trình duyệt số vẫn nằm gọn trong ô.']]},
  {ban:'20261215e', ngay:'15/12/2026', ten:'Báo cáo: thử giao diện ColorOS',
   vaPhieu:[],
   muc:[['moi','Tab <b>Báo cáo</b> có nút <b>Giao diện thử: Hiện tại / ColorOS</b> để so: kính mờ, góc bo lớn, số to, màu tươi. Chỉ tab Báo cáo đổi, các tab khác giữ nguyên.']]},
