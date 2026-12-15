@@ -907,6 +907,7 @@ body{--bgN:#2E2546;--bgC:#D9C8FF;--bgV:#7A63B8}body.sang{--bgN:#553A6B;--bgC:#F6
 }
 /* 11/12/2026: Bảng giá dạng khung ngay trên trang (mặc định). Màn hẹp: ô sửa là tấm trượt từ đáy, không phải kéo xuống cuối danh sách. */
 #dsGia.kfView{max-height:none!important;overflow:visible!important}
+.lamTabs{margin:0 0 12px}
 .giaKieu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .giaKieu button{font:inherit;font-size:13px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer}
 .giaKieu button.on{background:var(--acc,var(--tx));color:var(--codTx,#fff);border-color:transparent;font-weight:600}
@@ -1571,7 +1572,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215g';
+var APP_VER='20261215h';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -2642,7 +2643,17 @@ function veLam(){
   var so=viec.filter(function(v){return !v.nhe}).length;
   var o=$('lamSo'); if(o) o.textContent=so?('('+so+')'):'';
 
-  $('lamDs').innerHTML=
+  var kmN=Object.keys(KHAC_MON).length; if(!kmN) LAM_TAB='viec';
+  var tabs=kmN?'<div class="giaKieu lamTabs" role="tablist">'+[['viec','Việc cần làm'],['khac','Hai món khác nhau ('+kmN+')']].map(function(t){
+    return '<button role="tab" aria-selected="'+(LAM_TAB===t[0])+'" class="'+(LAM_TAB===t[0]?'on':'')+'" onclick="lamTab_(\''+t[0]+'\')">'+t[1]+'</button>' }).join('')+'</div>':'';
+  if(LAM_TAB==='khac'){
+    $('lamDs').innerHTML=tabs+'<div class="card"><h2 style="margin-bottom:4px">Hai món khác nhau</h2>'+
+      '<div class="sm" style="margin-bottom:8px">Mấy cặp này sẽ <b>không hỏi lại</b> nữa. Lỡ đánh dấu nhầm thì bỏ ra, lần gom sau sẽ hỏi lại.</div>'+
+      '<input id="kmQ" placeholder="Tìm theo tên hoặc mã…" autocomplete="off" value="'+esc(KM_Q)+'" oninput="KM_Q=this.value;kmVe_()" style="max-width:420px"> <span class="sm" id="kmDem"></span>'+
+      '<div id="kmDs" style="margin-top:6px"></div></div>';
+    kmVe_(); return;
+  }
+  $('lamDs').innerHTML=tabs+
     '<div class="card"><h2 style="margin-bottom:4px">Hôm nay cần làm gì</h2>'+
     '<div class="sm">Cứ làm từ trên xuống. Việc nào cũng <b>không đụng tới đơn hàng đã bán</b>, '+
     'và cái nào lỡ bấm nhầm cũng sửa lại được.</div></div>'+
@@ -2692,21 +2703,8 @@ function veLam(){
             (g.lyDo?'<br><span style="opacity:.7">Lý do: '+esc(g.lyDo)+'</span>':'')+'</span>'+
           '<button class="mini" style="flex:none" onclick="hoanTacGom('+vt+')">Hoàn tác</button></div>';
       }).join('')+'</div>':'')+
-    /* Danh sách cặp đã đánh dấu "hai món khác nhau" — thêm 10/09/2026, phiếu 34 */
-    (function(){
-      var ks=Object.keys(KHAC_MON); if(!ks.length) return '';
-      return '<div class="card"><h2 style="margin-bottom:4px">Đã đánh dấu "hai món khác nhau"</h2>'+
-        '<div class="sm" style="margin-bottom:8px">Mấy cặp này sẽ <b>không hỏi lại</b> nữa. '+
-        'Lỡ đánh dấu nhầm thì bỏ ra, lần gom sau sẽ hỏi lại.</div>'+
-        ks.map(function(k){
-          var g=KHAC_MON[k];
-          return '<div class="sm" style="display:flex;justify-content:space-between;align-items:center;gap:8px;'+
-            'padding:7px 0;border-bottom:1px solid var(--line)">'+
-            '<span><b>'+esc(g.tenA||g.a)+'</b> khác với <b>'+esc(g.tenB||g.b)+'</b>'+
-            (g.luc?'<br><span style="opacity:.7">Đánh dấu lúc '+esc(g.luc)+'</span>':'')+'</span>'+
-            '<button class="mini" style="flex:none" onclick="boKhacMon_(\''+esc(k).replace(/'/g,"\\'")+'\')">Bỏ đánh dấu</button></div>';
-        }).join('')+'</div>';
-    })();
+    /* 15/12 chủ: "khung này cho riêng tab" — danh sách sang tab con Hai món khác nhau, ở đây chỉ 1 dòng dẫn sang */
+    (kmN?'<div class="card sm">Đã đánh dấu <b>'+kmN+'</b> cặp "hai món khác nhau" — <a href="#" onclick="lamTab_(\'khac\');return false">xem</a></div>':'');
 }
 
 /* ══ HỎI TỪNG CÂU MỘT ══
@@ -3274,6 +3272,16 @@ function ghiKhacMon_(a,b){
     tenA:(GIA[a]&&GIA[a].ten)||a, tenB:(GIA[b]&&GIA[b].ten)||b};
   set('khacmon',KHAC_MON); xoaDemNang_();
 }
+var LAM_TAB='viec', KM_Q='';
+function lamTab_(t){ LAM_TAB=t; veLam(); window.scrollTo(0,0) }
+function kmVe_(){ var el=$('kmDs'); if(!el) return; var q=kd(KM_Q).trim(), all=Object.keys(KHAC_MON),
+  ks=all.filter(function(k){ var g=KHAC_MON[k]; return khop_([g.tenA,g.a,g.tenB,g.b].join(' '),q) });
+  $('kmDem').textContent=q?ks.length+' / '+all.length+' cặp':all.length+' cặp';
+  el.innerHTML=ks.length?ks.map(function(k){ var g=KHAC_MON[k];
+    return '<div class="sm" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">'+
+      '<span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(g.tenA||g.a)+'</b> khác với <b>'+esc(g.tenB||g.b)+'</b>'+(g.luc?'<br><span style="opacity:.7">Đánh dấu lúc '+esc(g.luc)+'</span>':'')+'</span>'+
+      '<button class="mini" style="flex:none" onclick="boKhacMon_(\''+esc(k).replace(/'/g,"\\'")+'\')">Bỏ đánh dấu</button></div>' }).join('')
+    :'<div class="sm" style="padding:8px 0">Không có cặp nào khớp.</div>' }
 function boKhacMon_(k){
   if(!KHAC_MON[k]) return;
   delete KHAC_MON[k]; set('khacmon',KHAC_MON); xoaDemNang_();
@@ -9880,6 +9888,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215h', ngay:'15/12/2026', ten:'Cần làm: tab con Hai món khác nhau',
+  vaPhieu:[],
+  muc:[['moi','Danh sách cặp đã đánh dấu <b>hai món khác nhau</b> chuyển sang tab con riêng trong <b>Cần làm</b>, có ô tìm theo tên. Chỗ cũ còn một dòng dẫn sang.']]},
  {ban:'20261215g', ngay:'15/12/2026', ten:'Bảng giá: thử giao diện ColorOS',
   vaPhieu:[],
   muc:[['moi','Nút <b>Giao diện thử</b> giờ áp cho cả tab <b>Bảng giá</b> (dạng khung): khung kính mờ, góc bo lớn, nút dạng viên thuốc. Cỡ ô và thứ tự giữ nguyên.']]},
