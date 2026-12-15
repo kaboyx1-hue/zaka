@@ -322,6 +322,7 @@ body.ks-chi *{cursor:crosshair!important}
 @media(max-width:760px){
   .app-shell,.main-col,main,section[id^="pg-"],#bc,#dsSo,#cb,#lamDs{min-width:0;max-width:100%}
   main{overflow-x:hidden}
+  main:has(> #pg-gia:not(.hide)){overflow-x:clip}   /* 15/12/2026: hidden làm main thành khung cuộn riêng → dải #luuBar không dính được trên điện thoại */
   .side{min-width:0}
   .side nav{max-width:100%;-webkit-overflow-scrolling:touch}
   .card{overflow-x:auto}
@@ -705,6 +706,13 @@ tr.ttTat>td{animation:ttTat 1s}
 /* 25/11/2026 — đầu Bảng giá gọn */
 .bgDau{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .bgPill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--tx2);background:var(--c2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+/* 15/12/2026 chủ: "làm sao tôi biết nó đã được đẩy lên" — dải trạng thái lưu, dính đầu màn Bảng giá */
+#luuBar{position:sticky;z-index:18;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;line-height:1.45;color:var(--tx2)}
+#luuBar>i{width:8px;height:8px;border-radius:50%;background:var(--tx2);flex:none}
+#luuBar.dang>i{background:var(--warn);animation:luuNhay 1s ease-in-out infinite}#luuBar.ok>i{background:var(--ok)}
+#luuBar.loi{border-color:var(--bad);color:var(--tx)}#luuBar.loi>i{background:var(--bad)}
+#luuBar>span{flex:1 1 220px;min-width:0}#luuBar>span:empty{display:none}#luuBar b{color:var(--tx)}#luuBar button{margin-left:auto;min-height:32px}
+@keyframes luuNhay{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){#luuBar.dang>i{animation:none}}
 .bgPill i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .bgPill a{color:var(--tx);font-weight:700;cursor:pointer;text-decoration:underline}
 .bgCC{position:relative}.bgCC>summary{list-style:none;cursor:pointer;white-space:nowrap;padding:11px 14px;text-align:center}.bgCC>summary::-webkit-details-marker{display:none}
@@ -1130,6 +1138,7 @@ body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}
 </section>
 <section id="pg-gia" class="hide">
   <div id="giaMsg"></div>
+  <div id="luuBar" role="status" aria-live="polite"></div>
 
   <div class="card"><div class="bgDau"><h2 style="margin:0">Bảng giá</h2>
       <span class="bgPill" title="Bấm Cập nhật bảng giá (cuối bảng) là lưu và gửi luôn cho máy nhân viên, nhận trong vòng một phút. Giá vốn không đi theo."><i></i><span id="phatInfo"></span> · <span id="soMayNV">các</span> máy NV<span id="mayNVNhan"></span> · <a onclick="xemNhanGia()">Xem máy nào</a></span>
@@ -1502,7 +1511,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215c';
+var APP_VER='20261215d';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3472,7 +3481,7 @@ function cdDong_(){
 }
 function cdDay_(){
   if(!QCFG.url||!QCFG.key){ CD_CHO_DAY=false; return }
-  var so=CD_SO;
+  var so=CD_SO; CD_LOI='';
   NS_CHUOI=NS_CHUOI.then(async function(){
     var goc=CD_GOC||{}, ds=cdDong_().filter(function(r){ return r.v!==(goc[r.k]===undefined?(r.v===''?'':null):goc[r.k]) })
       .map(function(r){ return {k:r.k, v:r.v, goc:goc[r.k]===undefined?null:goc[r.k]} });
@@ -3484,8 +3493,8 @@ function cdDay_(){
       CD_GOC=CD_GOC||{}; ds.forEach(function(x){ if(hong[x.k]) return; if(x.v==='') delete CD_GOC[x.k]; else CD_GOC[x.k]=x.v }); set('cdgoc',CD_GOC);
       /* máy khác vừa đổi khoá đó → đánh dấu bản cũ để lần hỏi nhanh kế tiếp kéo về, gộp 3 bên rồi gửi lại */
       VERQL.cd=(j.xungDot||[]).length?'':j.ver; set('verql',VERQL);
-      if((j.quaDai||[]).length) bao('giaMsg','Cài đặt <b>'+esc(j.quaDai.join(', '))+'</b> quá dài, Sheet không lưu được (bản cũ trên Sheet vẫn còn). Báo kỹ sư.','er');
-    }catch(e){}
+      LUU_LUC=Date.now(); if((j.quaDai||[]).length) CD_LOI='cài đặt '+j.quaDai.join(', ')+' quá dài'; if((j.quaDai||[]).length) bao('giaMsg','Cài đặt <b>'+esc(j.quaDai.join(', '))+'</b> quá dài, Sheet không lưu được (bản cũ trên Sheet vẫn còn). Báo kỹ sư.','er');
+    }catch(e){ CD_LOI=e.message||String(e); setTimeout(function(){ if(CD_LOI) cdHenDay_() },30000) }
     if(so===CD_SO) CD_CHO_DAY=false;   // không còn thay đổi nào mới hơn đang chờ
   });
 }
@@ -5383,7 +5392,7 @@ function hoaDauTen_(){
   if(doi) set('gia',GIA);
   return doi>0
 }
-function veGia(){
+function veGia(){ try{ veLuuBar_() }catch(e){}
   try{ DH_QL=dongHangQL_() }catch(e){ DH_QL={} }
   var doiTen=hoaDauTen_();
   if((dongBoQuyDoi_()||doiTen) && !VON_CHO_DAY) henDayVon_();   // vốn món quy đổi đổi theo món gốc → lưu cho máy khác thấy
@@ -8436,6 +8445,19 @@ async function kiemXungDot(loaiVer, tenViec){
       'Bấm Huỷ để dừng — vào tab Nạp đơn bấm Tải lại rồi thử lưu lại sau.');
   }catch(e){ return true }   // mang loi thi khong chan, de fetch that su ben duoi tu bao loi
 }
+var LUU_LUC=0, CD_LOI='';   // lần lưu lên máy chủ thành công gần nhất (bảng giá hoặc cài đặt khung/nhãn), lỗi đường cài đặt
+function veLuuBar_(){
+  var o=$('luuBar'); if(!o) return; var hd=document.querySelector('header'); o.style.top=(hd?(parseFloat(getComputedStyle(hd).top)||0)+hd.offsetHeight:0)+'px';
+  var loi=DAYVON_LOI||CD_LOI, cls='', t;
+  if(loi) { cls='loi'; t='<b>Chưa lưu được lên máy chủ:</b> '+esc(loi)+'. Máy sẽ tự thử lại.</span><button class="btn2" onclick="luuThuLai_()">Thử lại ngay</button><span>' }
+  else if(VON_CHO_DAY||CD_CHO_DAY) { cls='dang'; t='Đang lưu lên máy chủ…' }
+  else if(LUU_LUC) { var dm=[]; try{ dm=dsMayNV_().filter(function(x){ return x.cls!=='mute' }) }catch(e){} var dn=dm.filter(function(x){ return x.ok }).length;
+    cls='ok'; t='<b>Đã lưu lúc '+gioVN_(LUU_LUC)+'</b> · máy quản lý khác nhận sau ≤20 giây'+(dm.length?' · <b>'+dn+'/'+dm.length+'</b> máy nhân viên đã nhận bảng giá mới':'') }
+  else t='Mọi thay đổi ở đây tự lưu lên máy chủ và gửi cho máy nhân viên.';
+  o.className=cls; o.innerHTML='<i></i><span>'+t+'</span>';
+}
+function luuThuLai_(){ DAYVON_LOI=''; CD_LOI=''; if(VON_CHO_DAY) henDayVon_(); cdHenDay_(); veLuuBar_() }
+setInterval(function(){ var g=$('pg-gia'); if(!g||g.classList.contains('hide')) return; veLuuBar_(); if(LUU_LUC&&!(VON_CHO_DAY||CD_CHO_DAY)) try{ taiMayNV_() }catch(e){} },2000);
 var DAYVON_LOI='';   // lý do lần lưu bảng giá gần nhất không thành (hiện cho chủ thay câu chung chung "mạng?")
 async function dayVon(im){
   DAYVON_LOI='';
@@ -8474,7 +8496,7 @@ async function dayVon(im){
     if(!j.ok) throw new Error(j.loi||'Sheet từ chối');
     if(hut.length>5) setTimeout(function(){ bao('giaMsg','Máy này bị thiếu <b>'+hut.length+' món</b> so với Sheet ('+hut.slice(0,5).map(esc).join(', ')+'…) — đã lấy lại từ bản Sheet trước rồi mới lưu, không mất món nào.','wa') },50);
     VONVER=j.ver; set('vonver',VONVER); set('giaok',set('gia',GIA)?VONVER:''); VON_CHO_DAY=false; XOA_TAY={}; set('xoatay',{});
-    VERQL.von=j.ver; set('verql',VERQL); chupGoc_();   // lần lưu của chính máy này không tính là "người khác vừa sửa" — tự lưu lần sau khỏi bị hỏi oan
+    VERQL.von=j.ver; set('verql',VERQL); chupGoc_(); LUU_LUC=Date.now();   // lần lưu của chính máy này không tính là "người khác vừa sửa" — tự lưu lần sau khỏi bị hỏi oan
     if(im) bao('giaMsg','Đã lưu <b>'+j.so.toLocaleString('vi-VN')+' dòng</b> lên Google Sheet '+
       '(trang BANG_GIA_QL, chỉ mở được bằng mật khẩu quản lý).<br>'+
       '<span class="sm">Gồm cả giá bán, giá vốn, hàng ngừng bán. Điện thoại và máy quản lý kia '+
@@ -9791,6 +9813,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215d', ngay:'15/12/2026', ten:'Bảng giá: biết chắc đã lưu',
+  vaPhieu:[],
+  muc:[['moi','Đầu màn <b>Bảng giá</b> có dải trạng thái: <b>Đang lưu…</b> → <b>Đã lưu lúc …</b>, kèm bao nhiêu máy nhân viên đã nhận bảng giá mới. Lưu không được thì dải đỏ ghi lý do và có nút <b>Thử lại ngay</b>. Áp cho cả sửa giá, vốn lẫn đổi nhãn, kéo ô trong khung.']]},
  {ban:'20261215c', ngay:'15/12/2026', ten:'Báo cáo: lãi sau thuế',
   vaPhieu:[],
   muc:[['moi','Dải ô đầu tab <b>Báo cáo</b> có thêm <b>Lãi trước thuế</b>, <b>Thuế TNDN</b> (chọn 15/17/20% ngay trong ô, mọi máy quản lý dùng chung) và <b>Lãi sau thuế</b>. Khung Lãi ròng thành hình vòng <b>100 đồng bán ra chia về đâu</b>: giá vốn, chi phí, VAT, thuế TNDN và lãi sau thuế, mỗi phần ghi số đồng trên 100đ kèm số tiền thật.']]},
