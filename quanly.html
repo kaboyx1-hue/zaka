@@ -11035,7 +11035,7 @@ function cnKhoiVa(){
       dl:ngay.map(function(k,i){ return {ngay:k, tien:tong[k], nhan:i===6?'Hôm nay':TH[new Date(k+'T00:00:00').getDay()]} }),
       phu:'Tính theo ngày bán (gồm cả đơn chưa thu, không tính đơn đã huỷ) — không phụ thuộc kỳ đang chọn.'});
     var cu=$('zBieuDo'); if(cu) cu.remove();
-    var dau=bc.querySelector('.card'); if(dau) dau.insertAdjacentHTML('afterend',html); else bc.insertAdjacentHTML('afterbegin',html);
+    var dau=bc.querySelector('.card.lr')||bc.querySelector('.card'); if(dau) dau.insertAdjacentHTML('afterend',html); else bc.insertAdjacentHTML('afterbegin',html);
   }
   if(typeof veBC==='function'){ var veBCGoc=veBC; veBC=function(){ var r=veBCGoc.apply(this,arguments); try{ veBieuDo(); lamKpi() }catch(e){} return r } }
   // ② chuyển tab + ① + ③
