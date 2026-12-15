@@ -1015,6 +1015,7 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
 #pg-gia.gdCo :is(.btn,.btn2,.kfThem,.hdNut,.csNut,.giaKieu button,.bgCC>summary,.bgPill){border-radius:999px}
 #pg-gia.gdCo .kfThem{border:1px dashed color-mix(in srgb,var(--tx2) 50%,transparent);background:transparent;color:var(--tx2)}
 #pg-gia.gdCo .btn2,#pg-gia.gdCo .giaKieu button,#pg-gia.gdCo .bgPill{background:var(--coO);border-color:transparent}
+@media (hover:hover){:is(#bc,#pg-gia).gdCo :is(.btn2,.mini,.btn-nho,.chip,.giaKieu button,.bgPill):not(.on):hover:not(:disabled){background:color-mix(in srgb,var(--coO),var(--tx) 12%);color:var(--tx)}}
 #pg-gia.gdCo .giaKieu button.on{background:var(--coChon);color:var(--tx);box-shadow:0 1px 6px rgba(0,0,0,.12)}
 #pg-gia.gdCo .bgCCds,#pg-gia.gdCo .kfQd{border-radius:18px;border-color:var(--coVien)}#pg-gia.gdCo .bgCCds{background:var(--coThe);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 #pg-gia.gdCo #luuBar{border-radius:999px;background:var(--coThe);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--coVien)}
@@ -1572,7 +1573,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215h';
+var APP_VER='20261215i';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -9888,6 +9889,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215i', ngay:'15/12/2026', ten:'ColorOS: rê chuột không còn tối chữ',
+  vaPhieu:[],
+  muc:[['sua','Kiểu ColorOS: rê chuột lên nút (vd "✎ Tên khung") chữ không còn chìm xuống màu tối, nút chỉ sáng nhẹ lên.']]},
  {ban:'20261215h', ngay:'15/12/2026', ten:'Cần làm: tab con Hai món khác nhau',
   vaPhieu:[],
   muc:[['moi','Danh sách cặp đã đánh dấu <b>hai món khác nhau</b> chuyển sang tab con riêng trong <b>Cần làm</b>, có ô tìm theo tên. Chỗ cũ còn một dòng dẫn sang.']]},
