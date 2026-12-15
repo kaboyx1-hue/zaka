@@ -467,6 +467,7 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px) grayscale(
 .lr-o small{display:block;font-size:12px;color:var(--tx2)}
 .lr-o b{font-size:17px;font-variant-numeric:tabular-nums}
 .lr-o.lr-kq{border:2px solid var(--ok)}
+.lr-thue{margin-top:8px}.lr-thue select{width:auto;padding:2px 6px;font-size:12px;margin-left:4px}
 .cpBang input{padding:6px 8px}
 .cpBang td{padding:4px 6px}
 .thSap{cursor:pointer;user-select:none;white-space:nowrap}
@@ -1486,7 +1487,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261214i';
+var APP_VER='20261215a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3038,6 +3039,9 @@ function tinhThueDong(x){
   return {vat:vat,doanhThuChuaVAT:doanhThuChuaVAT,vatDauRa:vatDauRa,vonChuaVAT:vonChuaVAT,vatDauVao:vatDauVao,
     vatRong:vatDauRa-vatDauVao,laiGopThat:doanhThuChuaVAT-vonChuaVAT};
 }
+/* 15/12/2026 chủ: "chưa có lãi sau thuế và tndn". Thuế suất TNDN chung mọi máy QL (CAI_DAT_QL 'tndn'), mặc định 20%. */
+function tndnSuat_(){ var v=Number(get('tndn',20)); return [15,17,20].indexOf(v)>=0?v:20 }
+function datTndn_(v){ set('tndn',Number(v)); try{ veBC() }catch(e){} }
 function tinhThueDon(d){
   var t={doanhThuChuaVAT:0,vatDauRa:0,vatDauVao:0,vatRong:0,laiGopThat:0};
   (d.dong||[]).forEach(function(x){
@@ -3045,7 +3049,7 @@ function tinhThueDon(d){
     t.doanhThuChuaVAT+=r.doanhThuChuaVAT; t.vatDauRa+=r.vatDauRa; t.vatDauVao+=r.vatDauVao;
     t.vatRong+=r.vatRong; t.laiGopThat+=r.laiGopThat;
   });
-  t.tndn=Math.max(0,t.laiGopThat)*0.20;
+  t.tndn=Math.max(0,t.laiGopThat)*tndnSuat_()/100;
   t.loiNhuanSauThue=t.laiGopThat-t.tndn;
   return t;
 }
@@ -3288,7 +3292,7 @@ var TRUC_DA_NAP=false, TRUC_LUU_LUC=0, KEO_BAT_DAU=0;
    CAI_DAT_QL (1 dòng/khoá, giá trị JSON). Lần đầu một máy nối vào: GỘP phần máy đó đang có với
    phần trên Sheet (không mất quyết định nào của máy nào) rồi đẩy lên. Từ đó Sheet là bản gốc.
    ponytail: ghi đè cả gói — hai máy cùng sửa trong ~20 giây thì bản ghi sau thắng. */
-var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem'];
+var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','tndn','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem'];
 /* 26/11/2026 — MÃ SHOPEE riêng từng món ({mã ZAKA: mã Shopee}). Mã ZAKA vẫn là khoá duy nhất (đơn, giá vốn bám theo);
    mã Shopee được phép TRÙNG giữa nhiều món (chủ cố ý) → món dùng chung có nhãn vàng + khối "theo dõi đặc biệt" ở Cảnh báo.
    Lưu trong cài đặt chung các máy quản lý (CAI_DAT_QL), không thêm cột Sheet. */
@@ -4085,8 +4089,6 @@ function veBC(){
     if(d.tt==='DA'&&d.tkNhan){ tkht[d.tkNhan]=tkht[d.tkNhan]||{tong:0,don:0};
       tkht[d.tkNhan].tong+=d.tong;tkht[d.tkNhan].don++; }
   });
-  thueTong.tndn=Math.max(0,thueTong.laiGopThat)*0.20;
-  thueTong.loiNhuanSauThue=thueTong.laiGopThat-thueTong.tndn;
   var lai=hang-von, chotien=cho.reduce(function(a,d){return a+d.tienHang},0);
   /* KỲ TRƯỚC — thêm 09/09/2026, để có mũi tên tăng/giảm cạnh mấy con số chính.
      Lấy đúng một khoảng dài BẰNG kỳ đang xem, nằm ngay liền trước nó. So kiểu
@@ -4149,6 +4151,17 @@ function veBC(){
         o('Lãi gộp',lai)+o('Chành xe',phiChanh,1)+o('Ship shop chịu',shipShop,1)+o('Chi phí phát sinh',tongChiPhi,1,chiPhiTrongKy.length?'toggleChiPhiBC()':'')+
         o('Chi phí cố định',cd.tong,1,'tab(\'vh\')')+
         '<div class="lr-o lr-kq"><small>= Lãi ròng</small><b style="color:'+(rong>=0?'var(--ok)':'var(--bad)')+'">'+tien(rong)+'</b></div></div>'+
+        (function(){   // 15/12/2026: lãi ròng còn gồm VAT phải nộp → trừ VAT rồi trừ TNDN
+          var su=tndnSuat_(), truoc=rong-thueTong.vatRong, tn=Math.max(0,truoc)*su/100, sau=truoc-tn, thieu={};
+          ok.forEach(function(d){ (d.dong||[]).forEach(function(x){ var g=GIA[skuChinh(x.sku)]; if(!g||g.vat===null||g.vat===undefined||g.vat==='') thieu[skuChinh(x.sku)]=1 }) });
+          var nThieu=Object.keys(thieu).length, mau=function(v){ return 'color:'+(v>=0?'var(--ok)':'var(--bad)') };
+          return '<div class="lr-hang lr-thue">'+o('Lãi ròng',rong)+o('VAT phải nộp (ước tính)',thueTong.vatRong,1)+
+            '<div class="lr-o"><small>= Lãi trước thuế</small><b style="'+mau(truoc)+'">'+tien(truoc)+'</b></div>'+
+            '<div class="lr-o"><small>Thuế TNDN <select aria-label="Thuế suất TNDN" onchange="datTndn_(this.value)">'+[15,17,20].map(function(x){ return '<option value="'+x+'"'+(x===su?' selected':'')+'>'+x+'%</option>' }).join('')+'</select></small><b>'+(tn?'− ':'')+tien(tn)+'</b></div>'+
+            '<div class="lr-o lr-kq"><small>= Lãi sau thuế</small><b style="'+mau(sau)+'">'+tien(sau)+'</b></div></div>'+
+            '<div class="sm mt">VAT phải nộp ước tính theo thuế suất của từng món ở Bảng giá: (giá bán − vốn) × VAT/(1+VAT), vì giá bán và vốn đều đã gồm VAT.'+
+            (nThieu?' <b style="color:var(--warn)">'+nThieu+' món đã bán chưa có VAT</b> nên tính như 0%.':'')+
+            ' TNDN thật tính theo cả năm, số này để tham khảo.</div>' })()+
         (Object.keys(CPCD).length
           ? (cd.tong?'<div class="sm mt">Chi phí cố định chia đều theo ngày trong kỳ (tới hôm nay): '+
               Object.keys(cd.khoan).map(function(id){return esc(CPCD[id].ten||'(chưa đặt tên)')+' '+tien(cd.khoan[id])}).join(' · ')+'</div>':'')
@@ -4255,9 +4268,8 @@ function veBC(){
       '<div><small>VAT đầu ra</small><b>'+tien(thueTong.vatDauRa)+'</b></div>'+
       '<div><small>VAT đầu vào</small><b>'+tien(thueTong.vatDauVao)+'</b></div></div>'+
       '<div class="kpi mt"><div><small>VAT ròng phải nộp</small><b style="color:var(--warn)">'+tien(thueTong.vatRong)+'</b></div>'+
-      '<div><small>Lãi gộp thật</small><b>'+tien(thueTong.laiGopThat)+'</b></div>'+
-      '<div><small>TNDN ước tính (20%)</small><b style="color:var(--bad)">'+tien(thueTong.tndn)+'</b></div></div>'+
-      '<div class="kpi mt"><div><small>Lợi nhuận sau thuế ước tính</small><b style="color:var(--ok)">'+tien(thueTong.loiNhuanSauThue)+'</b></div></div>'+
+      '<div><small>Lãi gộp thật</small><b>'+tien(thueTong.laiGopThat)+'</b></div></div>'+
+      '<div class="sm mt">Thuế TNDN và lãi sau thuế (đã trừ chi phí) xem ở khung <b>Lãi ròng</b> phía trên.</div>'+
       '</div>';
   }
   if(HIEN_CHI_PHI_BC && chiPhiTrongKy.length){
@@ -4879,7 +4891,7 @@ function ctDon(ma){
         ' · VAT đầu ra: <b>'+tien(t.vatDauRa)+'</b> · VAT đầu vào: <b>'+tien(t.vatDauVao)+'</b>'+
         ' · <b style="color:var(--warn)">VAT ròng phải nộp: '+tien(t.vatRong)+'</b></div>'+
         '<div class="sm" style="margin-top:4px">Lãi gộp thật (đã bóc VAT cả 2 vế): <b>'+tien(t.laiGopThat)+'</b>'+
-        ' · TNDN ước tính (20%): <b>'+tien(t.tndn)+'</b>'+
+        ' · TNDN ước tính ('+tndnSuat_()+'%): <b>'+tien(t.tndn)+'</b>'+
         ' · <b style="color:var(--ok)">Lợi nhuận sau thuế ước tính: '+tien(t.loiNhuanSauThue)+'</b></div></div>';
     })()+
     ((d.dot||[]).length?'<div class="sm" style="margin-top:7px"><b style="color:var(--tx)">Các đợt giao:</b><br>'+
@@ -9754,6 +9766,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215a', ngay:'15/12/2026', ten:'Báo cáo: lãi sau thuế',
+  vaPhieu:[],
+  muc:[['moi','Khung <b>Lãi ròng</b> ở tab Báo cáo có thêm dòng: Lãi ròng − VAT phải nộp (ước tính) = Lãi trước thuế − Thuế TNDN = <b>Lãi sau thuế</b>. Chọn thuế suất 15/17/20% ngay trong ô, mọi máy quản lý dùng chung.']]},
  {ban:'20261214g', ngay:'14/12/2026', ten:'Bảng giá sỉ: khách có giá riêng',
   vaPhieu:[],
   muc:[['moi','Màn Bậc giá sỉ: mỗi nhóm chọn được khách đã có giá riêng thì theo giá riêng hay theo bảng. Nhóm cũ vẫn theo bảng, nhóm tạo mới thì theo giá riêng.'],
