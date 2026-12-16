@@ -2585,9 +2585,23 @@ function veCongTac(){
     '</b><br>Bật lên nếu anh/chị hay bận không duyệt kịp, nhân viên đứng bánh ngoài quầy.</div></span></div>';
 }
 
+/* Chuyến giao (16/12): máy QL kéo CHUYEN_GIAO khi ver.cg đổi (hoiNhanh). Giờ chỉ dùng để nhắc đơn hoàn hàng chưa huỷ. */
+var CG_QL=get('cgql',[]), CG_VER_QL=get('cgverql','');
+async function taiChuyenQL_(){ if(!QCFG.url||!QCFG.key) return false;
+  try{ var r=await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({may:'QUANLY',key:QCFG.key,hanhdong:'chuyen',op:'doc'})}),
+       j=JSON.parse(await r.text()); if(!j.ok) return false; CG_QL=j.chuyen||[]; set('cgql',CG_QL); return true }catch(e){ return false } }
+function hoanChuaHuy_(){ var m={}; CG_QL.forEach(function(c){ Object.keys(c.giao||{}).forEach(function(k){ if(c.giao[k].xuLy==='hoan') m[k.split('#')[0]]=1 }) });
+  return SO.filter(function(d){ return m[d.ma]&&!d.huy }) }
+function xemHoan_(){ LOCMA=hoanChuaHuy_().map(function(d){ return d.ma }); LOCTEN='đơn hoàn hàng chưa huỷ'; $('fso').value=''; tab('so') }
 function veLam(){
   try{ ksDoiChieuBanVa() }catch(e){}   // phiếu đã vá thì đừng tính vào việc cần làm
   var viec=[];
+
+  // ── Đơn hoàn hàng chưa huỷ (16/12): khách từ chối nhận, QL đã chọn hoàn hàng nhưng đơn vẫn tính doanh thu + công nợ ──
+  var hoan=hoanChuaHuy_();
+  if(hoan.length) viec.push({do:true, ten:hoan.length+' đơn hoàn hàng chưa huỷ',
+    vi:'Khách từ chối nhận và đã chọn <b>hoàn hàng</b>, nhưng đơn vẫn đang tính vào doanh thu và công nợ. Mở Sổ cái rồi huỷ từng đơn như huỷ thường.',
+    nut:'Xem trong Sổ cái', ham:'xemHoan_()'});
 
   // ── Việc 1: món trùng nhau ──
   var nhom=nhomTrungTen();
@@ -3691,6 +3705,7 @@ async function hoiNhanh(){
       VERQL={don:v.don||'',von:v.von||'',sv:v.sv||'',nv:v.nv||'',kt:v.kt||'',ship:v.ship||'',tk:v.tk||'',cp:v.cp||'',tg:v.tg||'',vc:v.vc||'',trv:v.trv||'',trn:v.trn||'',qt:v.qt||'',cd:v.cd||'',dn:v.dn||''};
       set('verql',VERQL);
     }
+    if((v.cg||'')!==CG_VER_QL && await taiChuyenQL_()){ CG_VER_QL=v.cg||''; set('cgverql',CG_VER_QL); try{ veLam() }catch(eL){} }
     try{ nhanChoNV_(v.cho) }catch(eC){}
     try{ await kiemBangNV_(v) }catch(eB){}
     dayGopGR_();   // 11/12/2026 (gopgr): gửi lại phần chuyển giá riêng còn treo
@@ -10000,9 +10015,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261216a', ngay:'16/12/2026', ten:'Giờ giao hàng',
+ {ban:'20261216a', ngay:'16/12/2026', ten:'Giờ giao hàng · đơn hoàn hàng',
   vaPhieu:[],
-  muc:[['moi','Tab Vận hành có thẻ <b>Giờ giao hàng</b>: giờ bắt đầu ca sáng, nghỉ trưa, ca chiều và giờ tan ca. Máy xếp chuyến của nhân viên dùng các giờ này.']]},
+  muc:[['moi','Tab Cần làm nhắc <b>đơn hoàn hàng chưa huỷ</b> (khách từ chối nhận, đã chọn hoàn hàng): bấm vào ra đúng các đơn đó ở Sổ cái để huỷ.'],['moi','Tab Vận hành có thẻ <b>Giờ giao hàng</b>: giờ bắt đầu ca sáng, nghỉ trưa, ca chiều và giờ tan ca. Máy xếp chuyến của nhân viên dùng các giờ này.']]},
  {ban:'20261215l', ngay:'16/12/2026', ten:'Tab Đối tác · tab Nhật ký',
   vaPhieu:[],
   muc:[['moi','Nhân viên được thêm, sửa, xoá nhà xe ngay trên máy bán hàng. Mỗi nhà xe ghi ai sửa, lúc nào.'],
