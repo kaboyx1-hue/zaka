@@ -4484,6 +4484,10 @@ function thuGonTatCa(loai,v){
    Cách giao + khu vực đoán từ địa chỉ; có bộ xếp chuyến của kỹ sư dữ liệu (window.ZakaXep) thì dùng luật + cân của nó.
    Không đổi tiền ship hay giá. */
 var VD_LOC={cach:'',khu:{},ngay:'',chon:false}, BS_PG='';
+/* Chủ 16/12: có xe máy, xe bán tải, xe tải, vận chuyển Bắc Nam. Chọn loại xe do bộ xếp chuyến (ZakaXep) quyết theo cân;
+   cách nhận ra đơn Bắc Nam chủ sẽ cho sau, nên hiện chỉ ZakaXep.khu trả về được. */
+var VD_XE={'Xe máy':1,'Xe bán tải':1,'Xe tải':1};   // xe của shop giao trong thành phố: lọc được theo khu
+var VD_CACH=['Xe máy','Xe bán tải','Xe tải','Vận chuyển Bắc Nam','Gửi chành','Khách tự book','Thiếu địa chỉ'];
 var VD_KHU=[['TÂN PHÚ','Tân Phú'],['TÂN BÌNH','Tân Bình'],['GÒ VẤP','Gò Vấp'],['PHÚ NHUẬN','Phú Nhuận'],['ĐỨC NHUẬN','Phú Nhuận'],['BÌNH THẠNH','Bình Thạnh'],
   ['NHÀ BÈ','Nhà Bè'],['BÌNH CHÁNH','Bình Chánh'],['BÌNH TÂN','Bình Tân'],['THỦ ĐỨC','Thủ Đức'],['VƯỜN LÀI','Q10'],['PHÚ THỌ','Q11'],['CHỢ LỚN','Q5']];
 function vdInfo_(d){ var Z=window.ZakaXep, dc=String(d.dc||'').trim(), o={cach:'',khu:'',kg:null};
@@ -4502,20 +4506,20 @@ function vdKhop_(d){ if(VD_LOC.chon) return !!CHON_PG[d.ma];
   if(Object.keys(VD_LOC.khu).length&&!VD_LOC.khu[i.khu]) return false;
   return !VD_LOC.ngay||vdNgay_(d)===VD_LOC.ngay }
 function vdTag_(d){ var i=vdInfo_(d), t=[];
-  t.push((i.kg==null?'? ':Math.round(i.kg*10)/10+' ')+'kg'); if(i.khu) t.push(esc(i.khu)); if(i.cach&&i.cach!=='Xe máy'&&i.cach!=='Thiếu địa chỉ') t.push(esc(i.cach));
+  t.push((i.kg==null?'? ':Math.round(i.kg*10)/10+' ')+'kg'); if(i.khu) t.push(esc(i.khu)); if(i.cach&&i.cach!=='Xe máy'&&i.cach!=='Thiếu địa chỉ') t.push(esc(i.cach));   // xe bán tải / xe tải / Bắc Nam hiện ngay trên dòng
   return (i.cach==='Thiếu địa chỉ'?'<button type="button" class="ck ck-can vdBs" onclick="event.stopPropagation();vdMoBs_(\''+d.ma+'\')">Thiếu địa chỉ · bổ sung</button>':'')+
     '<span class="ck ck-nhat vdKg">'+t.join(' · ')+'</span>' }
 function veVdLoc_(){ if(!$('vdCach')) return; var ds=DON.filter(function(d){ return locTT(d) }), info={};
   ds.forEach(function(d){ info[d.ma]=vdInfo_(d) });
   var dem=function(f){ return ds.filter(f).length }, c=function(k,v,t,n){ if(n===0&&VD_LOC[k]!==v) return ''; return '<button type="button" class="chip'+(VD_LOC[k]===v?' on':'')+'" onclick="vdDat_(\''+k+'\',\''+v+'\')">'+t+(n!=null?' <small>'+n+'</small>':'')+'</button>' };
-  $('vdCach').innerHTML='<b class="sm">Cách giao</b>'+c('cach','','Tất cả')+['Xe máy','Gửi chành','Khách tự book','Xe tải','Thiếu địa chỉ'].map(function(t){ return c('cach',t,t,dem(function(d){ return info[d.ma].cach===t })) }).join('');
-  var ks={}; ds.forEach(function(d){ var k=info[d.ma].khu; if(k&&info[d.ma].cach==='Xe máy') ks[k]=(ks[k]||0)+1 });
+  $('vdCach').innerHTML='<b class="sm">Cách giao</b>'+c('cach','','Tất cả')+VD_CACH.map(function(t){ return c('cach',t,t,dem(function(d){ return info[d.ma].cach===t })) }).join('');
+  var ks={}; ds.forEach(function(d){ var k=info[d.ma].khu; if(k&&VD_XE[info[d.ma].cach]) ks[k]=(ks[k]||0)+1 });
   $('vdKhu').innerHTML=Object.keys(ks).length?'<b class="sm">Khu vực</b>'+Object.keys(ks).sort(function(a,b){ return (a==='chưa rõ khu vực')-(b==='chưa rõ khu vực')||ks[b]-ks[a] }).map(function(k){
     return '<button type="button" class="chip'+(VD_LOC.khu[k]?' on':'')+'" onclick="vdKhu_(this.dataset.k)" data-k="'+esc(k)+'">'+esc(k)+' <small>'+ks[k]+'</small></button>' }).join(''):'';
   var h=today(), q=addD(h,-1), dm=function(s){ return s.slice(8,10)+'/'+s.slice(5,7) };
   $('vdNgay').innerHTML='<b class="sm">Ngày lên đơn</b>'+c('ngay','','Tất cả')+c('ngay','hn','Hôm nay '+dm(h),dem(function(d){ return vdNgay_(d)==='hn' }))+
     c('ngay','hq','Hôm qua '+dm(q),dem(function(d){ return vdNgay_(d)==='hq' }))+c('ngay','cu','Trước đó',dem(function(d){ return vdNgay_(d)==='cu' })) }
-function vdDat_(k,v){ VD_LOC[k]=VD_LOC[k]===v?'':v; if(k==='cach'&&VD_LOC.cach&&VD_LOC.cach!=='Xe máy') VD_LOC.khu={};   // khu vực chỉ dành cho đơn xe máy
+function vdDat_(k,v){ VD_LOC[k]=VD_LOC[k]===v?'':v; if(k==='cach'&&VD_LOC.cach&&!VD_XE[VD_LOC.cach]) VD_LOC.khu={};   // khu vực chỉ dành cho xe của shop
   VD_LOC.chon=false; vePG() }
 function vdKhu_(k){ if(VD_LOC.khu[k]) delete VD_LOC.khu[k]; else VD_LOC.khu[k]=1; VD_LOC.chon=false; vePG() }
 function vdXemChon_(){ dsChonIn(); VD_LOC.chon=!VD_LOC.chon; vePG() }
