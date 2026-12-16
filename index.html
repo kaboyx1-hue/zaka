@@ -250,6 +250,7 @@ h2{font-size:15px;margin:0 0 10px}
   padding:6px 10px;border-radius:9px;font-size:13px;white-space:nowrap;flex-shrink:0}
 .chip{background:var(--c2);color:var(--tx2);border:1px solid transparent;padding:6px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap}
 .chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.henNut{min-height:0;padding:1px 8px;font-size:12px;margin-left:6px}
 .xepXe{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.xepXe ol{margin:6px 0 0;padding-left:22px}.xepXe li{margin:3px 0}.xepDo{color:var(--bad)}
 .vdLoc{flex-wrap:wrap;align-items:center;padding-top:8px}
 .vdLoc .chip{border:1px solid #5E7D6E;color:var(--tx);background:transparent;font-weight:500}
@@ -712,7 +713,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
       <div id="dcDs"></div></div>
     <div class="row mt">
       <div><label>Kênh bán</label><select id="kenh"></select></div>
-      <div><label>Ghi chú</label><input id="ghichu"></div>
+      <div><label>Ghi chú <button type="button" class="btn-nho henNut" onclick="henChen_('ghichu')">+ Hẹn giờ</button></label><input id="ghichu"></div>
     </div>
     <div class="mt cRong"><label>Thanh toán</label>
       <div class="ttchon" id="ttChon">
@@ -4518,6 +4519,7 @@ function vdKhop_(d){ if(VD_LOC.chon) return !!CHON_PG[d.ma];
   if(Object.keys(VD_LOC.khu).length&&!VD_LOC.khu[i.khu]) return false;
   return !VD_LOC.ngay||vdNgay_(d)===VD_LOC.ngay }
 function vdTag_(d){ var i=vdI_(d), t=[];
+  var h=henDon_(d.ghichu); if(h) t.push(h.sai?'hẹn ghi sai mẫu, sửa thành "Hẹn: trước 9:30"':'hẹn '+h.chu);
   t.push((i.kg==null?'? ':Math.round(i.kg*10)/10+' ')+'kg'); if(i.khu) t.push(esc(i.khu)); if(i.cach&&i.cach!=='Xe máy'&&i.cach!=='Thiếu địa chỉ') t.push(esc(i.cach));   // xe bán tải / xe tải / Bắc Nam hiện ngay trên dòng
   return (i.cach==='Thiếu địa chỉ'?'<button type="button" class="ck ck-can vdBs" onclick="event.stopPropagation();vdMoBs_(\''+d.ma+'\')">Thiếu địa chỉ · bổ sung</button>':'')+
     '<span class="ck ck-nhat vdKg">'+t.join(' · ')+'</span>' }
@@ -4552,6 +4554,15 @@ function vdLuuBs_(ma){ var d=getDon(ma), v=($('vdBsDc')&&$('vdBsDc').value||'').
   bao('pgMsg','Đã bổ sung địa chỉ cho đơn <b>'+esc(ma)+'</b>.','ok') }
 /* Bước 2, lát đầu (16/12): máy chia các đơn đã chọn cho shipper bằng bộ xếp chuyến của kỹ sư dữ liệu (xep/xep.js + duong.json, tải lười).
    Chỉ xem đề xuất: chưa kéo thả, chưa lưu chuyến. Đơn không đi xe máy (chành, tự book, bán tải…) liệt kê riêng. Giờ ca: 'giaoca' (mặc định tạm). */
+/* Giờ hẹn (chủ 16/12 "có cái đó ok đây"): ghi trong ghi chú đơn theo mẫu "Hẹn: trước 9:30" hoặc "Hẹn: 9:00-10:30".
+   Đọc được → {hen} truyền cho bộ xếp; có chữ "hẹn" mà sai mẫu → {sai:1}: coi như không hẹn, hiện cảnh báo để nhân viên sửa. */
+function henDon_(gc){ var t=String(gc||''); if(!/hẹn/i.test(t)) return null;
+  var g=function(h,m){ return +h+(+(m||0))/60 }, m=t.match(/hẹn\s*:?\s*trước\s*(\d{1,2})(?:[:hg.](\d{2}))?/i);
+  if(m&&+m[1]<24) return {hen:g(m[1],m[2]),chu:'trước '+m[1]+':'+(m[2]||'00')};
+  m=t.match(/hẹn\s*:?\s*(?:từ\s*)?(\d{1,2})(?:[:hg.](\d{2}))?\s*(?:-|–|đến)\s*(\d{1,2})(?:[:hg.](\d{2}))?/i);
+  if(m&&+m[1]<24&&+m[3]<24&&g(m[1],m[2])<g(m[3],m[4])) return {hen:{tu:g(m[1],m[2]),den:g(m[3],m[4])},chu:m[1]+':'+(m[2]||'00')+'–'+m[3]+':'+(m[4]||'00')};
+  return {sai:1} }
+function henChen_(id){ var o=$(id); if(!o) return; if(!/hẹn/i.test(o.value)) o.value=(o.value.trim()?o.value.trim()+' · ':'')+'Hẹn: trước '; o.focus(); o.setSelectionRange(o.value.length,o.value.length) }
 var XEP_NAP=null;
 function xepNap_(){ if(XEP_NAP) return XEP_NAP;
   XEP_NAP=new Promise(function(ok,loi){ if(window.ZakaXep&&ZakaXep.nap) return ok(); var s=document.createElement('script'); s.src='xep/xep.js'; s.onload=ok; s.onerror=loi; document.head.appendChild(s) })
@@ -4565,7 +4576,7 @@ function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích
     ds.forEach(function(d){ var i=vdInfo_(d); D[d.ma]=d; if(i.cach==='Xe máy') di.push(d); else ngoai.push([d,i.cach]) });
     var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu!=null?ng.tu:11.5, den=ng.den!=null?ng.den:12.5, chieu=new Date().getHours()+new Date().getMinutes()/60>=den,
         bd=((chieu?gc.chieu:gc.sang)||{}).bd, nguoi=SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'];
-    var t0=Date.now(), r=ZakaXep.xep({don:di.map(function(d){ return {ma:d.ma,diachi:d.dc,mon:vdMon_(d)} }),nguoi:nguoi,
+    var t0=Date.now(), r=ZakaXep.xep({don:di.map(function(d){ var h=henDon_(d.ghichu); return {ma:d.ma,diachi:d.dc,mon:vdMon_(d),hen:h&&h.hen} }),nguoi:nguoi,
       batDau:bd!=null?bd:(chieu?13.5:8.25),nghi:{tu:tu,den:den},ketThuc:chieu?((gc.chieu||{}).kt||17.5):tu,doiXe:get('bgdoixe',{})||{}});
     veXep_(r,D,ngoai,nguoi,(Date.now()-t0)/1000,chieu); bao('pgMsg','','') })
   .catch(function(e){ bao('pgMsg','Chưa tải được bộ xếp chuyến ('+esc(e&&e.message||'lỗi mạng')+'). Thử lại khi có mạng.','bad') }) }
@@ -4577,7 +4588,8 @@ function veXep_(r,D,ngoai,nguoi,giay,chieu){ var cb={}, tre={}, ten=function(ma)
     return '<div class="xepXe"><b>'+esc(x.tx)+'</b> <span class="sm">chuyến '+(r.xe.slice(0,i).filter(function(y){ return y.tx===x.tx }).length+1)+
     ' · '+x.don.length+' đơn · '+x.km+' km · '+Math.round(x.kg)+' kg · về khoảng '+esc(x.veLuc)+'</span>'+(x.quaCa?' <b class="xepDo">quá ca '+x.quaCa+' phút</b>':'')+
     '<ol>'+x.don.map(function(ma){ var d=D[String(ma).split('#')[0]];
-      return '<li>'+(luc[ma]?'<span class="sm">'+esc(luc[ma])+'</span> ':'')+ten(ma)+' <span class="sm">'+esc(d?String(d.dc).split('\n')[0]:'')+'</span>'+(tre[ma]?' <b class="xepDo">trễ hẹn '+tre[ma]+' phút</b>':'')+
+      var h=d&&henDon_(d.ghichu);
+      return '<li>'+(luc[ma]?'<span class="sm">'+esc(luc[ma])+'</span> ':'')+ten(ma)+' <span class="sm">'+esc(d?String(d.dc).split('\n')[0]:'')+'</span>'+(h?' <span class="ck '+(h.sai?'ck-can">hẹn ghi sai mẫu':'ck-nhat">hẹn '+esc(h.chu))+'</span>':'')+(tre[ma]?' <b class="xepDo">trễ hẹn '+tre[ma]+' phút</b>':'')+
         (cb[ma]||[]).map(function(l){ return ' <span class="ck ck-nhat">'+esc(l)+'</span>' }).join('')+'</li>' }).join('')+'</ol></div>' }).join('');
   if(r.khongXep.length) h+='<h4>Máy chưa xếp được</h4><ul>'+r.khongXep.map(function(k){ return '<li>'+ten(k.ma)+' <span class="ck ck-can">'+esc(k.lydo)+'</span></li>' }).join('')+'</ul>';
   if(ngoai.length) h+='<h4>Không đi xe máy</h4><ul>'+ngoai.map(function(n){ return '<li>'+ten(n[0].ma)+' <span class="ck ck-nhat">'+esc(n[1]||'?')+'</span></li>' }).join('')+'</ul>';
@@ -4780,7 +4792,7 @@ function veEdit(){
     '<div class="row"><div><label>SĐT khách</label><input id="edSdt" value="'+esc(ED.sdt)+'" onchange="ED.sdt=this.value.replace(/\\D/g,\'\')"></div>'+
     '<div><label>Tên khách</label><input id="edTen" value="'+esc(ED.ten)+'" onchange="ED.ten=this.value"></div></div>'+
     '<div class="mt"><label>Địa chỉ giao hàng</label><input value="'+esc(ED.dc||'')+'" onchange="ED.dc=this.value"></div>'+
-    '<div class="mt"><label>Ghi chú</label><input id="edGc" value="'+esc(ED.gc||'')+'" onchange="ED.gc=this.value"></div>'+
+    '<div class="mt"><label>Ghi chú <button type="button" class="btn-nho henNut" onclick="henChen_(\'edGc\')">+ Hẹn giờ</button></label><input id="edGc" value="'+esc(ED.gc||'')+'" onchange="ED.gc=this.value"></div>'+
     '<div class="row mt"><div><label>Tiền ship</label><input value="'+(ED.ship||0).toLocaleString('vi-VN')+'" oninput="dinhDangTien(this)" onchange="ED.ship=so(this.value);edLai()"></div>'+
     '<div><label>Giảm giá</label><input value="'+(ED.giam||0).toLocaleString('vi-VN')+'" oninput="dinhDangTien(this)" onchange="ED.giam=so(this.value);edLai()"></div></div>'+
     '<div class="mt"><label>Phí giao chành (shop chịu — trừ vào lãi)</label>'+
