@@ -377,13 +377,7 @@ body.sang .badge.breeder{background:#e9f3e0;color:#47702a}body.sang .mtag{filter
 .ct-dc{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--c2);
   border-left:3px solid var(--acc);font-size:14px;line-height:1.45}
 .ct-dc b{color:var(--tx2);font-weight:600;font-size:12.5px;display:block;margin-bottom:1px}
-.nxForm{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--c2);margin:4px 0 10px}
-.nxTren{display:flex;gap:8px;align-items:center;margin-bottom:8px}.nxTren input{flex:1;min-width:0}
-.nxChinh{background:var(--acc);color:var(--trenAcc);font-weight:600;padding:9px 16px;border-radius:10px;white-space:nowrap}
-.nxNut{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.nxDong.mo{background:var(--c2);border-left:3px solid var(--acc)}
-.chGon{float:right;margin-left:8px}
-.chLuu{display:block;margin-top:6px;min-height:40px;padding:8px 14px}
+.nxForm{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--c2)}
 @media(max-width:600px){.nxForm .row{flex-wrap:wrap}.nxForm .row>div{flex:1 1 100%}}
 .nxDong{padding:8px 4px;border-top:1px solid var(--line);cursor:pointer}.nxDong:hover{background:var(--c2)}
 .ct-dc .ctCh{margin-top:6px;padding:6px 10px;font-size:12.5px}
@@ -737,13 +731,11 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
     <div id="gio"></div>
     <div class="row mt cTien" style="flex-wrap:wrap">
       <div style="flex:1 1 40%"><label>Tiền ship</label><input id="ship" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()"></div>
-      <div style="flex:1 1 40%"><label>Phí giao chành</label><input id="phiChanh" inputmode="numeric" value="0" oninput="dinhDangTien(this);chanhMo_()" onchange="veLai()"></div>
+      <div style="flex:1 1 40%"><label>Phí giao chành</label><input id="phiChanh" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()"></div>
       <div style="flex:1 1 40%"><label>Ship shop chịu</label><input id="shipShop" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()" title="Tiền ship / thuê xe ngoài cửa hàng tự trả — trừ vào lãi, không cộng vào tiền khách trả"></div>
       <div style="flex:1 1 40%"><label>Giảm giá</label><input id="giam" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()"></div>
     </div>
-    <button id="chMoBtn" class="btn-nho mt" onclick="chanhMo_(1);$('chTen').focus()">+ Gửi chành (ghi nhà xe)</button>
-    <div class="mt chanhO hide" id="chanhO"><label>Gửi chành (nhà xe) <span class="sm">· chưa biết xe nào thì để trống, ghi lúc chốt đã thu</span>
-        <button class="mini chGon" onclick="chanhMo_(0)" title="Gập lại (chỉ gập được khi chưa ghi gì)">Thu gọn</button></label>
+    <div class="mt chanhO" id="chanhO"><label>Gửi chành (nhà xe) <span class="sm">· chưa biết xe nào thì để trống, ghi lúc chốt đã thu · <a href="#" onclick="nxMo_('ch');return false">📒 Danh bạ nhà xe (tab Đối tác)</a></span></label>
       <div class="row"><div><input id="chTen" list="dsNhaXe" placeholder="Tên nhà xe" autocomplete="off" onfocus="veDsNhaXe_()" oninput="this.dataset.kh='';chanhNhap_('ch');luuGio()"></div>
         <div><input id="chDc" placeholder="Địa chỉ nhà xe ở TP.HCM" oninput="this.dataset.tu='0';luuGio()"></div></div>
       <div id="chGoiY" class="sm"></div></div>
@@ -835,24 +827,22 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div id="khMsg"></div>
   <!-- 16/12/2026 chủ: tab "Khách hàng" đổi tên "Đối tác" — gồm khách hàng và nhà xe (gửi chành) -->
   <div class="khSeg dtSeg"><button id="dtSegKH" class="on" onclick="dtChe('kh')">Khách hàng</button><button id="dtSegNX" onclick="dtChe('nx')">Nhà xe</button></div>
-  <div id="dtNX" class="hide"><div class="card"><h2 style="margin-top:0">Danh bạ nhà xe <span class="pill" id="nxSoNV"></span></h2>
-  <div class="sm" style="margin-bottom:8px">Bấm một nhà xe để sửa hoặc xoá. Mọi máy cùng thấy; xoá nhầm thì báo quản lý khôi phục (giữ 30 ngày).</div>
-  <div class="nxTren"><input id="nxTim" placeholder="Tìm nhà xe, địa chỉ, tuyến…" oninput="veNxDs_()" autocomplete="off"><button class="nxChinh" onclick="nxForm_(null)">+ Nhà xe mới</button></div>
-  <div id="nxBao"></div>
-  <div id="nxDsNV"></div>
-  <div class="hide" id="nxCat">
-  <div class="nxForm" id="nxForm">
+  <div id="dtNX" class="hide"><div class="card"><h2 style="margin-top:0">Danh bạ nhà xe</h2>
+  <div class="sm" style="margin-bottom:8px">Sửa hay xoá ở đây thì mọi máy cùng thấy. Xoá nhầm thì báo quản lý khôi phục (giữ 30 ngày).</div>
+  <div id="nxVe" class="hide" style="margin-bottom:8px"><button class="btn-nho" onclick="tab('new')">↩ Quay lại đơn đang lên</button></div>
+  <div class="nxForm">
     <div class="row"><div><label>Tên nhà xe</label><input id="nxTen" placeholder="vd XE TÔ CHÂU - Q6" autocomplete="off"></div>
       <div><label>Địa chỉ ở TP.HCM</label><input id="nxDc" placeholder="Số nhà, đường, phường, quận"></div></div>
     <div class="row"><div><label>Tuyến / tỉnh</label><input id="nxTuyen" placeholder="vd Cần Thơ"></div><div><label>Giờ nhận</label><input id="nxGio" placeholder="vd 7h–16h"></div>
       <div><label>SĐT</label><input id="nxSdt" inputmode="tel"></div></div>
     <div><label>Ghi chú</label><input id="nxGc"></div>
     <div id="nxMsg"></div>
-    <div class="nxNut"><button id="nxLuu" onclick="nxLuu_()" class="nxChinh">Lưu nhà xe</button>
-      <button class="btn-nho" onclick="nxDong_()">Đóng</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="nxLuu" onclick="nxLuu_()" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:9px 16px">Lưu nhà xe</button>
+      <button class="btn-nho" onclick="nxForm_(null)">Nhà xe mới</button>
       <button id="nxXoaN" class="btn-nho hide" style="color:var(--bad);margin-left:auto" onclick="nxXoa_()">Xoá nhà xe này</button></div>
   </div>
-  </div>
+  <input id="nxTim" class="mt" placeholder="Tìm trong danh bạ…" oninput="veNxDs_()" autocomplete="off">
+  <div id="nxDsNV" style="max-height:40vh;overflow:auto;margin-top:6px"></div>
   </div></div>
   <div id="dtKH">
   <div class="khSeg"><button id="khSegKH" class="on" onclick="khChe('kh')">Theo khách</button><button id="khSegSP" onclick="khChe('sp')">Theo sản phẩm</button></div>
@@ -3910,7 +3900,7 @@ function napNhap(i,khoiDong){
   boGiuLai_(); GIO=n.g||[]; GIO.forEach(function(g){ if(g.kh===undefined) g.kh=chuanSdt_(n.sdt) });   // nháp của bản cũ chưa ghi giá theo khách nào
   $('ship').value=so(n.ship).toLocaleString('vi-VN'); $('giam').value=so(n.giam).toLocaleString('vi-VN');
   $('phiChanh').value=so(n.phiChanh).toLocaleString('vi-VN'); $('shipShop').value=so(n.shipShop).toLocaleString('vi-VN');
-  $('sdt').value=n.sdt||''; $('khten').value=n.khten||''; $('dc').value=n.dc||''; CH_MO=0;chanhDat_('ch',{ten:n.chTen,dc:n.chDc});
+  $('sdt').value=n.sdt||''; $('khten').value=n.khten||''; $('dc').value=n.dc||''; chanhDat_('ch',{ten:n.chTen,dc:n.chDc});
   if(n.kenh) $('kenh').value=n.kenh; else if($('kenh').options.length) $('kenh').selectedIndex=0;
   $('ghichu').value=n.gc||''; $('khInfo').innerHTML='';
   veGio(); veTabNhap();
@@ -3947,7 +3937,7 @@ function doiCo_(i,sku2){
   GIO.splice(i,1); them(sku2,0);
   var c=GIO.filter(function(x){return x.sku===sku2&&x.dv===p.dvt&&!x.tang})[0]; if(c) c.sl+=sl-1; veGio();
 }
-function veGio(){ try{ chanhMo_() }catch(e){}
+function veGio(){
   try{ if(!DH||!Object.keys(DH).length) dhLai_() }catch(e){ DH={} }   // veGio chạy lúc mở trang, trước dòng khai báo DH
   if(!SUA){ var kTai=khHienTai(); GIO.forEach(function(g){ apGiaTai_(g,kTai) }) }
   var RB=SUA?null:apBacSi_();
@@ -4348,7 +4338,7 @@ function huyToanBoDon(){
   if(SUA){ huySua(); return }   // dang o che do sua thi dung dung huySua co san
   if(!GIO.length && !$('sdt').value && !$('khten').value){ return }   // dang trong san, khong co gi de huy
   if(!confirm('Huỷ toàn bộ đơn đang gõ dở?\n\nGiỏ hàng và thông tin khách sẽ mất hết, chưa lưu gì nên không ảnh hưởng sổ sách.'))return;
-  GIO=[];$('sdt').value='';$('khten').value='';$('ghichu').value='';$('dc').value='';CH_MO=0;chanhDat_('ch',null);
+  GIO=[];$('sdt').value='';$('khten').value='';$('ghichu').value='';$('dc').value='';chanhDat_('ch',null);
   $('ship').value=0;$('giam').value=0;$('phiChanh').value=0;$('shipShop').value=0;$('khInfo').innerHTML='';
   luuGio(); veTabNhap();
   veGio();timSP();
@@ -4870,7 +4860,8 @@ function chiTiet(ma){
 function tab(t){['new','pg','gd','list','kh','out','cfg','cp'].forEach(function(x){
   $('pg-'+x).classList.toggle('hide',x!==t);$('tb-'+x).classList.toggle('on',x===t)});
   $('thanhToan').classList.toggle('hide',t!=='new');
-  if(t==='kh') dtChe('kh');   // mở tab Đối tác luôn về phần Khách hàng   // lối tắt từ Lên đơn chỉ còn hiệu lực tới khi rời tab
+  if(t!=='kh'&&typeof NX_P!=='undefined'){ NX_P=''; $('nxVe').classList.add('hide') }
+  if(t==='kh') dtChe('kh');   // mở tab Đối tác luôn về phần Khách hàng (lối tắt nhà xe tự chuyển sau)   // lối tắt từ Lên đơn chỉ còn hiệu lực tới khi rời tab
   if(t==='pg')vePG(); if(t==='gd')veGiaoDoTab_(); if(t==='list')veDon(); if(t==='kh')veKH(); if(t==='out')veOut(); if(t==='cp')veChiPhi();
   // Mo dung 2 tab hay dung de xem/ho tro dong nghiep — hoi Sheet NGAY, khong doi
   // toi chu ky 60s. Chay ngam (khong lam phien), chi ve lai neu THAT SU co gi moi.
@@ -6149,44 +6140,31 @@ function dsNhaXe_(){ var ds=(get('bgnhaxe',null)||[]).filter(function(x){ return
   return ds }
 function nhaXe_(ten){ var k=kd(ten||'').trim(); return k&&dsNhaXe_().filter(function(x){ return kd(x.ten).trim()===k })[0]||null }
 function veDsNhaXe_(){ var o=$('dsNhaXe'); if(o) o.innerHTML=dsNhaXe_().map(function(x){ return '<option value="'+esc(x.ten)+'">'+esc([x.dc,x.tuyen].filter(Boolean).join(' · '))+'</option>' }).join('') }
-function chanhGoiY_(ten,p){ ten=String(ten||'').trim(); if(!ten) return ''; var x=nhaXe_(ten), a=p&&(!x||x.tu)?'<button type="button" class="btn-nho chLuu" onclick="nxLuuNhanh_(\''+p+'\')">Lưu vào danh bạ</button>':'';
+function chanhGoiY_(ten,p){ ten=String(ten||'').trim(); if(!ten) return ''; var x=nhaXe_(ten), a=p==='ch'?' <a href="#" onclick="nxMo_(\''+p+'\');return false">'+(x&&!x.tu?'Sửa trong danh bạ':'Lưu vào danh bạ')+'</a>':'';
   return (!x?'<span style="color:var(--warn)">Nhà xe mới: gõ rõ địa chỉ nhà xe ở TP.HCM.</span>'
     :x.tu?'Nhà xe đã gõ ở đơn trước, chưa có trong danh bạ.'
     :'Trong danh bạ nhà xe'+(x.tuyen?' · '+esc(x.tuyen):'')+(x.gio?' · nhận '+esc(x.gio):''))+a }
-/* 16/12/2026: Lên đơn — khối Gửi chành gập lại khi đơn không phí chành và chưa ghi xe (chủ: "các thao tác còn lộn xộn") */
-var CH_MO=0;
-function chanhMo_(v){ if(v!==undefined) CH_MO=v; var t=$('chTen'), d=$('chDc'); if(!t) return;
-  var co=so($('phiChanh').value)>0||t.value.trim()||d.value.trim(), mo=!!(CH_MO||co);
-  $('chanhO').classList.toggle('hide',!mo); $('chMoBtn').classList.toggle('hide',mo); $('chanhO').querySelector('.chGon').classList.toggle('hide',!!co) }
-/* Nhân viên thêm / sửa / xoá từng nhà xe — gửi lên cửa 'nhaxe' của máy chủ (không ghi đè cả danh bạ). */
-var NX_SUA=null, NX_MO=false;
+/* 16/12/2026: nhân viên thêm / sửa / xoá từng nhà xe — gửi lên cửa 'nhaxe' của máy chủ (không ghi đè cả danh bạ). */
+var NX_SUA=null, NX_P='';
 function dtChe(c){ DT_CHE=c; $('dtSegKH').classList.toggle('on',c==='kh'); $('dtSegNX').classList.toggle('on',c==='nx');
-  $('dtKH').classList.toggle('hide',c!=='kh'); $('dtNX').classList.toggle('hide',c!=='nx'); if(c==='nx'){ NX_MO=false; $('nxBao').innerHTML=''; veNxDs_() } }
+  $('dtKH').classList.toggle('hide',c!=='kh'); $('dtNX').classList.toggle('hide',c!=='nx'); if(c==='nx'){ if(!NX_P){ $('nxVe').classList.add('hide'); nxForm_(null) } veNxDs_() } else NX_P='' }
 var DT_CHE='kh';
-async function nxGoi_(o){ var url=CFG.url||URL_DRIVE; if(!url) return {loi:'Máy chưa có đường gửi lên máy chủ.'};
-  var kq=await guiGoi(url,Object.assign({may:CFG.ma,nv:CFG.ten,hanhdong:'nhaxe'},o));
-  if(!kq.doc||!kq.j||!kq.j.ok) return {loi:kq.j&&kq.j.loi||'mất mạng, thử lại khi có mạng'};
-  set('bgnhaxe',kq.j.nhaxe); veDsNhaXe_(); return {} }
-/* "Lưu vào danh bạ" ngay dưới ô nhà xe: lưu luôn tên + địa chỉ đang gõ, không rời đơn */
-async function nxLuuNhanh_(p){ var t=$(p+'Ten').value.trim(), d=$(p+'Dc').value.trim(), g=$(p+'GoiY');
-  if(!d){ g.innerHTML='<span style="color:var(--warn)">Gõ địa chỉ nhà xe ở TP.HCM rồi bấm lại "Lưu vào danh bạ".</span>'; $(p+'Dc').focus(); return }
-  g.innerHTML='Đang lưu…'; var r=await nxGoi_({op:'luu',tenCu:'',xe:{ten:t,dc:d}});
-  g.innerHTML=r.loi?'<span style="color:var(--bad)">Chưa lưu được: '+esc(r.loi)+'</span>':'✓ Đã lưu vào danh bạ nhà xe. '+chanhGoiY_(t,p) }
-function nxForm_(x){ x=x||{}; NX_SUA=x.ten||null; NX_MO=true; ['ten','dc','tuyen','gio','sdt','gc'].forEach(function(f){ $('nx'+f.charAt(0).toUpperCase()+f.slice(1)).value=x[f]||'' });
-  $('nxXoaN').classList.toggle('hide',!NX_SUA); $('nxLuu').textContent=NX_SUA?'Lưu thay đổi':'Thêm vào danh bạ'; $('nxMsg').innerHTML=''; $('nxBao').innerHTML=''; veNxDs_();
-  var o=$(NX_SUA?'nxDc':'nxTen'); o.focus(); $('nxForm').scrollIntoView({block:'nearest'}) }
-function nxDong_(){ NX_MO=false; veNxDs_() }
-function veNxDs_(){ var q=kd($('nxTim').value).trim(), tat=(get('bgnhaxe',null)||[]).filter(function(x){ return x&&x.ten }), ds=tat.filter(function(x){ return !q||kd([x.ten,x.dc,x.tuyen].join(' ')).indexOf(q)>=0 });
-  $('nxSoNV').textContent=tat.length+' nhà xe'; $('nxCat').appendChild($('nxForm'));
-  var e=$('nxDsNV'); e.innerHTML=ds.length?ds.map(function(x,i){ return '<div class="nxDong'+(NX_MO&&NX_SUA===x.ten?' mo':'')+'" data-i="'+i+'"><b>'+esc(x.ten)+'</b>'+(x.dc?' — '+esc(x.dc):' <span style="color:var(--warn)">(chưa có địa chỉ)</span>')+(x.tuyen?' <span class="sm">· '+esc(x.tuyen)+'</span>':'')+'</div>' }).join('')
-    :'<div class="sm">'+(q?'Không có nhà xe nào khớp.':'Danh bạ còn trống. Bấm "+ Nhà xe mới".')+'</div>';
-  [].forEach.call(e.querySelectorAll('.nxDong'),function(r){ r.onclick=function(){ var x=ds[+r.dataset.i]; if(NX_MO&&NX_SUA===x.ten) nxDong_(); else nxForm_(x) };
-    if(NX_MO&&NX_SUA===ds[+r.dataset.i].ten) r.after($('nxForm')) });
-  if(NX_MO&&!NX_SUA) e.prepend($('nxForm')) }
-async function nxGuiNV_(o){ var b=$('nxLuu'); b.disabled=true;
-  try{ var r=await nxGoi_(o); if(r.loi){ $('nxMsg').innerHTML='<div class="msg er">Chưa lưu được: '+esc(r.loi)+'</div>'; return }
-    NX_MO=false; veNxDs_(); $('nxBao').innerHTML='<div class="msg ok">'+(o.op==='luu'?'Đã lưu '+esc(o.xe.ten)+'.':'Đã xoá '+esc(o.ten)+'. Quản lý vẫn khôi phục được trong 30 ngày.')+'</div>';
-    ['ch','edCh','ttCh'].forEach(function(p){ var t=$(p+'Ten'); if(t&&t.value.trim()&&$(p+'GoiY')) $(p+'GoiY').innerHTML=chanhGoiY_(t.value,p) });
+function nxMo_(p){ var t=p&&$(p+'Ten'), x=t&&nhaXe_(t.value); tab('kh'); NX_P=p||''; dtChe('nx'); $('nxVe').classList.toggle('hide',NX_P!=='ch');
+  nxForm_(x&&!x.tu?x:{ten:t?t.value.trim():'',dc:p&&$(p+'Dc')?$(p+'Dc').value.trim():''}, !(x&&!x.tu)); $('nxTim').value=''; veNxDs_(); window.scrollTo(0,0); $(x&&!x.tu?'nxDc':'nxTen').focus() }
+function nxForm_(x,moi){ x=x||{}; NX_SUA=moi||!x.ten?null:x.ten; ['ten','dc','tuyen','gio','sdt','gc'].forEach(function(f){ $('nx'+f.charAt(0).toUpperCase()+f.slice(1)).value=x[f]||'' });
+  $('nxXoaN').classList.toggle('hide',!NX_SUA); $('nxLuu').textContent=NX_SUA?'Lưu thay đổi':'Thêm vào danh bạ'; $('nxMsg').innerHTML='' }
+function veNxDs_(){ var q=kd($('nxTim').value).trim(), ds=(get('bgnhaxe',null)||[]).filter(function(x){ return x&&x.ten&&(!q||kd([x.ten,x.dc,x.tuyen].join(' ')).indexOf(q)>=0) });
+  $('nxDsNV').innerHTML=ds.length?ds.map(function(x,i){ return '<div class="nxDong" data-i="'+i+'"><b>'+esc(x.ten)+'</b>'+(x.dc?' — '+esc(x.dc):' <span style="color:var(--warn)">(chưa có địa chỉ)</span>')+(x.tuyen?' <span class="sm">· '+esc(x.tuyen)+'</span>':'')+'</div>' }).join('')
+    :'<div class="sm">'+(q?'Không có nhà xe nào khớp.':'Danh bạ còn trống.')+'</div>';
+  [].forEach.call($('nxDsNV').querySelectorAll('.nxDong'),function(e){ e.onclick=function(){ nxForm_(ds[+e.dataset.i]); $('nxDc').focus() } }) }
+async function nxGuiNV_(o){ var url=CFG.url||URL_DRIVE; if(!url){ $('nxMsg').innerHTML='<div class="msg er">Máy chưa có đường gửi lên máy chủ.</div>'; return }
+  var b=$('nxLuu'); b.disabled=true;
+  try{ var kq=await guiGoi(url,Object.assign({may:CFG.ma,nv:CFG.ten,hanhdong:'nhaxe'},o));
+    if(!kq.doc||!kq.j||!kq.j.ok){ $('nxMsg').innerHTML='<div class="msg er">Chưa lưu được: '+esc(kq.j&&kq.j.loi||'mất mạng, thử lại khi có mạng')+'</div>'; return }
+    set('bgnhaxe',kq.j.nhaxe); veDsNhaXe_(); veNxDs_();
+    var p=NX_P, moi=o.op==='luu'?o.xe:null;
+    if(p&&$(p+'Ten')){ if(moi) chanhDat_(p,{ten:moi.ten,dc:moi.dc}); else $(p+'GoiY').innerHTML=chanhGoiY_($(p+'Ten').value,p); if(p==='edCh'&&ED&&moi){ ED.chTen=moi.ten; ED.chDc=moi.dc } if(p==='ch') luuGio() }
+    nxForm_(moi); $('nxMsg').innerHTML='<div class="msg ok">'+(moi?'Đã lưu '+esc(moi.ten)+'.':'Đã xoá. Quản lý vẫn khôi phục được trong 30 ngày.')+'</div>';
   } finally { b.disabled=false } }
 function nxLuu_(){ var xe={}; ['ten','dc','tuyen','gio','sdt','gc'].forEach(function(f){ xe[f]=$('nx'+f.charAt(0).toUpperCase()+f.slice(1)).value.trim() });
   if(!xe.ten){ $('nxMsg').innerHTML='<div class="msg er">Ghi tên nhà xe.</div>'; $('nxTen').focus(); return }
@@ -6197,7 +6175,7 @@ function chanhNhap_(p){ var t=$(p+'Ten'), d=$(p+'Dc'); if(!t||!d) return; var x=
   if(x&&x.dc&&(!d.value.trim()||d.dataset.tu==='1')){ d.value=x.dc; d.dataset.tu='1' }
   else if(!x&&d.dataset.tu==='1'){ d.value=''; d.dataset.tu='' }
   $(p+'GoiY').innerHTML=chanhGoiY_(t.value,p) }
-function chanhDat_(p,ch){ $(p+'Ten').value=ch&&ch.ten||''; $(p+'Dc').value=ch&&ch.dc||''; $(p+'Dc').dataset.tu=''; $(p+'GoiY').innerHTML=chanhGoiY_(ch&&ch.ten,p); if(p==='ch') chanhMo_() }
+function chanhDat_(p,ch){ $(p+'Ten').value=ch&&ch.ten||''; $(p+'Dc').value=ch&&ch.dc||''; $(p+'Dc').dataset.tu=''; $(p+'GoiY').innerHTML=chanhGoiY_(ch&&ch.ten,p) }
 /* gõ SĐT: khách từng gửi chành thì điền sẵn nhà xe đơn gần nhất; đổi sang khách khác thì bỏ nhà xe đã tự điền (nhà xe gõ tay giữ nguyên) */
 function chanhTheoKh_(s){ var o=$('chTen'); if(SUA||!o||s.length<9) return;
   if(o.value.trim()&&!(o.dataset.kh&&o.dataset.kh!==s)) return;
@@ -6644,8 +6622,7 @@ function ksTaiVe(){
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
  {ban:'20261215c', ngay:'16/12/2026', ten:'Tab Đối tác: khách hàng và nhà xe',
-  muc:[['moi','Tab <b>Khách hàng</b> đổi tên thành <b>Đối tác</b>, bên trong có nút chuyển <b>Khách hàng / Nhà xe</b>. Phần Nhà xe: tìm, bấm một nhà xe để sửa hoặc xoá, <b>+ Nhà xe mới</b> để thêm; mọi máy cùng thấy.'],
-       ['moi','Lên đơn: khối Gửi chành gập lại khi đơn không có phí chành, bấm <b>+ Gửi chành</b> mới mở. Gõ nhà xe mới thì bấm <b>Lưu vào danh bạ</b> ngay dưới ô, không phải rời đơn.'],
+  muc:[['moi','Tab <b>Khách hàng</b> đổi tên thành <b>Đối tác</b>, bên trong có nút chuyển <b>Khách hàng / Nhà xe</b>. Phần Nhà xe để thêm, sửa, xoá nhà xe; mọi máy cùng thấy. Ở Lên đơn, link <b>📒 Danh bạ nhà xe</b> và <b>Lưu vào danh bạ</b> mở thẳng phần này.'],
        ['moi','Xoá nhầm thì báo quản lý: nhà xe đã xoá được giữ 30 ngày, khôi phục được.']]},
  {ban:'20261215b', ngay:'16/12/2026', ten:'Nhà xe: ghi lúc giao, đổi ở Lịch sử',
   muc:[['moi','Lên đơn và Sửa đơn không còn bắt ghi nhà xe. Chưa biết xe nào thì để trống, máy chỉ nhắc. Chỉ khi chốt <b>Đã thu</b> có phí chành mới phải ghi tên và địa chỉ nhà xe.'],

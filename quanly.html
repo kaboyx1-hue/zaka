@@ -494,7 +494,6 @@ body:not(.sang) .lr .vg-l small{font-family:inherit;text-transform:none;letter-s
 .chDong{color:var(--pur,#8b5cf6);font-weight:500}.chDong b{font-weight:700}
 .nxBang td{vertical-align:top}.nxBang tr.nxThieu td{background:color-mix(in srgb,var(--warn) 8%,transparent)}
 .nxMoi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.nxXoaDong{display:flex;gap:12px;align-items:center;justify-content:flex-start;padding:6px 0;border-top:1px dashed var(--line)}
-.nkMuc summary{cursor:pointer;font-size:15px}.nxMoi summary{cursor:pointer}
 .nxMoiDong{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.nxMoiDong:first-of-type{margin-top:6px}
 .thSap{cursor:pointer;user-select:none;white-space:nowrap}
 .thSap span{color:var(--tx2);font-weight:400}
@@ -1217,10 +1216,10 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
 </section>
 <section id="pg-nk" class="hide">
   <!-- 16/12/2026 chủ: tab Nhật ký — mọi thứ đã bị sửa / xoá, chia theo mục. Đợt này chỉ có mục Nhà xe. -->
-  <div class="sm" style="margin:0 0 10px">Mọi thứ đã bị sửa, xoá, chia theo mục. Bấm tên mục để mở hoặc gập.</div>
-  <details class="card nkMuc" open><summary><b>Nhà xe đã xoá / sửa đè</b> <span class="pill" id="nkNxSo"></span></summary>
-    <div class="sm" style="margin:6px 0 8px">Nhân viên hay quản lý xoá hoặc sửa đè thông tin nhà xe thì bản cũ nằm ở đây 30 ngày, quá hạn máy chủ tự dọn.</div>
-    <div id="nkNx"></div></details>
+  <div class="khSeg"><button class="on">Nhà xe</button></div>
+  <div class="card"><h2>Nhà xe đã xoá / sửa đè <span class="pill" id="nkNxSo"></span></h2>
+    <div class="sm" style="margin-bottom:8px">Nhân viên hay quản lý xoá hoặc sửa đè thông tin nhà xe thì bản cũ nằm ở đây 30 ngày, quá hạn máy chủ tự dọn.</div>
+    <div id="nkNx"></div></div>
 </section>
 <section id="pg-gia" class="hide">
   <div class="bcGd"></div>
@@ -3447,9 +3446,9 @@ function veNhaXe(){ var e=$('nxDs'); if(!e) return; var dem=nxDem_();
   $('nxSo').textContent=NHA_XE.length+' nhà xe'+(thieu?' · '+thieu+' thiếu địa chỉ':'');
   var o=function(i,f,ph,w){ return '<input '+(f==='ten'?'data-nxten="'+i+'" ':f==='dc'?'data-nxdc="'+i+'" ':'')+'value="'+esc(NHA_XE[i][f]||'')+'" placeholder="'+ph+'"'+(w?' style="min-width:'+w+'px"':'')+' onchange="nxSua('+i+',\''+f+'\',this.value)">' };
   var ds=NHA_XE.map(function(x,i){ return i }).filter(function(i){ var x=NHA_XE[i]; return !q||kd([x.ten,x.dc,x.tuyen,x.sdt].join(' ')).indexOf(q)>=0 });
-  e.innerHTML=(NX_MOI.length?'<details class="nxMoi"><summary><b>Nhân viên đã ghi '+NX_MOI.length+' nhà xe chưa có trong danh bạ</b> (bấm để xem)</summary><div class="sm" style="margin:4px 0">Bấm Thêm để đưa vào, rồi soát lại địa chỉ:</div>'+
+  e.innerHTML=(NX_MOI.length?'<div class="nxMoi"><b>Nhân viên đã ghi '+NX_MOI.length+' nhà xe chưa có trong danh bạ</b> — bấm Thêm để đưa vào, rồi soát lại địa chỉ:'+
       NX_MOI.slice(0,30).map(function(m,i){ return '<div class="nxMoiDong"><span><b>'+esc(m.ten)+'</b>'+(m.dc?' — '+esc(m.dc):' <span style="color:var(--warn)">(chưa có địa chỉ)</span>')+
-        ' <span class="sm">· '+m.n+' đơn</span></span><button class="mini" onclick="nxThemMoi('+i+')">+ Thêm</button></div>' }).join('')+'</details>':'')+
+        ' <span class="sm">· '+m.n+' đơn</span></span><button class="mini" onclick="nxThemMoi('+i+')">+ Thêm</button></div>' }).join('')+'</div>':'')+
     '<div class="row" style="align-items:center;gap:8px;margin:8px 0"><input id="nxQ" placeholder="Tìm nhà xe, địa chỉ, tuyến…" value="'+esc(NX_Q)+'" oninput="NX_Q=this.value;veNhaXe();var o=$(\'nxQ\');o.focus();o.setSelectionRange(o.value.length,o.value.length)" style="flex:1">'+
     '<button class="btn-nho" style="flex:0 0 auto" onclick="nxThem()">+ Thêm nhà xe</button></div>'+
     (ds.length?'<div style="overflow-x:auto"><table class="cpBang nxBang"><tr><th>Tên nhà xe</th><th>Địa chỉ ở TP.HCM</th><th>Tuyến / tỉnh</th><th>Giờ nhận</th><th>SĐT</th><th>Ghi chú</th><th></th></tr>'+
