@@ -1444,7 +1444,7 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
   <div class="row"><div><label>Khách</label><input id="sdKhach"></div>
     <div><label>SĐT</label><input id="sdSdt"></div></div>
   <div class="mt"><label>Địa chỉ</label><input id="sdDc"></div>
-  <div class="mt"><label>Gửi chành (nhà xe) <span class="sm">· có phí chành thì phải ghi</span></label>
+  <div class="mt"><label>Gửi chành (nhà xe) <span class="sm">· chưa biết xe nào thì để trống</span></label>
     <div class="row"><div><input id="sdChTen" list="dsNhaXeQL" placeholder="Tên nhà xe" autocomplete="off" onfocus="veDsNhaXeQL_()" oninput="sdChNhap_()"></div>
       <div><input id="sdChDc" placeholder="Địa chỉ nhà xe ở TP.HCM" oninput="this.dataset.tu='0'"></div></div>
     <datalist id="dsNhaXeQL"></datalist></div>
@@ -1586,7 +1586,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215j';
+var APP_VER='20261215k';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3386,8 +3386,6 @@ function tachChanh_(dc){ var s=String(dc||''), m=s.match(/(^|\n)Chành: ([^\n]*)
 function ghepChanh_(dc,ch){ dc=String(dc||'').trim(); return ch&&String(ch.ten||'').trim()?(dc?dc+'\n':'')+'Chành: '+String(ch.ten).trim()+(String(ch.dc||'').trim()?' — '+String(ch.dc).trim():''):dc }
 function chanhChu_(ch){ return ch&&ch.ten?ch.ten+(ch.dc?' — '+ch.dc:''):'(không)' }
 function dcHTML_(dc){ var t=tachChanh_(dc); return esc(t.dc)+(t.ch?'<div class="chDong">🚚 Gửi chành: <b>'+esc(t.ch.ten)+'</b>'+(t.ch.dc?' — '+esc(t.ch.dc):'')+'</div>':'') }
-function chanhThieu_(phi,ten,dc){ ten=String(ten||'').trim(); dc=String(dc||'').trim();
-  if(!(phi>0||ten||dc)) return ''; if(!ten) return 'Đơn gửi chành: ghi tên nhà xe.'; if(!dc) return 'Đơn gửi chành: ghi địa chỉ nhà xe '+ten+' ở TP.HCM.'; return '' }
 var NHA_XE=get('nhaxe',[]), NX_Q='', NX_MOI=[];
 function nxKhoa_(t){ return kd(t).replace(/\s+/g,' ').trim() }
 function nxCua_(ten){ var k=nxKhoa_(ten); return k&&NHA_XE.filter(function(x){ return nxKhoa_(x.ten)===k })[0]||null }
@@ -5366,7 +5364,6 @@ async function luuSuaDon(){
     if(qDoi) EDQL.quaCho.forEach(function(k){ quaDatDong_(EDQL.dong,k,GIA[k.sku]) }); else EDQL.quaCho.forEach(function(k){ EDQL.quaGiu[k.sku]=k.moi }); EDQL.quaCho=[]; veSuaDongQL() }
   var khach=$('sdKhach').value.trim(), sdt=$('sdSdt').value.trim(), dc=$('sdDc').value.trim(), gc=$('sdGc').value.trim();
   if(!khach){ $('sdErr').innerHTML='<div class="msg er">Phải có tên khách.</div>'; return }
-  var loiCh=chanhThieu_(n2($('sdPhiChanh').value),$('sdChTen').value,$('sdChDc').value); if(loiCh){ $('sdErr').innerHTML='<div class="msg er">'+esc(loiCh)+'</div>'; return }
   var tcSD=tachChanh_(d.dc), chSDm=$('sdChTen').value.trim()?{ten:$('sdChTen').value.trim(),dc:$('sdChDc').value.trim()}:null;
   if(tcSD.dc===dc&&chanhChu_(tcSD.ch)===chanhChu_(chSDm)) dc=d.dc||''; else dc=ghepChanh_(dc,chSDm);
   var ship=n2($('sdShip').value), giam=n2($('sdGiam').value), phiChanh=n2($('sdPhiChanh').value), shipShop=n2($('sdShipShop').value);
@@ -9950,6 +9947,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215k', ngay:'16/12/2026', ten:'Sửa đơn: nhà xe không bắt buộc',
+  vaPhieu:[],
+  muc:[['moi','Sửa đơn ở Sổ cái không còn bắt ghi nhà xe khi có phí chành.']]},
  {ban:'20261215j', ngay:'15/12/2026', ten:'Danh bạ nhà xe (gửi chành)',
   vaPhieu:[],
   muc:[['moi','Tab <b>Vận hành</b> có thẻ <b>Danh bạ nhà xe</b>: tên, địa chỉ ở TP.HCM, tuyến, giờ nhận. Nhà xe nhân viên đã ghi mà chưa có trong danh bạ hiện ở đầu thẻ, bấm Thêm là đưa vào.'],

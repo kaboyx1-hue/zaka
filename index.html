@@ -377,6 +377,7 @@ body.sang .badge.breeder{background:#e9f3e0;color:#47702a}body.sang .mtag{filter
 .ct-dc{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--c2);
   border-left:3px solid var(--acc);font-size:14px;line-height:1.45}
 .ct-dc b{color:var(--tx2);font-weight:600;font-size:12.5px;display:block;margin-bottom:1px}
+.ct-dc .ctCh{margin-top:6px;padding:6px 10px;font-size:12.5px}
 .ct-dc.thieu{border-left-color:var(--warn);color:var(--warn)}
 .ls{margin-top:9px;background:#1b1730;border:1px solid #2f2750;border-radius:10px;padding:10px;font-size:12.5px}
 .ls .lsr{padding:5px 0;border-bottom:1px solid #2f2750;color:var(--pur)}
@@ -437,15 +438,6 @@ body.sang .badge.breeder{background:#e9f3e0;color:#47702a}body.sang .mtag{filter
     border-radius:9px;border:1px solid var(--line)}
 .na-chinh{background:var(--acc);color:var(--trenAcc);border-color:transparent}
 .na-them{margin-left:auto}
-/* Nút chụp ảnh gửi quản lý — để màu đặc cho nổi hẳn giữa hàng nút xám, vì đây là
-   việc nhân viên làm cho MỌI đơn chốt xong (thêm 12/09/2026). */
-.na-anh{background:var(--info);color:var(--trenAcc);border-color:transparent;font-weight:700;
-  padding:8px 14px;font-size:13px;border-radius:10px;border:1px solid transparent}
-/* Mỗi ảnh trong bảng xem trước — thêm 12/09/2026 khi đổi sang XUẤT ẢNH RỜI
-   (trước đây gộp nhiều đơn vào một ảnh dài, chủ yêu cầu tách file riêng). */
-.anh-1{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}
-.anh-nhan{font-size:12.5px;color:var(--tx2);margin-bottom:6px;font-weight:600}
-.anh-nut1{display:flex;gap:6px;margin-top:8px}
 .pga-them{padding-top:0;border-top:1px dashed var(--line);margin:0 15px;padding-left:0;padding-right:0}
 @media(max-width:520px){
   .dgon{padding:12px 12px;gap:9px}
@@ -740,7 +732,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
       <div style="flex:1 1 40%"><label>Ship shop chịu</label><input id="shipShop" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()" title="Tiền ship / thuê xe ngoài cửa hàng tự trả — trừ vào lãi, không cộng vào tiền khách trả"></div>
       <div style="flex:1 1 40%"><label>Giảm giá</label><input id="giam" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()"></div>
     </div>
-    <div class="mt chanhO" id="chanhO"><label>Gửi chành (nhà xe) <span class="sm">· có phí chành thì phải ghi</span></label>
+    <div class="mt chanhO" id="chanhO"><label>Gửi chành (nhà xe) <span class="sm">· chưa biết xe nào thì để trống, ghi lúc chốt đã thu</span></label>
       <div class="row"><div><input id="chTen" list="dsNhaXe" placeholder="Tên nhà xe" autocomplete="off" onfocus="veDsNhaXe_()" oninput="this.dataset.kh='';chanhNhap_('ch');luuGio()"></div>
         <div><input id="chDc" placeholder="Địa chỉ nhà xe ở TP.HCM" oninput="this.dataset.tu='0';luuGio()"></div></div>
       <div id="chGoiY" class="sm"></div></div>
@@ -781,7 +773,6 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div class="fabin" id="fabIn" onclick="inDaChon()">
     <span id="fabInTxt">In 0 phiếu</span>
     <span class="fabnx" onclick="event.stopPropagation();inGuiDaChon()" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
-    <span class="fabnx" onclick="event.stopPropagation();chupNhieu(dsChonIn())" title="Chụp ảnh các đơn đang chọn thành một hình">📷 Ảnh gửi sếp</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonIn(),'pgMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetIn(0)">✕ bỏ chọn</span>
   </div>
@@ -824,7 +815,6 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div class="fabin" id="fabInLS" onclick="inPhieu(dsChonInLS(),$('moiTrangLS').value)">
     <span id="fabInLSTxt">In 0 phiếu</span>
     <span class="fabnx" onclick="event.stopPropagation();moKienHang(dsChonInLS(),$('moiTrangLS').value)" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
-    <span class="fabnx" onclick="event.stopPropagation();chupNhieu(dsChonInLS())" title="Chụp ảnh các đơn đang chọn thành một hình">📷 Ảnh gửi sếp</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonInLS(),'listMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetInLS(0)">✕ bỏ chọn</span>
   </div>
@@ -1029,25 +1019,6 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   </div>
 </dialog>
 
-<!-- ẢNH ĐƠN GỬI QUẢN LÝ — thêm 12/09/2026. Xem trước rồi chọn cách gửi. -->
-<dialog id="dlgAnh">
-  <button class="dlgX" onclick="dongAnh()" title="Đóng">✕</button>
-  <h2 style="margin:0 0 2px">Ảnh đơn gửi quản lý</h2>
-  <div class="sm" id="anhPhu" style="margin-bottom:10px"></div>
-  <!-- SỬA 12/09/2026: MỖI ẢNH một ô ghi chú RIÊNG (không phải một ô chung cho cả
-       loạt) — chụp nhiều đơn thì mỗi đơn một chuyện khác nhau, dùng chung một dòng
-       ghi chú cho tất cả là sai. Ô ghi chú nằm NGAY TRONG từng khối ảnh dưới đây
-       (xem veAnhXem_). Ghi chú gắn THẲNG VÀO ẢNH bằng canvas — Chép/Chia sẻ chỉ
-       mang đi đúng tấm ảnh, chữ ngoài ảnh sẽ bị rớt lại, sếp không thấy được. -->
-  <div id="anhXem" style="max-height:56vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:14px"></div>
-  <div id="anhMsg"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-    <button id="anhChep" onclick="chepAnh(0)" style="background:var(--acc);color:var(--trenAcc);font-weight:600;padding:9px 16px">Chép ảnh (rồi Ctrl+V)</button>
-    <button id="anhChiaSe" onclick="chiaSeAnh()" class="hide" style="background:var(--infoBg);color:var(--info);font-weight:600;padding:9px 16px">Chia sẻ…</button>
-    <button id="anhLuu" onclick="luuAnh()" class="btn-nho" style="padding:9px 14px">Lưu về máy</button>
-    <button onclick="dongAnh()" class="btn-nho" style="padding:9px 14px;margin-left:auto">Đóng</button>
-  </div>
-</dialog>
 
 <dialog id="dlgXem">
   <h2 id="dlgTitle" style="margin-bottom:10px"></h2>
@@ -1127,7 +1098,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261215a';
+var APP_VER='20261215b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3720,8 +3691,7 @@ function khoiCu_(q){
         '<div><b>'+esc(d.khach||'KHÁCH LẺ')+'</b> <span class="sm">'+esc(d.sdt||'')+'</span> <span style="float:right"><b>'+tien(d.tong)+'</b></span></div>'+
         '<div class="sm">'+maHTML(d.ma)+' · '+esc(/\//.test(String(d.ngay||''))?d.ngay:(String(d.iso||'').split('-').reverse().join('/')+' '+(d.ngay||'')))+(d.kenh?' · '+esc(d.kenh):'')+
           ' · '+(conThuDon(d)?'<b style="color:var(--warn)">còn thu '+tien(conThuDon(d))+'</b>':'đã thu')+'</div>'+
-        '<div class="sm">'+(d.dong||[]).map(function(x){return esc(x.ten)+' × '+x.sl+' '+esc(x.dv||'')+' · '+tien(x.gia)}).join('<br>')+'</div>'+
-        '<button class="btn-nho" style="margin-top:4px" onclick="datLaiDon(\''+esc(d.ma)+'\')">↻ Đặt lại đơn này</button></div>' }).join('')+
+        '<div class="sm">'+(d.dong||[]).map(function(x){return esc(x.ten)+' × '+x.sl+' '+esc(x.dv||'')+' · '+tien(x.gia)}).join('<br>')+'</div></div>' }).join('')+
     (CU_TIM.length>100?'<div class="sm">Còn '+(CU_TIM.length-100)+' đơn nữa — gõ thêm chữ cho hẹp lại.</div>':'')+'</div>';
 }
 async function timDonCu_(){
@@ -4205,7 +4175,6 @@ function luu(){
   var kenh=$('kenh').value, ship=so($('ship').value), giam=so($('giam').value), phiChanh=so($('phiChanh').value), shipShop=so($('shipShop').value);
   var dc=$('dc').value.trim();
   var ch=chanhChuan_({ten:$('chTen').value.trim(),dc:$('chDc').value.trim()}), loiCh=chanhThieu_(phiChanh,ch.ten,ch.dc);
-  if(loiCh){ bao('newMsg',loiCh,'er'); $('chanhO').scrollIntoView({block:'center'}); $(ch.ten?'chDc':'chTen').focus(); return }
   var hang=0,ts=0; GIO.forEach(function(g){hang+=g.gia*g.sl;ts+=g.sl});
   var dong=GIO.map(function(g){var x={sku:g.sku,ten:g.ten,brand:g.brand,dv:g.dv,hs:g.hs,sl:g.sl,gia:g.gia,thanhTien:g.gia*g.sl}; if(g.tang) x.tang=1; return x});
 
@@ -4227,7 +4196,7 @@ function luu(){
       if(o.xuat)o.guiLai=true;
       o.suaSauDay=true;   // BAT BUOC — khong co dong nay thi don da sua se KHONG BAO GIO duoc gui lai
       set('don',DON);
-      bao('newMsg','Đã cập nhật đơn <b>'+esc(SUA)+'</b>'+(o.guiLai?' — sẽ gửi lại ở lần xuất tới':''),'ok');
+      bao('newMsg','Đã cập nhật đơn <b>'+esc(SUA)+'</b>'+(o.guiLai?' — sẽ gửi lại ở lần xuất tới':'')+nhacCh_(loiCh),'ok');
     }
     huySua(true);
     veDon();veOut();dem();dayLen(false);window.scrollTo({top:0,behavior:'smooth'});return;
@@ -4303,7 +4272,7 @@ function luu(){
   /* 02/10/2026 (chủ duyệt demo "In ngay sau khi lưu"): in phiếu / phiếu nhà xe ngay tại chỗ, khỏi qua tab
      Phiếu giao hàng tìm lại. Nút nhà xe nổi màu khi đơn có phí chành hoặc khách từng gửi chành. */
   var tungChanh=phiChanh>0||DON.some(function(x){return x.ma!==ma&&x.sdt===sdt&&sdt&&(x.phiChanh||0)>0})||!!(sdt&&ttKh_(sdt).ch);
-  bao('newMsg','Đã lưu đơn <b>'+ma+'</b> · '+tien(hang+ship-giam)+
+  bao('newMsg','Đã lưu đơn <b>'+ma+'</b> · '+tien(hang+ship-giam)+nhacCh_(loiCh)+
     (khMoi?'<br>Đã tự thêm <b>'+esc(ten)+'</b> ('+esc(sdt)+') vào danh sách khách — lần sau gõ số là ra.':''),'ok');
   // thanh in nằm riêng (#inNgay) vì bao() tự xoá thông báo sau 6 giây — thanh này giữ tới khi bấm ✕ hoặc lưu đơn kế
   $('inNgay').innerHTML='<div class="msg ok" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
@@ -4589,7 +4558,6 @@ function vePG(epVe){
       /* Ba nút hay dùng nhất đứng ngoài; phần còn lại nằm sau nút Thêm */
       '<div class="pga">'+
       '<button onclick="inPhieu([\''+d.ma+'\'],1)" class="na na-chinh">In phiếu giao</button>'+
-      '<button onclick="chupDon(\''+d.ma+'\')" class="na na-anh">📷 Ảnh gửi sếp</button>'+
       '<button onclick="suaTaiCho(\''+d.ma+'\',1)" class="na">Sửa đơn</button>'+
       '<button onclick="doiTT(\''+d.ma+'\')" class="na">'+
         (d.tt==='DA'?'Bỏ đã thu':'Đánh dấu đã thu')+'</button>'+
@@ -4645,29 +4613,6 @@ function suaTaiCho(ma,tuPG){
   quaMo_(ED,d); ED.tuPG=!!tuPG;
   if(tuPG){vePG(true)} veEdit();
 }
-/* ĐẶT LẠI Y HỆT ĐƠN TRƯỚC — thêm 12/09/2026 theo yêu cầu của chủ.
-   Khách sỉ/breeder thường mua lại đúng một tổ hợp hàng. Copy đơn cũ thành
-   MỘT TAB NHÁP MỚI trong Lên đơn — KHÔNG phải sửa đơn cũ (khác hẳn suaTaiCho
-   ở trên: không đụng ED/SUA, đơn gốc trên Sheet giữ nguyên 100%). Nhân viên
-   chỉ cần chỉnh số lượng rồi Lưu đơn như tạo đơn tay bình thường. */
-function datLaiDon(ma){
-  var d=DON.filter(function(x){return x.ma===ma})[0]||(Array.isArray(CU_TIM)?CU_TIM.filter(function(x){return x.ma===ma})[0]:null);
-  if(!d){ bao('listMsg','Không tìm thấy đơn để đặt lại.','er'); return }
-  if(SUA){ alert('Đang sửa đơn '+SUA+'. Bấm "Huỷ sửa" trước khi đặt lại đơn khác.'); return }
-  luuGio();   // chốt lại tab đang gõ dở trước khi mở tab mới, khỏi mất dở dang
-  var moc=mocDon_(d), g=d.dong.filter(function(x){ return Number(x.gia)>0 }).map(function(x){   // 12/12: bỏ dòng tặng 0đ — quà theo quy định máy tự thêm lại
-    // tuCu:true — coi như "giá lấy từ lịch sử": nếu bán lại đúng giá này thì
-    // luu() sẽ tự gia hạn thêm giá riêng cho khách 90 ngày, giống hệt hành vi
-    // khi nhân viên tự gõ lại đúng SĐT + món cũ (xem them()).
-    var p=(x.hs||1)===1&&laGiaBangCu_(x.sku,Number(x.gia),moc,d.bgv)?SP.filter(function(s){return s.sku===x.sku})[0]:null, gr=p&&giaRiengHan_(d.sdt,x.sku), gia=gr?gr.gia:(p&&p.gb>0?p.gb:x.gia);   // giá bảng đã đổi từ lần đó → giá mới; giá riêng còn hạn luôn thắng
-    return {sku:x.sku,ten:x.ten,brand:x.brand||'',dv:x.dv,hs:x.hs||1,gia:gia,goc:gia,sl:x.sl,riêng:false,tuCu:gia===x.gia,kh:chuanSdt_(d.sdt)};
-  });
-  NHAP.push({tenTab:'Lại '+ma,g:g,ship:0,giam:0,phiChanh:0,shipShop:0,
-    sdt:d.sdt||'',khten:d.khach||'',dc:d.dc||'',kenh:d.kenh||'',gc:''});
-  napNhap(NHAP.length-1);
-  tab('new');
-  bao('newMsg','Đã tạo đơn nháp mới từ đơn <b>'+esc(ma)+'</b> — <b>'+g.length+' dòng hàng</b>'+(g.length<d.dong.length?' (không chép hàng tặng của đơn cũ)':'')+'. Kiểm lại số lượng rồi Lưu đơn.','ok');
-}
 function edLai(){ try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
   setTimeout(function(){ if(ED) veEdit() },0) }
 /* Tìm ĐÚNG ô chứa form sửa. Phải làm vậy vì tab Lịch sử và tab Phiếu giao hàng
@@ -4701,7 +4646,7 @@ function veEdit(){
     '<div><label>Giảm giá</label><input value="'+(ED.giam||0).toLocaleString('vi-VN')+'" oninput="dinhDangTien(this)" onchange="ED.giam=so(this.value);edLai()"></div></div>'+
     '<div class="mt"><label>Phí giao chành (shop chịu — trừ vào lãi)</label>'+
       '<input value="'+(ED.phiChanh||0).toLocaleString('vi-VN')+'" oninput="dinhDangTien(this)" onchange="ED.phiChanh=so(this.value)"></div>'+
-    '<div class="mt chanhO"><label>Gửi chành (nhà xe) <span class="sm">· có phí chành thì phải ghi</span></label><div class="row">'+
+    '<div class="mt chanhO"><label>Gửi chành (nhà xe) <span class="sm">· chưa biết xe nào thì để trống, ghi lúc chốt đã thu</span></label><div class="row">'+
       '<div><input id="edChTen" list="dsNhaXe" value="'+esc(ED.chTen||'')+'" placeholder="Tên nhà xe" autocomplete="off" onfocus="veDsNhaXe_()" oninput="chanhNhap_(\'edCh\');ED.chTen=this.value;ED.chDc=$(\'edChDc\').value"></div>'+
       '<div><input id="edChDc" value="'+esc(ED.chDc||'')+'" placeholder="Địa chỉ nhà xe ở TP.HCM" oninput="this.dataset.tu=\'0\';ED.chDc=this.value"></div></div>'+
       '<div id="edChGoiY" class="sm">'+chanhGoiY_(ED.chTen)+'</div></div>'+
@@ -4783,7 +4728,7 @@ function thuSauSua_(d,tongMoi){
 function edLuu(){
   var d=DON.filter(function(x){return x.ma===ED.ma})[0]; if(!d){ED=null;return}
   if(!edVaCham_(d)) return;
-  var loiCh=chanhThieu_(ED.phiChanh,ED.chTen,ED.chDc); if(loiCh){ alert(loiCh); var oc=$(String(ED.chTen||'').trim()?'edChDc':'edChTen'); if(oc) oc.focus(); return }
+  var loiCh=chanhThieu_(ED.phiChanh,ED.chTen,ED.chDc);
   veEdit();   // gõ số rồi bấm Lưu ngay: khung chưa kịp vẽ lại, phải tính quà theo số mới trước khi lưu
   if(!hoiTang0_(ED.dong)) return;
   if((ED.quaCho||[]).length){ var qDoi=confirm('Đơn '+ED.daRa+', quà chưa khớp số hàng mới:\n'+ED.quaCho.map(function(k){ return '• '+((SP.filter(function(p){ return p.sku===k.sku })[0]||{}).ten||k.sku)+': '+k.cu+' → '+k.moi }).join('\n')+'\n\nOK = đổi quà theo số mới.\nHuỷ = giữ quà như trong đơn.');
@@ -4847,7 +4792,7 @@ function edLuu(){
   if(CFG.url||URL_DRIVE){ dayKhach(); dayGiaRieng() }   // 11/12/2026 (doisdt)
   if(pg) bao('pgMsg','Đã cập nhật đơn <b>'+esc(ma)+'</b> — Lịch sử cũng đã đổi theo.','ok');
   bao('listMsg','Đã cập nhật đơn <b>'+esc(ma)+'</b> — '+td.length+' thay đổi được ghi lại'+
-      (d.guiLai?'. Sẽ gửi lại ở lần xuất tới.':''),'ok');
+      (d.guiLai?'. Sẽ gửi lại ở lần xuất tới.':'')+nhacCh_(loiCh),'ok');
 }
 
 function chiTiet(ma){
@@ -4860,8 +4805,8 @@ function chiTiet(ma){
      mới thấy giao đi đâu — trong khi đó là thứ cần nhìn đầu tiên lúc gói hàng.
      Nay đặt ngay đầu khung, sát mã đơn. Không đổi dữ liệu, chỉ đổi chỗ hiện. */
   box.innerHTML=
-    (d.dc?'<div class="ct-dc"><b>Giao tới:</b> '+dcHTML_(d.dc)+'</div>'
-         :'<div class="ct-dc thieu">⚠ Đơn này chưa có địa chỉ giao</div>')+
+    (d.dc?'<div class="ct-dc"><b>Giao tới:</b> '+dcHTML_(d.dc)+'<button class="btn-nho ctCh" onclick="doiChanh_(\''+ma+'\')">🚚 '+(tachChanh_(d.dc).ch?'Đổi nhà xe':'Ghi nhà xe gửi chành')+'</button></div>'
+         :'<div class="ct-dc thieu">⚠ Đơn này chưa có địa chỉ giao<button class="btn-nho ctCh" onclick="doiChanh_(\''+ma+'\')">🚚 Ghi nhà xe gửi chành</button></div>')+
     '<table style="margin-top:8px"><tr><th>Sản phẩm</th><th>ĐV</th><th class="r">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr>'+
     d.dong.map(function(x){return '<tr><td>'+esc(x.ten)+nhanChiet_(x.ten,x.sku)+nhanTuoi_('',x.ten,x.sku)+
       '</td><td>'+esc(x.dv)+(x.hs>1?' <span class="sm">(='+x.hs+')</span>':'')+'</td><td class="r">'+x.sl+
@@ -4875,16 +4820,12 @@ function chiTiet(ma){
       d.lichSu.map(function(h){return '<div class="lsr"><b>Lần '+h.lan+'</b> — '+esc(h.luc)+' · '+esc(h.nguoi)+
         h.td.map(function(t){return '<div class="lsi">• '+esc(t)+'</div>'}).join('')+'</div>'}).join('')+'</div>':'')+
     '<div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap">'+
-      /* THÊM 12/09/2026 theo yêu cầu của chủ: đặt lại y hệt đơn cũ thành đơn nháp mới.
-         Đứng đầu hàng nút vì đây là thao tác hay dùng nhất với khách sỉ/breeder mua lại. */
-      '<button onclick="datLaiDon(\''+ma+'\')" style="background:var(--okBg);color:var(--ok);font-weight:700;padding:7px 13px;font-size:12.5px">↻ Đặt lại đơn này</button>'+
       '<button onclick="suaTaiCho(\''+ma+'\')" style="background:var(--c2);color:var(--acc);padding:7px 13px;font-size:12.5px">Sửa đơn</button>'+
       '<button onclick="inPhieu([\''+ma+'\'],1)" style="background:var(--c2);color:var(--tx2);padding:7px 13px;font-size:12.5px">In phiếu</button>'+
       /* THÊM 12/09/2026 theo yêu cầu của chủ: in phiếu gửi nhà xe ngay cạnh In phiếu.
          Dùng lại đúng đường cũ moKienHang() (hỏi số kiện rồi in phiếu gửi) như nút ở
          tab Phiếu giao hàng — không có phiếu mới, không đổi mẫu in nào. */
       '<button onclick="moKienHang([\''+ma+'\'],1)" style="background:var(--purBg);color:var(--pur);padding:7px 13px;font-size:12.5px">In phiếu gửi nhà xe</button>'+
-      '<button onclick="chupDon(\''+ma+'\')" class="na-anh" style="padding:7px 13px;font-size:12.5px">📷 Ảnh gửi sếp</button>'+
       (d.iso===today()
         ?'<button onclick="xoaDon(\''+ma+'\')" style="background:var(--c2);color:var(--bad);padding:7px 13px;font-size:12.5px">Xoá đơn</button>'
         :'<span class="sm" style="align-self:center">Đơn ngày trước — chỉ chủ xoá được</span>')+
@@ -6019,7 +5960,7 @@ function xacNhanThuTienNhanh(){
   var ma=MA_DANG_THU_NHANH; if(!ma) return;
   var d=getDon(ma);
   var tcTT=tachChanh_(d&&d.dc), chTT=$('ttChTen').value.trim()?chanhChuan_({ten:$('ttChTen').value.trim(),dc:$('ttChDc').value.trim()}):null;
-  var loiTT=chanhThieu_(so($('ttNhanhChanh').value),$('ttChTen').value,$('ttChDc').value);
+  var loiTT=so($('ttNhanhChanh').value)>0?chanhThieu_(1,$('ttChTen').value,$('ttChDc').value):'';
   if(loiTT){ alert(loiTT); $(chTT?'ttChDc':'ttChTen').focus(); return }
   $('dlgThuTien').close();
   MA_DANG_THU_NHANH=null;
@@ -6163,6 +6104,8 @@ function ghepChanh_(dc,ch){ dc=String(dc||'').trim(); return ch&&String(ch.ten||
 function chanhChuan_(ch){ var x=ch&&nhaXe_(ch.ten); if(x&&!x.tu) ch.ten=x.ten; return ch }   // lưu theo đúng tên trong danh bạ (gõ thường/hoa vẫn ra 1 nhà xe)
 function chanhChu_(ch){ return ch&&ch.ten?ch.ten+(ch.dc?' — '+ch.dc:''):'(không)' }
 function dcHTML_(dc){ var t=tachChanh_(dc); return esc(t.dc)+(t.ch?'<div class="chDong">🚚 Gửi chành: <b>'+esc(t.ch.ten)+'</b>'+(t.ch.dc?' — '+esc(t.ch.dc):'')+'</div>':'') }
+function nhacCh_(loi){ return loi?'<br><span style="color:var(--warn)">'+esc(loi.replace('Đơn gửi chành: ','Chưa '))+' Ghi lúc chốt đã thu cũng được.</span>':'' }
+function doiChanh_(ma){ suaTaiCho(ma); var o=$('edChTen'); if(o){ o.scrollIntoView({block:'center'}); o.focus() } }
 function chanhThieu_(phi,ten,dc){ ten=String(ten||'').trim(); dc=String(dc||'').trim();
   if(!(phi>0||ten||dc)) return ''; if(!ten) return 'Đơn gửi chành: ghi tên nhà xe.'; if(!dc) return 'Đơn gửi chành: ghi địa chỉ nhà xe '+ten+' ở TP.HCM.'; return '' }
 function dsNhaXe_(){ var ds=(get('bgnhaxe',null)||[]).filter(function(x){ return x&&x.ten }), co={};
@@ -6290,347 +6233,6 @@ function inChung(ds,moiTrang,veHTML,nhan){
       'để không cắt mất dòng nào.','wa');
   }
   setTimeout(function(){ window.print(); vePG(); veDon() },90);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   CHỤP ẢNH ĐƠN GỬI QUẢN LÝ — thêm 12/09/2026
-   ═══════════════════════════════════════════════════════════════
-   Trước đây mỗi lần chốt đơn, nhân viên phải Shift+Windows+S khoanh tay
-   vùng đơn rồi mới gửi được cho chủ xem hướng giao. Nay bấm một nút.
-
-   CÁCH LÀM: không dùng thư viện ngoài — máy nhân viên phải chạy được cả
-   khi mất mạng, tải thư viện từ Internet là hỏng đúng lúc cần. Thay vào
-   đó gói chính thẻ đơn đang hiện vào một ảnh SVG (foreignObject) rồi vẽ
-   sang canvas. Kèm luôn bảng CSS của app nên ảnh ra giống hệt màn hình.
-
-   BA LƯU Ý ĐÃ VẤP KHI LÀM:
-   1. XMLSerializer TỰ thêm xmlns cho thẻ HTML — thêm tay lần nữa là XML
-      có hai thuộc tính trùng, ảnh không dựng được và KHÔNG báo lỗi rõ.
-   2. Biến màu (--bg, --tx…) khai ở :root/body nên trong SVG không có.
-      Phải đọc giá trị thật rồi gán thẳng vào thẻ bọc.
-   3. Đơn đang thu gọn thì ảnh chỉ có một dòng tóm tắt, chủ không thấy
-      hàng hoá và địa chỉ. Nên tự bung đơn ra trước khi chụp, chụp xong
-      trả lại đúng trạng thái cũ. */
-var ANH_LIST=[];   // [{blob, ten, nhan}] — mỗi phần tử là MỘT ảnh rời
-var BIEN_ANH=['--bg','--bg2','--card','--c2','--line','--tx','--tx2','--acc','--acc2','--brand','--brandTx',
-  '--ok','--warn','--bad','--pur','--info','--okBg','--badBg','--warnBg','--purBg','--infoBg','--vien'];
-
-/* Dựng ảnh từ một hoặc nhiều thẻ đơn đang có trên màn hình. */
-async function veAnhTu_(dsEl, rong){
-  rong=rong||760;
-  var cs=getComputedStyle(document.body);
-  var hop=document.createElement('div');
-  hop.setAttribute('style',
-    BIEN_ANH.map(function(b){ return b+':'+cs.getPropertyValue(b).trim() }).join(';')+
-    ';width:'+rong+'px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px'+
-    ';background:'+cs.getPropertyValue('--bg').trim()+';color:'+cs.getPropertyValue('--tx').trim()+
-    ';font:15px/1.55 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif');
-  var st=document.createElement('style'); st.textContent=document.querySelector('style').textContent;
-  hop.appendChild(st);
-  dsEl.forEach(function(el){
-    var ban=el.cloneNode(true);
-    // bỏ những thứ chỉ có nghĩa khi bấm được: ô tích, nút, mũi tên bung/thu
-    [].slice.call(ban.querySelectorAll('button,input,select,.dg-mui,.pga,.na,.fabin')).forEach(function(n){ n.remove() });
-    ban.style.margin='0';
-    hop.appendChild(ban);
-  });
-  // đo chiều cao thật bằng cách dựng ngoài màn hình
-  var do_=hop.cloneNode(true);
-  do_.style.position='fixed'; do_.style.left='-99999px'; do_.style.top='0';
-  document.body.appendChild(do_);
-  var cao=Math.ceil(do_.getBoundingClientRect().height);
-  document.body.removeChild(do_);
-  var xml=new XMLSerializer().serializeToString(hop);   // đã tự kèm xmlns, KHÔNG thêm nữa
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+rong+'" height="'+cao+'">'+
-    '<foreignObject width="100%" height="100%">'+xml+'</foreignObject></svg>';
-  var img=new Image();
-  await new Promise(function(ok,loi){
-    img.onload=ok; img.onerror=function(){ loi(new Error('trình duyệt không dựng được ảnh')) };
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-  });
-  var ty=2, cv=document.createElement('canvas');
-  cv.width=rong*ty; cv.height=cao*ty;
-  var g=cv.getContext('2d');
-  g.fillStyle=cs.getPropertyValue('--bg').trim()||'#fff'; g.fillRect(0,0,cv.width,cv.height);
-  g.scale(ty,ty); g.drawImage(img,0,0);
-  return await new Promise(function(r){ cv.toBlob(r,'image/png') });
-}
-
-/* Tìm thẻ đơn đang hiện trên tab đang mở. Hai tab dùng CHUNG id pgw_<mã>
-   nên phải tìm trong đúng phần đang hiện, không dùng getElementById. */
-function theDon_(ma){
-  var ds=[].slice.call(document.querySelectorAll('[id="pgw_'+CSS.escape(ma)+'"]'));
-  for(var i=0;i<ds.length;i++){ if(ds[i].offsetParent) return ds[i] }
-  return ds[0]||null;
-}
-/* Bung đơn ra nếu đang thu gọn; trả về hàm đưa lại như cũ. */
-async function bungDon_(ma){
-  var el=theDon_(ma); if(!el) return null;
-  var cho=function(){ return new Promise(function(r){ setTimeout(r,70) }) };
-  /* Hai tab đều đặt lớp "gon" cho thẻ đang thu, nhưng bung bằng hàm KHÁC nhau:
-     tab Phiếu giao hàng vẽ cả thẻ lại (toggleChiTiet), tab Lịch sử mở khung
-     chi tiết riêng (chiTietGon). Nhận dạng theo lớp .pgc / .don chứ không dựa
-     vào "gon", nếu không sẽ bung nhầm và ảnh thiếu bảng hàng. */
-  if(el.classList.contains('pgc')){                        // tab Phiếu giao hàng
-    if(!el.classList.contains('gon')) return {el:el, tra:function(){}};
-    toggleChiTiet(ma); await cho();
-    return {el:theDon_(ma)||el, tra:function(){ toggleChiTiet(ma) }};
-  }
-  // tab Lịch sử
-  var moLai=false;
-  if(el.classList.contains('gon')){ chiTietGon(ma); await cho(); moLai=true; el=theDon_(ma)||el }
-  var ct=el.querySelector('[id^="ct_"]');
-  if(ct && ct.classList.contains('hide')){ chiTiet(ma); await cho(); el=theDon_(ma)||el; moLai=true }
-  return {el:el, tra:function(){ if(moLai) chiTietGon(ma) }};
-}
-
-async function chupDon(ma){
-  var m=await bungDon_(ma);
-  if(!m||!m.el){ bao('pgMsg','Không tìm thấy đơn để chụp.','er'); return }
-  try{
-    var blob=await veAnhTu_([m.el]);
-    moAnh_([{blob:blob, ten:'DON_'+ma+'.png', nhan:'Đơn '+ma}]);
-  }catch(e){ bao('pgMsg','Chưa chụp được ảnh: '+esc(e.message),'er') }
-  finally{ m.tra() }
-}
-
-/* SỬA 12/09/2026 theo yêu cầu của chủ: MỖI ĐƠN một file ảnh RIÊNG, không gộp
-   chung thành một ảnh dài như bản đầu — gộp thì dễ bị Zalo nén nhỏ khó đọc,
-   và chủ muốn tách ra để xem/lưu từng đơn độc lập. */
-async function chupNhieu(mas){
-  if(!mas||!mas.length){ bao('pgMsg','Chưa tích chọn đơn nào.','wa'); return }
-  if(mas.length>12 && !confirm('Đang chọn '+mas.length+' đơn — sẽ ra '+mas.length+' ảnh riêng biệt.\n\nVẫn chụp?')) return;
-  var items=[], boQua=0;
-  for(var i=0;i<mas.length;i++){
-    var m=await bungDon_(mas[i]);
-    if(!m||!m.el){ boQua++; continue }
-    try{
-      var blob=await veAnhTu_([m.el]);
-      items.push({blob:blob, ten:'DON_'+mas[i]+'.png', nhan:'Đơn '+mas[i]});
-    }catch(e){ boQua++ }
-    finally{ m.tra() }
-  }
-  if(!items.length){ bao('pgMsg','Không chụp được đơn nào.','er'); return }
-  moAnh_(items);
-  if(boQua) bao('pgMsg','Đã chụp '+items.length+' ảnh, bỏ qua '+boQua+' đơn không tìm thấy trên màn hình.','wa');
-}
-
-/* Bảng xem trước — LUÔN nhận một MẢNG ảnh (dù chỉ một đơn cũng là mảng 1 phần
-   tử), để một chỗ code lo cả hai trường hợp thay vì tách hai đường xử lý.
-   Mỗi phần tử giữ CẢ HAI: blobGoc (ảnh gốc, không đổi) và blob (bản đang hiện —
-   có thể đã gắn thêm ghi chú). Chép/Lưu/Chia sẻ luôn dùng .blob. */
-function moAnh_(items){
-  Object.keys(ANH_HEN_GC).forEach(function(k){ clearTimeout(ANH_HEN_GC[k]) });
-  ANH_HEN_GC={}; ANH_GEN_GC={};   // phòng khi lượt chụp trước chưa dongAnh() sạch sẽ
-  ANH_LIST=items.map(function(it){ return {blobGoc:it.blob, blob:it.blob, ten:it.ten, nhan:it.nhan, ghiChu:''} });
-  veAnhXem_();
-  $('anhMsg').innerHTML='';
-
-  var nhieu=ANH_LIST.length>1;
-  var coChiaSe=!!(navigator.canShare&&navigator.share);
-  $('anhChiaSe').classList.toggle('hide', !coChiaSe);
-  $('anhChiaSe').textContent = nhieu ? 'Chia sẻ '+ANH_LIST.length+' ảnh…' : 'Chia sẻ…';
-  $('anhLuu').textContent = nhieu ? 'Lưu tất cả ('+ANH_LIST.length+' ảnh)' : 'Lưu về máy';
-  $('dlgAnh').showModal();
-}
-/* Vẽ lại KHUNG XEM TRƯỚC từ ANH_LIST hiện tại — gọi lại mỗi khi .blob của một
-   ảnh nào đó đổi (sau khi gắn/gỡ ghi chú), không viết trùng code với moAnh_. */
-function veAnhXem_(){
-  var items=ANH_LIST, nhieu=items.length>1;
-  [].slice.call($('anhXem').querySelectorAll('img')).forEach(function(im){
-    if(im.src.indexOf('blob:')===0) URL.revokeObjectURL(im.src);
-  });
-  $('anhXem').innerHTML=items.map(function(it,i){
-    var u=URL.createObjectURL(it.blob);
-    // MỖI ẢNH một ô ghi chú RIÊNG — sửa 12/09/2026: chụp nhiều đơn thì mỗi đơn
-    // một chuyện khác nhau (đơn này giao chiều, đơn kia thiếu địa chỉ...), dùng
-    // chung một dòng ghi chú cho cả loạt là sai. value lấy từ it.ghiChu để giữ
-    // đúng nội dung đang gõ dở khi vẽ lại khung (đổi ảnh khác không mất chữ).
-    return '<div class="anh-1">'+
-      (nhieu?'<div class="anh-nhan">'+esc(it.nhan)+' · '+Math.max(1,Math.round(it.blob.size/1024))+' KB</div>':'')+
-      '<img src="'+u+'" style="width:100%;display:block;border-radius:8px">'+
-      '<textarea rows="2" placeholder="Ghi chú riêng cho ảnh này (không bắt buộc)…" '+
-        'oninput="ganGhiChuAnh_('+i+',this.value)" style="font:inherit;font-size:13.5px;width:100%;'+
-        'margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);'+
-        'background:var(--c2);color:var(--tx);resize:vertical">'+esc(it.ghiChu||'')+'</textarea>'+
-      (nhieu?'<div class="anh-nut1">'+
-        '<button class="btn-nho" onclick="chepAnh('+i+')">Chép ảnh này</button>'+
-        '<button class="btn-nho" onclick="luuAnh('+i+')">Lưu ảnh này</button>'+
-      '</div>':'')+
-    '</div>';
-  }).join('');
-  veAnhPhu_();
-  // Nút "Chép" GỘP chỉ có nghĩa khi đúng MỘT ảnh — bộ nhớ tạm của trình duyệt
-  // không nhận nhiều ảnh cùng lúc. Từ 2 ảnh trở lên, mỗi ảnh có nút Chép riêng.
-  var coChep=!!(navigator.clipboard&&navigator.clipboard.write);
-  $('anhChep').classList.toggle('hide', nhieu||!coChep);
-  if(!nhieu&&!coChep) bao('anhMsg','Máy này không cho chép ảnh thẳng — bấm <b>Lưu về máy</b> rồi đính kèm như ảnh thường.','wa');
-}
-function veAnhPhu_(){
-  var items=ANH_LIST, nhieu=items.length>1;
-  var tongKB=items.reduce(function(a,x){ return a+x.blob.size },0);
-  $('anhPhu').innerHTML = nhieu
-    ? '<b>'+items.length+' ảnh riêng biệt</b> (không gộp chung) · tổng '+Math.max(1,Math.round(tongKB/1024))+' KB · chưa gửi đi đâu'
-    : esc(items[0].nhan)+' · '+Math.max(1,Math.round(items[0].blob.size/1024))+' KB · ảnh nằm trong máy, chưa gửi đi đâu';
-}
-/* Cập nhật ĐÚNG MỘT ảnh sau khi ghi chú của riêng nó vẽ xong — KHÔNG vẽ lại cả
-   khung như veAnhXem_(). Nếu vẽ lại cả khung thì đúng lúc ảnh A vừa xong, ô ghi
-   chú của ảnh B (mà nhân viên đang gõ dở) bị thay bằng phần tử DOM mới, con trỏ
-   và tiêu điểm gõ chữ bị văng ra ngoài — rất khó chịu khi phải gõ ghi chú cho
-   nhiều đơn liên tiếp. */
-function capNhatMotAnh_(i){
-  var it=ANH_LIST[i]; if(!it) return;
-  var khoi=$('anhXem').children[i]; if(!khoi) return;
-  var im=khoi.querySelector('img');
-  if(im){ if(im.src.indexOf('blob:')===0) URL.revokeObjectURL(im.src); im.src=URL.createObjectURL(it.blob) }
-  var nhan=khoi.querySelector('.anh-nhan');
-  if(nhan) nhan.textContent=it.nhan+' · '+Math.max(1,Math.round(it.blob.size/1024))+' KB';
-  veAnhPhu_();
-}
-function dongAnh(){
-  $('dlgAnh').close();
-  [].slice.call($('anhXem').querySelectorAll('img')).forEach(function(im){
-    if(im.src.indexOf('blob:')===0) URL.revokeObjectURL(im.src);
-  });
-  $('anhXem').innerHTML=''; ANH_LIST=[];
-  Object.keys(ANH_HEN_GC).forEach(function(k){ clearTimeout(ANH_HEN_GC[k]) });
-  ANH_HEN_GC={}; ANH_GEN_GC={};
-}
-
-/* GHI CHÚ GỬI KÈM — thêm 12/09/2026, SỬA LẠI NGAY SAU ĐÓ theo góp ý của chủ:
-   chụp NHIỀU đơn thì mỗi đơn một chuyện khác nhau (đơn này giao chiều, đơn kia
-   thiếu địa chỉ...) — dùng CHUNG một dòng ghi chú cho cả loạt là sai. Nay MỖI
-   ẢNH một ô ghi chú riêng, theo dõi TỪNG CHỈ SỐ ẢNH độc lập (ANH_HEN_GC/ANH_GEN_GC
-   là object theo index, không phải một biến chung nữa).
-   Vẽ THẲNG lên ảnh (không phải chỉ hiện trong hộp thoại) — Chép ảnh/Chia sẻ chỉ
-   mang đi đúng tấm ảnh, chữ ngoài ảnh sẽ bị rớt lại. Luôn vẽ từ blobGoc (không
-   vẽ chồng lên bản đã có ghi chú) để gõ lại không bị lặp dòng.
-   SỐ THỨ TỰ PHIÊN theo từng ảnh — chống việc gõ nhanh vào MỘT ảnh làm bản CŨ vẽ
-   xong SAU và đè mất bản MỚI của CHÍNH ảnh đó (đã bắt được lỗi này khi test). */
-var ANH_HEN_GC={}, ANH_GEN_GC={};
-function ganGhiChuAnh_(i, gia){
-  var it=ANH_LIST[i]; if(!it) return;
-  it.ghiChu=gia;   // giữ chữ đang gõ ngay lập tức, không đợi debounce mới lưu
-  clearTimeout(ANH_HEN_GC[i]);
-  var phien=(ANH_GEN_GC[i]=(ANH_GEN_GC[i]||0)+1);
-  ANH_HEN_GC[i]=setTimeout(function(){ apDungGhiChuAnh_(i,phien) },350);   // gõ xong mới vẽ lại, đỡ giật khi gõ nhanh
-}
-async function apDungGhiChuAnh_(i, phien){
-  var it=ANH_LIST[i]; if(!it) return;
-  var gc=String(it.ghiChu||'').trim();
-  try{
-    var b = gc ? await themGhiChuVaoAnh_(it.blobGoc,gc) : it.blobGoc;
-    if(phien!==ANH_GEN_GC[i]) return;   // ảnh này đã có lượt gõ mới hơn — bỏ kết quả cũ
-    it.blob=b;
-  }catch(e){
-    if(phien===ANH_GEN_GC[i]) bao('anhMsg','Chưa gắn được ghi chú vào ảnh: '+esc(e.message),'er');
-    return;
-  }
-  capNhatMotAnh_(i);
-}
-/* Vẽ thêm một dải ghi chú vào ĐÁY ảnh đã chụp — không cần đọc lại đơn/DOM gốc
-   (lúc này đơn có thể đã được thu gọn lại), chỉ ghép thêm vào canvas. */
-async function themGhiChuVaoAnh_(blobGoc, ghiChu){
-  var ty=2, rong=760;
-  var img=new Image(), u=URL.createObjectURL(blobGoc);
-  try{
-    await new Promise(function(ok,loi){ img.onload=ok; img.onerror=function(){ loi(new Error('không đọc được ảnh gốc')) }; img.src=u });
-    var caoAnh=img.naturalHeight/ty;
-    var cs=getComputedStyle(document.body);
-    var pad=14, maxW=rong-pad*2, lh=19;
-    var do_=document.createElement('canvas').getContext('2d');
-    do_.font='600 13.5px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
-    var dongs=[], dong='';
-    ghiChu.split(/\s+/).forEach(function(w){
-      var thu=dong?dong+' '+w:w;
-      if(do_.measureText(thu).width>maxW && dong){ dongs.push(dong); dong=w } else dong=thu;
-    });
-    if(dong) dongs.push(dong);
-    var caoGC=30+dongs.length*lh+12;
-    var cv=document.createElement('canvas');
-    cv.width=rong*ty; cv.height=(caoAnh+caoGC)*ty;
-    var g=cv.getContext('2d');
-    g.scale(ty,ty);
-    g.drawImage(img,0,0,rong,caoAnh);
-    g.fillStyle=cs.getPropertyValue('--infoBg').trim()||'#152C3C'; g.fillRect(0,caoAnh,rong,caoGC);
-    g.fillStyle=cs.getPropertyValue('--info').trim()||'#6FA9DE';
-    g.font='800 11px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
-    g.fillText('📝 GHI CHÚ GỬI KÈM', pad, caoAnh+20);
-    g.fillStyle=cs.getPropertyValue('--tx').trim()||'#E4EFE8';
-    g.font='600 13.5px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
-    dongs.forEach(function(d,i){ g.fillText(d,pad,caoAnh+38+i*lh) });
-    return await new Promise(function(r){ cv.toBlob(r,'image/png') });
-  } finally { URL.revokeObjectURL(u) }
-}
-async function chepAnh(i){
-  var it=ANH_LIST[i||0]; if(!it) return;
-  try{
-    await navigator.clipboard.write([new ClipboardItem({'image/png':it.blob})]);
-    bao('anhMsg','<b>Đã chép ảnh.</b> Mở Zalo, bấm vào ô nhắn rồi <b>Ctrl+V</b> là ảnh hiện ra.','ok');
-  }catch(e){
-    bao('anhMsg','Máy không cho chép ảnh ('+esc(e.message)+'). Bấm <b>Lưu</b> rồi đính kèm.','er');
-  }
-}
-function luu1_(it){
-  var u=URL.createObjectURL(it.blob), a=document.createElement('a');
-  a.href=u; a.download=it.ten; a.click();
-  setTimeout(function(){ URL.revokeObjectURL(u) },4000);
-}
-/* Không truyền i = lưu TẤT CẢ ảnh trong bảng, mỗi ảnh một file. Cách nhau
-   400ms vì Chrome/Edge coi nhiều lượt tải xuống bấm liên tiếp là khả nghi và
-   hỏi "Cho phép trang này tải nhiều tập tin?" — báo trước cho nhân viên khỏi
-   hoảng. Không có cách nào gộp thành một lượt mà vẫn ra file rời từng đơn. */
-function luuAnh(i){
-  if(i===undefined){
-    if(!ANH_LIST.length) return;
-    ANH_LIST.forEach(function(it,idx){ setTimeout(function(){ luu1_(it) }, idx*400) });
-    bao('anhMsg','Đang lưu <b>'+ANH_LIST.length+' ảnh</b> — nếu trình duyệt hỏi "Cho phép tải nhiều tập tin", bấm <b>Cho phép</b>.','ok');
-    return;
-  }
-  var it=ANH_LIST[i]; if(!it) return;
-  luu1_(it);
-  bao('anhMsg','Đã lưu <b>'+esc(it.ten)+'</b> vào thư mục Tải xuống.','ok');
-}
-/* CHIA SẺ — sửa 12/09/2026 sau khi nhân viên gặp lỗi thật:
-   "An earlier share has not yet completed".
-   Trình duyệt chỉ cho MỘT lần chia sẻ chạy tại một thời điểm. Bấm hai lần
-   liên tiếp (rất dễ trên điện thoại), hoặc vuốt tắt bảng chia sẻ lần trước
-   mà trình duyệt chưa kịp biết, là lần sau bị chặn.
-   Nay: đang chia sẻ thì khoá nút lại, không cho gọi chồng; gặp đúng lỗi này
-   thì nói rõ phải làm gì chứ không đổ ra câu tiếng Anh khó hiểu. Cờ tự mở
-   lại sau 30 giây phòng khi trình duyệt không bao giờ trả lời — nếu không
-   nút sẽ khoá cứng tới lúc tải lại trang.
-   GỬI NHIỀU ẢNH: navigator.share nhận thẳng một MẢNG file — Zalo/Messenger
-   trên điện thoại nhận được đúng NHIỀU ảnh rời, không phải một ảnh ghép. */
-var DANG_CHIA_SE=false, HEN_CHIA_SE=null;
-function khoaChiaSe_(khoa){
-  DANG_CHIA_SE=khoa;
-  var n=$('anhChiaSe'); if(n) n.disabled=khoa;
-  if(HEN_CHIA_SE){ clearTimeout(HEN_CHIA_SE); HEN_CHIA_SE=null }
-  if(khoa) HEN_CHIA_SE=setTimeout(function(){ khoaChiaSe_(false) },30000);
-}
-async function chiaSeAnh(){
-  if(!ANH_LIST.length) return;
-  if(DANG_CHIA_SE){
-    bao('anhMsg','Bảng chia sẻ đang mở — chọn Zalo hoặc đóng bảng đó rồi hãy bấm lại.','wa');
-    return;
-  }
-  khoaChiaSe_(true);
-  try{
-    var files=ANH_LIST.map(function(it){ return new File([it.blob], it.ten, {type:'image/png'}) });
-    if(navigator.canShare&&!navigator.canShare({files:files}))
-      throw new Error(files.length>1?'máy này không gửi được nhiều ảnh cùng lúc':'máy này không gửi được ảnh qua nút chia sẻ');
-    await navigator.share({files:files, title: files.length>1?(files.length+' đơn hàng ZAKA'):files[0].name});
-  }catch(e){
-    var loi=(e&&e.message)||'';
-    if(e&&e.name==='AbortError'){ }                    // người dùng tự đóng bảng chia sẻ — im lặng
-    else if(/earlier share|not yet completed/i.test(loi))
-      bao('anhMsg','<b>Bảng chia sẻ lần trước chưa đóng hẳn.</b> Đợi vài giây rồi bấm lại. '+
-        'Nếu vẫn vậy thì bấm <b>Lưu về máy</b> gửi như ảnh thường, hoặc tải lại trang.','wa');
-    else
-      bao('anhMsg','Chưa chia sẻ được: '+esc(loi)+'. Dùng <b>Lưu về máy</b> rồi gửi như ảnh thường.','wa');
-  }
-  finally{ khoaChiaSe_(false) }
 }
 
 function inPhieu(mas,moiTrang){
@@ -6966,9 +6568,13 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215b', ngay:'16/12/2026', ten:'Nhà xe: ghi lúc giao, đổi ở Lịch sử',
+  muc:[['moi','Lên đơn và Sửa đơn không còn bắt ghi nhà xe. Chưa biết xe nào thì để trống, máy chỉ nhắc. Chỉ khi chốt <b>Đã thu</b> có phí chành mới phải ghi tên và địa chỉ nhà xe.'],
+       ['moi','Mở một đơn ở tab Lịch sử có nút <b>🚚 Đổi nhà xe</b> ngay dưới địa chỉ giao.'],
+       ['dep','Bỏ nút Ảnh gửi sếp và Đặt lại đơn này.']]},
  {ban:'20261215a', ngay:'15/12/2026', ten:'Gửi chành: ghi rõ nhà xe',
   muc:[['moi','Lên đơn, Sửa đơn và hộp Đã thu có ô <b>Gửi chành</b>: chọn nhà xe trong danh bạ là tự điền địa chỉ nhà xe ở TP.HCM. Nhà xe mới thì gõ địa chỉ.'],
-       ['moi','Đơn có phí chành thì phải ghi tên và địa chỉ nhà xe mới lưu được. Khách từng gửi chành: gõ số là điền sẵn nhà xe lần trước.'],
+       ['moi','Khách từng gửi chành: gõ số là điền sẵn nhà xe lần trước.'],
        ['moi','Phiếu giao hàng và phiếu nhà xe in thêm dòng 🚚 Gửi chành. Đơn cũ giữ nguyên.']]},
  {ban:'20261214l', ngay:'15/12/2026', ten:'Giá riêng của khách',
   muc:[['moi','Khách có giá riêng theo gói lẻ mà mua nguyên bao: máy so với giá bao theo bảng và lấy giá thấp hơn.']]},
