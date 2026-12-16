@@ -6144,11 +6144,11 @@ function dsNhaXe_(){ var ds=(get('bgnhaxe',null)||[]).filter(function(x){ return
   return ds }
 function nhaXe_(ten){ var k=kd(ten||'').trim(); return k&&dsNhaXe_().filter(function(x){ return kd(x.ten).trim()===k })[0]||null }
 /* 16/12/2026 chủ: "nhấn dropdown không có gì" — danh sách gợi ý tự vẽ thay <datalist> (datalist chỉ hiện mục chứa đúng chuỗi đã gõ, phải trùng dấu).
-   Lọc không dấu, không phân biệt hoa thường, từng chữ gõ phải có trong tên + địa chỉ + tuyến; xếp theo số đơn đã gửi. Chọn bằng chạm hoặc phím. */
+   Lọc bằng khopTim_ như ô tìm món (chủ: "nó nên hoạt động giống thức ăn, khớp ký tự") trên tên + địa chỉ + tuyến; xếp theo số đơn đã gửi. Chọn bằng chạm hoặc phím. */
 var NXG={};
-function nxLoc_(q){ var t=kd(q).trim().split(/\s+/).filter(Boolean), dem={};
+function nxLoc_(q){ var dem={};   // khớp như ô tìm món (khopTim_): chữ có dấu so đúng dấu, chữ không dấu so bỏ dấu
   DON.forEach(function(d){ var c=tachChanh_(d.dc).ch; if(c&&c.ten){ var k=kd(c.ten).trim(); dem[k]=(dem[k]||0)+1 } });
-  return dsNhaXe_().filter(function(x){ var s=kd(x.ten+' '+(x.dc||'')+' '+(x.tuyen||'')); return t.every(function(w){ return s.indexOf(w)>=0 }) })
+  return dsNhaXe_().filter(function(x){ return khopTim_(x.ten+' '+(x.dc||'')+' '+(x.tuyen||''), q) })
     .sort(function(a,b){ return (dem[kd(b.ten).trim()]||0)-(dem[kd(a.ten).trim()]||0) }) }
 function nxGoi_(p,tat){ var o=$(p+'Ten'), e=$(p+'Ds'); if(!o||!e) return;
   var ds=nxLoc_(tat?'':o.value).slice(0,60); if(!tat&&ds.length===1&&nhaXe_(o.value)) ds=[];   // đã chọn đúng 1 nhà xe thì thôi
@@ -6654,7 +6654,7 @@ var CAP_NHAT=[
  {ban:'20261215c', ngay:'16/12/2026', ten:'Tab Đối tác: khách hàng và nhà xe',
   muc:[['moi','Tab <b>Khách hàng</b> đổi tên thành <b>Đối tác</b>, bên trong có nút chuyển <b>Khách hàng / Nhà xe</b>. Phần Nhà xe để thêm, sửa, xoá nhà xe; mọi máy cùng thấy. Ở Lên đơn, link <b>📒 Danh bạ nhà xe</b> và <b>Lưu vào danh bạ</b> mở thẳng phần này.'],
        ['moi','Xoá nhầm thì báo quản lý: nhà xe đã xoá được giữ 30 ngày, khôi phục được.'],
-       ['sua','Ô tên nhà xe (Lên đơn, Sửa đơn, Đã thu): bấm vào ô hoặc mũi tên ▾ là ra danh sách nhà xe. Gõ vài chữ, không cần dấu (vd <b>to chau</b>, hoặc tên đường như <b>le hong phong</b>) là lọc ra mọi chi nhánh khớp; chọn bằng chạm hoặc phím lên/xuống + Enter.']]},
+       ['sua','Ô tên nhà xe (Lên đơn, Sửa đơn, Đã thu): bấm vào ô hoặc mũi tên ▾ là ra danh sách nhà xe. Gõ vài chữ là lọc ngay, khớp giống ô tìm món: gõ không dấu (<b>to chau</b>) ra cả chữ có dấu, gõ có dấu (<b>tô châu</b>) thì so đúng dấu; tìm cả theo tên đường (<b>le hong phong</b>); chọn bằng chạm hoặc phím lên/xuống + Enter.']]},
  {ban:'20261215b', ngay:'16/12/2026', ten:'Nhà xe: ghi lúc giao, đổi ở Lịch sử',
   muc:[['moi','Lên đơn và Sửa đơn không còn bắt ghi nhà xe. Chưa biết xe nào thì để trống, máy chỉ nhắc. Chỉ khi chốt <b>Đã thu</b> có phí chành mới phải ghi tên và địa chỉ nhà xe.'],
        ['moi','Mở một đơn ở tab Lịch sử có nút <b>🚚 Đổi nhà xe</b> ngay dưới địa chỉ giao.'],
