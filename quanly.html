@@ -493,7 +493,9 @@ body:not(.sang) .lr .vg-l small{font-family:inherit;text-transform:none;letter-s
 .cpBang td{padding:4px 6px}
 .chDong{color:var(--pur,#8b5cf6);font-weight:500}.chDong b{font-weight:700}
 .nxBang td{vertical-align:top}.nxBang tr.nxThieu td{background:color-mix(in srgb,var(--warn) 8%,transparent)}
-.nxMoi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.nxMoiDong{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.nxMoiDong:first-of-type{margin-top:6px}
+.nxMoi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.nxXoa{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.nxXoa summary{cursor:pointer;font-weight:600}
+.nxXoaDong{display:flex;gap:12px;align-items:center;justify-content:flex-start;padding:6px 0;border-top:1px dashed var(--line)}
+.nxMoiDong{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.nxMoiDong:first-of-type{margin-top:6px}
 .thSap{cursor:pointer;user-select:none;white-space:nowrap}
 .thSap span{color:var(--tx2);font-weight:400}
 .thSap:hover{color:var(--tx)}
@@ -1586,7 +1588,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215k';
+var APP_VER='20261215l';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3386,20 +3388,43 @@ function tachChanh_(dc){ var s=String(dc||''), m=s.match(/(^|\n)Chành: ([^\n]*)
 function ghepChanh_(dc,ch){ dc=String(dc||'').trim(); return ch&&String(ch.ten||'').trim()?(dc?dc+'\n':'')+'Chành: '+String(ch.ten).trim()+(String(ch.dc||'').trim()?' — '+String(ch.dc).trim():''):dc }
 function chanhChu_(ch){ return ch&&ch.ten?ch.ten+(ch.dc?' — '+ch.dc:''):'(không)' }
 function dcHTML_(dc){ var t=tachChanh_(dc); return esc(t.dc)+(t.ch?'<div class="chDong">🚚 Gửi chành: <b>'+esc(t.ch.ten)+'</b>'+(t.ch.dc?' — '+esc(t.ch.dc):'')+'</div>':'') }
-var NHA_XE=get('nhaxe',[]), NX_Q='', NX_MOI=[];
+var NHA_XE=get('nhaxe',[]), NX_XOA=get('nhaxexoa',[]), NX_Q='', NX_MOI=[];
 function nxKhoa_(t){ return kd(t).replace(/\s+/g,' ').trim() }
 function nxCua_(ten){ var k=nxKhoa_(ten); return k&&NHA_XE.filter(function(x){ return nxKhoa_(x.ten)===k })[0]||null }
 function veDsNhaXeQL_(){ $('dsNhaXeQL').innerHTML=NHA_XE.filter(function(x){ return x.ten }).map(function(x){ return '<option value="'+esc(x.ten)+'">'+esc([x.dc,x.tuyen].filter(Boolean).join(' · '))+'</option>' }).join('') }
 function sdChNhap_(){ var x=nxCua_($('sdChTen').value), o=$('sdChDc'); if(x&&x.dc&&(!o.value.trim()||o.dataset.tu==='1')){ o.value=x.dc; o.dataset.tu='1' } }
-function nxLuu_(){ set('nhaxe',NHA_XE) }
-function nxThem(x){ NHA_XE.unshift({ten:(x&&x.ten)||'',dc:(x&&x.dc)||'',tuyen:'',gio:'',sdt:'',gc:''}); nxLuu_(); NX_Q=''; veNhaXe();
-  var o=document.querySelector(x&&x.ten?'[data-nxdc="0"]':'[data-nxten="0"]'); if(o) o.focus() }
+/* 16/12/2026 chủ: nhân viên cũng điền danh bạ nhà xe; xoá/sửa đè giữ ở mục Đã xoá 30 ngày. Mỗi lần chỉ gửi 1 nhà xe lên cửa 'nhaxe'. */
+async function nxGui_(o){
+  if(!QCFG.url||!QCFG.key){ alert('Chưa kết nối máy chủ.'); return false }
+  try{ var r=await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'nhaxe'},o))});
+    var j=JSON.parse(await r.text()); if(!j.ok) throw new Error(j.loi||'Sheet từ chối');
+    NHA_XE=j.nhaxe.concat(NHA_XE.filter(function(x){ return x._moi })); NX_XOA=j.xoa||[]; set('nhaxe',j.nhaxe); set('nhaxexoa',NX_XOA); veNhaXe(); return true
+  }catch(e){ alert('Chưa lưu được nhà xe: '+(e.message||e)); veNhaXe(); return false }
+}
+function nxThem(x){ if(x&&x.ten){ nxGui_({op:'luu',xe:{ten:x.ten,dc:x.dc||''}}); return }
+  NHA_XE.unshift({_moi:1,ten:'',dc:'',tuyen:'',gio:'',sdt:'',gc:''}); NX_Q=''; veNhaXe(); var o=document.querySelector('[data-nxten="0"]'); if(o) o.focus() }
 function nxThemMoi(i){ var m=NX_MOI[i]; if(m) nxThem({ten:m.ten,dc:m.dc}) }
 function nxSua(i,f,v){ var x=NHA_XE[i]; if(!x) return; v=String(v||'').trim();
-  if(f==='ten'&&v&&NHA_XE.some(function(y,j){ return j!==i&&nxKhoa_(y.ten)===nxKhoa_(v) })){ alert('Đã có nhà xe "'+v+'" trong danh bạ.'); veNhaXe(); return }
-  x[f]=v; nxLuu_(); if(f==='ten'||f==='dc') veNhaXe() }
-function nxXoa(i){ var x=NHA_XE[i]; if(!x||!confirm('Bỏ nhà xe "'+(x.ten||'(chưa có tên)')+'" khỏi danh bạ?\n\nĐơn cũ đã ghi nhà xe này giữ nguyên.')) return;
-  NHA_XE.splice(i,1); nxLuu_(); veNhaXe() }
+  if(f==='ten'&&!v){ veNhaXe(); return }
+  if(f==='ten'&&NHA_XE.some(function(y,j){ return j!==i&&nxKhoa_(y.ten)===nxKhoa_(v) })){ alert('Đã có nhà xe "'+v+'" trong danh bạ.'); veNhaXe(); return }
+  var moi={}; ['ten','dc','tuyen','gio','sdt','gc'].forEach(function(k){ moi[k]=x[k]||'' }); moi[f]=v;
+  if(x._moi&&!moi.ten){ x[f]=v; return }   // dòng mới chưa có tên: giữ tạm trên máy, có tên mới gửi
+  var cu=x._moi?'':x.ten; if(x._moi) NHA_XE.splice(i,1);
+  nxGui_({op:'luu',tenCu:cu,xe:moi}) }
+function nxXoa(i){ var x=NHA_XE[i]; if(!x) return; if(x._moi){ NHA_XE.splice(i,1); veNhaXe(); return }
+  if(!confirm('Bỏ nhà xe "'+x.ten+'" khỏi danh bạ?\n\nVẫn giữ ở mục Đã xoá 30 ngày, khôi phục được. Đơn cũ đã ghi nhà xe này giữ nguyên.')) return;
+  nxGui_({op:'xoa',ten:x.ten}) }
+function nxKhoiPhuc(id){ nxGui_({op:'khoiphuc',id:id}) }
+function nxLuc_(t){ var d=new Date(Number(t)||0); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2) }
+function veNxXoa_(){ if(!NX_XOA.length) return '';
+  return '<details class="nxXoa" id="nxXoa"'+(NX_XOA_MO?' open':'')+' ontoggle="NX_XOA_MO=this.open"><summary>Đã xoá / sửa đè trong 30 ngày ('+NX_XOA.length+')</summary>'+
+    '<div class="sm" style="margin:6px 0">Ai xoá hoặc sửa đè thông tin nhà xe thì bản cũ nằm ở đây 30 ngày, quá hạn máy chủ tự dọn.</div>'+
+    NX_XOA.map(function(b){ var x=b.xe||{};
+      return '<div class="nxXoaDong"><span><b>'+(b.loai==='sua'?'Sửa':'Xoá')+'</b> · '+esc(x.ten||'')+(x.dc?' — '+esc(x.dc):'')+
+        (b.loai==='sua'&&b.moi&&nxKhoa_(b.moi)!==nxKhoa_(x.ten)?' <span class="sm">(đổi tên thành '+esc(b.moi)+')</span>':'')+
+        '<div class="sm">'+esc(b.nguoi||'')+' · '+nxLuc_(b.luc)+'</div></span>'+
+        '<button class="mini" onclick="nxKhoiPhuc(\''+esc(b.id)+'\')">'+(b.loai==='sua'?'Lấy lại bản này':'Khôi phục')+'</button></div>' }).join('')+'</details>' }
+var NX_XOA_MO=false;
 function nxDem_(){ var m={}; (typeof SO!=='undefined'?SO:[]).forEach(function(d){ if(d.huy) return; var c=tachChanh_(d.dc).ch; if(!c||!c.ten) return; var k=nxKhoa_(c.ten);
   var o=m[k]||(m[k]={ten:c.ten,dc:c.dc,n:0,cuoi:''}); o.n++; if((d.iso||'')>=o.cuoi){ o.cuoi=d.iso||''; if(c.dc) o.dc=c.dc } }); return m }
 function veNhaXe(){ var e=$('nxDs'); if(!e) return; var dem=nxDem_();
@@ -3415,10 +3440,10 @@ function veNhaXe(){ var e=$('nxDs'); if(!e) return; var dem=nxDem_();
     '<button class="btn-nho" style="flex:0 0 auto" onclick="nxThem()">+ Thêm nhà xe</button></div>'+
     (ds.length?'<div style="overflow-x:auto"><table class="cpBang nxBang"><tr><th>Tên nhà xe</th><th>Địa chỉ ở TP.HCM</th><th>Tuyến / tỉnh</th><th>Giờ nhận</th><th>SĐT</th><th>Ghi chú</th><th></th></tr>'+
       ds.map(function(i){ var x=NHA_XE[i], n=(dem[nxKhoa_(x.ten)]||{}).n||0;
-        return '<tr'+(x.dc?'':' class="nxThieu"')+'><td>'+o(i,'ten','vd XE KIM HOÀNG',150)+(n?'<div class="sm">'+n+' đơn đã gửi</div>':'')+'</td><td>'+o(i,'dc','Số nhà, đường, phường, quận',240)+(x.dc?'':'<div class="sm" style="color:var(--warn)">Thiếu địa chỉ</div>')+'</td>'+
+        return '<tr'+(x.dc?'':' class="nxThieu"')+'><td>'+o(i,'ten','vd XE KIM HOÀNG',150)+(n?'<div class="sm">'+n+' đơn đã gửi</div>':'')+(x.nguoi?'<div class="sm">Sửa: '+esc(x.nguoi)+' · '+nxLuc_(x.luc)+'</div>':'')+'</td><td>'+o(i,'dc','Số nhà, đường, phường, quận',240)+(x.dc?'':'<div class="sm" style="color:var(--warn)">Thiếu địa chỉ</div>')+'</td>'+
           '<td>'+o(i,'tuyen','vd Cần Thơ',110)+'</td><td>'+o(i,'gio','vd 7h–16h',90)+'</td><td>'+o(i,'sdt','',100)+'</td><td>'+o(i,'gc','',110)+'</td>'+
           '<td><button class="mini" style="color:var(--bad)" onclick="nxXoa('+i+')">Bỏ</button></td></tr>' }).join('')+'</table></div>'
-      :'<div class="sm">'+(NHA_XE.length?'Không có nhà xe nào khớp.':'Danh bạ còn trống. Bấm "+ Thêm nhà xe" hoặc thêm từ danh sách nhân viên đã ghi ở trên.')+'</div>');
+      :'<div class="sm">'+(NHA_XE.length?'Không có nhà xe nào khớp.':'Danh bạ còn trống. Bấm "+ Thêm nhà xe" hoặc thêm từ danh sách nhân viên đã ghi ở trên.')+'</div>')+veNxXoa_();
 }
 function veCPCD(){
   var e=$('cpcdDs'); if(!e) return;
@@ -3453,7 +3478,7 @@ var TRUC_DA_NAP=false, TRUC_LUU_LUC=0, KEO_BAT_DAU=0;
    CAI_DAT_QL (1 dòng/khoá, giá trị JSON). Lần đầu một máy nối vào: GỘP phần máy đó đang có với
    phần trên Sheet (không mất quyết định nào của máy nào) rồi đẩy lên. Từ đó Sheet là bản gốc.
    ponytail: ghi đè cả gói — hai máy cùng sửa trong ~20 giây thì bản ghi sau thắng. */
-var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','tndn','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem','nhaxe'];
+var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','tndn','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem'];   // 16/12: 'nhaxe' không gửi cả bảng nữa — sửa từng nhà xe qua cửa 'nhaxe' (nxGui_)
 /* 26/11/2026 — MÃ SHOPEE riêng từng món ({mã ZAKA: mã Shopee}). Mã ZAKA vẫn là khoá duy nhất (đơn, giá vốn bám theo);
    mã Shopee được phép TRÙNG giữa nhiều món (chủ cố ý) → món dùng chung có nhãn vàng + khối "theo dõi đặc biệt" ở Cảnh báo.
    Lưu trong cài đặt chung các máy quản lý (CAI_DAT_QL), không thêm cột Sheet. */
@@ -3586,7 +3611,7 @@ function napCaiDat_(ds){
   if(sv.masan===undefined && !Object.keys(MASAN).length){ MASAN=JSON.parse(JSON.stringify(MASAN_MAC_DINH_)); set('masan',MASAN) }   // 26/11: 3 mã dùng chung chủ chốt
   // nạp lại biến đang chạy
   ALIAS=get('alias',{}); KHAC_MON=get('khacmon',{}); KS_XONG=get('ksxong',{})||{}; LY_DO_GOM=get('lydogom',{});
-  HAN_THU=get('hanthu',7); NGUONG_HH_=get('nguongHuyHieu',NGUONG_HH_MACDINH_); CPCD=get('cpcd',{}); NHA_XE=get('nhaxe',[]); ALIAS_HS=get('aliashs',{}); MAU_NHOM=get('maunhom',{}); LS_BG=get('lsbg',[]); DH_XET=get('dongxet',{});
+  HAN_THU=get('hanthu',7); NGUONG_HH_=get('nguongHuyHieu',NGUONG_HH_MACDINH_); CPCD=get('cpcd',{}); set('nhaxe',sv.nhaxe||[]); set('nhaxexoa',sv.nhaxexoa||[]); NHA_XE=get('nhaxe',[]).concat(NHA_XE.filter(function(x){ return x._moi })); NX_XOA=get('nhaxexoa',[]); ALIAS_HS=get('aliashs',{}); MAU_NHOM=get('maunhom',{}); LS_BG=get('lsbg',[]); DH_XET=get('dongxet',{});
   NGUONG_QUEN_=NGUONG_HH_.quen; NGUONG_VIP_=NGUONG_HH_.vip; NGUONG_VVIP_BREEDER_=NGUONG_HH_.vvipBreeder;
   if(GIA){ if(donAlias_() && !lanDau) henDayVon_();   // 16/11/2026: dọn tự gộp vào chính nó / gộp vòng tròn / quy đổi cũ
     var va=false; Object.keys(ALIAS).forEach(function(k){ if(GIA[k]&&!GIA[k].gopVao&&ALIAS[k]!==k){ GIA[k].gopVao=skuChinh(k); GIA[k].ngung=true; va=true } });
@@ -9947,6 +9972,10 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261215l', ngay:'16/12/2026', ten:'Danh bạ nhà xe: nhân viên cùng điền, có mục Đã xoá',
+  vaPhieu:[],
+  muc:[['moi','Nhân viên được thêm, sửa, xoá nhà xe ngay trên máy bán hàng. Mỗi nhà xe ghi ai sửa, lúc nào.'],
+       ['moi','Xoá hoặc sửa đè (của nhân viên lẫn quản lý) không mất hẳn: nằm ở mục <b>Đã xoá / sửa đè trong 30 ngày</b> cuối thẻ Danh bạ nhà xe, có nút Khôi phục.']]},
  {ban:'20261215k', ngay:'16/12/2026', ten:'Sửa đơn: nhà xe không bắt buộc',
   vaPhieu:[],
   muc:[['moi','Sửa đơn ở Sổ cái không còn bắt ghi nhà xe khi có phí chành.']]},
