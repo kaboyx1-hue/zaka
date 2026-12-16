@@ -4565,19 +4565,10 @@ function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích
     ds.forEach(function(d){ var i=vdInfo_(d); D[d.ma]=d; if(i.cach==='Xe máy') di.push(d); else ngoai.push([d,i.cach]) });
     var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu!=null?ng.tu:11.5, den=ng.den!=null?ng.den:12.5, chieu=new Date().getHours()+new Date().getMinutes()/60>=den,
         bd=((chieu?gc.chieu:gc.sang)||{}).bd, nguoi=SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'];
-    var t0=Date.now();
-    return xepChay_({don:di.map(function(d){ return {ma:d.ma,diachi:d.dc,mon:vdMon_(d)} }),nguoi:nguoi,
-      batDau:bd!=null?bd:(chieu?13.5:8.25),nghi:{tu:tu,den:den},ketThuc:chieu?((gc.chieu||{}).kt||17.5):tu,doiXe:get('bgdoixe',{})||{}})
-      .then(function(r){ veXep_(r,D,ngoai,nguoi,(Date.now()-t0)/1000,chieu); bao('pgMsg','','') }) })
+    var t0=Date.now(), r=ZakaXep.xep({don:di.map(function(d){ return {ma:d.ma,diachi:d.dc,mon:vdMon_(d)} }),nguoi:nguoi,
+      batDau:bd!=null?bd:(chieu?13.5:8.25),nghi:{tu:tu,den:den},ketThuc:chieu?((gc.chieu||{}).kt||17.5):tu,doiXe:get('bgdoixe',{})||{}});
+    veXep_(r,D,ngoai,nguoi,(Date.now()-t0)/1000,chieu); bao('pgMsg','','') })
   .catch(function(e){ bao('pgMsg','Chưa tải được bộ xếp chuyến ('+esc(e&&e.message||'lỗi mạng')+'). Thử lại khi có mạng.','bad') }) }
-/* Xếp nhiều đơn có thể mất vài chục giây: chạy ngầm (Web Worker) để trang không treo; trình duyệt không cho thì chạy ngay trong trang. */
-var XEP_THEM=[];   // bản thử thêm 'xep/duong.js' (khung Artifact chặn fetch)
-function xepChay_(a){ var goc=new URL('xep/',location.href).href, w;
-  try{ w=new Worker(URL.createObjectURL(new Blob(['importScripts.apply(null,'+JSON.stringify([goc+'xep.js'].concat(XEP_THEM.map(function(x){ return new URL(x,location.href).href })))+');'+
-    'onmessage=function(e){ var Z=self.ZakaXep; Promise.resolve(Z.san()?0:self.ZAKA_DUONG?Z.setDuong(self.ZAKA_DUONG):Z.nap('+JSON.stringify(goc)+')).then(function(){ Z.can(e.data.can); postMessage({r:Z.xep(e.data.a)}) }).catch(function(x){ postMessage({loi:String(x&&x.message||x)}) }) }'],{type:'text/javascript'}))) }
-  catch(e){ return Promise.resolve(ZakaXep.xep(a)) }
-  return new Promise(function(ok,loi){ w.onmessage=function(e){ w.terminate(); e.data.loi?loi(new Error(e.data.loi)):ok(e.data.r) };
-    w.onerror=function(){ w.terminate(); try{ ok(ZakaXep.xep(a)) }catch(x){ loi(x) } }; w.postMessage({a:a,can:get('bgcannang',{})||{}}) }) }
 function veXep_(r,D,ngoai,nguoi,giay,chieu){ var cb={}, tre={}, ten=function(ma){ var p=String(ma).split('#'), d=D[p[0]]; return (d?esc(d.khach||d.sdt||p[0]):esc(p[0]))+(p[1]?' <small>(phần '+p[1]+')</small>':'') };
   r.canhBao.forEach(function(c){ (cb[c.ma]=cb[c.ma]||[]).push(c.loai) }); (r.tre||[]).forEach(function(t){ tre[t.ma]=t.phut });
   var h='<p class="sm">Ca '+(chieu?'chiều':'sáng')+' · '+r.xe.length+' chuyến cho '+nguoi.length+' người'+(r.themNguoi?' · <b class="xepDo">máy phải thêm '+r.themNguoi+' người</b>':'')+
@@ -7381,8 +7372,8 @@ khoiDongNV_();
 <div id="inKhung"></div>
 <div style="position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.35;pointer-events:none;z-index:99">v1.0-zaka</div>
 <button id="ksNut" onclick="ksMo()" title="Báo cho kỹ sư một chỗ đang có vấn đề">🛠 Kỹ sư</button>
-<dialog id="dlgXep" style="max-width:760px" aria-labelledby="xepTieuDe"><h3 id="xepTieuDe">Máy đề xuất chuyến giao</h3><div id="xepKq"></div>
-<div class="row" style="justify-content:flex-end"><button type="button" class="btn-nho" onclick="$('dlgXep').close()">Đóng</button></div></dialog>
+<dialog id="dlgXep" style="max-width:760px" aria-labelledby="xepTieuDe">
+  <button class="dlgX" onclick="document.getElementById('dlgXep').close()" title="Đóng">✕</button><h3 id="xepTieuDe">Máy đề xuất chuyến giao</h3><div id="xepKq"></div></dialog>
 <dialog id="dlgKS" style="max-width:640px">
   <button class="dlgX" onclick="document.getElementById('dlgKS').close()" title="Đóng">✕</button>
   <h2 style="margin-top:0">Báo cho kỹ sư</h2>
