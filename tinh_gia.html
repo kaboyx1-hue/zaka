@@ -1214,6 +1214,19 @@ h3{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercas
             <div class="field"><label for="pCabW">Rộng cabin sau</label><input id="pCabW" type="number" value="1300"></div>
             <div class="field"><label for="pCabH">Cao cabin sau</label><input id="pCabH" type="number" value="1000"></div>
           </div>
+          <label style="margin:14px 0 6px">🚚 Xe tải (mm)</label>
+          <div class="fgrid three">
+            <div class="field"><label for="xtBedL">Dài thùng</label><input id="xtBedL" type="number" value="3100"></div>
+            <div class="field"><label for="xtBedW">Rộng thùng</label><input id="xtBedW" type="number" value="1650"></div>
+            <div class="field"><label for="xtBedH">Cao thùng</label><input id="xtBedH" type="number" value="1700"></div>
+          </div>
+          <div class="fgrid three" style="margin-top:8px">
+            <div class="field"><label for="xtMaxKg">Tải trọng (kg)</label><input id="xtMaxKg" type="number" value="1500"></div>
+            <div class="field"><label for="xtToc">Tốc độ km/h</label><input id="xtToc" type="number" value="25" step="1"></div>
+            <div class="field"><label for="xtBoc">Bốc/dỡ phút</label><input id="xtBoc" type="number" value="15" step="1"></div>
+          </div>
+          <div class="field" style="margin-top:8px"><label for="xtDaDo">Số xe tải</label><select id="xtDaDo"><option value="0">Đang là số mặc định, chưa đo xe thật</option><option value="1">Đã đo xe thật</option></select></div>
+          <div class="hint" id="xtCanhBao">Bộ xếp chuyến sẽ báo "chưa có thông số xe" cho tới khi chọn "Đã đo xe thật".</div>
 
           <label style="margin:14px 0 6px">📦 Thùng hàng</label>
           <div class="fgrid three">
@@ -3642,7 +3655,8 @@ var ALL_IDS = ['reqT','reqC','vonT','vonC','dongGoi','dongGoiVat','nguongBanTai'
   'xangP','haoP','baoduongP','tocP','luongP','bocP',
   'capMT','capMC','capPT','capPC',
   'mRackW','mOverW','mRackL','mOverL','mRackH','mLegalH','mMaxKg',
-  'pBedL','pBedW','pBedH','pArchW','pArchL','pMaxKg','pCabL','pCabW','pCabH','tL','cL','boxKg'];
+  'pBedL','pBedW','pBedH','pArchW','pArchL','pMaxKg','pCabL','pCabW','pCabH','tL','cL','boxKg',
+  'xtBedL','xtBedW','xtBedH','xtMaxKg','xtToc','xtBoc','xtDaDo'];   // xe tải: chỉ cho bộ xếp chuyến (khoá doixe), chưa dùng trong tính giá
 ALL_IDS.forEach(function(id){ $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
 
 function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML }
