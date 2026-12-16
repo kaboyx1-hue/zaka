@@ -4490,11 +4490,14 @@ var VD_XE={'Xe máy':1,'Xe bán tải':1,'Xe tải':1};   // xe của shop giao 
 var VD_CACH=['Xe máy','Xe bán tải','Xe tải','Vận chuyển Bắc Nam','Gửi chành','Khách tự book','Thiếu địa chỉ'];
 var VD_KHU=[['TÂN PHÚ','Tân Phú'],['TÂN BÌNH','Tân Bình'],['GÒ VẤP','Gò Vấp'],['PHÚ NHUẬN','Phú Nhuận'],['ĐỨC NHUẬN','Phú Nhuận'],['BÌNH THẠNH','Bình Thạnh'],
   ['NHÀ BÈ','Nhà Bè'],['BÌNH CHÁNH','Bình Chánh'],['BÌNH TÂN','Bình Tân'],['THỦ ĐỨC','Thủ Đức'],['VƯỜN LÀI','Q10'],['PHÚ THỌ','Q11'],['CHỢ LỚN','Q5']];
+function vdMon_(d){ return (d.dong||[]).map(function(x){ return {sku:x.sku,ten:x.ten,sl:x.sl,dv:x.dv,hs:x.hs} }) }
 function vdInfo_(d){ var Z=window.ZakaXep, dc=String(d.dc||'').trim(), o={cach:'',khu:'',kg:null};
-  if(Z&&Z.choDuoc) try{ o.kg=Z.choDuoc((d.dong||[]).map(function(x){ return {sku:x.sku,ten:x.ten,sl:x.sl,dv:x.dv,hs:x.hs} })).kg }catch(e){}
+  if(Z&&Z.choDuoc) try{ o.kg=Z.choDuoc(vdMon_(d)).kg }catch(e){}
   if(!dc){ o.cach='Thiếu địa chỉ'; return o }
   if(tachChanh_(dc).ch){ o.cach='Gửi chành'; return o }
-  if(Z&&Z.khu) try{ var k=Z.khu(dc); if(k&&k.cach){ o.cach=k.cach; o.khu=k.khu||''; return o } }catch(e){}
+  if(Z&&Z.khu) try{ var k=Z.khu(dc); if(k&&k.cach){ o.cach=k.cach; o.khu=k.khu||'';
+    if(o.cach==='Xe máy'&&Z.loaiXe) o.cach=Z.loaiXe(vdMon_(d))||o.cach;   // loại xe nhỏ nhất chở được đơn (đội xe: mặc định của ZakaXep)
+    return o } }catch(e){}
   var A=dc.normalize('NFC').toUpperCase();
   if(/TỰ BOOK|BOOK XE/.test(A)){ o.cach='Khách tự book'; return o }
   if(/(^|\s)XE |NHÀ XE|CHÀNH/.test(A)){ o.cach='Gửi chành'; return o }
