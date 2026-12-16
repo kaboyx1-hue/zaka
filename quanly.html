@@ -491,6 +491,7 @@ body:not(.sang) .lr .vg-l small{font-family:inherit;text-transform:none;letter-s
 @media(max-width:480px){.vg{flex-direction:column;align-items:stretch}.vg svg{align-self:center}}
 .cpBang input{padding:6px 8px}
 .cpBang td{padding:4px 6px}
+.gcO{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}.gcO label{display:flex;flex-direction:column;gap:4px;font-size:13px}.gcO .sm{grid-column:1/-1}
 .chDong{color:var(--pur,#8b5cf6);font-weight:500}.chDong b{font-weight:700}
 .nxBang td{vertical-align:top}.nxBang tr.nxThieu td{background:color-mix(in srgb,var(--warn) 8%,transparent)}
 .nxMoi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.nxXoaDong{display:flex;gap:12px;align-items:center;justify-content:flex-start;padding:6px 0;border-top:1px dashed var(--line)}
@@ -1359,6 +1360,11 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
   </div>
 
 
+  <div class="card"><h2>Giờ giao hàng</h2>
+    <div class="sm" style="margin-bottom:8px">Máy xếp chuyến dùng các giờ này: ca sáng phải giao xong trước giờ nghỉ trưa, ca chiều trước giờ tan ca; không kịp thì máy mới đề xuất thêm người. Máy nhân viên nhận cùng bảng giá.</div>
+    <div id="gcDs" class="gcO"></div>
+  </div>
+
   <div class="card"><h2>Chi phí cố định hằng tháng</h2>
     <div class="sm" style="margin-bottom:8px">Tiền nhà, lương, điện nước, internet, phần mềm… Nhập số tiền <b>mỗi tháng</b>. Báo cáo tự chia đều theo ngày
       (xem 10 ngày thì trừ 10 ngày) rồi trừ ra <b>Lãi ròng</b>. Chỉ máy quản lý thấy, đồng bộ giữa các máy quản lý.</div>
@@ -1601,7 +1607,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261215l';
+var APP_VER='20261216a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3371,6 +3377,17 @@ var TK=get('tk',[]);       // danh sách tài khoản nhận chuyển khoản: {
 /* CHI PHÍ CỐ ĐỊNH — 28/10/2026 chủ: "mỗi tháng có một số khoản cố định". {id:{ten,tien(/tháng),tu:'yyyy-mm',den:'yyyy-mm'|''}}.
    Lưu trong CAI_DAT_QL (khoá 'cpcd'). Báo cáo chia đều theo ngày: mỗi ngày trong kỳ cộng tien/số ngày của tháng đó. */
 var CPCD=get('cpcd',{});
+/* Giờ giao hàng (chủ 16/12): CAI_DAT_QL 'giaoca' {sang:{bd}, nghi:{tu,den}, chieu:{bd,kt}}, giờ thập phân. Chưa ai lưu thì dùng giờ tạm GC_MAC. */
+var GC_MAC={sang:{bd:8.25},nghi:{tu:11.5,den:12.5},chieu:{bd:13.5,kt:17.5}},
+    GC_O=[['sang','bd','Ca sáng bắt đầu'],['nghi','tu','Nghỉ trưa từ'],['nghi','den','Nghỉ trưa đến'],['chieu','bd','Ca chiều bắt đầu'],['chieu','kt','Ca chiều tan']];
+function gcGet_(){ var g=get('giaoca',null)||{}; return {sang:Object.assign({},GC_MAC.sang,g.sang),nghi:Object.assign({},GC_MAC.nghi,g.nghi),chieu:Object.assign({},GC_MAC.chieu,g.chieu)} }
+function gcGio_(h){ var p=Math.round(h*60); return ('0'+Math.floor(p/60)).slice(-2)+':'+('0'+p%60).slice(-2) }
+function veGiaoCa(){ var o=$('gcDs'); if(!o) return; var g=gcGet_();
+  o.innerHTML=GC_O.map(function(x){ return '<label>'+x[2]+'<input type="time" value="'+gcGio_(g[x[0]][x[1]])+'" onchange="gcSua(\''+x[0]+'\',\''+x[1]+'\',this.value)"></label>' }).join('')+
+    (get('giaoca',null)?'':'<div class="sm">Đang là giờ tạm, chưa ai lưu.</div>') }
+function gcSua(a,b,v){ var m=/^(\d{1,2}):(\d{2})$/.exec(v||''), g=gcGet_(); if(!m) return veGiaoCa(); g[a][b]=+m[1]+m[2]/60;
+  if(!(g.sang.bd<g.nghi.tu&&g.nghi.tu<g.nghi.den&&g.nghi.den<=g.chieu.bd&&g.chieu.bd<g.chieu.kt)){ alert('Giờ phải theo thứ tự: bắt đầu ca sáng, nghỉ trưa từ, nghỉ trưa đến, bắt đầu ca chiều, tan ca.'); return veGiaoCa() }
+  set('giaoca',g); veGiaoCa() }
 function cpCoDinhKy_(a,b){
   var homNay=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
   if(!b||b>homNay) b=homNay;                 // chưa tới ngày thì chưa tốn
@@ -3488,7 +3505,7 @@ var TRUC_DA_NAP=false, TRUC_LUU_LUC=0, KEO_BAT_DAU=0;
    CAI_DAT_QL (1 dòng/khoá, giá trị JSON). Lần đầu một máy nối vào: GỘP phần máy đó đang có với
    phần trên Sheet (không mất quyết định nào của máy nào) rồi đẩy lên. Từ đó Sheet là bản gốc.
    ponytail: ghi đè cả gói — hai máy cùng sửa trong ~20 giây thì bản ghi sau thắng. */
-var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','tndn','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem'];   // 16/12: 'nhaxe' không gửi cả bảng nữa — sửa từng nhà xe qua cửa 'nhaxe' (nxGui_)
+var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','tndn','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem','giaoca'];   // 16/12: 'nhaxe' không gửi cả bảng nữa — sửa từng nhà xe qua cửa 'nhaxe' (nxGui_)
 /* 26/11/2026 — MÃ SHOPEE riêng từng món ({mã ZAKA: mã Shopee}). Mã ZAKA vẫn là khoá duy nhất (đơn, giá vốn bám theo);
    mã Shopee được phép TRÙNG giữa nhiều món (chủ cố ý) → món dùng chung có nhãn vàng + khối "theo dõi đặc biệt" ở Cảnh báo.
    Lưu trong cài đặt chung các máy quản lý (CAI_DAT_QL), không thêm cột Sheet. */
@@ -3628,7 +3645,7 @@ function napCaiDat_(ds){
     if(goSotGop_()) va=true; if(va) set('gia',GIA); dongBoQuyDoi_() }
   xoaDemNang_();
   if(lanDau){ set('cddanoi',true); cdDay_() }
-  try{ veLam(); veCB(); veNguongHuyHieu(); veCPCD(); veNhaXe(); veNkNx_() }catch(e){}
+  try{ veLam(); veCB(); veNguongHuyHieu(); veCPCD(); veGiaoCa(); veNhaXe(); veNkNx_() }catch(e){}
   CD_DA_NAP=true; if(CHO_GUI_KHO){ CHO_GUI_KHO=false; guiKhoChoTs_() }
 }
 function cdHenDay_(){ if(CD_DANG_NAP||!get('cddanoi',false)) return; CD_CHO_DAY=true; CD_SO++; clearTimeout(CD_HEN); CD_HEN=setTimeout(cdDay_,1500) }
@@ -4074,7 +4091,7 @@ function veTab_(t){
   if(t==='ts'){guiCatalogChoTs();guiTinhGiaChoTs();guiLuongShipperChoTs()}
   if(t==='vc'){guiViecChoVc()}
   if(t==='ns'){veNV();veNhanSu();taiMayNV_()}  // guiNguoiPTChoVc() bo hang 23/09 — khong con ai ben truc.html nghe
-  if(t==='vh'){veNV();veMayGui();veNhatKy();veKhaiTruong();nhacSaoLuu();veNvXemLS();veNguongHuyHieu();veCPCD();veNguoiPhuTrachQL()}
+  if(t==='vh'){veNV();veMayGui();veNhatKy();veKhaiTruong();nhacSaoLuu();veNvXemLS();veNguongHuyHieu();veCPCD();veGiaoCa();veNguoiPhuTrachQL()}
 }
 /* Gửi danh mục sản phẩm đang bán (SKU/tên/giá lẻ/giá vốn) cho tool tính giá
    sàn (tinh_gia.html, chạy trong iframe riêng) qua postMessage — không viết
@@ -9983,6 +10000,9 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261216a', ngay:'16/12/2026', ten:'Giờ giao hàng',
+  vaPhieu:[],
+  muc:[['moi','Tab Vận hành có thẻ <b>Giờ giao hàng</b>: giờ bắt đầu ca sáng, nghỉ trưa, ca chiều và giờ tan ca. Máy xếp chuyến của nhân viên dùng các giờ này.']]},
  {ban:'20261215l', ngay:'16/12/2026', ten:'Tab Đối tác · tab Nhật ký',
   vaPhieu:[],
   muc:[['moi','Nhân viên được thêm, sửa, xoá nhà xe ngay trên máy bán hàng. Mỗi nhà xe ghi ai sửa, lúc nào.'],
