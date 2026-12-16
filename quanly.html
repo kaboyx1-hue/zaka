@@ -3165,7 +3165,6 @@ function vongTien_(dt,ds){   // ds: [{ten,v,mau,bam}] — phần tiền; dt = do
     (lo?'<div><i style="background:transparent;border:1px dashed var(--bad)"></i><span>Lỗ sau thuế</span><b style="color:var(--bad)">− '+so(Math.round(-lai.v/d100*1000))+'</b><small>'+tien(lai.v)+'</small></div>':'')+'</div></div>';
 }
 function vgSang_(el,i){ var g=el.closest('.vg'); g.classList.toggle('sang',i>=0); g.querySelectorAll('[data-i]').forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-i')==i) }) }
-function datTndn_(v){ set('tndn',Number(v)); try{ veBC() }catch(e){} }
 function tinhThueDon(d){
   var t={doanhThuChuaVAT:0,vatDauRa:0,vatDauVao:0,vatRong:0,laiGopThat:0};
   (d.dong||[]).forEach(function(x){
@@ -3416,7 +3415,6 @@ async function nxGui_(o){
 }
 function nxThem(x){ if(x&&x.ten){ nxGui_({op:'luu',xe:{ten:x.ten,dc:x.dc||''}}); return }
   NHA_XE.unshift({_moi:1,ten:'',dc:'',tuyen:'',gio:'',sdt:'',gc:''}); NX_Q=''; veNhaXe(); var o=document.querySelector('[data-nxten="0"]'); if(o) o.focus() }
-function nxThemMoi(i){ var m=NX_MOI[i]; if(m) nxThem({ten:m.ten,dc:m.dc}) }
 function nxSua(i,f,v){ var x=NHA_XE[i]; if(!x) return; v=String(v||'').trim();
   if(f==='ten'&&!v){ veNhaXe(); return }
   if(f==='ten'&&NHA_XE.some(function(y,j){ return j!==i&&nxKhoa_(y.ten)===nxKhoa_(v) })){ alert('Đã có nhà xe "'+v+'" trong danh bạ.'); veNhaXe(); return }
@@ -3428,17 +3426,16 @@ function nxXoa(i){ var x=NHA_XE[i]; if(!x) return; if(x._moi){ NHA_XE.splice(i,1
   if(!confirm('Bỏ nhà xe "'+x.ten+'" khỏi danh bạ?\n\nVẫn giữ ở mục Đã xoá 30 ngày, khôi phục được. Đơn cũ đã ghi nhà xe này giữ nguyên.')) return;
   nxGui_({op:'xoa',ten:x.ten}) }
 function nxKhoiPhuc(id){ nxGui_({op:'khoiphuc',id:id}) }
-function nxLuc_(t){ var d=new Date(Number(t)||0); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2) }
 function veNkNx_(){ var e=$('nkNx'); if(!e) return; $('nkNxSo').textContent=NX_XOA.length?NX_XOA.length+' bản':'';
   e.innerHTML=NX_XOA.length?NX_XOA.map(function(b){ var x=b.xe||{};
       return '<div class="nxXoaDong"><span><b>'+(b.loai==='sua'?'Sửa':'Xoá')+'</b> · '+esc(x.ten||'')+(x.dc?' — '+esc(x.dc):'')+
         (b.loai==='sua'&&b.moi&&nxKhoa_(b.moi)!==nxKhoa_(x.ten)?' <span class="sm">(đổi tên thành '+esc(b.moi)+')</span>':'')+
-        '<div class="sm">'+esc(b.nguoi||'')+' · '+nxLuc_(b.luc)+'</div></span>'+
+        '<div class="sm">'+esc(b.nguoi||'')+' · '+gioVN_(Number(b.luc))+'</div></span>'+
         '<button class="mini" onclick="nxKhoiPhuc(\''+esc(b.id)+'\')">'+(b.loai==='sua'?'Lấy lại bản này':'Khôi phục')+'</button></div>' }).join('')
     :'<div class="sm">30 ngày qua chưa ai xoá hay sửa đè nhà xe nào.</div>' }
 function dtChe(c){ $('dtSegKH').classList.toggle('on',c==='kh'); $('dtSegNX').classList.toggle('on',c==='nx');
   $('dtKH').classList.toggle('hide',c!=='kh'); $('dtNX').classList.toggle('hide',c!=='nx'); if(c==='nx') veNhaXe() }
-function nxDem_(){ var m={}; (typeof SO!=='undefined'?SO:[]).forEach(function(d){ if(d.huy) return; var c=tachChanh_(d.dc).ch; if(!c||!c.ten) return; var k=nxKhoa_(c.ten);
+function nxDem_(){ var m={}; SO.forEach(function(d){ if(d.huy) return; var c=tachChanh_(d.dc).ch; if(!c||!c.ten) return; var k=nxKhoa_(c.ten);
   var o=m[k]||(m[k]={ten:c.ten,dc:c.dc,n:0,cuoi:''}); o.n++; if((d.iso||'')>=o.cuoi){ o.cuoi=d.iso||''; if(c.dc) o.dc=c.dc } }); return m }
 function veNhaXe(){ var e=$('nxDs'); if(!e) return; var dem=nxDem_();
   NX_MOI=Object.keys(dem).filter(function(k){ return !nxCua_(dem[k].ten) }).map(function(k){ return dem[k] }).sort(function(a,b){ return b.n-a.n });
@@ -3448,12 +3445,12 @@ function veNhaXe(){ var e=$('nxDs'); if(!e) return; var dem=nxDem_();
   var ds=NHA_XE.map(function(x,i){ return i }).filter(function(i){ var x=NHA_XE[i]; return !q||kd([x.ten,x.dc,x.tuyen,x.sdt].join(' ')).indexOf(q)>=0 });
   e.innerHTML=(NX_MOI.length?'<div class="nxMoi"><b>Nhân viên đã ghi '+NX_MOI.length+' nhà xe chưa có trong danh bạ</b> — bấm Thêm để đưa vào, rồi soát lại địa chỉ:'+
       NX_MOI.slice(0,30).map(function(m,i){ return '<div class="nxMoiDong"><span><b>'+esc(m.ten)+'</b>'+(m.dc?' — '+esc(m.dc):' <span style="color:var(--warn)">(chưa có địa chỉ)</span>')+
-        ' <span class="sm">· '+m.n+' đơn</span></span><button class="mini" onclick="nxThemMoi('+i+')">+ Thêm</button></div>' }).join('')+'</div>':'')+
+        ' <span class="sm">· '+m.n+' đơn</span></span><button class="mini" onclick="nxThem(NX_MOI['+i+'])">+ Thêm</button></div>' }).join('')+'</div>':'')+
     '<div class="row" style="align-items:center;gap:8px;margin:8px 0"><input id="nxQ" placeholder="Tìm nhà xe, địa chỉ, tuyến…" value="'+esc(NX_Q)+'" oninput="NX_Q=this.value;veNhaXe();var o=$(\'nxQ\');o.focus();o.setSelectionRange(o.value.length,o.value.length)" style="flex:1">'+
     '<button class="btn-nho" style="flex:0 0 auto" onclick="nxThem()">+ Thêm nhà xe</button></div>'+
     (ds.length?'<div style="overflow-x:auto"><table class="cpBang nxBang"><tr><th>Tên nhà xe</th><th>Địa chỉ ở TP.HCM</th><th>Tuyến / tỉnh</th><th>Giờ nhận</th><th>SĐT</th><th>Ghi chú</th><th></th></tr>'+
       ds.map(function(i){ var x=NHA_XE[i], n=(dem[nxKhoa_(x.ten)]||{}).n||0;
-        return '<tr'+(x.dc?'':' class="nxThieu"')+'><td>'+o(i,'ten','vd XE KIM HOÀNG',150)+(n?'<div class="sm">'+n+' đơn đã gửi</div>':'')+(x.nguoi?'<div class="sm">Sửa: '+esc(x.nguoi)+' · '+nxLuc_(x.luc)+'</div>':'')+'</td><td>'+o(i,'dc','Số nhà, đường, phường, quận',240)+(x.dc?'':'<div class="sm" style="color:var(--warn)">Thiếu địa chỉ</div>')+'</td>'+
+        return '<tr'+(x.dc?'':' class="nxThieu"')+'><td>'+o(i,'ten','vd XE KIM HOÀNG',150)+(n?'<div class="sm">'+n+' đơn đã gửi</div>':'')+(x.nguoi?'<div class="sm">Sửa: '+esc(x.nguoi)+' · '+gioVN_(Number(x.luc))+'</div>':'')+'</td><td>'+o(i,'dc','Số nhà, đường, phường, quận',240)+(x.dc?'':'<div class="sm" style="color:var(--warn)">Thiếu địa chỉ</div>')+'</td>'+
           '<td>'+o(i,'tuyen','vd Cần Thơ',110)+'</td><td>'+o(i,'gio','vd 7h–16h',90)+'</td><td>'+o(i,'sdt','',100)+'</td><td>'+o(i,'gc','',110)+'</td>'+
           '<td><button class="mini" style="color:var(--bad)" onclick="nxXoa('+i+')">Bỏ</button></td></tr>' }).join('')+'</table></div>'
       :'<div class="sm">'+(NHA_XE.length?'Không có nhà xe nào khớp.':'Danh bạ còn trống. Bấm "+ Thêm nhà xe" hoặc thêm từ danh sách nhân viên đã ghi ở trên.')+'</div>');
@@ -4347,7 +4344,7 @@ function veBC(){
       (truocLai?'<span class="sm" style="display:block;opacity:.65">kỳ trước <span style="white-space:nowrap">'+tien(truocLai)+'</span></span>':'')+'</div>'+
     '<div><small>Biên lãi</small><b>'+(hang?(lai/hang*100).toFixed(1):0)+'%</b></div>'+
     '<div><small>Lãi trước thuế</small><b'+(truocR<0?' style="color:var(--bad)"':'')+'>'+tien(truocR)+'</b><span class="sm" style="display:block;opacity:.65">đã trừ chi phí, VAT</span></div>'+
-    '<div><small>Thuế TNDN<select aria-label="Thuế suất TNDN" onchange="datTndn_(this.value)">'+[15,17,20].map(function(x){ return '<option value="'+x+'"'+(x===suR?' selected':'')+'>'+x+'%</option>' }).join('')+'</select></small><b>'+tien(tnR)+'</b></div>'+
+    '<div><small>Thuế TNDN<select aria-label="Thuế suất TNDN" onchange="set(\'tndn\',Number(this.value));veBC()">'+[15,17,20].map(function(x){ return '<option value="'+x+'"'+(x===suR?' selected':'')+'>'+x+'%</option>' }).join('')+'</select></small><b>'+tien(tnR)+'</b></div>'+
     '<div class="k-ok"><small>Lãi sau thuế</small><b style="color:'+(sauR>=0?'var(--ok)':'var(--bad)')+'">'+tien(sauR)+'</b></div></div></div>'+
     (function(){   // 15/12/2026 chủ: một hình dễ hiểu từ doanh thu tới lãi sau thuế (thay hàng ô Lãi ròng). Công thức lãi ròng giữ như 28/10.
       var cd=cdR, thieu={};
