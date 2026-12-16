@@ -4556,11 +4556,13 @@ function vdLuuBs_(ma){ var d=getDon(ma), v=($('vdBsDc')&&$('vdBsDc').value||'').
    Chỉ xem đề xuất: chưa kéo thả, chưa lưu chuyến. Đơn không đi xe máy (chành, tự book, bán tải…) liệt kê riêng. Giờ ca: 'giaoca' (mặc định tạm). */
 /* Giờ hẹn (chủ 16/12 "có cái đó ok đây"): ghi trong ghi chú đơn theo mẫu "Hẹn: trước 9:30" hoặc "Hẹn: 9:00-10:30".
    Đọc được → {hen} truyền cho bộ xếp; có chữ "hẹn" mà sai mẫu → {sai:1}: coi như không hẹn, hiện cảnh báo để nhân viên sửa. */
-function henDon_(gc){ var t=String(gc||''); if(!/hẹn/i.test(t)) return null;
-  var g=function(h,m){ return +h+(+(m||0))/60 }, m=t.match(/hẹn\s*:?\s*trước\s*(\d{1,2})(?:[:hg.](\d{2}))?/i);
-  if(m&&+m[1]<24) return {hen:g(m[1],m[2]),chu:'trước '+m[1]+':'+(m[2]||'00')};
-  m=t.match(/hẹn\s*:?\s*(?:từ\s*)?(\d{1,2})(?:[:hg.](\d{2}))?\s*(?:-|–|đến)\s*(\d{1,2})(?:[:hg.](\d{2}))?/i);
-  if(m&&+m[1]<24&&+m[3]<24&&g(m[1],m[2])<g(m[3],m[4])) return {hen:{tu:g(m[1],m[2]),den:g(m[3],m[4])},chu:m[1]+':'+(m[2]||'00')+'–'+m[3]+':'+(m[4]||'00')};
+function henDon_(gc){ var t=String(gc||'').normalize('NFC'); if(!/hẹn\s*:/i.test(t)) return null;   // chỉ "Hẹn:" (có hai chấm) mới là giờ hẹn; "khách hẹn mai lấy" không tính
+  var G='(\\d{1,2})(?:\\s*[:hg.]\\s*(\\d{2})?)?', so=function(h,m){ h=+h; m=+(m||0); return h<=24&&m<60&&h+m/60<=24?h+m/60:null },
+      chu=function(x){ var p=Math.round(x*60); return Math.floor(p/60)+':'+('0'+p%60).slice(-2) },
+      m=t.match(new RegExp('hẹn\\s*:\\s*(?:từ\\s*)?'+G+'\\s*(?:-|–|đến)\\s*'+G,'i'));
+  if(m){ var a=so(m[1],m[2]), b=so(m[3],m[4]); if(a!=null&&b!=null&&a<b) return {hen:{tu:a,den:b},chu:chu(a)+'–'+chu(b)}; return {sai:1} }
+  m=t.match(new RegExp('hẹn\\s*:\\s*(?:trước\\s*)?'+G+'(?![\\d])','i'));
+  if(m){ var h=so(m[1],m[2]); if(h!=null) return {hen:h,chu:'trước '+chu(h)} }
   return {sai:1} }
 function henChen_(id){ var o=$(id); if(!o) return; if(!/hẹn/i.test(o.value)) o.value=(o.value.trim()?o.value.trim()+' · ':'')+'Hẹn: trước '; o.focus(); o.setSelectionRange(o.value.length,o.value.length) }
 var XEP_NAP=null;
@@ -4574,10 +4576,10 @@ function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích
   xepNap_().then(function(){ return new Promise(function(r){ setTimeout(r,50) }) }).then(function(){
     var ds=m.map(getDon).filter(Boolean), di=[], ngoai=[], D={};
     ds.forEach(function(d){ var i=vdInfo_(d); D[d.ma]=d; if(i.cach==='Xe máy') di.push(d); else ngoai.push([d,i.cach]) });
-    var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu!=null?ng.tu:11.5, den=ng.den!=null?ng.den:12.5, chieu=new Date().getHours()+new Date().getMinutes()/60>=den,
+    var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu, den=ng.den, chieu=den!=null&&new Date().getHours()+new Date().getMinutes()/60>=den,   // giờ ca do máy chủ phát (chưa cài thì máy chủ gửi giờ tạm)
         bd=((chieu?gc.chieu:gc.sang)||{}).bd, nguoi=SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'];
     var t0=Date.now(), r=ZakaXep.xep({don:di.map(function(d){ var h=henDon_(d.ghichu); return {ma:d.ma,diachi:d.dc,mon:vdMon_(d),hen:h&&h.hen} }),nguoi:nguoi,
-      batDau:bd!=null?bd:(chieu?13.5:8.25),nghi:{tu:tu,den:den},ketThuc:chieu?((gc.chieu||{}).kt||17.5):tu,doiXe:get('bgdoixe',{})||{}});
+      batDau:bd,nghi:tu!=null&&den!=null?{tu:tu,den:den}:null,ketThuc:chieu?(gc.chieu||{}).kt:tu,doiXe:get('bgdoixe',{})||{}});
     veXep_(r,D,ngoai,nguoi,(Date.now()-t0)/1000,chieu); bao('pgMsg','','') })
   .catch(function(e){ bao('pgMsg','Chưa tải được bộ xếp chuyến ('+esc(e&&e.message||'lỗi mạng')+'). Thử lại khi có mạng.','bad') }) }
 function veXep_(r,D,ngoai,nguoi,giay,chieu){ var cb={}, tre={}, ten=function(ma){ var p=String(ma).split('#'), d=D[p[0]]; return (d?esc(d.khach||d.sdt||p[0]):esc(p[0]))+(p[1]?' <small>(phần '+p[1]+')</small>':'') };

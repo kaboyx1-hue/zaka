@@ -2592,7 +2592,7 @@ async function taiChuyenQL_(){ if(!QCFG.url||!QCFG.key) return false;
        j=JSON.parse(await r.text()); if(!j.ok) return false; CG_QL=j.chuyen||[]; set('cgql',CG_QL); return true }catch(e){ return false } }
 function hoanChuaHuy_(){ var m={}; CG_QL.forEach(function(c){ Object.keys(c.giao||{}).forEach(function(k){ if(c.giao[k].xuLy==='hoan') m[k.split('#')[0]]=1 }) });
   return SO.filter(function(d){ return m[d.ma]&&!d.huy }) }
-function xemHoan_(){ LOCMA=hoanChuaHuy_().map(function(d){ return d.ma }); LOCTEN='đơn hoàn hàng chưa huỷ'; $('fso').value=''; tab('so') }
+function xemHoan_(){ LOCMA=hoanChuaHuy_().map(function(d){ return d.ma }); LOCTEN='đơn hoàn hàng chưa huỷ'; LOC_TOANBO_KY=true; $('fso').value=''; tab('so') }
 function veLam(){
   try{ ksDoiChieuBanVa() }catch(e){}   // phiếu đã vá thì đừng tính vào việc cần làm
   var viec=[];
