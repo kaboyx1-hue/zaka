@@ -764,7 +764,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
     <select id="locTT" onchange="vePG()" style="margin-top:8px"></select>
     <select id="locNVpg" onchange="vePG()" style="margin-top:8px"></select>
     <div class="chips vdLoc" id="vdCach" role="group" aria-label="Lọc theo cách giao"></div><div class="chips vdLoc" id="vdKhu" role="group" aria-label="Lọc theo khu vực, chọn được nhiều"></div><div class="chips vdLoc" id="vdNgay" role="group" aria-label="Lọc theo ngày lên đơn"></div>
-    <div class="vdDem"><span class="sm" id="vdDem" aria-live="polite"></span><span class="vdNut"><button class="btn-nho" id="vdXemChon" onclick="vdXemChon_()"></button><button class="btn-nho" onclick="vdChonHet_()">Chọn hết đơn đang lọc</button><button class="btn-nho" onclick="chonHetIn(0)">Bỏ chọn</button></span></div>
+    <div class="vdDem"><span class="sm" id="vdDem" aria-live="polite"></span><span class="vdNut"><button class="btn-nho" id="vdXemChon" onclick="vdXemChon_()"></button><button class="btn-nho" onclick="chonHetIn(1)">Chọn hết đơn đang lọc</button><button class="btn-nho" onclick="chonHetIn(0)">Bỏ chọn</button></span></div>
     <div class="hangloc">
       <label class="sm oloc"><input type="checkbox" id="locChuaIn" onchange="vePG()">Chỉ đơn chưa in</label>
       <span class="sm" id="tongThu"></span>
@@ -4510,21 +4510,24 @@ function vdInfo_(d){ var Z=window.ZakaXep, dc=String(d.dc||'').trim(), o={cach:'
   var k2=VD_KHU.filter(function(w){ return A.indexOf(w[0])>=0 })[0], m=A.match(/(?:^|[^A-Z0-9À-Ỹ])(?:Q|QUẬN)\.?\s*(\d{1,2})(?!\d)/);
   o.cach='Xe máy'; o.khu=k2?k2[1]:m?'Q'+Number(m[1]):'chưa rõ khu vực'; return o }
 function vdNgay_(d){ var h=today(); return d.iso===h?'hn':d.iso===addD(h,-1)?'hq':'cu' }
+var VD_I={}, VD_HIEN=[];   // VD_I: kết quả vdInfo_ của lượt vẽ này (tính 1 lần/đơn); VD_HIEN: đơn đang hiện
+function vdI_(d){ return VD_I[d.ma]||(VD_I[d.ma]=vdInfo_(d)) }
 function vdKhop_(d){ if(VD_LOC.chon) return !!CHON_PG[d.ma];
-  var i=vdInfo_(d); if(VD_LOC.cach&&i.cach!==VD_LOC.cach) return false;
+  var i=vdI_(d); if(VD_LOC.cach&&i.cach!==VD_LOC.cach) return false;
   if(Object.keys(VD_LOC.khu).length&&!VD_LOC.khu[i.khu]) return false;
   return !VD_LOC.ngay||vdNgay_(d)===VD_LOC.ngay }
-function vdTag_(d){ var i=vdInfo_(d), t=[];
+function vdTag_(d){ var i=vdI_(d), t=[];
   t.push((i.kg==null?'? ':Math.round(i.kg*10)/10+' ')+'kg'); if(i.khu) t.push(esc(i.khu)); if(i.cach&&i.cach!=='Xe máy'&&i.cach!=='Thiếu địa chỉ') t.push(esc(i.cach));   // xe bán tải / xe tải / Bắc Nam hiện ngay trên dòng
   return (i.cach==='Thiếu địa chỉ'?'<button type="button" class="ck ck-can vdBs" onclick="event.stopPropagation();vdMoBs_(\''+d.ma+'\')">Thiếu địa chỉ · bổ sung</button>':'')+
     '<span class="ck ck-nhat vdKg">'+t.join(' · ')+'</span>' }
 function veVdLoc_(){ if(!$('vdCach')) return; var ds=DON.filter(function(d){ return locTT(d) }), info={};
-  ds.forEach(function(d){ info[d.ma]=vdInfo_(d) });
-  var dem=function(f){ return ds.filter(f).length }, c=function(k,v,t,n){ if(n===0&&VD_LOC[k]!==v) return ''; return '<button type="button" class="chip'+(VD_LOC[k]===v?' on':'')+'" aria-pressed="'+(VD_LOC[k]===v)+'" onclick="vdDat_(\''+k+'\',\''+v+'\')">'+t+(n!=null?' <small>'+n+'</small>':'')+'</button>' };
+  ds.forEach(function(d){ info[d.ma]=vdI_(d) });
+  var dem=function(f){ return ds.filter(f).length }, c=function(k,v,t,n,on,bam){ if(on==null) on=VD_LOC[k]===v; if(n===0&&!on) return '';
+    return '<button type="button" class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="'+(bam||'vdDat_(\''+k+'\',\''+v+'\')')+'"'+(bam?' data-k="'+esc(v)+'"':'')+'>'+esc(t)+(n!=null?' <small>'+n+'</small>':'')+'</button>' };
   $('vdCach').innerHTML='<b class="sm">Cách giao</b>'+c('cach','','Tất cả')+VD_CACH.map(function(t){ return c('cach',t,t,dem(function(d){ return info[d.ma].cach===t })) }).join('');
   var ks={}; ds.forEach(function(d){ var k=info[d.ma].khu; if(k&&VD_XE[info[d.ma].cach]) ks[k]=(ks[k]||0)+1 });
   $('vdKhu').innerHTML=Object.keys(ks).length?'<b class="sm">Khu vực</b>'+Object.keys(ks).sort(function(a,b){ return (a==='chưa rõ khu vực')-(b==='chưa rõ khu vực')||ks[b]-ks[a] }).map(function(k){
-    return '<button type="button" class="chip'+(VD_LOC.khu[k]?' on':'')+'" aria-pressed="'+!!VD_LOC.khu[k]+'" onclick="vdKhu_(this.dataset.k)" data-k="'+esc(k)+'">'+esc(k)+' <small>'+ks[k]+'</small></button>' }).join(''):'';
+    return c('khu',k,k,ks[k],!!VD_LOC.khu[k],'vdKhu_(this.dataset.k)') }).join(''):'';
   var h=today(), q=addD(h,-1), dm=function(s){ return s.slice(8,10)+'/'+s.slice(5,7) };
   $('vdNgay').innerHTML='<b class="sm">Ngày lên đơn</b>'+c('ngay','','Tất cả')+c('ngay','hn','Hôm nay '+dm(h),dem(function(d){ return vdNgay_(d)==='hn' }))+
     c('ngay','hq','Hôm qua '+dm(q),dem(function(d){ return vdNgay_(d)==='hq' }))+c('ngay','cu','Trước đó',dem(function(d){ return vdNgay_(d)==='cu' })) }
@@ -4532,12 +4535,10 @@ function vdDat_(k,v){ VD_LOC[k]=VD_LOC[k]===v?'':v; if(k==='cach'&&VD_LOC.cach&&
   VD_LOC.chon=false; vePG() }
 function vdKhu_(k){ if(VD_LOC.khu[k]) delete VD_LOC.khu[k]; else VD_LOC.khu[k]=1; VD_LOC.chon=false; vePG() }
 function vdXemChon_(){ dsChonIn(); VD_LOC.chon=!VD_LOC.chon; vePG() }
-function vdChonHet_(){ chonHetIn(1) }
-function vdDem_(){ var n=Object.keys(CHON_PG).length, b=$('vdXemChon'), hien=[].slice.call(document.querySelectorAll('.ckin')).map(function(c){ return getDon(c.value) }).filter(Boolean);
+function vdDem_(){ var n=Object.keys(CHON_PG).length, b=$('vdXemChon'), hien=VD_HIEN;
   if(b) b.textContent=VD_LOC.chon?'‹ Xem lại theo bộ lọc':'Xem đơn đã chọn ('+n+')';
   if($('vdDem')) $('vdDem').innerHTML='<b>'+hien.length+'</b> đơn đang lọc · '+tien(hien.reduce(function(a,d){ return a+(d.tong||0) },0)) }
-function vdMoBs_(ma){ BS_PG=BS_PG===ma?'':ma; [].slice.call(document.querySelectorAll('.vdBsk')).forEach(function(e){ e.remove() });   // chèn tại thẻ, không vẽ lại cả danh sách
-  var g=BS_PG&&document.querySelector('#pgw_'+CSS.escape(BS_PG)+' .dgon'); if(g){ g.insertAdjacentHTML('afterend',vdBoSung_(getDon(BS_PG))); $('vdBsDc').focus() } }
+function vdMoBs_(ma){ BS_PG=BS_PG===ma?'':ma; vePG(); var o=$('vdBsDc'); if(o) o.focus() }
 function vdBoSung_(d){ return '<div class="vdBsk" onclick="event.stopPropagation()"><input id="vdBsDc" placeholder="Địa chỉ giao, ví dụ 12 Nguyễn Trãi P2 Q5" aria-label="Địa chỉ giao"'+
   ' onkeydown="if(event.key===\'Enter\')vdLuuBs_(\''+d.ma+'\');if(event.key===\'Escape\')vdMoBs_(\'\')">'+
   '<button type="button" class="btn-main" onclick="vdLuuBs_(\''+d.ma+'\')">Lưu</button><button type="button" class="btn-nho" onclick="vdMoBs_(\'\')">Huỷ</button></div>' }
@@ -4560,7 +4561,7 @@ function vePG(epVe){
      nên nếu không nhớ lại, nhân viên đang tích nhiều đơn để in hàng loạt sẽ bị
      mất trắng lựa chọn giữa chừng mà không hay biết, tưởng máy lỗi và phải in
      từng đơn một. */
-  var dangChonIn=dsChonIn(), bsO=$('vdBsDc'), bsGo=bsO&&{v:bsO.value,f:document.activeElement===bsO};   // vẽ lại 30 giây/lần không làm mất địa chỉ đang gõ
+  VD_I={}; dsChonIn(); var bsO=$('vdBsDc'), bsGo=bsO&&{v:bsO.value,f:document.activeElement===bsO};   // vẽ lại 30 giây/lần không làm mất địa chỉ đang gõ
   veVdLoc_();
   veLocTT();
   veLocNVpg();
@@ -4574,6 +4575,7 @@ function vePG(epVe){
     if(locNV&&(d.nv||'(không rõ)')!==locNV) return false;
     if(!vdKhop_(d)) return false;
     return !q||kd(d.ma+maTim_(d.ma)+' '+d.khach+' '+d.sdt+' '+(d.dc||'')).indexOf(q)>=0});
+  VD_HIEN=ds;
   var ci=chuaIn().length;
   var bc=$('btnChuaIn'); if(bc) bc.textContent='Chọn đơn chưa in ('+ci+')';
   var chuaThu=DON.filter(function(d){return conThuDon(d)>0});
@@ -4694,12 +4696,6 @@ function vePG(epVe){
       '<br>Các đơn khác vẫn hiện bình thường. Báo lại đúng dòng chữ này cho người làm phần mềm.</div></div>';
    }
   }).join('');
-  // Tích lại đúng các đơn đã chọn trước khi vẽ lại (xem ghi chú ở đầu hàm).
-  if(dangChonIn.length){
-    [].slice.call(document.querySelectorAll('.ckin')).forEach(function(c){
-      if(dangChonIn.indexOf(c.value)>=0) c.checked=true;
-    });
-  }
   if(bsGo&&$('vdBsDc')){ $('vdBsDc').value=bsGo.v; if(bsGo.f) $('vdBsDc').focus() }
   demIn();
   veLaiFormSua(true);
