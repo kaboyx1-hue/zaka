@@ -250,6 +250,7 @@ h2{font-size:15px;margin:0 0 10px}
   padding:6px 10px;border-radius:9px;font-size:13px;white-space:nowrap;flex-shrink:0}
 .chip{background:var(--c2);color:var(--tx2);border:1px solid transparent;padding:6px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap}
 .chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.xepXe{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.xepXe ol{margin:6px 0 0;padding-left:22px}.xepXe li{margin:3px 0}.xepDo{color:var(--bad)}
 .vdLoc{flex-wrap:wrap;align-items:center;padding-top:8px}
 .vdLoc .chip{border:1px solid #5E7D6E;color:var(--tx);background:transparent;font-weight:500}
 .vdLoc .chip small{font-size:12px;opacity:.85;margin-left:2px}
@@ -2693,7 +2694,7 @@ async function taiGia(ver){
   var j=await hoi('bg=1&ver='+encodeURIComponent(bgThieu_()?'':(VER.bg||'')));
   if(!j.ok||!j.moi) return '';
   if(j.ngung) set('bgngung',(j.ngung||[]).map(spTuMay_));
-  if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); if(j.nhaxe) set('bgnhaxe',j.nhaxe); set('bgapp',APP_VER);
+  if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); if(j.nhaxe) set('bgnhaxe',j.nhaxe); if(j.cannang) set('bgcannang',j.cannang); if(j.doixe) set('bgdoixe',j.doixe); if(j.giaoca) set('bggiaoca',j.giaoca); set('bgapp',APP_VER);
   if(j.khung){ set('bgkhung',j.khung); KIDX__=null } if(j.bac) set('bgbac',j.bac); if(j.nhomhien) set('bgnhomhien',j.nhomhien);
   set('bgmasan',j.masan||maSanNV_());   // máy chủ cũ không gửi masan → giữ bảng cố định, không xin lại cả bảng mãi
   var b=(j.bang||[]).filter(function(p){return p&&p.sku}).map(spTuMay_);
@@ -4549,8 +4550,47 @@ function vdLuuBs_(ma){ var d=getDon(ma), v=($('vdBsDc')&&$('vdBsDc').value||'').
   if(d.xuat) d.guiLai=true; if(d.day) d.suaSauDay=true;
   set('don',DON); dayLen(false); BS_PG=''; vePG();
   bao('pgMsg','Đã bổ sung địa chỉ cho đơn <b>'+esc(ma)+'</b>.','ok') }
-/* Bước 2 (Xếp chuyến) đang làm: tạm báo số đơn đã chọn. */
-function xepChuyen_(){ var m=dsChonIn(); bao('pgMsg',m.length?'Đã chọn <b>'+m.length+'</b> đơn. Màn Xếp chuyến đang làm, sẽ có ở bản sau.':'Tích các đơn sẽ đi cùng buổi trước.','wa') }
+/* Bước 2, lát đầu (16/12): máy chia các đơn đã chọn cho shipper bằng bộ xếp chuyến của kỹ sư dữ liệu (xep/xep.js + duong.json, tải lười).
+   Chỉ xem đề xuất: chưa kéo thả, chưa lưu chuyến. Đơn không đi xe máy (chành, tự book, bán tải…) liệt kê riêng. Giờ ca: 'giaoca' (mặc định tạm). */
+var XEP_NAP=null;
+function xepNap_(){ if(XEP_NAP) return XEP_NAP;
+  XEP_NAP=new Promise(function(ok,loi){ if(window.ZakaXep&&ZakaXep.nap) return ok(); var s=document.createElement('script'); s.src='xep/xep.js'; s.onload=ok; s.onerror=loi; document.head.appendChild(s) })
+    .then(function(){ return ZakaXep.nap('xep/') }).then(function(){ ZakaXep.can(get('bgcannang',{})||{}); vePG() })   // vẽ lại: khu vực giờ đã định vị được
+    .catch(function(e){ XEP_NAP=null; throw e });
+  return XEP_NAP }
+function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích các đơn sẽ đi cùng buổi trước.','wa');
+  bao('pgMsg','Đang xếp <b>'+m.length+'</b> đơn… Lần đầu phải tải bản đồ, có thể mất vài chục giây.','wa giuLai');
+  xepNap_().then(function(){ return new Promise(function(r){ setTimeout(r,50) }) }).then(function(){
+    var ds=m.map(getDon).filter(Boolean), di=[], ngoai=[], D={};
+    ds.forEach(function(d){ var i=vdInfo_(d); D[d.ma]=d; if(i.cach==='Xe máy') di.push(d); else ngoai.push([d,i.cach]) });
+    var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu!=null?ng.tu:11.5, den=ng.den!=null?ng.den:12.5, chieu=new Date().getHours()+new Date().getMinutes()/60>=den,
+        bd=((chieu?gc.chieu:gc.sang)||{}).bd, nguoi=SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'];
+    var t0=Date.now();
+    return xepChay_({don:di.map(function(d){ return {ma:d.ma,diachi:d.dc,mon:vdMon_(d)} }),nguoi:nguoi,
+      batDau:bd!=null?bd:(chieu?13.5:8.25),nghi:{tu:tu,den:den},ketThuc:chieu?((gc.chieu||{}).kt||17.5):tu,doiXe:get('bgdoixe',{})||{}})
+      .then(function(r){ veXep_(r,D,ngoai,nguoi,(Date.now()-t0)/1000,chieu); bao('pgMsg','','') }) })
+  .catch(function(e){ bao('pgMsg','Chưa tải được bộ xếp chuyến ('+esc(e&&e.message||'lỗi mạng')+'). Thử lại khi có mạng.','bad') }) }
+/* Xếp nhiều đơn có thể mất vài chục giây: chạy ngầm (Web Worker) để trang không treo; trình duyệt không cho thì chạy ngay trong trang. */
+var XEP_THEM=[];   // bản thử thêm 'xep/duong.js' (khung Artifact chặn fetch)
+function xepChay_(a){ var goc=new URL('xep/',location.href).href, w;
+  try{ w=new Worker(URL.createObjectURL(new Blob(['importScripts.apply(null,'+JSON.stringify([goc+'xep.js'].concat(XEP_THEM.map(function(x){ return new URL(x,location.href).href })))+');'+
+    'onmessage=function(e){ var Z=self.ZakaXep; Promise.resolve(Z.san()?0:self.ZAKA_DUONG?Z.setDuong(self.ZAKA_DUONG):Z.nap('+JSON.stringify(goc)+')).then(function(){ Z.can(e.data.can); postMessage({r:Z.xep(e.data.a)}) }).catch(function(x){ postMessage({loi:String(x&&x.message||x)}) }) }'],{type:'text/javascript'}))) }
+  catch(e){ return Promise.resolve(ZakaXep.xep(a)) }
+  return new Promise(function(ok,loi){ w.onmessage=function(e){ w.terminate(); e.data.loi?loi(new Error(e.data.loi)):ok(e.data.r) };
+    w.onerror=function(){ w.terminate(); try{ ok(ZakaXep.xep(a)) }catch(x){ loi(x) } }; w.postMessage({a:a,can:get('bgcannang',{})||{}}) }) }
+function veXep_(r,D,ngoai,nguoi,giay,chieu){ var cb={}, tre={}, ten=function(ma){ var p=String(ma).split('#'), d=D[p[0]]; return (d?esc(d.khach||d.sdt||p[0]):esc(p[0]))+(p[1]?' <small>(phần '+p[1]+')</small>':'') };
+  r.canhBao.forEach(function(c){ (cb[c.ma]=cb[c.ma]||[]).push(c.loai) }); (r.tre||[]).forEach(function(t){ tre[t.ma]=t.phut });
+  var h='<p class="sm">Ca '+(chieu?'chiều':'sáng')+' · '+r.xe.length+' chuyến cho '+nguoi.length+' người'+(r.themNguoi?' · <b class="xepDo">máy phải thêm '+r.themNguoi+' người</b>':'')+
+    ' · máy xếp '+(Math.round(giay*10)/10)+' giây. Bản xem trước: chưa kéo thả, chưa lưu chuyến.</p>';
+  h+=r.xe.map(function(x,i){ var luc={}; (x.dung||[]).forEach(function(u){ luc[u.ma]=u.luc });
+    return '<div class="xepXe"><b>'+esc(x.tx)+'</b> <span class="sm">chuyến '+(r.xe.slice(0,i).filter(function(y){ return y.tx===x.tx }).length+1)+
+    ' · '+x.don.length+' đơn · '+x.km+' km · '+Math.round(x.kg)+' kg · về khoảng '+esc(x.veLuc)+'</span>'+(x.quaCa?' <b class="xepDo">quá ca '+x.quaCa+' phút</b>':'')+
+    '<ol>'+x.don.map(function(ma){ var d=D[String(ma).split('#')[0]];
+      return '<li>'+(luc[ma]?'<span class="sm">'+esc(luc[ma])+'</span> ':'')+ten(ma)+' <span class="sm">'+esc(d?String(d.dc).split('\n')[0]:'')+'</span>'+(tre[ma]?' <b class="xepDo">trễ hẹn '+tre[ma]+' phút</b>':'')+
+        (cb[ma]||[]).map(function(l){ return ' <span class="ck ck-nhat">'+esc(l)+'</span>' }).join('')+'</li>' }).join('')+'</ol></div>' }).join('');
+  if(r.khongXep.length) h+='<h4>Máy chưa xếp được</h4><ul>'+r.khongXep.map(function(k){ return '<li>'+ten(k.ma)+' <span class="ck ck-can">'+esc(k.lydo)+'</span></li>' }).join('')+'</ul>';
+  if(ngoai.length) h+='<h4>Không đi xe máy</h4><ul>'+ngoai.map(function(n){ return '<li>'+ten(n[0].ma)+' <span class="ck ck-nhat">'+esc(n[1]||'?')+'</span></li>' }).join('')+'</ul>';
+  $('xepKq').innerHTML=h; $('dlgXep').showModal() }
 function vePG(epVe){
   /* epVe=true: buộc vẽ dù đang sửa — CHỈ dùng lúc mở form sửa từ tab Phiếu giao
      hàng, vì chính lần vẽ đó mới tạo ra ô chứa form. Mọi lời gọi nền khác đều bị
@@ -6739,7 +6779,7 @@ var CAP_NHAT=[
    muc:[['sua','Tab <b>Phiếu giao hàng</b> đổi tên thành <b>Vận đơn</b>.'],
        ['moi','Lọc theo <b>cách giao</b> (xe máy, gửi chành, khách tự book, thiếu địa chỉ), <b>khu vực</b> (bấm được nhiều quận) và <b>ngày lên đơn</b>. Đổi bộ lọc thì đơn đã tích vẫn giữ; nút <b>Xem đơn đã chọn</b> và <b>Chọn hết đơn đang lọc</b>.'],
        ['moi','Mỗi đơn có dòng cân nặng · khu vực. Đơn thiếu địa chỉ bấm nhãn <b>Thiếu địa chỉ · bổ sung</b> để gõ địa chỉ ngay tại đơn.'],
-       ['moi','Thanh dưới đáy có nút <b>🗺 Xếp chuyến</b> (đang làm, bản sau mới mở được).']]},
+       ['moi','Tích các đơn rồi bấm <b>🗺 Xếp chuyến</b> ở thanh dưới: máy chia đơn cho từng shipper, ghi giờ tới từng nhà, km, ký, giờ về (bản xem, chưa kéo thả, chưa lưu chuyến).']]},
  {ban:'20261215c', ngay:'16/12/2026', ten:'Tab Đối tác: khách hàng và nhà xe',
   muc:[['moi','Tab <b>Khách hàng</b> đổi tên thành <b>Đối tác</b>, bên trong có nút chuyển <b>Khách hàng / Nhà xe</b>. Phần Nhà xe để thêm, sửa, xoá nhà xe; mọi máy cùng thấy. Ở Lên đơn, link <b>📒 Danh bạ nhà xe</b> và <b>Lưu vào danh bạ</b> mở thẳng phần này.'],
        ['moi','Xoá nhầm thì báo quản lý: nhà xe đã xoá được giữ 30 ngày, khôi phục được.'],
@@ -7341,6 +7381,8 @@ khoiDongNV_();
 <div id="inKhung"></div>
 <div style="position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.35;pointer-events:none;z-index:99">v1.0-zaka</div>
 <button id="ksNut" onclick="ksMo()" title="Báo cho kỹ sư một chỗ đang có vấn đề">🛠 Kỹ sư</button>
+<dialog id="dlgXep" style="max-width:760px" aria-labelledby="xepTieuDe"><h3 id="xepTieuDe">Máy đề xuất chuyến giao</h3><div id="xepKq"></div>
+<div class="row" style="justify-content:flex-end"><button type="button" class="btn-nho" onclick="$('dlgXep').close()">Đóng</button></div></dialog>
 <dialog id="dlgKS" style="max-width:640px">
   <button class="dlgX" onclick="document.getElementById('dlgKS').close()" title="Đóng">✕</button>
   <h2 style="margin-top:0">Báo cho kỹ sư</h2>
