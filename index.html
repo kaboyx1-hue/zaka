@@ -4588,7 +4588,7 @@ function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích
 var XEP_KQ=null;
 function xepTinh_(){ var X=XEP_KQ, g=X.gc, ng=g.nghi||{}, K={},
     chay=function(ds,bd,kt,nghi,nguoi){ return ds.length?ZakaXep.xep({don:ds.map(function(d){ var h=henDon_(d.ghichu); return {ma:d.ma,diachi:d.dc,mon:vdMon_(d),hen:h&&h.hen} }),
-      nguoi:nguoi,batDau:bd,nghi:nghi,ketThuc:kt,doiXe:get('bgdoixe',{})||{},themNguoi:false}):null };   // không tự thêm người: máy chỉ gợi ý, nhân viên chọn
+      nguoi:nguoi,batDau:bd,nghi:nghi,ketThuc:kt,dem:g.dem!=null?g.dem:30,doiXe:get('bgdoixe',{})||{},themNguoi:false}):null };   // không tự thêm người: máy chỉ gợi ý, nhân viên chọn
   if(!X.coCa) K.mot=chay(X.sang,(g.sang||{}).bd,undefined,null,X.nguoi);
   else { var them=[]; for(var i=1;i<=X.them;i++) them.push('Người thêm '+i);
     K.sang=chay(X.sang,(g.sang||{}).bd,ng.tu,{tu:ng.tu,den:ng.den},X.nguoi.concat(them)); K.chieu=chay(X.chi,g.chieu.bd,g.chieu.kt,null,X.nguoi) }

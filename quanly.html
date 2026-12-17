@@ -3392,16 +3392,18 @@ var TK=get('tk',[]);       // danh sách tài khoản nhận chuyển khoản: {
    Lưu trong CAI_DAT_QL (khoá 'cpcd'). Báo cáo chia đều theo ngày: mỗi ngày trong kỳ cộng tien/số ngày của tháng đó. */
 var CPCD=get('cpcd',{});
 /* Giờ giao hàng (chủ 16/12): CAI_DAT_QL 'giaoca' {sang:{bd}, nghi:{tu,den}, chieu:{bd,kt}}, giờ thập phân. Chưa ai lưu thì dùng giờ tạm GC_MAC. */
-var GC_MAC={sang:{bd:8.25},nghi:{tu:11.5,den:12.5},chieu:{bd:13.5,kt:17.5}},
+var GC_MAC={sang:{bd:8.25},nghi:{tu:12,den:13},chieu:{bd:13,kt:17.5},dem:30},
     GC_O=[['sang','bd','Ca sáng bắt đầu'],['nghi','tu','Nghỉ trưa từ'],['nghi','den','Nghỉ trưa đến'],['chieu','bd','Ca chiều bắt đầu'],['chieu','kt','Ca chiều tan']];
-function gcGet_(){ var g=get('giaoca',null)||{}; return {sang:Object.assign({},GC_MAC.sang,g.sang),nghi:Object.assign({},GC_MAC.nghi,g.nghi),chieu:Object.assign({},GC_MAC.chieu,g.chieu)} }
+function gcGet_(){ var g=get('giaoca',null)||{}; return {sang:Object.assign({},GC_MAC.sang,g.sang),nghi:Object.assign({},GC_MAC.nghi,g.nghi),chieu:Object.assign({},GC_MAC.chieu,g.chieu),dem:g.dem!=null?g.dem:GC_MAC.dem} }
 function gcGio_(h){ var p=Math.round(h*60); return ('0'+Math.floor(p/60)).slice(-2)+':'+('0'+p%60).slice(-2) }
 function veGiaoCa(){ var o=$('gcDs'); if(!o) return; var g=gcGet_();
   o.innerHTML=GC_O.map(function(x){ return '<label>'+x[2]+'<input type="time" value="'+gcGio_(g[x[0]][x[1]])+'" onchange="gcSua(\''+x[0]+'\',\''+x[1]+'\',this.value)"></label>' }).join('')+
+    '<label>Đệm về kho trước tan ca (phút)<input type="number" min="0" max="180" step="5" value="'+g.dem+'" onchange="gcDem(this.value)"></label>'+
     (get('giaoca',null)?'':'<div class="sm">Đang là giờ tạm, chưa ai lưu.</div>') }
 function gcSua(a,b,v){ var m=/^(\d{1,2}):(\d{2})$/.exec(v||''), g=gcGet_(); if(!m) return veGiaoCa(); g[a][b]=+m[1]+m[2]/60;
   if(!(g.sang.bd<g.nghi.tu&&g.nghi.tu<g.nghi.den&&g.nghi.den<=g.chieu.bd&&g.chieu.bd<g.chieu.kt)){ alert('Giờ phải theo thứ tự: bắt đầu ca sáng, nghỉ trưa từ, nghỉ trưa đến, bắt đầu ca chiều, tan ca.'); return veGiaoCa() }
   set('giaoca',g); veGiaoCa() }
+function gcDem(v){ var n=Math.round(+v), g=gcGet_(); if(v===''||!(n>=0&&n<=180)){ alert('Đệm từ 0 đến 180 phút.'); return veGiaoCa() } g.dem=n; set('giaoca',g); veGiaoCa() }   // tuyến phải về trước tan ca − đệm (kẹt xe, khách chậm): chủ 17/12 tránh trả tăng ca
 function cpCoDinhKy_(a,b){
   var homNay=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
   if(!b||b>homNay) b=homNay;                 // chưa tới ngày thì chưa tốn
