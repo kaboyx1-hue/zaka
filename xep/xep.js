@@ -292,10 +292,10 @@ const henCua = m => CT.hen && CT.hen[g0(m)];
 function chay(ds, t) {
   const n = CT.nghi, A = n && n.tu * 60, B = n && n.den * 60;
   if (n && t >= A && t < B) t = B;
-  let p = 'KHO', tre = 0, nghiRoi = !n || t >= B; t += 30; const dg = [];
-  const qua = () => { if (!nghiRoi && t > A) { t += B - A; nghiRoi = true; } };   // chạy qua giờ trưa: cộng khoảng nghỉ
+  let p = 'KHO', tre = 0, nghiRoi = !n || t >= B, sau = false; t += 30; const dg = [];
+  const qua = () => { if (!nghiRoi && t > A) { t += B - A; nghiRoi = sau = true; } };   // sau: đang giao thì tới giờ nghỉ, đơn sau đó giao sau nghỉ trưa   // chạy qua giờ trưa: cộng khoảng nghỉ
   for (const m of ds) { t += kmAB(p, m) / 25 * 60; qua(); const h = henCua(m); if (h?.tu != null && t < h.tu * 60) t = h.tu * 60;
-    const tr = h?.den != null ? Math.max(0, Math.round(t - h.den * 60)) : 0; tre += tr; dg.push({ ma: m, luc: hhmm(t), tre: tr }); t += 5; p = m; }
+    const tr = h?.den != null ? Math.max(0, Math.round(t - h.den * 60)) : 0; tre += tr; dg.push(sau ? { ma: m, luc: hhmm(t), tre: tr, sauNghi: true } : { ma: m, luc: hhmm(t), tre: tr }); t += 5; p = m; }
   t += kmAB(p, 'KHO') / 25 * 60; return [t, tre, dg];   // đường về kho: về tới rồi mới nghỉ trưa
 }
 // Chủ 16/12: đơn hẹn chèn vào ĐÚNG CHỖ trên tuyến đã sắp (kể cả tuyến nhân viên kéo tay), các đơn khác giữ nguyên thứ tự.
