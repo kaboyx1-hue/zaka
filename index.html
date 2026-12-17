@@ -4609,9 +4609,9 @@ function veXep_(ca){ var X=XEP_KQ, K=X.K, r=K[ca]||{xe:[],khongXep:[],canhBao:[]
     '<p class="sm">'+(K.mot?'':'Ca '+(ca==='chieu'?'chiều':'sáng')+' · ')+r.xe.length+' chuyến · '+dung+'/'+nguoi+' người có chuyến'+(ca==='sang'&&XEP_KQ.them?' (đã thêm '+XEP_KQ.them+' người)':'')+
     '. Bản xem trước: chưa kéo thả, chưa lưu chuyến.</p>'+
     (ca==='chieu'&&(XEP_KQ.henChieu||XEP_KQ.doi)?'<p class="sm">'+[XEP_KQ.henChieu?XEP_KQ.henChieu+' đơn hẹn buổi chiều':'',XEP_KQ.doi?XEP_KQ.doi+' đơn dời từ ca sáng':''].filter(Boolean).join(', ')+'.</p>':'');
-  h+=r.xe.map(function(x,i){ var luc={}, sn=0; (x.dung||[]).forEach(function(u){ luc[u.ma]=u.luc+(u.sauNghi?' (sau nghỉ trưa)':''); if(u.sauNghi) sn=1 });
+  h+=r.xe.map(function(x,i){ var luc={}, sn=0, vm; (x.dung||[]).forEach(function(u){ luc[u.ma]=u.luc+(u.sauNghi?' (sau nghỉ trưa)':''); if(u.sauNghi) sn=1 });
     return '<div class="xepXe"><b>'+esc(x.tx)+'</b> <span class="sm">chuyến '+(r.xe.slice(0,i).filter(function(y){ return y.tx===x.tx }).length+1)+
-    ' · '+x.don.length+' đơn · '+x.km+' km · '+Math.round(x.kg)+' kg · về khoảng '+esc(x.veLuc)+'</span>'+(x.quaCa?' <b class="xepDo">quá ca '+x.quaCa+' phút'+(sn?' · có đơn sau nghỉ trưa, nên dời sang chiều':'')+'</b>':x.vuotMoc>0?' <b class="xepVang">vào phần đệm '+x.vuotMoc+' phút, dễ tăng ca</b>':'')+
+    ' · '+x.don.length+' đơn · '+x.km+' km · '+Math.round(x.kg)+' kg · về khoảng '+esc(x.veLuc)+'</span>'+(x.quaCa?' <b class="xepDo">quá ca '+x.quaCa+' phút'+(sn?' · có đơn sau nghỉ trưa, nên dời sang chiều':'')+'</b>':(vm=moc==null?0:String(x.veLuc).split(':').reduce(function(h,m){ return h*60+ +m },0)-moc)>0?' <b class="xepVang">vào phần đệm '+vm+' phút, dễ tăng ca</b>':'')+
     '<ol>'+x.don.map(function(ma){ var d=D[String(ma).split('#')[0]];
       var h=d&&henDon_(d.ghichu);
       return '<li>'+(luc[ma]?'<span class="sm">'+esc(luc[ma])+'</span> ':'')+ten(ma)+' <span class="sm">'+esc(d?String(d.dc).split('\n')[0]:'')+'</span>'+(h?' <span class="ck '+(h.sai?'ck-can">hẹn ghi sai mẫu':'ck-nhat">hẹn '+esc(h.chu))+'</span>':'')+(tre[ma]?' <b class="xepDo">trễ hẹn '+tre[ma]+' phút</b>':'')+

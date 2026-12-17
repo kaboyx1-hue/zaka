@@ -300,21 +300,23 @@ function chenHen(ds, t) {
 }
 const hhmm = p => (p = Math.round(p), Math.floor(p / 60) + ':' + String(p % 60).padStart(2, '0'));
 // Còn người rảnh mà giờ về lệch > 60 phút (đơn ít, đi đường DP): xếp lại với số chuyến = số người, lấy cách lệch ít hơn (chủ 17/12).
-// Luật chủ 16/12: "buổi sáng xếp sao cho giải quyết đơn trong buổi sáng ... ngày hôm đó nhắm không kham được thì mới cho người thứ 3 ra".
-// Cứng: về kho trong ca, không trễ hẹn. Rồi: ít người có chuyến nhất -> ít tổng giờ công (+ phạt mềm 2 phút cho mỗi phút về trong 15 phút cuối ca, chừa đệm kẹt xe) -> ít km.
-// Thử k = 1.. số người (người lấy theo tên, để kết quả không đổi theo thứ tự nhập), mỗi k thử vài mức trần giờ mỗi chuyến; dừng ở k nhỏ nhất kịp ca.
+// Luật chủ 16-17/12 ("nhắm không kham được thì mới cho người thứ 3 ra"; "tối ưu để tuyến giao có thể về trước 5h30 để tan ca ... làm tôi trả thêm tiền tăng ca"):
+// 1) cứng: mọi người về kho trước (hết ca − đệm) và không trễ hẹn; đệm = a.dem hoặc giaoca.dem (phút), mặc định 30;
+// 2) số người nhỏ nhất thoả 1); 3) với số người đó: giờ về trễ nhất sớm nhất (cân giờ về, shipper ăn lương theo ca); 4) bằng nhau thì ít km.
+// Không ai kịp thì chọn cách lố ít nhất, goiY (thêm người / dời ca) vẫn tính theo hết ca thật.
+// Thử k = 1.. số người (người lấy theo tên, để kết quả không đổi theo thứ tự nhập), mỗi k thử vài mức trần giờ mỗi chuyến; dừng ở k nhỏ nhất kịp.
 function xep(a = {}) {
   const b0 = (a.batDau ?? 8.25) * 60, kt = a.ketThuc != null ? a.ketThuc * 60 : Infinity, hm = s => s.split(':').reduce((h, m) => h * 60 + +m);
+  const dem = +(a.dem ?? a.giaoca?.dem ?? 30) || 0, moc = kt - dem;
   const ng = [...(a.nguoi || [])].sort((x, y) => { const p = typeof x === 'object' ? x.ten : x, q = typeof y === 'object' ? y.ten : y; return p < q ? -1 : p > q ? 1 : 0; });
-  const d = x => { const ve = {}; x.xe.forEach(c => ve[c.tx] = Math.max(ve[c.tx] ?? b0, hm(c.veLuc)));
-    return [x.xe.reduce((s, c) => Math.max(s, c.quaCa), 0) + (x.tre || []).reduce((s, t) => s + t.phut, 0), Object.keys(ve).length,
-      x.xe.reduce((s, c) => s + c.phut, 0) + Object.values(ve).reduce((s, v) => s + 2 * Math.max(0, v - (kt - 15)), 0), x.xe.reduce((s, c) => s + c.km, 0)]; };
+  const d = x => { const ve = {}; x.xe.forEach(c => ve[c.tx] = Math.max(ve[c.tx] ?? b0, hm(c.veLuc))); const muon = Math.max(b0, ...Object.values(ve));
+    return [Math.max(0, muon - moc) + (x.tre || []).reduce((s, t) => s + t.phut, 0), Object.keys(ve).length, muon, x.xe.reduce((s, c) => s + c.km, 0)]; };
   const tot = (q, p) => { for (let i = 0; i < 4; i++) { const e = i > 1 ? 0.5 : 0; if (q[i] < p[i] - e) return true; if (q[i] > p[i] + e) return false; } return false; };
   const ca = kt - b0, caps = kt < Infinity ? [Infinity, ...((a.don || []).length <= 12 ? [0, 15, 30, 45, 60, 75, 90, 105, 120] : [0, 30, 60, 90]).map(p => ca - p).filter(c => c > 45)] : [Infinity];
   let best = null; CHIA_NHO = new Map();
   try {
     for (let k = Math.min(1, ng.length); k <= ng.length; k++) {
-      const o = { ...a, nguoi: ng.slice(0, k), themNguoi: k < ng.length ? false : a.themNguoi };
+      const o = { ...a, dem, nguoi: ng.slice(0, k), themNguoi: k < ng.length ? false : a.themNguoi };
       for (const c of caps) { const x = xep1({ ...o, _cap: c, _thu: 1 }); if (!x.goiY) return x; const dx = d(x); if (!best || tot(dx, best[1])) best = [o, dx, c]; }
       if (best[1][0] === 0) break;   // k người đã kịp ca: không cần thêm người
     }
@@ -322,7 +324,7 @@ function xep(a = {}) {
   } finally { CHIA_NHO = null; }
 }
 let CHIA_NHO = null;   // chia chuyến không phụ thuộc số người: nhớ theo (trần giờ, danh sách đơn) trong một lần xep
-function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, nghi = null, doiXe = {}, themNguoi = true, _cap = Infinity, _thu = 0 } = {}) {
+function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, nghi = null, doiXe = {}, themNguoi = true, dem = 0, _cap = Infinity, _thu = 0 } = {}) {
   if (!D) throw new Error('chưa tải duong.json (setDuong)');
   const ten = nguoi.map(x => typeof x === 'object' ? x.ten : x), suc = doiXe.xemay?.maxKg || SUC_CHO;
   TOC = +doiXe.xemay?.toc > 0 ? +doiXe.xemay.toc : 25; const bp = doiXe.xemay?.bocPhut; BOC = bp !== '' && bp != null && +bp >= 0 ? +bp : 30;
@@ -347,7 +349,7 @@ function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, ng
   if (!r) { L.slice(1).forEach(ma => khongXep.push({ ma, lydo: 'không xếp được' })); return { xe: [], khongXep, canhBao, duyetHet: true, xy: XY }; }
   Object.assign(CT.mon, r.MON);
   // Lịch từng người: thử mọi cách giao chuyến cho người + thứ tự chuyến; ưu tiên không trễ hẹn, không quá ca, rồi ít người, rồi về sớm.
-  const hm = t => t.split(':').reduce((h, m) => h * 60 + +m), KT = ketThuc ? ketThuc * 60 : Infinity, CAP = KT - batDau * 60;
+  const hm = t => t.split(':').reduce((h, m) => h * 60 + +m), KT = ketThuc ? ketThuc * 60 - (+dem || 0) : Infinity, CAP = KT - batDau * 60;   // KT = mốc phải về kho (hết ca − đệm): lịch, gợi ý thêm người, dời ca đều theo mốc này
   // Chuyến dài hơn cả ca (vd 10 đơn ~3,5 giờ cho ca sáng 3,25 giờ) thì không người nào chạy kịp: cắt đôi theo hướng tới khi vừa ca.
   const goc = m => { const [x, y] = XY[g0(m)], [kx, ky] = XY.KHO; return Math.atan2(y - ky, x - kx); };
   const cat = ds => { if (ds.length < 2 || gioDs(ds) <= CAP) return [ds]; const t = ds.slice().sort((a, b) => goc(a) - goc(b)), h = t.length >> 1;
@@ -391,7 +393,7 @@ function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, ng
   L0.ps = Q;
   const xe = [];
   L0.ps.forEach((p, i) => p.ra.forEach(({ ds, ve, dg }) => { const c = choDuoc(ds, suc);
-    xe.push({ tx: ten[i] ?? 'Xe thêm ' + (i - ten.length + 1), xe: 'xemay', don: ds, km: Math.round(kmDs(ds) * 10) / 10, phut: gioDs(ds), veLuc: hhmm(ve), quaCa: ve > KT ? Math.round(ve - KT) : 0, dung: dg, kg: c.kg, kgQuyDoi: c.kgQuyDoi, loi: c.loi }); }));
+    xe.push({ tx: ten[i] ?? 'Xe thêm ' + (i - ten.length + 1), xe: 'xemay', don: ds, km: Math.round(kmDs(ds) * 10) / 10, phut: gioDs(ds), veLuc: hhmm(ve), quaCa: ve > KT + (+dem || 0) ? Math.round(ve - KT - (+dem || 0)) : 0,   /* quá ca: theo hết ca thật */ vuotMoc: ve > KT && ve <= KT + (+dem || 0) ? Math.round(ve - KT) : 0,   /* vào phần đệm, chưa quá ca */ dung: dg, kg: c.kg, kgQuyDoi: c.kgQuyDoi, loi: c.loi }); }));
   const tre = xe.flatMap(x => x.dung.filter(d => d.tre > 0).map(d => ({ ma: d.ma, phut: d.tre })));
   // Gợi ý khi ca không kham nổi: thêm người (số người thêm cần, đủ hết hay chưa) hoặc dời các đơn không hẹn giờ tới sau giờ hết ca sang ca sau
   // đơn nên dời ca: trên chuyến về quá giờ hết ca, từ đơn đầu tiên mà giao xong rồi chạy về kho đã quá giờ, cùng các đơn sau nó (đơn có hẹn giữ lại)
