@@ -4504,7 +4504,7 @@ function vdInfo_(d){ var Z=window.ZakaXep, dc=String(d.dc||'').trim(), o={cach:'
   if(!dc){ o.cach='Thiếu địa chỉ'; return o }
   if(tachChanh_(dc).ch){ o.cach='Gửi chành'; return o }
   if(Z&&Z.khu) try{ var k=Z.khu(dc); if(k&&k.cach){ o.cach=k.cach; o.khu=k.khu||'';
-    if(o.cach==='Xe máy'&&Z.loaiXe) o.cach=Z.loaiXe(vdMon_(d))||o.cach;   // loại xe nhỏ nhất chở được đơn (đội xe: mặc định của ZakaXep)
+    if(o.cach==='Xe máy'&&Z.loaiXe) o.cach=Z.loaiXe(vdMon_(d),get('bgdoixe',{})||{})||o.cach;   // loại xe nhỏ nhất chở được đơn, cùng ngưỡng sức chở với xep() (Đội xe máy chủ gửi; trống thì mặc định ZakaXep)
     return o } }catch(e){}
   var A=dc.normalize('NFC').toUpperCase();
   if(/TỰ BOOK|BOOK XE/.test(A)){ o.cach='Khách tự book'; return o }
