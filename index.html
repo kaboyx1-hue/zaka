@@ -4571,7 +4571,7 @@ var XEP_NAP=null, XEP_JS=null;
 function xepJs_(){ return XEP_JS||(XEP_JS=new Promise(function(ok,loi){ if(window.ZakaXep&&ZakaXep.nap) return ok(); var s=document.createElement('script'); s.src='xep/xep.js'; s.onload=ok; s.onerror=loi; document.head.appendChild(s) })
     .then(function(){ ZakaXep.can(get('bgcannang',{})||{}) }).catch(function(e){ XEP_JS=null; throw e })) }   // chỉ bộ xếp (~40 KB, không bản đồ): đủ tính cân từng đơn
 function xepNap_(){ if(XEP_NAP) return XEP_NAP;
-  XEP_NAP=xepJs_().then(function(){ return ZakaXep.nap('xep/') }).then(function(){ ZakaXep.can(get('bgcannang',{})||{}); vePG() })   // vẽ lại: khu vực giờ đã định vị được
+  XEP_NAP=xepJs_().then(function(){ return ZakaXep.nap('xep/') }).then(vePG)   // vẽ lại: khu vực giờ đã định vị được
     .catch(function(e){ XEP_NAP=null; throw e });
   return XEP_NAP }
 function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích các đơn sẽ đi cùng buổi trước.','wa');
