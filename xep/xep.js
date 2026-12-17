@@ -126,6 +126,7 @@ function giai(o) {
   let [best, sc] = pa[0];
   if (pa.length > 1 && (pa[1][0][1] < pa[0][0][1] || (pa[1][0][1] === pa[0][0][1] && pa[1][0][0] + 0.5 < pa[0][0][0]))) [best, sc] = pa[1];
   if (NG >= 3) { const x = pa.find(x => x[1][2].length === 3); if (x && (best[0] > (o.gioCa ?? 4) || x[1][2].every(S => popc(S) >= 2))) [best, sc] = x; }   // 3 người: 3 chuyến khi quá ca, hoặc chuyến nào cũng ≥ 2 đơn (không chạy 1 đơn lẻ)
+  if (o.k) { const s2 = P(full, o.k); if (s2[0] < INF) { sc = s2; best = chia(sc[2], Math.min(NG, o.k)); } }   // ép đúng k chuyến (xep: còn người rảnh)
   const tr = sc[2];
   const xe = []; for (let p = 0; p < best[1]; p++) tr.forEach((S, k) => { if (best[2][k] === p) xe.push({ nguoi: p, don: tourPath(S).map(i => L[i]), km: tourKm[S], kg: kgS[S], quat: quat(S) }); });
   return { xe, km: sc[1], soNguoi: best[1], phut: best[3].map(h => Math.round(h * 60)), MON, duyetHet: true };
@@ -229,7 +230,7 @@ function phanHcm(a) { const p = a.split(/\s+-\s+|:/).filter(x => x.trim()), h = 
 const dcGiao = dc => { const m = String(dc ?? '').match(/^\s*chành\s*:\s*(.*)$/im); if (!m) return dc; const p = m[1].split(/\s+[—–-]\s+/); return p.length > 1 ? p.slice(1).join(' - ') : m[1]; };
 function dinhVi(diachi) {   // -> {muc, nhan, o?, xy?:[lon,lat], km?, quan?}
   diachi = dcGiao(diachi);
-  const k0 = kd(diachi), a = phanHcm(k0), quan = timQuan(a), x = timPhuongCu(a, quan) || timPhuongMoi(a);
+  const k0 = kd(diachi).replace(/\bba thang hai\b/g, '3 thang 2'), a = phanHcm(k0), quan = timQuan(a), x = timPhuongCu(a, quan) || timPhuongMoi(a);
   let p = null, nhan = ''; if (x) [p, nhan] = x; else if (quan) nhan = quan;
   const coVung = x || quan;
   if (D.tinh.some(t => a.includes(t)) && a === k0 && !quan) return { muc: 'không định vị', nhan: 'tỉnh (gửi chành, không có điểm TP.HCM)' };
@@ -239,7 +240,7 @@ function dinhVi(diachi) {   // -> {muc, nhan, o?, xy?:[lon,lat], km?, quan?}
   const ra = (o, muc, nh) => ({ muc, nhan: nh, o, xy: oXY(o), km: D.o[o][0], quan: D.quan[D.o[o][1]] || '' });
   if (ti >= 0) {
     let e = IX.by.get(ti) || [];
-    if (coVung) { const qi = IX.qi.get(quan), e2 = e.filter(([pp, o]) => p != null ? pp === p : (D.phuong[pp][1] === quan || D.o[o][1] === qi)); if (e2.length) e = e2; }
+    if (coVung) { const qi = IX.qi.get(quan), hq = ([pp, o]) => D.phuong[pp][1] === quan || D.o[o][1] === qi, e2 = p != null ? e.filter(([pp]) => pp === p) : []; e = e2.length ? e2 : e.filter(hq).length ? e.filter(hq) : e; }   // không khớp phường thì lùi về quận, không lấy cả thành phố
     if (e.length) { const xy = e.map(([, o]) => oXY(o)), med = v => v.sort((u, w) => u - w)[v.length >> 1], mx = med(xy.map(v => v[0])), my = med(xy.map(v => v[1]));
       const o = e.map(([, o]) => o).reduce((b, o) => { const [u, v] = oXY(o), [U, V] = oXY(b); return (u - mx) ** 2 + (v - my) ** 2 < (U - mx) ** 2 + (V - my) ** 2 ? o : b; });
       return ra(o, coVung ? 'tốt' : 'chỉ tên đường', 'đường ' + D.duong[ti] + (nhan ? ' · ' + nhan : '')); }
@@ -313,7 +314,18 @@ function chenHen(ds, t) {
   return cur;
 }
 const hhmm = p => (p = Math.round(p), Math.floor(p / 60) + ':' + String(p % 60).padStart(2, '0'));
-function xep({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, nghi = null, doiXe = {}, themNguoi = true } = {}) {
+// Còn người rảnh mà giờ về lệch > 60 phút (đơn ít, đi đường DP): xếp lại với số chuyến = số người, lấy cách lệch ít hơn (chủ 17/12).
+function xep(a = {}) {
+  const r = xep1(a), ten = a.nguoi || [], b0 = (a.batDau ?? 8.25) * 60, hm = s => s.split(':').reduce((h, m) => h * 60 + +m);
+  const kt = a.ketThuc != null ? a.ketThuc * 60 : Infinity, lech = x => { const v = {}; ten.forEach(t => v[typeof t === 'object' ? t.ten : t] = b0); x.xe.forEach(c => v[c.tx] = Math.max(v[c.tx] ?? b0, hm(c.veLuc))); const a = Object.values(v); return a.length && Math.max(...a) > kt - 60 ? Math.max(...a) - Math.min(...a) : 0; };
+  const k = ten.length, n = (a.don || []).length;
+  if (!r.xe.length || k < 2 || n > NGUONG || n < k) return r;
+  const r2 = xep1({ ...a, _k: k }), km = x => x.xe.reduce((s, c) => s + c.km, 0);
+  const d = x => [x.xe.reduce((s, c) => Math.max(s, c.quaCa), 0) + (x.tre || []).reduce((s, t) => s + t.phut, 0), Math.max(0, lech(x) - 60), km(x)];   // quá ca/trễ, lệch quá 60 phút, km
+  const [p, q] = [d(r), d(r2)], hon = q[0] < p[0] || (q[0] === p[0] && (q[1] < p[1] || (q[1] === p[1] && q[2] < p[2] - 0.5)));
+  return hon ? r2 : xep1(a);   // chạy lại để ngữ cảnh kéo thả khớp kết quả trả về
+}
+function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, nghi = null, doiXe = {}, themNguoi = true, _k = 0 } = {}) {
   if (!D) throw new Error('chưa tải duong.json (setDuong)');
   const ten = nguoi.map(x => typeof x === 'object' ? x.ten : x), suc = doiXe.xemay?.maxKg || SUC_CHO;
   const HEN = {}, khongXep = [], canhBao = [], XY = { KHO: [D.kho[1], D.kho[0]] }, km0 = {}, MON = {}, L = ['KHO'];
@@ -333,7 +345,7 @@ function xep({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, ngh
   CT = { xy: XY, km0, mon: {}, hen: HEN, nghi };
   if (L.length === 1) return { xe: [], khongXep, canhBao, duyetHet: true, xy: XY };
   const KM = L.map(a => L.map(b => kmAB(a, b)));
-  const r = xepLoi({ L, KM, XY, MON, nguoi: Math.max(2, ten.length), suc, gioCa: ketThuc ? ketThuc - batDau : undefined });
+  const r = xepLoi({ L, KM, XY, MON, nguoi: Math.max(2, ten.length), suc, gioCa: ketThuc ? ketThuc - batDau : undefined, k: _k });
   if (!r) { L.slice(1).forEach(ma => khongXep.push({ ma, lydo: 'không xếp được' })); return { xe: [], khongXep, canhBao, duyetHet: true, xy: XY }; }
   Object.assign(CT.mon, r.MON);
   // Lịch từng người: thử mọi cách giao chuyến cho người + thứ tự chuyến; ưu tiên không trễ hẹn, không quá ca, rồi ít người, rồi về sớm.
@@ -368,26 +380,39 @@ function xep({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, ngh
   // Sửa sau lịch: chuyến được dựng theo sức chở trước nên có người quá ca trong khi người khác rảnh.
   const danh = trips => { let t = batDau * 60, tre = 0; const ra = trips.map(ds0 => { const ds = chenHen(ds0, t), v = chay(ds, t); t = v[0]; tre += v[1]; return { ds, ve: t, dg: v[2] }; });
     return { ra, tre, quaCa: Math.max(0, Math.round(t - KT)), d: [0, t] }; };
-  const P = L0.ps.map(p => p.ra.map(r => r.ds)), Q = P.map(danh);
+  const P = L0.ps.map(p => p.ra.map(r => r.ds)); while (P.length < ten.length) P.push([]);   // người có tên mà chưa có chuyến vẫn nhận được đơn
+  const Q = P.map(danh), veN = q => q.ra.length ? q.d[1] : batDau * 60;
+  const diem = QQ => { const v = QQ.map(veN), mx = Math.max(...v); return [Math.max(...QQ.map(q => q.quaCa)) + QQ.reduce((s, q) => s + q.tre, 0), mx > KT - 60 ? mx - Math.min(...v) : 0]; };   // chỉ chia đều khi có người về sát giờ hết ca (< 60 phút)
   const chen = (ds, m) => { let b = null; for (let j = 0; j <= ds.length; j++) { const c = [...ds.slice(0, j), m, ...ds.slice(j)], k = kmDs(c); if (!b || k < b[1]) b = [c, k]; } return b[0]; };
-  for (let lan = 0; lan < 60; lan++) { let doi = false;
-    // a) người quá ca nhất nhường 1 đơn chuyến cuối cho người khác (vào chuyến cuối của họ nếu chở nổi, không thì chuyến mới)
-    const a = Q.reduce((x, q, i) => q.quaCa > Q[x].quaCa ? i : x, 0);
-    if (Q[a].quaCa > 0) { const cu = Q[a].quaCa + Q.reduce((s, q) => s + q.tre, 0); let best = null;
-      const last = P[a][P[a].length - 1];
+  for (let lan = 0; lan < 80; lan++) { let doi = false;
+    // a) người về muộn nhất nhường 1 đơn chuyến cuối cho người khác (vào chuyến cuối của họ nếu chở nổi, không thì chuyến mới).
+    //    Nhận khi bớt quá ca/trễ hẹn; hoặc không đổi mà giờ về giữa mọi người đang chênh > 60 phút và chênh ít đi (chủ 17/12: còn người rảnh thì chia đều).
+    const a = Q.reduce((x, q, i) => veN(q) > veN(Q[x]) ? i : x, 0), d0 = diem(Q);
+    if (P[a].length && (d0[0] > 0 || d0[1] > 60)) { let best = null; const last = P[a][P[a].length - 1];
       for (const m of last) for (let b = 0; b < P.length; b++) { if (b === a) continue;
         const Pa = P[a].map((t, k) => k === P[a].length - 1 ? t.filter(x => x !== m) : t).filter(t => t.length), qa = danh(Pa);
         for (const Pb of [[...P[b], [m]], P[b].length && choDuoc([...P[b][P[b].length - 1], m], suc).ok ? [...P[b].slice(0, -1), chen(P[b][P[b].length - 1], m)] : null]) { if (!Pb) continue;
-          const qb = danh(Pb), moi = Math.max(qa.quaCa, qb.quaCa) + Q.reduce((s, q, i) => s + (i === a ? qa.tre : i === b ? qb.tre : q.tre), 0);
-          if (moi < cu && (!best || moi < best[0])) best = [moi, a, Pa, qa, b, Pb, qb]; } }
+          const qb = danh(Pb), QQ = Q.map((q, i) => i === a ? qa : i === b ? qb : q), d = diem(QQ);
+          const tot = d[0] < d0[0] || (d[0] === d0[0] && d[1] < d0[1] - 1), dk = Pa.concat(Pb).reduce((s, t) => s + kmDs(t), 0) - P[a].concat(P[b]).reduce((s, t) => s + kmDs(t), 0);
+          if (tot && (!best || d[0] < best[0][0] || (d[0] === best[0][0] && dk < best[7]))) best = [d, a, Pa, qa, b, Pb, qb, dk]; } }   // cùng mức quá ca: chọn cách thêm ít km nhất (giữ chuyến gọn hướng)
       if (best) { const [, x, Px, qx, y, Py, qy] = best; P[x] = Px; Q[x] = qx; P[y] = Py; Q[y] = qy; doi = true; } }
     // b) chuyến 1 đơn: gộp vào chuyến khác của cùng người nếu chở nổi và không về muộn hơn / không trễ thêm
     if (!doi) outer: for (let i = 0; i < P.length; i++) for (let k = 0; k < P[i].length; k++) { if (P[i][k].length !== 1) continue;
       for (let j = 0; j < P[i].length; j++) { if (j === k || !choDuoc([...P[i][j], P[i][k][0]], suc).ok) continue;
         const Pi = P[i].map((t, q) => q === j ? chen(t, P[i][k][0]) : t).filter((_, q) => q !== k), qi = danh(Pi);
         if (qi.d[1] <= Q[i].d[1] && qi.tre <= Q[i].tre) { P[i] = Pi; Q[i] = qi; doi = true; break outer; } } }
+    // c) chuyển 1 đơn sang chuyến của người khác nếu bớt km mà không quá ca / trễ / lệch giờ về thêm (giữ chuyến gọn hướng)
+    if (!doi) { const d0 = diem(Q), km0 = P.flat().reduce((s, t) => s + kmDs(t), 0);
+      outer2: for (let i = 0; i < P.length; i++) for (let k = 0; k < P[i].length; k++) for (const m of P[i][k]) for (let j = 0; j < P.length; j++) { if (j === i) continue;
+        for (let h = 0; h < P[j].length; h++) { if (!choDuoc([...P[j][h], m], suc).ok) continue;
+          const Pi = P[i].map((t, q) => q === k ? t.filter(x => x !== m) : t).filter(t => t.length), Pj = P[j].map((t, q) => q === h ? chen(t, m) : t);
+          const km = Pi.concat(Pj).reduce((s, t) => s + kmDs(t), 0) - P[i].concat(P[j]).reduce((s, t) => s + kmDs(t), 0); if (km > -0.5) continue;
+          const qi = danh(Pi), qj = danh(Pj), d = diem(Q.map((q, x) => x === i ? qi : x === j ? qj : q));
+          if (d[0] <= d0[0] && d[1] <= Math.max(d0[1], 60)) { P[i] = Pi; Q[i] = qi; P[j] = Pj; Q[j] = qj; doi = true; break outer2; } } } }
     if (!doi) break; }
-  L0.ps = Q;
+  // thứ tự đi trong từng chuyến: tính lại ngắn nhất sau khi nhường/gộp (đơn hẹn vẫn được chenHen dời đúng chỗ)
+  for (let i = 0; i < P.length; i++) { const Pi = P[i].map(t => nganNhat(t)), qi = danh(Pi); if (qi.tre <= Q[i].tre && qi.d[1] <= Q[i].d[1] + 0.5) { P[i] = Pi; Q[i] = qi; } }
+  L0.ps = Q.filter((q, i) => q.ra.length || i < ten.length);
   const xe = [];
   L0.ps.forEach((p, i) => p.ra.forEach(({ ds, ve, dg }) => { const c = choDuoc(ds, suc);
     xe.push({ tx: ten[i] ?? 'Xe thêm ' + (i - ten.length + 1), xe: 'xemay', don: ds, km: Math.round(kmDs(ds) * 10) / 10, phut: gioDs(ds), veLuc: hhmm(ve), quaCa: ve > KT ? Math.round(ve - KT) : 0, dung: dg, kg: c.kg, kgQuyDoi: c.kgQuyDoi, loi: c.loi }); }));
