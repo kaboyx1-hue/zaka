@@ -110,7 +110,7 @@ function giai(o) {
       if (v < best[0] || (v === best[0] && km < best[1])) best = [v, km, [sub, ...r[2]]]; }
     memo.set(key, best); return best;
   }
-  const gio = S => tourKm[S] / 25 + 0.5 + popc(S) * 5 / 60;
+  const gio = S => tourKm[S] / TOC + BOC / 60 + popc(S) * 5 / 60;
   function chia(tr, ng) { let b = null; const N = tr.length, g = new Array(N).fill(0);
     const xet = () => { const t = new Array(ng).fill(0); tr.forEach((S, i) => t[g[i]] += gio(S)); const mx = Math.max(...t);
       if (!b || mx < b[0]) b = [mx, ng, g.slice(), t]; };
@@ -197,7 +197,7 @@ function giaiLon(o, maxNhom = 12, xoay = 0) {
   }
   // 4. thứ tự đi + chia người (như giai.py: 2 người; quá 4 giờ hoặc có ≥ 3 người thì thử 3)
   const tour = tr.map(t => { const [p, km] = tsp(t); return { don: p, km, kg: duoc(t).kg, quat: quatT(t) }; });
-  const gio = x => x.km / 25 + 0.5 + x.don.length * 5 / 60, NG = o.nguoi || 2;
+  const gio = x => x.km / TOC + BOC / 60 + x.don.length * 5 / 60, NG = o.nguoi || 2;
   const chia = ng => { let b = null; const g = new Array(tour.length).fill(0);
     const rec = i => { if (i === tour.length) { const t = new Array(ng).fill(0); tour.forEach((x, k) => t[g[k]] += gio(x)); const mx = Math.max(...t); if (!b || mx < b[0]) b = [mx, ng, g.slice(), t]; return; } for (let p = 0; p < ng; p++) { g[i] = p; rec(i + 1); } };
     rec(0); return b; };
@@ -260,11 +260,12 @@ function xepLoi(o, nguong = NGUONG) {
 // ---------- HÀM CÔNG KHAI (thống nhất với kỹ sư PM 16/12) ----------
 const HS_KM = 1.25;   // km đường / km chim bay giữa 2 khách (trung vị đo 872 cặp; 9 bài: dư ~0,6 km/buổi so với km thật)
 const hv = (a, b) => { const r = Math.PI / 180, dl = (b[1] - a[1]) * r, dn = (b[0] - a[0]) * r, x = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
-let CT = { xy: {}, km0: {}, mon: {} };   // ngữ cảnh lần xếp gần nhất, cho kéo thả
+let CT = { xy: {}, km0: {}, mon: {} };
+let TOC = 25, BOC = 30;   // km/giờ xe máy, phút gọi khách + lên hàng mỗi chuyến; lấy từ doiXe.xemay.toc / bocPhut nếu có (Đội xe)   // ngữ cảnh lần xếp gần nhất, cho kéo thả
 const g0 = m => String(m).replace(/#\d+$/, '');
 const kmAB = (a, b) => a === b ? 0 : a === 'KHO' ? CT.km0[g0(b)] : b === 'KHO' ? CT.km0[g0(a)] : hv(CT.xy[g0(a)], CT.xy[g0(b)]) * HS_KM;
 const kmDs = ds => kmBy(ds, kmAB);
-const gioDs = ds => Math.round((kmDs(ds) / 25 + 0.5 + ds.length * 5 / 60) * 60);
+const gioDs = ds => Math.round((kmDs(ds) / TOC + BOC / 60 + ds.length * 5 / 60) * 60);
 const nganNhat = ds => hk(ds, kmAB);
 const items = mon => (mon || []).map(monDon).filter(Boolean);
 function choDuoc(x, suc = SUC_CHO) {   // x: danh sách món, hoặc danh sách mã đơn của lần xếp gần nhất
@@ -292,11 +293,11 @@ const henCua = m => CT.hen && CT.hen[g0(m)];
 function chay(ds, t) {
   const n = CT.nghi, A = n && n.tu * 60, B = n && n.den * 60;
   if (n && t >= A && t < B) t = B;
-  let p = 'KHO', tre = 0, nghiRoi = !n || t >= B, sau = false; t += 30; const dg = [];
+  let p = 'KHO', tre = 0, nghiRoi = !n || t >= B, sau = false; t += BOC; const dg = [];
   const qua = () => { if (!nghiRoi && t > A) { t += B - A; nghiRoi = sau = true; } };   // sau: đang giao thì tới giờ nghỉ, đơn sau đó giao sau nghỉ trưa   // chạy qua giờ trưa: cộng khoảng nghỉ
-  for (const m of ds) { t += kmAB(p, m) / 25 * 60; qua(); const h = henCua(m); if (h?.tu != null && t < h.tu * 60) t = h.tu * 60;
+  for (const m of ds) { t += kmAB(p, m) / TOC * 60; qua(); const h = henCua(m); if (h?.tu != null && t < h.tu * 60) t = h.tu * 60;
     const tr = h?.den != null ? Math.max(0, Math.round(t - h.den * 60)) : 0; tre += tr; dg.push(sau ? { ma: m, luc: hhmm(t), tre: tr, sauNghi: true } : { ma: m, luc: hhmm(t), tre: tr }); t += 5; p = m; }
-  t += kmAB(p, 'KHO') / 25 * 60; return [t, tre, dg];   // đường về kho: về tới rồi mới nghỉ trưa
+  t += kmAB(p, 'KHO') / TOC * 60; return [t, tre, dg];   // đường về kho: về tới rồi mới nghỉ trưa
 }
 // Chủ 16/12: đơn hẹn chèn vào ĐÚNG CHỖ trên tuyến đã sắp (kể cả tuyến nhân viên kéo tay), các đơn khác giữ nguyên thứ tự.
 // Đơn hẹn bị trễ thì dời lùi lên sớm hơn: trong các chỗ kịp giờ chọn chỗ ít km nhất (A trên đường tới B thì vẫn A -> B).
@@ -328,6 +329,7 @@ function xep(a = {}) {
 function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, nghi = null, doiXe = {}, themNguoi = true, _k = 0 } = {}) {
   if (!D) throw new Error('chưa tải duong.json (setDuong)');
   const ten = nguoi.map(x => typeof x === 'object' ? x.ten : x), suc = doiXe.xemay?.maxKg || SUC_CHO;
+  TOC = +doiXe.xemay?.toc > 0 ? +doiXe.xemay.toc : 25; const bp = doiXe.xemay?.bocPhut; BOC = bp !== '' && bp != null && +bp >= 0 ? +bp : 30;
   const HEN = {}, khongXep = [], canhBao = [], XY = { KHO: [D.kho[1], D.kho[0]] }, km0 = {}, MON = {}, L = ['KHO'];
   for (const d of don) {
     const ma = String(d.ma), v = d.xy ? { muc: 'tay', xy: d.xy } : dinhVi(d.diachi);
