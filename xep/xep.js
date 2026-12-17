@@ -305,7 +305,7 @@ const hhmm = p => (p = Math.round(p), Math.floor(p / 60) + ':' + String(p % 60).
 // 2) số người nhỏ nhất thoả 1); 3) với số người đó: giờ về trễ nhất sớm nhất (cân giờ về, shipper ăn lương theo ca); 4) bằng nhau thì ít km.
 // Không ai kịp thì chọn cách lố ít nhất, goiY (thêm người / dời ca) vẫn tính theo hết ca thật.
 // Thử k = 1.. số người (người lấy theo tên, để kết quả không đổi theo thứ tự nhập), mỗi k thử vài mức trần giờ mỗi chuyến; dừng ở k nhỏ nhất kịp.
-function xep(a = {}) {
+function xepChon(a = {}) {
   const b0 = (a.batDau ?? 8.25) * 60, kt = a.ketThuc != null ? a.ketThuc * 60 : Infinity, hm = s => s.split(':').reduce((h, m) => h * 60 + +m);
   const dem = +(a.dem ?? a.giaoca?.dem ?? 30) || 0, moc = kt - dem;
   const ng = [...(a.nguoi || [])].sort((x, y) => { const p = typeof x === 'object' ? x.ten : x, q = typeof y === 'object' ? y.ten : y; return p < q ? -1 : p > q ? 1 : 0; });
@@ -322,6 +322,21 @@ function xep(a = {}) {
     }
     return xep1({ ...best[0], _cap: best[2] });   // chạy lại đủ (gợi ý thêm người) và để ngữ cảnh kéo thả (CT) khớp kết quả trả về
   } finally { CHIA_NHO = null; }
+}
+// Còn người về sau mốc thì phải có cách gỡ: dời đơn sang ca sau cho tới khi phần còn lại kịp mốc (xếp lại sau mỗi lần dời,
+// vì dời đơn làm lịch đổi). Dời hết đơn không hẹn mà vẫn không kịp (đơn hẹn ép) thì goiY.lyDo nói rõ.
+function xep(a = {}) {
+  const r = xepChon(a), hm = s => s.split(':').reduce((h, m) => h * 60 + +m), moc = a.ketThuc != null ? a.ketThuc * 60 - (+(a.dem ?? a.giaoca?.dem ?? 30) || 0) : Infinity;
+  const tre = x => x.xe.filter(c => hm(c.veLuc) > moc);
+  if (!tre(r).length) return r;
+  const ct = CT; const dc = new Set(r.goiY.doiCa); let x = r;
+  for (let lan = 0; lan < 8; lan++) { x = xepChon({ ...a, don: (a.don || []).filter(d => !dc.has(d.ma)) }); if (!tre(x).length) break;
+    const n = dc.size; x.goiY.doiCa.forEach(m => dc.add(m));
+    if (dc.size === n) { tre(x).flatMap(c => c.don).map(m => m.replace(/#\d+$/, '')).filter(m => !(a.don.find(d => d.ma === m) || {}).hen).forEach(m => dc.add(m)); if (dc.size === n) break; } }
+  CT = ct; const kq = r;   // trả ngữ cảnh kéo thả (CT) về đúng lần xếp đầu
+  kq.goiY.doiCa = (a.don || []).map(d => d.ma).filter(m => dc.has(m));
+  if (tre(x).length) kq.goiY.lyDo = 'Dời hết đơn không hẹn vẫn không kịp mốc ' + Math.floor(moc / 60) + ':' + String(moc % 60).padStart(2, '0') + ': ' + tre(x).map(c => c.tx + ' về ' + c.veLuc + ' vì đơn hẹn ' + c.don.map(m => m.replace(/#\d+$/, '')).filter(m => (a.don.find(d => d.ma === m) || {}).hen).join(', ')).join('; ');
+  return kq;
 }
 let CHIA_NHO = null;   // chia chuyến không phụ thuộc số người: nhớ theo (trần giờ, danh sách đơn) trong một lần xep
 function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, nghi = null, doiXe = {}, themNguoi = true, dem = 0, _cap = Infinity, _thu = 0 } = {}) {
@@ -397,7 +412,7 @@ function xep1({ don = [], nguoi = [], ky = [], batDau = 8.25, ketThuc = null, ng
   const tre = xe.flatMap(x => x.dung.filter(d => d.tre > 0).map(d => ({ ma: d.ma, phut: d.tre })));
   // Gợi ý khi ca không kham nổi: thêm người (số người thêm cần, đủ hết hay chưa) hoặc dời các đơn không hẹn giờ tới sau giờ hết ca sang ca sau
   // đơn nên dời ca: trên chuyến về quá giờ hết ca, từ đơn đầu tiên mà giao xong rồi chạy về kho đã quá giờ, cùng các đơn sau nó (đơn có hẹn giữ lại)
-  const doiCa = KT < Infinity ? xe.filter(x => x.quaCa > 0).flatMap(x => { const i = x.dung.findIndex(d => hm(d.luc) + kmAB(d.ma, 'KHO') / TOC * 60 > KT); return i < 0 ? [] : x.dung.slice(i).filter(d => !henCua(d.ma)).map(d => g0(d.ma)); }) : [];
+  const doiCa = KT < Infinity ? xe.filter(x => x.quaCa > 0 || x.vuotMoc > 0).flatMap(x => { const i = x.dung.findIndex(d => hm(d.luc) + kmAB(d.ma, 'KHO') / TOC * 60 > KT); return i < 0 ? [] : x.dung.slice(i).filter(d => !henCua(d.ma)).map(d => g0(d.ma)); }) : [];
   const goiY = { canThem, duKhiThem, doiCa: [...new Set(doiCa)] };
   return { xe, khongXep, canhBao, tre, themNguoi: Math.max(0, L0.ps.length - ten.length), goiY, duyetHet: r.duyetHet, xy: XY };
 }
