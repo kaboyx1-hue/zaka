@@ -2695,7 +2695,7 @@ async function taiGia(ver){
   var j=await hoi('bg=1&ver='+encodeURIComponent(bgThieu_()?'':(VER.bg||'')));
   if(!j.ok||!j.moi) return '';
   if(j.ngung) set('bgngung',(j.ngung||[]).map(spTuMay_));
-  if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); if(j.nhaxe) set('bgnhaxe',j.nhaxe); if(j.cannang) set('bgcannang',j.cannang); if(j.doixe) set('bgdoixe',j.doixe); if(j.giaoca) set('bggiaoca',j.giaoca); set('bgapp',APP_VER);
+  if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); if(j.nhaxe) set('bgnhaxe',j.nhaxe); if(j.cannang){ set('bgcannang',j.cannang); if(window.ZakaXep) ZakaXep.can(j.cannang) } if(j.doixe) set('bgdoixe',j.doixe); if(j.giaoca) set('bggiaoca',j.giaoca); set('bgapp',APP_VER);
   if(j.khung){ set('bgkhung',j.khung); KIDX__=null } if(j.bac) set('bgbac',j.bac); if(j.nhomhien) set('bgnhomhien',j.nhomhien);
   set('bgmasan',j.masan||maSanNV_());   // máy chủ cũ không gửi masan → giữ bảng cố định, không xin lại cả bảng mãi
   var b=(j.bang||[]).filter(function(p){return p&&p.sku}).map(spTuMay_);
@@ -4567,10 +4567,11 @@ function henDon_(gc){ var t=String(gc||'').normalize('NFC'); if(!/hẹn\s*:/i.te
   return {sai:1} }
 function henChieu_(h,den){ return !!h&&(h.ca==='chieu'||!!h.hen&&h.hen.tu>=den) }   // đơn chỉ giao được ca chiều
 function henChen_(id){ var o=$(id); if(!o) return; if(!/hẹn/i.test(o.value)) o.value=(o.value.trim()?o.value.trim()+' · ':'')+'Hẹn: trước '; o.focus(); o.setSelectionRange(o.value.length,o.value.length) }
-var XEP_NAP=null;
+var XEP_NAP=null, XEP_JS=null;
+function xepJs_(){ return XEP_JS||(XEP_JS=new Promise(function(ok,loi){ if(window.ZakaXep&&ZakaXep.nap) return ok(); var s=document.createElement('script'); s.src='xep/xep.js'; s.onload=ok; s.onerror=loi; document.head.appendChild(s) })
+    .then(function(){ ZakaXep.can(get('bgcannang',{})||{}) }).catch(function(e){ XEP_JS=null; throw e })) }   // chỉ bộ xếp (~40 KB, không bản đồ): đủ tính cân từng đơn
 function xepNap_(){ if(XEP_NAP) return XEP_NAP;
-  XEP_NAP=new Promise(function(ok,loi){ if(window.ZakaXep&&ZakaXep.nap) return ok(); var s=document.createElement('script'); s.src='xep/xep.js'; s.onload=ok; s.onerror=loi; document.head.appendChild(s) })
-    .then(function(){ return ZakaXep.nap('xep/') }).then(function(){ ZakaXep.can(get('bgcannang',{})||{}); vePG() })   // vẽ lại: khu vực giờ đã định vị được
+  XEP_NAP=xepJs_().then(function(){ return ZakaXep.nap('xep/') }).then(function(){ ZakaXep.can(get('bgcannang',{})||{}); vePG() })   // vẽ lại: khu vực giờ đã định vị được
     .catch(function(e){ XEP_NAP=null; throw e });
   return XEP_NAP }
 function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích các đơn sẽ đi cùng buổi trước.','wa');
@@ -5012,7 +5013,7 @@ function tab(t){['new','pg','gd','list','kh','out','cfg','cp'].forEach(function(
   $('thanhToan').classList.toggle('hide',t!=='new');
   if(t!=='kh'){ NX_P=''; $('nxVe').classList.add('hide') }
   if(t==='kh') dtChe('kh');   // mở tab Đối tác luôn về phần Khách hàng (lối tắt nhà xe tự chuyển sau)   // lối tắt từ Lên đơn chỉ còn hiệu lực tới khi rời tab
-  if(t==='pg')vePG(); if(t==='gd')veGiaoDoTab_(); if(t==='list')veDon(); if(t==='kh')veKH(); if(t==='out')veOut(); if(t==='cp')veChiPhi();
+  if(t==='pg'){ vePG(); if(!window.ZakaXep) xepJs_().then(vePG,function(){}) } if(t==='gd')veGiaoDoTab_(); if(t==='list')veDon(); if(t==='kh')veKH(); if(t==='out')veOut(); if(t==='cp')veChiPhi();
   // Mo dung 2 tab hay dung de xem/ho tro dong nghiep — hoi Sheet NGAY, khong doi
   // toi chu ky 60s. Chay ngam (khong lam phien), chi ve lai neu THAT SU co gi moi.
   if((t==='pg'||t==='list')&&CFG.ma&&navigator.onLine) dongBo(false);
