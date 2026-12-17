@@ -4578,33 +4578,35 @@ function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích
   xepNap_().catch(function(e){ throw {nap:e} }).then(function(){ return new Promise(function(r){ setTimeout(r,50) }) }).then(function(){
     var ds=m.map(getDon).filter(Boolean), di=[], ngoai=[], D={};
     ds.forEach(function(d){ var i=vdInfo_(d); D[d.ma]=d; if(i.cach==='Xe máy') di.push(d); else ngoai.push([d,i.cach]) });
-    var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu, den=ng.den, cs=gc.sang||{}, cc=gc.chieu||{}, coCa=tu!=null&&den!=null&&cc.bd!=null,   // giờ ca do máy chủ phát
-        now=new Date().getHours()+new Date().getMinutes()/60, nguoi=SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'],
-        chay=function(ds,bd,kt,nghi){ return ds.length?ZakaXep.xep({don:ds.map(function(d){ var h=henDon_(d.ghichu); return {ma:d.ma,diachi:d.dc,mon:vdMon_(d),hen:h&&h.hen} }),
-          nguoi:nguoi,batDau:bd,nghi:nghi,ketThuc:kt,doiXe:get('bgdoixe',{})||{}}):null },
-        K={day:[]};
-    if(!coCa) K.mot=chay(di,cs.bd,undefined,null);
-    else { var sang=[], chi=[]; di.forEach(function(d){ (now>=den||henChieu_(henDon_(d.ghichu),den)?chi:sang).push(d) });
-      K.sang=chay(sang,cs.bd,tu,{tu:tu,den:den});
-      if(K.sang){ var bo={}, g0=function(m){ return String(m).split('#')[0] };   // luật chủ: không xong trong ca thì đẩy sang ca chiều, không để ai chạy quá ca
-        K.sang.xe.forEach(function(x){ var them=nguoi.indexOf(x.tx)<0; (x.dung||[]).forEach(function(u){ var p=String(u.luc).split(':'); if(them||+p[0]+p[1]/60>tu) bo[g0(u.ma)]=1 }) });   // đơn tới nhà khách sau giờ hết ca sáng -> ca chiều
-        // ponytail: đơn chia phần (#2) mà 1 phần bị đẩy thì bỏ cả phần còn lại ở ca sáng; số km/kg chuyến đó giữ số cũ (hiếm: đơn >260 kg)
-        K.sang.xe=K.sang.xe.map(function(x){ x.don=x.don.filter(function(m){ return !bo[g0(m)] }); return x }).filter(function(x){ return x.don.length });
-        K.sang.themNguoi=0; K.day=Object.keys(bo); chi=chi.concat(K.day.map(function(m){ return D[m] })) }
-      K.chieu=chay(chi,cc.bd,cc.kt,null) }
-    XEP_KQ={K:K,D:D,ngoai:ngoai,nguoi:nguoi}; veXep_(K.mot?'mot':K.sang&&K.sang.xe.length||!K.chieu?'sang':'chieu'); $('dlgXep').showModal(); bao('pgMsg','','') })
+    var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, den=ng.den, coCa=ng.tu!=null&&den!=null&&(gc.chieu||{}).bd!=null,   // giờ ca do máy chủ phát
+        now=new Date().getHours()+new Date().getMinutes()/60, sang=[], chi=[];
+    di.forEach(function(d){ (coCa&&(now>=den||henChieu_(henDon_(d.ghichu),den))?chi:sang).push(d) });   // đơn hẹn ca chiều không vào ca sáng
+    XEP_KQ={D:D,ngoai:ngoai,gc:gc,coCa:coCa,nguoi:SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'],sang:sang,chi:chi,henChieu:coCa&&now<den?chi.length:0,them:0,doi:0};
+    xepTinh_(); veXep_(XEP_KQ.K.mot?'mot':sang.length||!chi.length?'sang':'chieu'); $('dlgXep').showModal(); bao('pgMsg','','') })
   .catch(function(e){ bao('pgMsg',e&&e.nap?'Chưa tải được bộ xếp chuyến ('+esc(e.nap.message||'lỗi mạng')+'). Thử lại khi có mạng.':'Máy xếp chuyến bị lỗi ('+esc(e&&e.message||e)+'). Báo kỹ sư, tạm xếp tay.','bad') }) }
 var XEP_KQ=null;
-function veXep_(ca){ var X=XEP_KQ, K=X.K, r=K[ca]||{xe:[],khongXep:[],canhBao:[]}, D=X.D, ngoai=X.ngoai, nguoi=X.nguoi, cb={}, tre={},
+function xepTinh_(){ var X=XEP_KQ, g=X.gc, ng=g.nghi||{}, K={},
+    chay=function(ds,bd,kt,nghi,nguoi){ return ds.length?ZakaXep.xep({don:ds.map(function(d){ var h=henDon_(d.ghichu); return {ma:d.ma,diachi:d.dc,mon:vdMon_(d),hen:h&&h.hen} }),
+      nguoi:nguoi,batDau:bd,nghi:nghi,ketThuc:kt,doiXe:get('bgdoixe',{})||{},themNguoi:false}):null };   // không tự thêm người: máy chỉ gợi ý, nhân viên chọn
+  if(!X.coCa) K.mot=chay(X.sang,(g.sang||{}).bd,undefined,null,X.nguoi);
+  else { var them=[]; for(var i=1;i<=X.them;i++) them.push('Người thêm '+i);
+    K.sang=chay(X.sang,(g.sang||{}).bd,ng.tu,{tu:ng.tu,den:ng.den},X.nguoi.concat(them)); K.chieu=chay(X.chi,g.chieu.bd,g.chieu.kt,null,X.nguoi) }
+  X.K=K }
+function xepThem_(n){ XEP_KQ.them=n; xepTinh_(); veXep_('sang') }
+function xepDoi_(){ var X=XEP_KQ, bo={}; ((X.K.sang||{}).goiY||{doiCa:[]}).doiCa.forEach(function(m){ bo[String(m).split('#')[0]]=1 });
+  X.chi=X.chi.concat(X.sang.filter(function(d){ return bo[d.ma] })); X.sang=X.sang.filter(function(d){ return !bo[d.ma] }); X.doi+=Object.keys(bo).length; xepTinh_(); veXep_('sang') }
+function veXep_(ca){ var X=XEP_KQ, K=X.K, r=K[ca]||{xe:[],khongXep:[],canhBao:[]}, D=X.D, ngoai=X.ngoai, nguoi=ca==='sang'?X.nguoi.length+X.them:X.nguoi.length, cb={}, tre={},
     ten=function(ma){ var p=String(ma).split('#'), d=D[p[0]]; return (d?esc(d.khach||d.sdt||p[0])+' <small class="sm">#'+esc(soDon_(d.ma)||d.ma)+'</small>':esc(p[0]))+(p[1]?' <small>(phần '+p[1]+')</small>':'') };   // cùng tên khách: số đơn để phân biệt
   r.canhBao.forEach(function(c){ (cb[c.ma]=cb[c.ma]||[]).push(c.loai) }); (r.tre||[]).forEach(function(t){ tre[t.ma]=t.phut });
   var dem=function(k){ return K[k]?K[k].xe.reduce(function(a,x){ return a+x.don.length },0)+K[k].khongXep.length:0 },
       nut=function(k,t){ return '<button type="button" class="chip'+(ca===k?' on':'')+'" aria-pressed="'+(ca===k)+'" onclick="veXep_(\''+k+'\')">'+t+' <small>'+dem(k)+' đơn</small></button>' },
-      dung=r.xe.map(function(x){ return x.tx }).filter(function(t,i,a){ return a.indexOf(t)===i }).length;
+      gy=r.goiY, dung=r.xe.map(function(x){ return x.tx }).filter(function(t,i,a){ return a.indexOf(t)===i }).length;
   var h=(K.mot?'':'<div class="vdLoc" role="group" aria-label="Chọn ca">'+nut('sang','Ca sáng')+nut('chieu','Ca chiều')+'</div>')+
-    '<p class="sm">'+(K.mot?'':'Ca '+(ca==='chieu'?'chiều':'sáng')+' · ')+r.xe.length+' chuyến · '+dung+'/'+nguoi.length+' người đi'+(r.themNguoi?' · <b class="xepDo">thiếu người: cần thêm '+r.themNguoi+' người mới giao kịp trong ca</b>':'')+
+    (gy&&(gy.canThem>0||gy.doiCa.length)?'<p class="xepDo"><b>Ca '+(ca==='chieu'?'chiều':'sáng')+' không kịp:</b> '+(gy.canThem>0?(gy.duKhiThem?'thêm '+gy.canThem+' người':'thêm người vẫn không đủ'):'')+(gy.canThem>0&&gy.duKhiThem&&gy.doiCa.length?', hoặc ':gy.canThem>0&&gy.doiCa.length?'. Nên ':'')+(gy.doiCa.length?'dời '+gy.doiCa.length+' đơn sang chiều':'')+'.</p>'+
+      (ca==='sang'?'<p>'+(gy.canThem>0&&gy.duKhiThem?'<button type="button" class="btn" onclick="xepThem_('+(XEP_KQ.them+gy.canThem)+')">Thêm '+gy.canThem+' người</button> ':'')+(gy.doiCa.length?'<button type="button" class="btn" onclick="xepDoi_()">Dời '+gy.doiCa.length+' đơn sang chiều</button>':'')+'</p>':''):'')+
+    '<p class="sm">'+(K.mot?'':'Ca '+(ca==='chieu'?'chiều':'sáng')+' · ')+r.xe.length+' chuyến · '+dung+'/'+nguoi+' người có chuyến'+(ca==='sang'&&XEP_KQ.them?' (đã thêm '+XEP_KQ.them+' người)':'')+
     '. Bản xem trước: chưa kéo thả, chưa lưu chuyến.</p>'+
-    (ca==='chieu'&&K.day.length?'<p class="sm">'+K.day.length+' đơn dời từ ca sáng sang vì ca sáng không giao kịp.</p>':'')+(ca==='sang'&&K.day.length?'<p class="sm">'+K.day.length+' đơn ca sáng không kịp, máy dời sang ca chiều.</p>':'');
+    (ca==='chieu'&&(XEP_KQ.henChieu||XEP_KQ.doi)?'<p class="sm">'+[XEP_KQ.henChieu?XEP_KQ.henChieu+' đơn hẹn buổi chiều':'',XEP_KQ.doi?XEP_KQ.doi+' đơn dời từ ca sáng':''].filter(Boolean).join(', ')+'.</p>':'');
   h+=r.xe.map(function(x,i){ var luc={}; (x.dung||[]).forEach(function(u){ luc[u.ma]=u.luc });
     return '<div class="xepXe"><b>'+esc(x.tx)+'</b> <span class="sm">chuyến '+(r.xe.slice(0,i).filter(function(y){ return y.tx===x.tx }).length+1)+
     ' · '+x.don.length+' đơn · '+x.km+' km · '+Math.round(x.kg)+' kg · về khoảng '+esc(x.veLuc)+'</span>'+(x.quaCa?' <b class="xepDo">quá ca '+x.quaCa+' phút</b>':'')+
