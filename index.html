@@ -4563,7 +4563,9 @@ function henDon_(gc){ var t=String(gc||'').normalize('NFC'); if(!/hẹn\s*:/i.te
   if(m){ var a=so(m[1],m[2]), b=so(m[3],m[4]); if(a!=null&&b!=null&&a<b) return {hen:{tu:a,den:b},chu:chu(a)+'–'+chu(b)}; return {sai:1} }
   m=t.match(new RegExp('hẹn\\s*:\\s*(?:trước\\s*)?'+G+'(?![\\d])','i'));
   if(m){ var h=so(m[1],m[2]); if(h!=null) return {hen:h,chu:'trước '+chu(h)} }
+  m=t.match(/hẹn\s*:\s*(?:ca\s*|buổi\s*)?(sáng|chiều)/i); if(m){ var c=m[1].toLowerCase(); return {ca:c==='chiều'?'chieu':'sang',chu:c} }   // chỉ hẹn buổi, không giờ
   return {sai:1} }
+function henChieu_(h,den){ return !!h&&(h.ca==='chieu'||h.hen!=null&&typeof h.hen==='object'&&h.hen.tu>=den) }   // đơn chỉ giao được ca chiều
 function henChen_(id){ var o=$(id); if(!o) return; if(!/hẹn/i.test(o.value)) o.value=(o.value.trim()?o.value.trim()+' · ':'')+'Hẹn: trước '; o.focus(); o.setSelectionRange(o.value.length,o.value.length) }
 var XEP_NAP=null;
 function xepNap_(){ if(XEP_NAP) return XEP_NAP;
@@ -4573,29 +4575,46 @@ function xepNap_(){ if(XEP_NAP) return XEP_NAP;
   return XEP_NAP }
 function xepChuyen_(){ var m=dsChonIn(); if(!m.length) return bao('pgMsg','Tích các đơn sẽ đi cùng buổi trước.','wa');
   bao('pgMsg','Đang xếp <b>'+m.length+'</b> đơn… Lần đầu phải tải bản đồ, có thể mất vài chục giây.','wa giuLai');
-  xepNap_().then(function(){ return new Promise(function(r){ setTimeout(r,50) }) }).then(function(){
+  xepNap_().catch(function(e){ throw {nap:e} }).then(function(){ return new Promise(function(r){ setTimeout(r,50) }) }).then(function(){
     var ds=m.map(getDon).filter(Boolean), di=[], ngoai=[], D={};
     ds.forEach(function(d){ var i=vdInfo_(d); D[d.ma]=d; if(i.cach==='Xe máy') di.push(d); else ngoai.push([d,i.cach]) });
-    var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu, den=ng.den, chieu=den!=null&&new Date().getHours()+new Date().getMinutes()/60>=den,   // giờ ca do máy chủ phát (chưa cài thì máy chủ gửi giờ tạm)
-        bd=((chieu?gc.chieu:gc.sang)||{}).bd, nguoi=SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'];
-    var t0=Date.now(), r=ZakaXep.xep({don:di.map(function(d){ var h=henDon_(d.ghichu); return {ma:d.ma,diachi:d.dc,mon:vdMon_(d),hen:h&&h.hen} }),nguoi:nguoi,
-      batDau:bd,nghi:tu!=null&&den!=null?{tu:tu,den:den}:null,ketThuc:chieu?(gc.chieu||{}).kt:tu,doiXe:get('bgdoixe',{})||{}});
-    veXep_(r,D,ngoai,nguoi,(Date.now()-t0)/1000,chieu); bao('pgMsg','','') })
-  .catch(function(e){ bao('pgMsg','Chưa tải được bộ xếp chuyến ('+esc(e&&e.message||'lỗi mạng')+'). Thử lại khi có mạng.','bad') }) }
-function veXep_(r,D,ngoai,nguoi,giay,chieu){ var cb={}, tre={}, ten=function(ma){ var p=String(ma).split('#'), d=D[p[0]]; return (d?esc(d.khach||d.sdt||p[0]):esc(p[0]))+(p[1]?' <small>(phần '+p[1]+')</small>':'') };
+    var gc=get('bggiaoca',{})||{}, ng=gc.nghi||{}, tu=ng.tu, den=ng.den, cs=gc.sang||{}, cc=gc.chieu||{}, coCa=tu!=null&&den!=null&&cc.bd!=null,   // giờ ca do máy chủ phát
+        now=new Date().getHours()+new Date().getMinutes()/60, nguoi=SHIP_CHINH.length?SHIP_CHINH:['Shipper 1','Shipper 2'],
+        chay=function(ds,bd,kt,nghi){ return ds.length?ZakaXep.xep({don:ds.map(function(d){ var h=henDon_(d.ghichu); return {ma:d.ma,diachi:d.dc,mon:vdMon_(d),hen:h&&h.hen} }),
+          nguoi:nguoi,batDau:bd,nghi:nghi,ketThuc:kt,doiXe:get('bgdoixe',{})||{}}):null },
+        K={day:[]};
+    if(!coCa) K.mot=chay(di,cs.bd,undefined,null);
+    else { var sang=[], chi=[]; di.forEach(function(d){ (now>=den||henChieu_(henDon_(d.ghichu),den)?chi:sang).push(d) });
+      K.sang=chay(sang,cs.bd,tu,{tu:tu,den:den});
+      if(K.sang){ var bo={}, g0=function(m){ return String(m).split('#')[0] };   // luật chủ: không xong trong ca thì đẩy sang ca chiều, không để ai chạy quá ca
+        K.sang.xe.forEach(function(x){ var them=nguoi.indexOf(x.tx)<0; (x.dung||[]).forEach(function(u){ var p=String(u.luc).split(':'); if(them||+p[0]+p[1]/60>tu) bo[g0(u.ma)]=1 }) });   // đơn tới nhà khách sau giờ hết ca sáng -> ca chiều
+        // ponytail: đơn chia phần (#2) mà 1 phần bị đẩy thì bỏ cả phần còn lại ở ca sáng; số km/kg chuyến đó giữ số cũ (hiếm: đơn >260 kg)
+        K.sang.xe=K.sang.xe.map(function(x){ x.don=x.don.filter(function(m){ return !bo[g0(m)] }); return x }).filter(function(x){ return x.don.length });
+        K.sang.themNguoi=0; K.day=Object.keys(bo); chi=chi.concat(K.day.map(function(m){ return D[m] })) }
+      K.chieu=chay(chi,cc.bd,cc.kt,null) }
+    XEP_KQ={K:K,D:D,ngoai:ngoai,nguoi:nguoi}; veXep_(K.mot?'mot':K.sang&&K.sang.xe.length||!K.chieu?'sang':'chieu'); $('dlgXep').showModal(); bao('pgMsg','','') })
+  .catch(function(e){ bao('pgMsg',e&&e.nap?'Chưa tải được bộ xếp chuyến ('+esc(e.nap.message||'lỗi mạng')+'). Thử lại khi có mạng.':'Máy xếp chuyến bị lỗi ('+esc(e&&e.message||e)+'). Báo kỹ sư, tạm xếp tay.','bad') }) }
+var XEP_KQ=null;
+function veXep_(ca){ var X=XEP_KQ, K=X.K, r=K[ca]||{xe:[],khongXep:[],canhBao:[]}, D=X.D, ngoai=X.ngoai, nguoi=X.nguoi, cb={}, tre={},
+    ten=function(ma){ var p=String(ma).split('#'), d=D[p[0]]; return (d?esc(d.khach||d.sdt||p[0])+' <small class="sm">#'+esc(soDon_(d.ma)||d.ma)+'</small>':esc(p[0]))+(p[1]?' <small>(phần '+p[1]+')</small>':'') };   // cùng tên khách: số đơn để phân biệt
   r.canhBao.forEach(function(c){ (cb[c.ma]=cb[c.ma]||[]).push(c.loai) }); (r.tre||[]).forEach(function(t){ tre[t.ma]=t.phut });
-  var h='<p class="sm">Ca '+(chieu?'chiều':'sáng')+' · '+r.xe.length+' chuyến cho '+nguoi.length+' người'+(r.themNguoi?' · <b class="xepDo">máy phải thêm '+r.themNguoi+' người</b>':'')+
-    ' · máy xếp '+(Math.round(giay*10)/10)+' giây. Bản xem trước: chưa kéo thả, chưa lưu chuyến.</p>';
+  var dem=function(k){ return K[k]?K[k].xe.reduce(function(a,x){ return a+x.don.length },0)+K[k].khongXep.length:0 },
+      nut=function(k,t){ return '<button type="button" class="chip'+(ca===k?' on':'')+'" aria-pressed="'+(ca===k)+'" onclick="veXep_(\''+k+'\')">'+t+' <small>'+dem(k)+' đơn</small></button>' },
+      dung=r.xe.map(function(x){ return x.tx }).filter(function(t,i,a){ return a.indexOf(t)===i }).length;
+  var h=(K.mot?'':'<div class="vdLoc" role="group" aria-label="Chọn ca">'+nut('sang','Ca sáng')+nut('chieu','Ca chiều')+'</div>')+
+    '<p class="sm">'+(K.mot?'':'Ca '+(ca==='chieu'?'chiều':'sáng')+' · ')+r.xe.length+' chuyến · '+dung+'/'+nguoi.length+' người đi'+(r.themNguoi?' · <b class="xepDo">thiếu người: cần thêm '+r.themNguoi+' người mới giao kịp trong ca</b>':'')+
+    '. Bản xem trước: chưa kéo thả, chưa lưu chuyến.</p>'+
+    (ca==='chieu'&&K.day.length?'<p class="sm">'+K.day.length+' đơn dời từ ca sáng sang vì ca sáng không giao kịp.</p>':'')+(ca==='sang'&&K.day.length?'<p class="sm">'+K.day.length+' đơn ca sáng không kịp, máy dời sang ca chiều.</p>':'');
   h+=r.xe.map(function(x,i){ var luc={}; (x.dung||[]).forEach(function(u){ luc[u.ma]=u.luc });
     return '<div class="xepXe"><b>'+esc(x.tx)+'</b> <span class="sm">chuyến '+(r.xe.slice(0,i).filter(function(y){ return y.tx===x.tx }).length+1)+
     ' · '+x.don.length+' đơn · '+x.km+' km · '+Math.round(x.kg)+' kg · về khoảng '+esc(x.veLuc)+'</span>'+(x.quaCa?' <b class="xepDo">quá ca '+x.quaCa+' phút</b>':'')+
     '<ol>'+x.don.map(function(ma){ var d=D[String(ma).split('#')[0]];
       var h=d&&henDon_(d.ghichu);
       return '<li>'+(luc[ma]?'<span class="sm">'+esc(luc[ma])+'</span> ':'')+ten(ma)+' <span class="sm">'+esc(d?String(d.dc).split('\n')[0]:'')+'</span>'+(h?' <span class="ck '+(h.sai?'ck-can">hẹn ghi sai mẫu':'ck-nhat">hẹn '+esc(h.chu))+'</span>':'')+(tre[ma]?' <b class="xepDo">trễ hẹn '+tre[ma]+' phút</b>':'')+
-        (cb[ma]||[]).map(function(l){ return ' <span class="ck ck-nhat">'+esc(l)+'</span>' }).join('')+'</li>' }).join('')+'</ol></div>' }).join('');
+        (cb[ma]||[]).map(function(l){ return l==='cân đang ước'?' <span class="ck ck-nhat" title="Có món chưa có trong bảng cân nên máy ước theo tên hàng. Admin điền cân ở máy quản lý thì hết nhãn này.">cân tạm</span>':' <span class="ck ck-nhat">'+esc(l)+'</span>' }).join('')+'</li>' }).join('')+'</ol></div>' }).join('');
   if(r.khongXep.length) h+='<h4>Máy chưa xếp được</h4><ul>'+r.khongXep.map(function(k){ return '<li>'+ten(k.ma)+' <span class="ck ck-can">'+esc(k.lydo)+'</span></li>' }).join('')+'</ul>';
   if(ngoai.length) h+='<h4>Không đi xe máy</h4><ul>'+ngoai.map(function(n){ return '<li>'+ten(n[0].ma)+' <span class="ck ck-nhat">'+esc(n[1]||'?')+'</span></li>' }).join('')+'</ul>';
-  $('xepKq').innerHTML=h; $('dlgXep').showModal() }
+  $('xepKq').innerHTML=h }
 function vePG(epVe){
   /* epVe=true: buộc vẽ dù đang sửa — CHỈ dùng lúc mở form sửa từ tab Phiếu giao
      hàng, vì chính lần vẽ đó mới tạo ra ô chứa form. Mọi lời gọi nền khác đều bị
