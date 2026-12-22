@@ -1145,7 +1145,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222b';
+var APP_VER='20261222c';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3155,6 +3155,7 @@ function huyHieuKhach_(sdt, ds){
     Object.keys(c.kn||{}).forEach(function(k){ dem[k]=(dem[k]||0)+c.kn[k] }) }
   var kenh='', max=0;
   Object.keys(dem).forEach(function(k){ if(dem[k]>max){ max=dem[k]; kenh=k } });
+  var ho=(KH[sdtCo0_(sdt)||sdt]||{}).kenh; if(ho&&ho!=='Lẻ') kenh=ho;   // chủ 22/12: hồ sơ khách ghi Sỉ/Breeder/Thú y thì theo hồ sơ ('Lẻ' là mặc định, vẫn xét đơn cũ)
   /* SUA 23/09/2026 — chu bao "da Khach quen sao con la Khach moi nua": "moi"
      truoc day gan doc lap theo SO DON (<=1), khong biet gi den cac huy hieu
      theo CHI TIEU (quen/vip/vvip) o duoi — mot khach MOI mua LAN DAU nhung
@@ -6854,6 +6855,8 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261222c', ngay:'22/12/2026', ten:'Nhãn Sỉ theo hồ sơ khách',
+   muc:[['sua','Khách có <b>Kênh</b> trong hồ sơ là Sỉ (hoặc Breeder, Thú y) thì hiện đúng nhãn đó, dù đơn cũ ghi Lẻ. Giá bán không đổi.']]},
  {ban:'20261222b', ngay:'22/12/2026', ten:'Đơn có phí chành tính là Gửi chành',
    muc:[['sua','Đơn có <b>phí chành</b> được xếp vào <b>Gửi chành</b>, không xếp lên xe máy. Đơn chưa có địa chỉ vẫn ở mục <b>Thiếu địa chỉ</b>.']]},
  {ban:'20261216a', ngay:'16/12/2026', ten:'Tab Vận đơn: lọc theo cách giao, khu vực, ngày',
