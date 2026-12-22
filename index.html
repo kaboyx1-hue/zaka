@@ -3155,7 +3155,7 @@ function huyHieuKhach_(sdt, ds){
     Object.keys(c.kn||{}).forEach(function(k){ dem[k]=(dem[k]||0)+c.kn[k] }) }
   var kenh='', max=0;
   Object.keys(dem).forEach(function(k){ if(dem[k]>max){ max=dem[k]; kenh=k } });
-  var ho=(KH[sdtCo0_(sdt)||sdt]||{}).kenh; if(ho&&ho!=='Lẻ') kenh=ho;   // chủ 22/12: hồ sơ khách ghi Sỉ/Breeder/Thú y thì theo hồ sơ ('Lẻ' là mặc định, vẫn xét đơn cũ)
+  var ho=(KH[sdtCo0_(sdt)||sdt]||{}).kenh; if(ho&&(ho!=='Lẻ'||kenh==='Sỉ')) kenh=ho;   // chủ 22/12: theo hồ sơ khách; hồ sơ 'Lẻ' thì bỏ nhãn Sỉ suy từ đơn cũ (Breeder/Thú y suy từ đơn vẫn giữ)
   /* SUA 23/09/2026 — chu bao "da Khach quen sao con la Khach moi nua": "moi"
      truoc day gan doc lap theo SO DON (<=1), khong biet gi den cac huy hieu
      theo CHI TIEU (quen/vip/vvip) o duoi — mot khach MOI mua LAN DAU nhung
@@ -6856,7 +6856,7 @@ function ksTaiVe(){
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
  {ban:'20261222c', ngay:'22/12/2026', ten:'Nhãn Sỉ theo hồ sơ khách',
-   muc:[['sua','Khách có <b>Kênh</b> trong hồ sơ là Sỉ (hoặc Breeder, Thú y) thì hiện đúng nhãn đó, dù đơn cũ ghi Lẻ. Giá bán không đổi.']]},
+   muc:[['sua','Khách có <b>Kênh</b> trong hồ sơ là Sỉ (hoặc Breeder, Thú y) thì hiện đúng nhãn đó, dù đơn cũ ghi Lẻ. Hồ sơ ghi Lẻ thì không hiện Sỉ. Giá bán không đổi.']]},
  {ban:'20261222b', ngay:'22/12/2026', ten:'Đơn có phí chành tính là Gửi chành',
    muc:[['sua','Đơn có <b>phí chành</b> được xếp vào <b>Gửi chành</b>, không xếp lên xe máy. Đơn chưa có địa chỉ vẫn ở mục <b>Thiếu địa chỉ</b>.']]},
  {ban:'20261216a', ngay:'16/12/2026', ten:'Tab Vận đơn: lọc theo cách giao, khu vực, ngày',

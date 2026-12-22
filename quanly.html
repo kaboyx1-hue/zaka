@@ -1835,15 +1835,16 @@ var NGUONG_HH_=get('nguongHuyHieu', NGUONG_HH_MACDINH_);
 var NGUONG_QUEN_=NGUONG_HH_.quen, NGUONG_VIP_=NGUONG_HH_.vip, NGUONG_VVIP_BREEDER_=NGUONG_HH_.vvipBreeder;
 /* So khớp SĐT CHỊU ĐƯỢC lỗi mất số 0 đầu — ĐÚNG BẢN SAO của chuanSdt_ bên
    index.html, xem ghi chú đầy đủ ở đó (liên quan "Việc 3" trong CLAUDE.md). */
-/* Kênh trong hồ sơ khách (KHACH_HANG) — chỉ giữ số KHÁC 'Lẻ' (Lẻ là mặc định, vẫn suy từ đơn). Cửa kh=1 có sẵn, máy quản lý vào bằng key. */
+/* Kênh trong hồ sơ khách (KHACH_HANG), cửa kh=1 có sẵn, máy quản lý vào bằng key. Hồ sơ thắng đơn cũ; riêng hồ sơ 'Lẻ' chỉ bỏ nhãn Sỉ. */
 var KENH_KH={}, KH_VER_QL='';
 try{ KENH_KH=JSON.parse(localStorage.getItem('dql_kenhkh'))||{} }catch(e){}
 async function taiKenhKH_(){
   var j=await (await fetch(QCFG.url+'?kh=1&may=QUANLY&ver='+encodeURIComponent(KH_VER_QL)+'&key='+encodeURIComponent(QCFG.key))).json();
   if(!j.ok) return; KH_VER_QL=j.ver||''; if(!j.moi) return;
-  KENH_KH={}; (j.ds||[]).forEach(function(k){ if(k.kenh&&k.kenh!=='Lẻ') KENH_KH[chuanSdt_(k.sdt)]=k.kenh });
+  KENH_KH={}; (j.ds||[]).forEach(function(k){ if(k.kenh) KENH_KH[chuanSdt_(k.sdt)]=k.kenh });
   try{ localStorage.setItem('dql_kenhkh',JSON.stringify(KENH_KH)) }catch(e){}
 }
+function kenhHS_(chuan,kenh){ var ho=KENH_KH[chuan]; return ho&&(ho!=='Lẻ'||kenh==='Sỉ')?ho:kenh }
 function chuanSdt_(s){ return String(s||'').trim().replace(/\D/g,'').replace(/^0+/,'') }
 function huyHieuKhach_(sdt, ds){
   sdt=String(sdt||'').trim();
@@ -1854,7 +1855,7 @@ function huyHieuKhach_(sdt, ds){
   cua.forEach(function(d){ tongChiK+=Number(d.tong)||0; var k=d.kenh||'?'; dem[k]=(dem[k]||0)+1 });
   var kenh='', max=0;
   Object.keys(dem).forEach(function(k){ if(dem[k]>max){ max=dem[k]; kenh=k } });
-  if(KENH_KH[chuan]) kenh=KENH_KH[chuan];   // chủ 22/12: theo Kênh trong hồ sơ khách (taiKenhKH_)
+  kenh=kenhHS_(chuan,kenh);   // chủ 22/12: theo Kênh trong hồ sơ khách (taiKenhKH_)
   /* SUA 23/09/2026 — chu bao "da Khach quen sao con la Khach moi nua": "moi"
      truoc day gan doc lap theo SO DON (<=1), khong biet gi den cac huy hieu
      theo CHI TIEU (quen/vip/vvip) o duoi — mot khach MOI mua LAN DAU nhung
@@ -8056,7 +8057,7 @@ function dsKhachQL_(){
     var iso=String(d.iso||''); if(iso>=o.cuoi){ o.cuoi=iso; o.ten=d.khach||o.ten; if(d.sdt) o.sdt=String(d.sdt).trim() } if(iso&&iso<o.dau) o.dau=iso;
   });
   return Object.keys(m).map(function(k){
-    var o=m[k], max=0; Object.keys(o.dem).forEach(function(x){ if(o.dem[x]>max){max=o.dem[x];o.kenh=x} }); o.kenh=KENH_KH[chuanSdt_(o.sdt)]||o.kenh;
+    var o=m[k], max=0; Object.keys(o.dem).forEach(function(x){ if(o.dem[x]>max){max=o.dem[x];o.kenh=x} }); o.kenh=kenhHS_(chuanSdt_(o.sdt),o.kenh);
     o.ngay=o.cuoi?soNgay(o.cuoi):9999; o.roiBo=o.don.length>=3 && o.ngay>=(NGUONG_ROIBO_KENH_[o.kenh]||NGUONG_ROIBO_MACDINH_);
     o.moi=o.dau!=='9999' && soNgay(o.dau)<=30; o.hh=huyHieuKhach_(o.sdt,o.don).mang;
     return o;
@@ -10029,7 +10030,7 @@ function ksTaiVe(){
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
  {ban:'20261222a', ngay:'22/12/2026', ten:'Nhãn Sỉ theo hồ sơ khách',
-   muc:[['sua','Khách có <b>Kênh</b> trong hồ sơ là Sỉ (hoặc Breeder, Thú y) thì hiện đúng nhãn đó, dù đơn cũ ghi Lẻ. Giá bán không đổi.']]},
+   muc:[['sua','Khách có <b>Kênh</b> trong hồ sơ là Sỉ (hoặc Breeder, Thú y) thì hiện đúng nhãn đó, dù đơn cũ ghi Lẻ. Hồ sơ ghi Lẻ thì không hiện Sỉ. Giá bán không đổi.']]},
  {ban:'20261216a', ngay:'16/12/2026', ten:'Giờ giao hàng · đơn hoàn hàng',
   vaPhieu:[],
   muc:[['moi','Tab Cần làm nhắc <b>đơn hoàn hàng chưa huỷ</b> (khách từ chối nhận, đã chọn hoàn hàng): bấm vào ra đúng các đơn đó ở Sổ cái để huỷ.'],['moi','Tab Vận hành có thẻ <b>Giờ giao hàng</b>: giờ bắt đầu ca sáng, nghỉ trưa, ca chiều và giờ tan ca. Máy xếp chuyến của nhân viên dùng các giờ này.']]},
