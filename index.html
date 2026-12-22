@@ -287,6 +287,7 @@ h2{font-size:15px;margin:0 0 10px}
 .tuoiTag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;margin-left:6px;vertical-align:middle;border-radius:999px}
 .tuoiTag.t-con{background:#F6C9DC;color:#6E1D45}.tuoiTag.t-mecon{background:#E3D2F5;color:#45266A}.tuoiTag.t-lon{background:#CFE6D6;color:#1D4B2C}.tuoiTag.t-moi{background:#F4E3B5;color:#5B4210}
 .ctyTag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;margin-left:6px;vertical-align:middle;border-radius:4px;background:#D3E4F7;color:#123E6B;border:1px solid #6E9BCB}
+.pgb td.dgia{color:var(--tx2);font-size:13px;font-weight:500}.pgb td.ttien{color:var(--warnInk);font-size:17px;font-weight:800}
 .skuNho{display:block;width:fit-content;margin-top:4px;padding:2px 9px 0;height:20px;line-height:18px;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--warnInk);background:var(--warnBg);border-radius:999px;white-space:nowrap}.skuNho:empty{display:none}
 .nhanDuoi{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.nhanDuoi>i{margin:0!important}
 #inKhung .tuoiTag{background:#fff!important;color:#000!important;border:1px solid #000}
@@ -1143,7 +1144,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222l';
+var APP_VER='20261222m';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4561,7 +4562,7 @@ function thePG_(d,mo){
         '<td class="sl">'+x.sl+'</td>'+
         (tgGiaoCua(d)==='DU'?'':'<td class="sl" style="color:'+(conLaiDong(d,x)?'var(--warn)':'var(--ok)')+'">'+
           daGiaoDong(d,x)+'</td>')+
-        '<td class="r">'+tien(x.gia)+'</td><td class="r">'+tien(x.thanhTien)+'</td></tr>'}).join('')+
+        '<td class="r dgia">'+tien(x.gia)+'</td><td class="r ttien">'+tien(x.thanhTien)+'</td></tr>'}).join('')+
       '</table>'+
       ((d.dot||[]).length?'<div class="sm" style="margin-top:6px">'+d.dot.map(function(o){
         return 'Đợt '+o.n+': '+o.so+' món · '+esc(o.luc)+' · '+esc(o.nguoi||'')+(o.gc?' · '+esc(o.gc):'')+
