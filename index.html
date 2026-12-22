@@ -1145,7 +1145,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222o';
+var APP_VER='20261222p';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -5781,9 +5781,9 @@ function phieuHTML(d,cu){
     (d.nguoiGiao?'<div class="sm">Người giao: <b>'+esc(d.nguoiGiao)+'</b></div>':'')+
     '<table class="ph-tb"><tr><th>Sản phẩm</th><th style="text-align:center">SL</th><th class="r">Thành tiền</th></tr>'+
       d.dong.map(function(x){return '<tr><td>'+esc(x.ten)+nhanChiet_(x.ten,x.sku)+nhanTuoi_('',x.ten,x.sku)+
-        (gonDV?'':'<div class="dv">'+esc(x.dv)+(x.hs>1?' (= '+x.hs+' '+esc(dvLe_(x.sku))+')':'')+' × '+pTien(x.gia)+'</div>')+
-        (gonDV?' <span class="dv">'+esc(x.dv)+' × '+pTien(x.gia)+'</span>':'')+'</td>'+
-        '<td class="c">'+x.sl+'</td><td class="r">'+pTien(x.thanhTien)+'</td></tr>'}).join('')+
+        (gonDV?'':'<div class="dv">'+esc(x.dv)+(x.hs>1?' (= '+x.hs+' '+esc(dvLe_(x.sku))+')':'')+(x.gia>0?' × '+pTien(x.gia):'')+'</div>')+
+        (gonDV?' <span class="dv">'+esc(x.dv)+(x.gia>0?' × '+pTien(x.gia):'')+'</span>':'')+'</td>'+
+        '<td class="c">'+x.sl+'</td><td class="r">'+(x.gia>0?pTien(x.thanhTien):'<b>TẶNG</b>')+'</td></tr>'}).join('')+
     '</table>'+
     /* TỜ CHƯA PHẢI TỜ CUỐI: không in tiền, không in ô thu hộ — để shipper
        không thu nhầm hai lần. Chỉ ghi rõ là còn tờ nữa. */
@@ -6016,7 +6016,7 @@ function veAnhDon_(d){
     var tx=m('--tx','#000'),tx2=m('--tx2','#555');
     dong('Đơn '+maHien_(d.ma),30,1,tx); dong(d.ngay,20,0,tx2);
     dong([d.khach||'Khách lẻ',d.sdt].filter(Boolean).join(' · '),24,1,tx); if(d.dc) dong(d.dc,22,0,tx2); ke();
-    d.dong.forEach(function(x){ hai(x.ten,laTang_(x)?'Tặng':tien(x.thanhTien),24,0,tx); dong(x.sl+' '+x.dv+(laTang_(x)?'':' × '+tien(x.gia)),20,0,tx2); y+=8 }); ke();
+    d.dong.forEach(function(x){ hai(x.ten,x.gia>0?tien(x.thanhTien):'Tặng',24,0,tx); dong(x.sl+' '+x.dv+(x.gia>0?' × '+tien(x.gia):''),20,0,tx2); y+=8 }); ke();
     if(d.ship) hai('Tiền ship',tien(d.ship),22,0,tx2);
     if(d.giam) hai('Giảm giá','-'+tien(d.giam),22,0,tx2);
     hai('Tổng cộng',tien(d.tong),32,1,tx);
