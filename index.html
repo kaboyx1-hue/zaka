@@ -250,7 +250,10 @@ h2{font-size:15px;margin:0 0 10px}
   padding:6px 10px;border-radius:9px;font-size:13px;white-space:nowrap;flex-shrink:0}
 .chip{background:var(--c2);color:var(--tx2);border:1px solid transparent;padding:6px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap}
 .chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}
-.henNut{min-height:0;padding:1px 8px;font-size:12px;margin-left:6px}
+.henHang{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.henTen{font-size:12px;color:var(--tx2)}
+.henHang select,.henHang input[type=time]{width:auto;min-height:36px;padding:4px 8px;font-size:14px}.henHang [hidden]{display:none}.henGach{color:var(--tx2)}
+.henNhac{font-size:12.5px;color:var(--tx2);margin-top:4px;line-height:1.45}.henNhac:empty{display:none}.henChuyen{margin-left:4px}
+@media(max-width:700px){.henHang select,.henHang input[type=time],.henChuyen{min-height:44px}}
 .xepXe{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.xepXe ol{margin:6px 0 0;padding-left:22px}.xepXe li{margin:3px 0}.xepDo{color:var(--bad)}.xepVang{color:var(--warnInk)}
 .vdLoc{flex-wrap:wrap;align-items:center;padding-top:8px}
 .vdLoc .chip{border:1px solid #5E7D6E;color:var(--tx);background:transparent;font-weight:500}
@@ -713,7 +716,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
       <div id="dcDs"></div></div>
     <div class="row mt">
       <div><label>Kênh bán</label><select id="kenh"></select></div>
-      <div><label>Ghi chú <button type="button" class="btn-nho henNut" onclick="henChen_('ghichu')">+ Hẹn giờ</button></label><input id="ghichu"></div>
+      <div><label for="ghichu">Ghi chú</label><input id="ghichu" oninput="henXem_('ghichu')"><div id="henO_ghichu"></div></div>
     </div>
     <div class="mt cRong"><label>Thanh toán</label>
       <div class="ttchon" id="ttChon">
@@ -1142,7 +1145,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261216a';
+var APP_VER='20261222a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1555,7 +1558,7 @@ var MK_PHIEN='', DANG_DN=false;
 /* 12/12/2026: trước đây khối mở app chạy NGAY TẠI ĐÂY, khi hàng chục biến khai phía dưới còn trống → tải lại trang lúc giỏ còn món
    là script dừng giữa chừng, đăng nhập trống mã máy (đã dính 2 lần: 16/11 và 11/12). Nay gọi ở CUỐI script, mọi thứ đã sẵn sàng. */
 function khoiDongNV_(){
-  napSangToi();
+  napSangToi(); $('henO_ghichu').innerHTML=henUI_('ghichu');
   CFG=get('cfg',CFG); DON=get('don',[]);
   // Reset VER.don moi lan mo app — buoc hoi Sheet xem co don moi khong.
   // Chi ton them 1 request tt=1 nho luc khoi dong, doi lai khong bao gio bi ket phien ban.
@@ -3922,7 +3925,7 @@ function napNhap(i,khoiDong){
   $('phiChanh').value=so(n.phiChanh).toLocaleString('vi-VN'); $('shipShop').value=so(n.shipShop).toLocaleString('vi-VN');
   $('sdt').value=n.sdt||''; $('khten').value=n.khten||''; $('dc').value=n.dc||''; chanhDat_('ch',{ten:n.chTen,dc:n.chDc});
   if(n.kenh) $('kenh').value=n.kenh; else if($('kenh').options.length) $('kenh').selectedIndex=0;
-  $('ghichu').value=n.gc||''; $('khInfo').innerHTML='';
+  $('ghichu').value=n.gc||''; henXem_('ghichu'); $('khInfo').innerHTML='';
   veGio(); veTabNhap();
   if(!khoiDong||KH_TIM!=null){ KH_TIM=null; khDoi_() }   // khung chọn món theo khách của tab này
 }
@@ -4334,7 +4337,7 @@ function moSua(ma){
   SUA=ma;
   GIO=d.dong.map(function(x){return {sku:x.sku,ten:x.ten,brand:x.brand,dv:x.dv,hs:x.hs,gia:x.gia,goc:x.gia,sl:x.sl,'riêng':false,tang:laTang_(x)?1:undefined,cu0:!laTang_(x)&&!(x.gia>0)?1:undefined}});
   $('sdt').value=d.sdt;$('khten').value=d.khach;$('kenh').value=d.kenh;
-  $('ghichu').value=d.ghichu||'';$('ship').value=so(d.ship).toLocaleString('vi-VN');
+  $('ghichu').value=d.ghichu||'';henXem_('ghichu');$('ship').value=so(d.ship).toLocaleString('vi-VN');
   $('giam').value=so(d.giam).toLocaleString('vi-VN');$('phiChanh').value=so(d.phiChanh).toLocaleString('vi-VN');
   $('shipShop').value=so(d.shipShop).toLocaleString('vi-VN'); chanhDat_('ch',tachChanh_(d.dc).ch);
   tab('new');veGio();banner();window.scrollTo({top:0});
@@ -4358,7 +4361,7 @@ function huyToanBoDon(){
   if(SUA){ huySua(); return }   // dang o che do sua thi dung dung huySua co san
   if(!GIO.length && !$('sdt').value && !$('khten').value){ return }   // dang trong san, khong co gi de huy
   if(!confirm('Huỷ toàn bộ đơn đang gõ dở?\n\nGiỏ hàng và thông tin khách sẽ mất hết, chưa lưu gì nên không ảnh hưởng sổ sách.'))return;
-  GIO=[];$('sdt').value='';$('khten').value='';$('ghichu').value='';$('dc').value='';chanhDat_('ch',null);
+  GIO=[];$('sdt').value='';$('khten').value='';$('ghichu').value='';henXem_('ghichu');$('dc').value='';chanhDat_('ch',null);
   $('ship').value=0;$('giam').value=0;$('phiChanh').value=0;$('shipShop').value=0;$('khInfo').innerHTML='';
   luuGio(); veTabNhap();
   veGio();timSP();
@@ -4561,12 +4564,60 @@ function henDon_(gc){ var t=String(gc||'').normalize('NFC'); if(!/hẹn\s*:/i.te
       chu=function(x){ var p=Math.round(x*60); return Math.floor(p/60)+':'+('0'+p%60).slice(-2) },
       m=t.match(new RegExp('hẹn\\s*:\\s*(?:từ\\s*)?'+G+'\\s*(?:-|–|đến)\\s*'+G,'i'));
   if(m){ var a=so(m[1],m[2]), b=so(m[3],m[4]); if(a!=null&&b!=null&&a<b) return {hen:{tu:a,den:b},chu:chu(a)+'–'+chu(b)}; return {sai:1} }
+  m=t.match(new RegExp('hẹn\\s*:\\s*sau\\s*'+G+'(?![\\d])','i'));   // 22/12: "Hẹn: sau 10:00" = từ 10:00 tới hết ngày
+  if(m){ var s=so(m[1],m[2]); if(s!=null) return {hen:{tu:s,den:24},chu:'sau '+chu(s)} }
   m=t.match(new RegExp('hẹn\\s*:\\s*(?:trước\\s*)?'+G+'(?![\\d])','i'));
   if(m){ var h=so(m[1],m[2]); if(h!=null) return {hen:h,chu:'trước '+chu(h)} }
   m=t.match(/hẹn\s*:\s*(?:ca\s*|buổi\s*)?(sáng|chiều)/i); if(m){ var c=m[1].toLowerCase(); return {ca:c==='chiều'?'chieu':'sang',chu:c} }   // chỉ hẹn buổi, không giờ
   return {sai:1} }
 function henChieu_(h,den){ return !!h&&(h.ca==='chieu'||!!h.hen&&h.hen.tu>=den) }   // đơn chỉ giao được ca chiều
-function henChen_(id){ var o=$(id); if(!o) return; if(!/hẹn/i.test(o.value)) o.value=(o.value.trim()?o.value.trim()+' · ':'')+'Hẹn: trước '; o.focus(); o.setSelectionRange(o.value.length,o.value.length) }
+// Ô giờ hẹn (chủ 22/12 "Giờ hẹn nên có trường nhập riêng, kết hợp nhắc khi ghi chú có giờ"). Không thêm cột: giá trị vẫn là đoạn "Hẹn: …" trong ghi chú
+// (henDon_ đọc). Máy chỉ viết lại đúng đoạn đó, phần ghi chú khác giữ nguyên. Ghi chú gõ tay có giờ mà chưa có "Hẹn:" → nhắc, không chặn lưu.
+var HEN_K=[['','Không hẹn'],['truoc','Trước'],['sau','Sau'],['tu','Từ – đến'],['sang','Buổi sáng'],['chieu','Buổi chiều']];
+function henUI_(id){ return '<div class="henHang" role="group" aria-label="Giờ hẹn"><span class="henTen">Giờ hẹn</span>'+
+  '<select id="henK_'+id+'" aria-label="Kiểu hẹn" onchange="henDoi_(\''+id+'\')">'+HEN_K.map(function(k){ return '<option value="'+k[0]+'">'+k[1]+'</option>' }).join('')+'</select>'+
+  '<input type="time" id="henA_'+id+'" aria-label="Giờ" onchange="henDoi_(\''+id+'\')"><span id="henG_'+id+'" class="henGach">–</span>'+
+  '<input type="time" id="henB_'+id+'" aria-label="Đến giờ" onchange="henDoi_(\''+id+'\')"></div><div id="henNhac_'+id+'" class="henNhac" aria-live="polite"></div>' }
+var HEN_RE=/\s*(?:·\s*)?hẹn\s*:[^·]*/i;
+function henGio_(x){ var p=Math.round(x*60); return ('0'+Math.floor(p/60)).slice(-2)+':'+('0'+p%60).slice(-2) }
+function henSo_(v){ var m=/^(\d{1,2}):(\d{2})$/.exec(v||''); return m?+m[1]+(+m[2])/60:null }
+function henChu_(v){ return String(v||'').replace(/^0(\d)/,'$1') }
+function henHien_(id){ var k=($('henK_'+id)||{}).value, cg=k==='truoc'||k==='sau'||k==='tu';
+  $('henA_'+id).hidden=!cg; $('henB_'+id).hidden=$('henG_'+id).hidden=k!=='tu' }
+function henDoi_(id){ var o=$(id); if(!o) return; henHien_(id);
+  var k=$('henK_'+id).value, a=$('henA_'+id).value, b=$('henB_'+id).value, t='';
+  if(k==='sang'||k==='chieu') t=k==='sang'?'sáng':'chiều';
+  else if((k==='truoc'||k==='sau')&&a) t=(k==='truoc'?'trước ':'sau ')+henChu_(a);
+  else if(k==='tu'&&a&&b&&henSo_(a)<henSo_(b)) t=henChu_(a)+'–'+henChu_(b);
+  var goc=o.value.replace(HEN_RE,'').trim(); o.value=t?(goc?goc+' · ':'')+'Hẹn: '+t:goc;
+  if(id==='edGc'&&ED) ED.gc=o.value;
+  henNhac_(id, k&&!t?(k==='tu'&&a&&b?'Giờ bắt đầu phải trước giờ kết thúc.':'Chọn giờ để ghi hẹn.'):'') }
+// Đọc ngược ghi chú → ô hẹn; ghi chú chưa có "Hẹn:" mà có giờ gõ tay → nhắc
+function henXem_(id){ var o=$(id); if(!o||!$('henK_'+id)) return; var h=henDon_(o.value), K=$('henK_'+id), A=$('henA_'+id), B=$('henB_'+id);
+  K.value=''; A.value=''; B.value='';
+  if(h&&!h.sai){ if(h.ca) K.value=h.ca==='chieu'?'chieu':'sang';
+    else if(typeof h.hen==='number'){ K.value='truoc'; A.value=henGio_(h.hen) }
+    else if(h.hen.den>=24){ K.value='sau'; A.value=henGio_(h.hen.tu) }
+    else { K.value='tu'; A.value=henGio_(h.hen.tu); B.value=henGio_(h.hen.den) } }
+  henHien_(id);
+  if(h&&h.sai) return henNhac_(id,'Đoạn "Hẹn:" trong ghi chú chưa đúng mẫu. Chọn lại ở ô giờ hẹn.');
+  var g=h?null:henDoan_(o.value);
+  henNhac_(id, g?'Ghi chú có giờ "'+esc(g.cau)+'". '+(g.mo?'Chưa rõ sáng hay chiều, chọn giờ ở ô hẹn.':'Ghi thành giờ hẹn để máy xếp chuyến biết?'):'', !!g) }
+function henNhac_(id,t,chuyen){ var o=$('henNhac_'+id); if(!o) return;
+  o.innerHTML=t?t+(chuyen?' <button type="button" class="btn-nho henChuyen" onclick="henChuyen_(\''+id+'\')">Chuyển thành giờ hẹn</button>':''):'' }
+// Giờ gõ tay trong ghi chú: "sau 10h", "trc 11h30", "từ 16h tới 18h", "giao sáng". Giờ 1–6 không kèm chữ chiều/tối thì không đoán (mo), kể cả "sáng trước 1h".
+function henDoan_(gc){ var t=String(gc||'').normalize('NFC').toLowerCase(); if(/hẹn\s*:|dặn xe|nhà xe/.test(t)) return null;
+  var G='(\\d{1,2})\\s*(?:h|g|giờ|:)\\s*(\\d{2})?', so=function(h,m){ h=+h; m=+(m||0); return h<=24&&m<60?h+m/60:null }, buoi=/chiều|tối/.test(t)?12:0,
+      gio=function(x){ if(x==null) return null; return x<7&&!buoi?-1:x<12&&buoi&&x+buoi<24?x+buoi:x }, m;
+  if((m=t.match(new RegExp('từ\\s*'+G+'\\s*(?:tới|đến|-|–)\\s*'+G)))) { var a=gio(so(m[1],m[2])), b=gio(so(m[3],m[4])); return {cau:m[0],kieu:'tu',a:a,b:b,mo:a<0||b<0} }
+  if((m=t.match(new RegExp('(?:trước|trc|truoc)\\s*'+G)))) { var x=gio(so(m[1],m[2])); return {cau:m[0],kieu:'truoc',a:x,mo:x<0} }
+  if((m=t.match(new RegExp('(?:sau|từ)\\s*'+G)))) { var y=gio(so(m[1],m[2])); return {cau:m[0],kieu:'sau',a:y,mo:y<0} }
+  if((m=t.match(/giao\s*(?:buổi\s*)?(sáng|chiều)/))) return {cau:m[0],kieu:m[1]==='sáng'?'sang':'chieu'};
+  return null }
+function henChuyen_(id){ var o=$(id), g=henDoan_(o&&o.value); if(!g) return; $('henK_'+id).value=g.kieu;   // chỉ điền ô; câu gốc trong ghi chú giữ nguyên
+  $('henA_'+id).value=g.a!=null&&g.a>=0?henGio_(g.a):''; $('henB_'+id).value=g.b!=null&&g.b>=0?henGio_(g.b):''; henDoi_(id);
+  var h=henDon_(o.value); if(g.mo) henNhac_(id,'Giờ trong ghi chú chưa rõ sáng hay chiều. Chọn giờ ở ô hẹn.'); else if(h&&!h.sai) henNhac_(id,'Đã ghi "Hẹn: '+esc(h.chu)+'". Kiểm lại trước khi lưu.');
+  var f=$(g.mo||!$('henA_'+id).value&&g.kieu!=='sang'&&g.kieu!=='chieu'?'henA_'+id:'henK_'+id); if(f) f.focus() }
 var XEP_NAP=null, XEP_JS=null;
 function xepJs_(){ return XEP_JS||(XEP_JS=new Promise(function(ok,loi){ if(window.ZakaXep&&ZakaXep.nap) return ok(); var s=document.createElement('script'); s.src='xep/xep.js'; s.onload=ok; s.onerror=loi; document.head.appendChild(s) })
     .then(function(){ ZakaXep.can(get('bgcannang',{})||{}) }).catch(function(e){ XEP_JS=null; throw e })) }   // chỉ bộ xếp (~40 KB, không bản đồ): đủ tính cân từng đơn
@@ -4817,7 +4868,7 @@ function veEdit(){
     '<div class="row"><div><label>SĐT khách</label><input id="edSdt" value="'+esc(ED.sdt)+'" onchange="ED.sdt=this.value.replace(/\\D/g,\'\')"></div>'+
     '<div><label>Tên khách</label><input id="edTen" value="'+esc(ED.ten)+'" onchange="ED.ten=this.value"></div></div>'+
     '<div class="mt"><label>Địa chỉ giao hàng</label><input value="'+esc(ED.dc||'')+'" onchange="ED.dc=this.value"></div>'+
-    '<div class="mt"><label>Ghi chú <button type="button" class="btn-nho henNut" onclick="henChen_(\'edGc\')">+ Hẹn giờ</button></label><input id="edGc" value="'+esc(ED.gc||'')+'" onchange="ED.gc=this.value"></div>'+
+    '<div class="mt"><label for="edGc">Ghi chú</label><input id="edGc" value="'+esc(ED.gc||'')+'" onchange="ED.gc=this.value" oninput="ED.gc=this.value;henXem_(\'edGc\')">'+henUI_('edGc')+'</div>'+
     '<div class="row mt"><div><label>Tiền ship</label><input value="'+(ED.ship||0).toLocaleString('vi-VN')+'" oninput="dinhDangTien(this)" onchange="ED.ship=so(this.value);edLai()"></div>'+
     '<div><label>Giảm giá</label><input value="'+(ED.giam||0).toLocaleString('vi-VN')+'" oninput="dinhDangTien(this)" onchange="ED.giam=so(this.value);edLai()"></div></div>'+
     '<div class="mt"><label>Phí giao chành (shop chịu — trừ vào lãi)</label>'+
@@ -4834,7 +4885,7 @@ function veEdit(){
     '<div style="display:flex;gap:7px;margin-top:11px">'+
       '<button onclick="edLuu()" style="background:var(--ok);color:var(--trenOk);font-weight:700;padding:9px 16px">Lưu thay đổi</button>'+
       '<button onclick="edHuy()" style="background:var(--c2);color:var(--tx2);padding:9px 14px">Huỷ</button></div></div>';
-  box.classList.remove('hide');
+  box.classList.remove('hide'); henXem_('edGc');
 }
 function edSL(i,v){ if(ED.dong[i].tang) ED.quaTay[ED.dong[i].sku]=1; ED.dong[i].sl=slSo_(v)>0?slSo_(v):1;edLai()}
 function edGia(i,v){var x=ED.dong[i]; x.gia=so(v); delete x.cu0; edLai()}
