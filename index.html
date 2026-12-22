@@ -1143,7 +1143,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222k';
+var APP_VER='20261222l';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4579,6 +4579,8 @@ function thePG_(d,mo){
       /* Ba nút hay dùng nhất đứng ngoài; phần còn lại nằm sau nút Thêm */
       '<div class="pga">'+
       '<button onclick="inPhieu([\''+d.ma+'\'],1)" class="na na-chinh">In phiếu giao</button>'+nutQR+
+      '<button onclick="chepHinhDon_(\''+d.ma+'\',this)" class="na">📋 Chép hình đơn</button>'+
+      '<button onclick="chepChuDon_(\''+d.ma+'\',this)" class="na">Chép chữ</button>'+
       '<button onclick="'+(mo?'tab(\'pg\');':'')+'suaTaiCho(\''+d.ma+'\',1)" class="na">Sửa đơn</button>'+
       '<button onclick="doiTT(\''+d.ma+'\')" class="na">'+
         (d.tt==='DA'?'Bỏ đã thu':'Đánh dấu đã thu')+'</button>'+
@@ -5987,15 +5989,57 @@ function veAnhQR_(q){
   q.M.forEach(function(h,r){h.forEach(function(x,c){ if(x) g.fillRect(72+(c+4)*8,84+(r+4)*8,8,8) })});
   return cv;
 }
-function chepQR_(nut){
-  var el=nut.closest('.qrKhoi'), cv=veAnhQR_(el.qrDl);
+function chepAnh_(nut,cv,cho){
   var hong=function(){   // trình duyệt không cho chép: hiện ảnh để chuột phải / giữ lâu mà chép
     nut.textContent='Máy không cho tự chép — chuột phải (hoặc giữ lâu) vào hình dưới rồi chọn Sao chép';
-    var i=new Image(); i.src=cv.toDataURL('image/png'); i.style.cssText='max-width:100%;margin-top:8px'; el.appendChild(i) };
+    var i=new Image(); i.src=cv.toDataURL('image/png'); i.style.cssText='max-width:100%;margin-top:8px'; cho.appendChild(i) };
   try{
     navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(function(ok){cv.toBlob(ok,'image/png')})})])
       .then(function(){ nut.textContent='✓ Đã chép — vào khung chat bấm Ctrl+V' },hong);
   }catch(e){ hong() }
+}
+function chepQR_(nut){ var el=nut.closest('.qrKhoi'); chepAnh_(nut,veAnhQR_(el.qrDl),el) }
+/* Phiếu đơn gửi khách: hình (kèm mã QR nếu còn phải thu) và đoạn chữ để dán vào ô chú thích. Chỉ có giá bán. */
+function veAnhDon_(d){
+  var W=720,L=36,R=W-36,mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x};
+  var cv=document.createElement('canvas'),g=cv.getContext('2d'),conThu=conThuDon(d),tk=(get('qrtk',null)||{})['CK Cty'];
+  var M=conThu>0&&tk?qrMaTran_(vietQR_(tk.bin,tk.stk,conThu)):null;
+  var ve=function(that){
+    var y=44;
+    var font=function(px,dam){g.font=(dam?'700 ':'400 ')+px+'px "Be Vietnam Pro",sans-serif'};
+    var ngat=function(t,rong){ var ds=[''];
+      String(t).split(' ').forEach(function(w){ var n=ds.length-1,thu=(ds[n]+' '+w).trim(); if(ds[n]&&g.measureText(thu).width>rong) ds.push(w); else ds[n]=thu }); return ds };
+    var dong=function(t,px,dam,cl,giua){ font(px,dam); ngat(t,R-L).forEach(function(x){ if(that){ g.fillStyle=cl; g.textAlign=giua?'center':'left'; g.fillText(x,giua?W/2:L,y) } y+=px*1.45 }) };
+    var hai=function(t,so_,px,dam,cl){ font(px,dam); var rong=g.measureText(so_).width;
+      ngat(t,R-L-rong-24).forEach(function(x,i){ if(that){ g.fillStyle=cl; g.textAlign='left'; g.fillText(x,L,y); if(!i){ g.textAlign='right'; g.fillText(so_,R,y) } } y+=px*1.45 }) };
+    var ke=function(){ if(that){ g.fillStyle=m('--line','#ccc'); g.fillRect(L,y-14,R-L,2) } y+=18 };
+    var tx=m('--tx','#000'),tx2=m('--tx2','#555');
+    dong('Đơn '+maHien_(d.ma),30,1,tx); dong(d.ngay,20,0,tx2);
+    dong([d.khach||'Khách lẻ',d.sdt].filter(Boolean).join(' · '),24,1,tx); if(d.dc) dong(d.dc,22,0,tx2); ke();
+    d.dong.forEach(function(x){ hai(x.ten,laTang_(x)?'Tặng':tien(x.thanhTien),24,0,tx); dong(x.sl+' '+x.dv+(laTang_(x)?'':' × '+tien(x.gia)),20,0,tx2); y+=8 }); ke();
+    if(d.ship) hai('Tiền ship',tien(d.ship),22,0,tx2);
+    if(d.giam) hai('Giảm giá','-'+tien(d.giam),22,0,tx2);
+    hai('Tổng cộng',tien(d.tong),32,1,tx);
+    if(conThu>0&&conThu!==d.tong) hai('Còn phải thu',tien(conThu),28,1,tx);
+    if(conThu<=0) dong('Đã thanh toán',26,1,tx);
+    if(M){ y+=10; if(that){ var x0=(W-456)/2; g.fillStyle='#fff'; g.fillRect(x0,y,456,456); g.fillStyle='#000';
+        M.forEach(function(h,r){h.forEach(function(o,c){ if(o) g.fillRect(x0+(c+4)*8,y+(r+4)*8,8,8) })}) } y+=490;
+      dong(tk.ten,20,0,tx,1); dong('ACB · '+tk.stk+' · '+QR_ND,20,0,tx,1) }
+    return y;
+  };
+  cv.width=W; cv.height=4000; var cao=ve(false);   // lượt 1 đo chiều cao, lượt 2 vẽ
+  cv.height=cao+10; g.textBaseline='middle'; g.fillStyle=m('--card','#fff'); g.fillRect(0,0,W,cv.height); ve(true);
+  return cv;
+}
+function chuDon_(d){
+  var conThu=conThuDon(d);
+  return 'Đơn '+maHien_(d.ma)+': '+d.dong.map(function(x){return x.ten+' x'+x.sl+' '+x.dv+(laTang_(x)?' (tặng)':'')}).join(', ')+
+    '. Tổng '+tien(d.tong)+(conThu>0?'. Còn phải thu '+tien(conThu)+'. Nội dung chuyển khoản: '+QR_ND:'. Đã thanh toán')+'.';
+}
+function chepHinhDon_(ma,nut){ var d=getDon(ma); if(d) chepAnh_(nut,veAnhDon_(d),nut.parentNode) }
+function chepChuDon_(ma,nut){
+  var d=getDon(ma); if(!d) return; var t=chuDon_(d), xong=function(){ nut.textContent='✓ Đã chép chữ' }, hong=function(){ prompt('Chép đoạn này:',t) };
+  try{ navigator.clipboard.writeText(t).then(xong,hong) }catch(e){ hong() }
 }
 function qrDon_(){
   var e=$('ttHt'); if(!e) return;
