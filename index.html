@@ -636,9 +636,9 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   .gioDinh .total .in{max-width:none}
   #pg-new .gioDinh .cTien>div{flex:1 1 40%!important}
 }
-.qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}
+.qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}.qrChep{margin-top:10px;background:#F5C518;color:#14213D;font-weight:700}
 #pg-new.dangXemLuu>:not(#tabNhap):not(#xemLuu){display:none}#pg-new.dangXemLuu{padding-right:0}
-.tabnhap.daLuu{border:1px solid var(--ok);white-space:nowrap}.pga .na-qr{flex:1 1 100%;font-weight:700;background:#F5C518;color:#14213D}
+.tabnhap.daLuu{border:1px solid var(--ok);white-space:nowrap}.pga .na-qr{font-weight:700;background:#F5C518;color:#14213D}
 </style></head><body>
 
 <div class="demo" id="mangBar"></div>
@@ -800,7 +800,6 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div class="fabin" id="fabIn" onclick="inDaChon()">
     <span id="fabInTxt">In 0 phiếu</span>
     <span class="fabnx" onclick="event.stopPropagation();inGuiDaChon()" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
-    <span class="fabnx" onclick="event.stopPropagation();chupNhieu(dsChonIn())" title="Chụp ảnh các đơn đang chọn thành một hình">📷 Ảnh gửi sếp</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonIn(),'pgMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetIn(0)">✕ bỏ chọn</span>
   </div>
@@ -843,7 +842,6 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div class="fabin" id="fabInLS" onclick="inPhieu(dsChonInLS(),$('moiTrangLS').value)">
     <span id="fabInLSTxt">In 0 phiếu</span>
     <span class="fabnx" onclick="event.stopPropagation();moKienHang(dsChonInLS(),$('moiTrangLS').value)" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
-    <span class="fabnx" onclick="event.stopPropagation();chupNhieu(dsChonInLS())" title="Chụp ảnh các đơn đang chọn thành một hình">📷 Ảnh gửi sếp</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonInLS(),'listMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetInLS(0)">✕ bỏ chọn</span>
   </div>
@@ -1144,7 +1142,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222i';
+var APP_VER='20261222j';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3736,7 +3734,7 @@ function khoiCu_(q){
         '<div class="sm">'+maHTML(d.ma)+' · '+esc(/\//.test(String(d.ngay||''))?d.ngay:(String(d.iso||'').split('-').reverse().join('/')+' '+(d.ngay||'')))+(d.kenh?' · '+esc(d.kenh):'')+
           ' · '+(conThuDon(d)?'<b style="color:var(--warn)">còn thu '+tien(conThuDon(d))+'</b>':'đã thu')+'</div>'+
         '<div class="sm">'+(d.dong||[]).map(function(x){return esc(x.ten)+' × '+x.sl+' '+esc(x.dv||'')+' · '+tien(x.gia)}).join('<br>')+'</div>'+
-        '<button class="btn-nho" style="margin-top:4px" onclick="datLaiDon(\''+esc(d.ma)+'\')">↻ Đặt lại đơn này</button></div>' }).join('')+
+        '</div>' }).join('')+
     (CU_TIM.length>100?'<div class="sm">Còn '+(CU_TIM.length-100)+' đơn nữa — gõ thêm chữ cho hẹp lại.</div>':'')+'</div>';
 }
 async function timDonCu_(){
@@ -4578,9 +4576,8 @@ function thePG_(d,mo){
         (d.giam?' · giảm '+tien(d.giam):'')+'</div>'+
       '<div class="t">'+tien(d.tong)+'</div></div>'+
       /* Ba nút hay dùng nhất đứng ngoài; phần còn lại nằm sau nút Thêm */
-      '<div class="pga">'+nutQR+
-      '<button onclick="inPhieu([\''+d.ma+'\'],1)" class="na na-chinh">In phiếu giao</button>'+
-      '<button onclick="chupDon(\''+d.ma+'\')" class="na na-anh">📷 Ảnh gửi sếp</button>'+
+      '<div class="pga">'+
+      '<button onclick="inPhieu([\''+d.ma+'\'],1)" class="na na-chinh">In phiếu giao</button>'+nutQR+
       '<button onclick="'+(mo?'tab(\'pg\');':'')+'suaTaiCho(\''+d.ma+'\',1)" class="na">Sửa đơn</button>'+
       '<button onclick="doiTT(\''+d.ma+'\')" class="na">'+
         (d.tt==='DA'?'Bỏ đã thu':'Đánh dấu đã thu')+'</button>'+
@@ -4911,14 +4908,12 @@ function chiTiet(ma){
     '<div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap">'+
       /* THÊM 12/09/2026 theo yêu cầu của chủ: đặt lại y hệt đơn cũ thành đơn nháp mới.
          Đứng đầu hàng nút vì đây là thao tác hay dùng nhất với khách sỉ/breeder mua lại. */
-      '<button onclick="datLaiDon(\''+ma+'\')" style="background:var(--okBg);color:var(--ok);font-weight:700;padding:7px 13px;font-size:12.5px">↻ Đặt lại đơn này</button>'+
       '<button onclick="suaTaiCho(\''+ma+'\')" style="background:var(--c2);color:var(--acc);padding:7px 13px;font-size:12.5px">Sửa đơn</button>'+
       '<button onclick="inPhieu([\''+ma+'\'],1)" style="background:var(--c2);color:var(--tx2);padding:7px 13px;font-size:12.5px">In phiếu</button>'+
       /* THÊM 12/09/2026 theo yêu cầu của chủ: in phiếu gửi nhà xe ngay cạnh In phiếu.
          Dùng lại đúng đường cũ moKienHang() (hỏi số kiện rồi in phiếu gửi) như nút ở
          tab Phiếu giao hàng — không có phiếu mới, không đổi mẫu in nào. */
       '<button onclick="moKienHang([\''+ma+'\'],1)" style="background:var(--purBg);color:var(--pur);padding:7px 13px;font-size:12.5px">In phiếu gửi nhà xe</button>'+
-      '<button onclick="chupDon(\''+ma+'\')" class="na-anh" style="padding:7px 13px;font-size:12.5px">📷 Ảnh gửi sếp</button>'+
       (d.iso===today()
         ?'<button onclick="xoaDon(\''+ma+'\')" style="background:var(--c2);color:var(--bad);padding:7px 13px;font-size:12.5px">Xoá đơn</button>'
         :'<span class="sm" style="align-self:center">Đơn ngày trước — chỉ chủ xoá được</span>')+
@@ -5971,7 +5966,35 @@ function veQR_(el,ht,tienQR){
   var M=qrMaTran_(vietQR_(tk.bin,tk.stk,tienQR)); if(!M){ el.innerHTML=''; return }
   var d=''; M.forEach(function(h,r){h.forEach(function(x,c){ if(x) d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z' })});
   el.innerHTML='<svg viewBox="0 0 57 57" role="img" aria-label="Mã QR chuyển khoản '+tien(tienQR)+'"><rect width="57" height="57" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'+
-    '<div class="qrSo">'+tien(tienQR)+'</div><div class="sm">'+esc(tk.ten)+'<br>ACB · '+esc(tk.stk)+' · '+QR_ND+'</div>';
+    '<div class="qrSo">'+tien(tienQR)+'</div><div class="sm">'+esc(tk.ten)+'<br>ACB · '+esc(tk.stk)+' · '+QR_ND+'</div><button type="button" class="btn qrChep" onclick="chepQR_(this)">📋 Chép hình</button>';
+  el.qrDl={M:M,tk:tk,tien:tienQR};
+}
+/* Vẽ lại đúng ô mã (tiêu đề, mã, số tiền, tên) thành ảnh PNG rồi chép vào bộ nhớ tạm — dán Ctrl+V vào khung chat là gửi. */
+function veAnhQR_(q){
+  var W=600,cv=document.createElement('canvas'),g=cv.getContext('2d'),mau=getComputedStyle(document.body);
+  var chu=function(px,dam){g.font=(dam?'700 ':'400 ')+px+'px "Be Vietnam Pro",sans-serif'};
+  chu(20); var dong=[''];
+  q.tk.ten.split(' ').forEach(function(t){ var n=dong.length-1, thu=(dong[n]+' '+t).trim(); if(dong[n]&&g.measureText(thu).width>W-60) dong.push(t); else dong[n]=thu });
+  dong.push('ACB · '+q.tk.stk+' · '+QR_ND);
+  cv.width=W; cv.height=640+dong.length*28;
+  g.fillStyle=mau.getPropertyValue('--card').trim()||'#fff'; g.fillRect(0,0,W,cv.height);
+  g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=mau.getPropertyValue('--tx').trim()||'#000';
+  chu(26,1); g.fillText('Quét để chuyển khoản',W/2,44);
+  chu(34,1); g.fillText(tien(q.tien),W/2,585);
+  chu(20); dong.forEach(function(t,i){ g.fillText(t,W/2,630+i*28) });
+  g.fillStyle='#fff'; g.fillRect(72,84,456,456); g.fillStyle='#000';
+  q.M.forEach(function(h,r){h.forEach(function(x,c){ if(x) g.fillRect(72+(c+4)*8,84+(r+4)*8,8,8) })});
+  return cv;
+}
+function chepQR_(nut){
+  var el=nut.closest('.qrKhoi'), cv=veAnhQR_(el.qrDl);
+  var hong=function(){   // trình duyệt không cho chép: hiện ảnh để chuột phải / giữ lâu mà chép
+    nut.textContent='Máy không cho tự chép — chuột phải (hoặc giữ lâu) vào hình dưới rồi chọn Sao chép';
+    var i=new Image(); i.src=cv.toDataURL('image/png'); i.style.cssText='max-width:100%;margin-top:8px'; el.appendChild(i) };
+  try{
+    navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(function(ok){cv.toBlob(ok,'image/png')})})])
+      .then(function(){ nut.textContent='✓ Đã chép — vào khung chat bấm Ctrl+V' },hong);
+  }catch(e){ hong() }
 }
 function qrDon_(){
   var e=$('ttHt'); if(!e) return;
