@@ -625,14 +625,16 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
    Máy tính / máy tính bảng (≥901px): giỏ + tổng tiền + Lưu đơn thành cột phải dính khi cuộn; khung chọn món bên trái giữ nguyên.
    Điện thoại (≤900px): như cũ — giỏ phía dưới, thanh tổng tiền dán đáy. Chỉ bố cục, không đổi logic. */
 @media(min-width:901px){
+  /* Khối giỏ trong mã nằm lồng trong thẻ Khách hàng (thẻ đó không đóng thẻ) — không dời mã để điện thoại giữ y nguyên;
+     máy tính: #pg-new chừa lề phải, giỏ đặt tuyệt đối vào lề đó, phần bên trong dính khi cuộn. */
   main:has(> #pg-new:not(.hide)){max-width:1540px;padding-bottom:28px}
-  #pg-new{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,30vw,420px);column-gap:16px;align-items:start}
-  #pg-new>*{grid-column:1;min-width:0}
-  #pg-new>.gioCot{grid-column:2;grid-row:1/span 30;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:8px}
-  .gioCot>.cGio{flex:1 1 auto;min-height:0;overflow:auto;margin:0}
-  .gioCot>.total{position:static;flex:none;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-  .gioCot .total .in{max-width:none}
-  #pg-new .gioCot .cTien>div{flex:1 1 40%!important}
+  #pg-new{position:relative;--gioW:clamp(320px,30vw,420px);padding-right:calc(var(--gioW) + 16px)}
+  #pg-new .gioCot{position:absolute;top:0;right:0;bottom:0;width:var(--gioW)}
+  .gioDinh{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:8px}
+  .gioDinh>.cGio{flex:1 1 auto;min-height:0;overflow:auto;margin:0!important}
+  .gioDinh>.total{position:static;flex:none;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .gioDinh .total .in{max-width:none}
+  #pg-new .gioDinh .cTien>div{flex:1 1 40%!important}
 }
 </style></head><body>
 
@@ -744,7 +746,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
     <div id="kqBox"><div id="kq"></div></div>
   </div>
 
-  <aside class="gioCot" aria-label="Đơn đang lên">
+  <aside class="gioCot" aria-label="Đơn đang lên"><div class="gioDinh">
   <div class="card cGio"><h2>Đơn hàng <span id="soDong" class="pill"></span></h2>
     <div id="gio"></div>
     <div class="row mt cTien" style="flex-wrap:wrap">
@@ -757,7 +759,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   <div class="total" id="thanhToan"><div class="in">
   <div class="sum"><small id="tSL">0 sản phẩm</small><b id="tTien">0 đ</b></div>
   <button class="go" id="btnLuu" onclick="luu()" disabled>Lưu đơn</button></div></div>
-  </aside>
+  </div></aside>
 </section>
 
 <section id="pg-pg" class="hide">
