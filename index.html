@@ -1153,7 +1153,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222t';
+var APP_VER='20261222u';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -5816,6 +5816,7 @@ function phieuSoan_(d,cu){
 function phieuHTML(d,cu){
   cu=cu||{pt:8.4};
   if(d._soan) return phieuSoan_(d,cu);
+  if(d._gui) return phieuGuiHTML(d,cu);
   var gonDV=(d.dong||[]).length>12;
   var mon=d.dong.reduce(function(a,x){return a+x.sl},0);
   var sTen=SHOP.ten||'ZAKA STORE',
@@ -6441,6 +6442,8 @@ function phanTichMoiTrang(moiTrang){
   if(String(moiTrang)==='A5') return {kho:'A5', n:2};
   return {kho:'A4', n:parseInt(moiTrang)||1};
 }
+// đơn gửi chành: có phí chành hoặc địa chỉ ghi nhà xe. ponytail: chưa nhận địa chỉ tỉnh; gộp nhánh Vận đơn thì dùng vdInfo_(d).cach
+function laChanh_(d){ return (Number(d.phiChanh)||0)>0||/(^|\n)chành:|nhà xe|gửi xe|ra xe|bến xe/i.test(String(d.dc||'').normalize('NFC')) }
 function inChung(ds,moiTrang,veHTML,nhan){
   var cf=phanTichMoiTrang(moiTrang), n=cf.n, kho=cf.kho;
   /* SỬA 10/09/2026 — đơn nhiều món quá thì chia ra nhiều tờ cùng khổ trước
@@ -6450,7 +6453,10 @@ function inChung(ds,moiTrang,veHTML,nhan){
   var soDonGoc=ds.length;
   if(veHTML===phieuHTML){ try{ ds=moRongPhieu_(ds,n,kho) }catch(e){} }
   var soTo=ds.length;
-  if(veHTML===phieuHTML){ var kem=[]; ds.forEach(function(d){ kem.push(d, Object.assign({},d,{_soan:1})) }); ds=kem }   // mỗi đơn: phiếu thu tiền rồi phiếu soạn hàng
+  if(veHTML===phieuHTML){ var kem=[]; ds.forEach(function(d){   // mỗi đơn: phiếu giao (đơn chành thì phiếu ký nhận nhà xe) rồi phiếu soạn
+    if(!laChanh_(d)) kem.push(d);
+    else if(!(d._trang>1)) kem.push(Object.assign({},getDon(d.ma)||d,{_gui:1}));   // ký nhận không liệt kê món: 1 tờ dù đơn chia nhiều tờ soạn
+    kem.push(Object.assign({},d,{_soan:1})) }); ds=kem }
   if(veHTML===phieuGuiHTML){   // gửi nhà xe: phiếu ký nhận rồi phiếu soạn (in theo đợt thì soạn đúng số của đợt)
     var cap=[]; ds.forEach(function(d){
       var dot=IN_DOT?(d.dot||[]).filter(function(o){return o.n===IN_DOT})[0]:null;
