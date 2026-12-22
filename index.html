@@ -808,7 +808,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <button id="tb-pg" onclick="tab('pg')">Vận đơn <span id="pgSo"></span></button>
     <button id="tb-gd" onclick="tab('gd')"><span><span class="emoXe">🚚 </span>Đơn giao dở </span><span id="gdTabSo"></span></button>
     <button id="tb-list" onclick="tab('list')">Lịch sử</button>
-    <button id="tb-kh" onclick="tab('kh')">Đối tác</button>
+    <button id="tb-kh" onclick="tab('kh')">Khách hàng</button>
     <button id="tb-out" onclick="tab('out')">Xuất file</button>
     <button id="tb-cp" onclick="tab('cp')">Chi phí</button>
     <button id="tb-cfg" onclick="tab('cfg')">Cài đặt</button>
@@ -886,7 +886,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
       <div style="flex:1 1 40%"><label>Ship shop chịu</label><input id="shipShop" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()" title="Tiền ship / thuê xe ngoài cửa hàng tự trả — trừ vào lãi, không cộng vào tiền khách trả"></div>
       <div style="flex:1 1 40%"><label>Giảm giá</label><input id="giam" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veLai()"></div>
     </div>
-    <div class="mt chanhO" id="chanhO"><label>Gửi chành (nhà xe) <span class="sm">· chưa biết xe nào thì để trống, ghi lúc chốt đã thu · <a href="#" onclick="nxMo_();return false">📒 Danh bạ nhà xe (tab Đối tác)</a></span></label>
+    <div class="mt chanhO" id="chanhO"><label>Gửi chành (nhà xe) <span class="sm">· chưa biết xe nào thì để trống, ghi lúc chốt đã thu</span></label>
       <div class="row"><div><div class="nxO"><input id="chTen" placeholder="Tên nhà xe" autocomplete="off" role="combobox" aria-controls="chDs" onfocus="nxGoi_('ch',!this.value.trim())" onkeydown="nxPhim_(event,'ch')" onblur="nxRoi_('ch')" oninput="this.dataset.kh='';chanhNhap_('ch');luuGio();nxGoi_('ch')"><button type="button" class="nxMui" tabindex="-1" aria-label="Xem danh sách nhà xe" onpointerdown="event.preventDefault()" onclick="nxMui_('ch')">▾</button></div><div id="chDs" class="nxGoi hide" role="listbox"></div></div>
         <div><input id="chDc" placeholder="Địa chỉ nhà xe ở TP.HCM" oninput="this.dataset.tu='0';luuGio()"></div></div>
       <div id="chGoiY" class="sm"></div></div>
@@ -931,7 +931,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
   <div id="dsPG"></div>
   <div class="fabin" id="fabIn" onclick="inDaChon()">
     <span id="fabInTxt">In 0 phiếu</span>
-    <span class="fabnx" onclick="event.stopPropagation();xepChuyen_()" title="Xếp các đơn đang chọn vào chuyến giao">🗺 Xếp chuyến</span>
+    
     <span class="fabnx" onclick="event.stopPropagation();inGuiDaChon()" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonIn(),'pgMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx qrNut" onclick="event.stopPropagation();fabQR_(dsChonIn(),this)">▦ Mã QR</span>
@@ -989,7 +989,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
 <section id="pg-kh" class="hide">
   <div id="khMsg"></div>
   <!-- 16/12/2026 chủ: tab "Khách hàng" đổi tên "Đối tác" — gồm khách hàng và nhà xe (gửi chành) -->
-  <div class="khSeg dtSeg"><button id="dtSegKH" class="on" onclick="dtChe('kh')">Khách hàng</button><button id="dtSegNX" onclick="dtChe('nx')">Nhà xe</button></div>
+  <div class="khSeg dtSeg hide"><button id="dtSegKH" class="on" onclick="dtChe('kh')">Khách hàng</button><button id="dtSegNX" onclick="dtChe('nx')">Nhà xe</button></div>
   <div id="dtNX" class="hide"><div class="card"><h2 style="margin-top:0">Danh bạ nhà xe</h2>
   <div class="sm" style="margin-bottom:8px">Sửa hay xoá ở đây thì mọi máy cùng thấy. Xoá nhầm thì báo quản lý khôi phục (giữ 30 ngày).</div>
   <div id="nxVe" class="hide" style="margin-bottom:8px"><button class="btn-nho" onclick="tab('new')">↩ Quay lại đơn đang lên</button></div>
@@ -1061,6 +1061,13 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <button class="btn-main mt" onclick="luuShop()">Lưu</button>
     <button class="btn-main mt" onclick="camOnMacDinh()" style="background:var(--c2);color:var(--tx2)">Dùng lại lời mặc định</button>
     <div class="sm">Điền một lần, in phiếu nào cũng có.</div></div>
+  <div class="card"><h2>Mã QR nhận chuyển khoản (ACB công ty)</h2>
+    <label>Số tài khoản</label><input id="qrStk" inputmode="numeric" autocomplete="off">
+    <div class="mt"><label>Tên chủ tài khoản</label><input id="qrTen" autocomplete="off"></div>
+    <button class="btn-main mt" onclick="luuQRTk()">Lưu tài khoản</button>
+    <button class="btn-main mt" onclick="xoaQRTk()" style="background:var(--c2);color:var(--tx2)">Xoá, ẩn mã QR</button>
+    <div id="qrCaiThu" class="hide mt" style="text-align:center;max-width:300px"></div>
+    <div class="sm">Chỉ lưu trên máy này. Lưu xong, lấy app ngân hàng quét mã 10.000 đ ở trên để xem đúng tên công ty chưa (không cần chuyển tiền).</div></div>
   <div class="card"><h2>Bảng giá đang dùng</h2>
     <div id="cBG" class="sm"></div>
     <button class="btn-main mt" onclick="kiemGia(true)" style="background:var(--c2);color:var(--acc)">Kiểm tra bảng giá mới ngay</button>
@@ -1288,7 +1295,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222x';
+var APP_VER='20261223a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -2029,6 +2036,18 @@ function luuShop(){
   set('shop',SHOP); bao('cfgMsg','Đã lưu thông tin in trên phiếu','ok');
 }
 function camOnMacDinh(){ $('shCamon').value=CAMON_MAC_DINH; luuShop() }
+function veQRCai_(){
+  var tk=(get('qrtk',null)||{})['CK Cty']||{};
+  $('qrStk').value=tk.stk||''; $('qrTen').value=tk.ten||'';
+  veQR_($('qrCaiThu'),'CK Cty',10000);
+}
+function luuQRTk(){
+  var stk=$('qrStk').value.replace(/\s/g,''), ten=$('qrTen').value.trim();
+  if(!/^\d{6,19}$/.test(stk)||!ten){ alert('Nhập số tài khoản (chỉ chữ số) và tên chủ tài khoản.'); return }
+  if(!confirm('Tiền khách chuyển sẽ vào:\n\nACB · '+stk+'\n'+ten+'\n\nĐúng chưa?')) return;
+  set('qrtk',{'CK Cty':{bin:'970416',stk:stk,ten:ten}}); veQRCai_(); veGio();
+}
+function xoaQRTk(){ set('qrtk',null); veQRCai_(); veGio() }
 function luuUrl(){ CFG.url=$('cUrl').value.trim(); set('cfg',CFG); veOut();
   bao('cfgMsg',CFG.url?'Đã lưu link. Từ giờ bấm Xuất là gửi thẳng lên Drive.':'Đã bỏ link. Chỉ tải file về máy.','ok') }
 /* Ép máy này quay về đúng link chuẩn ghi trong file (seed_nv.js). */
@@ -4761,7 +4780,7 @@ function vdKhop_(d){ if(VD_LOC.chon) return !!CHON_PG[d.ma];
   return !VD_LOC.ngay||vdNgay_(d)===VD_LOC.ngay }
 function vdTag_(d){ var i=vdI_(d), t=[];
   var h=henDon_(d.ghichu); if(h) t.push(h.sai?'hẹn ghi sai mẫu, sửa thành "Hẹn: trước 9:30"':'hẹn '+h.chu);
-  t.push((i.kg==null?'? ':Math.round(i.kg*10)/10+' ')+'kg'); if(i.khu) t.push(esc(i.khu)); if(i.cach&&i.cach!=='Xe máy'&&i.cach!=='Thiếu địa chỉ') t.push(esc(i.cach));   // xe bán tải / xe tải / Bắc Nam hiện ngay trên dòng
+  if(i.kg!=null) t.push(Math.round(i.kg*10)/10+' kg'); if(i.khu) t.push(esc(i.khu)); if(i.cach&&i.cach!=='Xe máy'&&i.cach!=='Thiếu địa chỉ') t.push(esc(i.cach));   // xe bán tải / xe tải / Bắc Nam hiện ngay trên dòng
   return (i.cach==='Thiếu địa chỉ'?'<button type="button" class="ck ck-can vdBs" onclick="event.stopPropagation();vdMoBs_(\''+d.ma+'\')">Thiếu địa chỉ · bổ sung</button>':'')+
     '<span class="ck ck-nhat vdKg">'+t.join(' · ')+'</span>' }
 function veVdLoc_(){ if(!$('vdCach')) return; var ds=DON.filter(function(d){ return locTT(d) }), info={};
@@ -5305,12 +5324,13 @@ function chiTiet(ma){
   box.classList.remove('hide');
 }
 /* ── LỊCH SỬ / KHÁCH / XUẤT ── */
-function tab(t){['new','pg','gd','list','kh','out','cfg','cp'].forEach(function(x){
+function tab(t){ if(t==='cfg') veQRCai_();
+  ['new','pg','gd','list','kh','out','cfg','cp'].forEach(function(x){
   $('pg-'+x).classList.toggle('hide',x!==t);$('tb-'+x).classList.toggle('on',x===t)});
   $('thanhToan').classList.toggle('hide',t!=='new');
   if(t!=='kh'){ NX_P=''; $('nxVe').classList.add('hide') }
   if(t==='kh') dtChe('kh');   // mở tab Đối tác luôn về phần Khách hàng (lối tắt nhà xe tự chuyển sau)   // lối tắt từ Lên đơn chỉ còn hiệu lực tới khi rời tab
-  if(t==='pg'){ vePG(); if(!window.ZakaXep) xepJs_().then(vePG,function(){}) } if(t==='gd')veGiaoDoTab_(); if(t==='list')veDon(); if(t==='kh')veKH(); if(t==='out')veOut(); if(t==='cp')veChiPhi();
+  if(t==='pg'){ vePG(); } if(t==='gd')veGiaoDoTab_(); if(t==='list')veDon(); if(t==='kh')veKH(); if(t==='out')veOut(); if(t==='cp')veChiPhi();
   // Mo dung 2 tab hay dung de xem/ho tro dong nghiep — hoi Sheet NGAY, khong doi
   // toi chu ky 60s. Chay ngam (khong lam phien), chi ve lai neu THAT SU co gi moi.
   if((t==='pg'||t==='list')&&CFG.ma&&navigator.onLine) dongBo(false);
@@ -6766,7 +6786,7 @@ function nxPhim_(ev,p){ var g=NXG[p], e=$(p+'Ds');
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ ev.preventDefault(); g.i=(g.i+(ev.key==='ArrowDown'?1:-1)+g.ds.length)%g.ds.length;
     [].forEach.call(e.children,function(c,j){ c.classList.toggle('on',j===g.i) }); e.children[g.i].scrollIntoView({block:'nearest'}) }
   else if(ev.key==='Enter'&&g.i>=0){ ev.preventDefault(); nxChonGoi_(p,g.i) } }
-function chanhGoiY_(ten,p){ ten=String(ten||'').trim(); if(!ten) return ''; var x=nhaXe_(ten), a=p==='ch'?' <a href="#" onclick="nxMo_();return false">'+(x&&!x.tu?'Sửa trong danh bạ':'Lưu vào danh bạ')+'</a>':'';
+function chanhGoiY_(ten,p){ ten=String(ten||'').trim(); if(!ten) return ''; var x=nhaXe_(ten), a=CO_DANH_BA&&p==='ch'?' <a href="#" onclick="nxMo_();return false">'+(x&&!x.tu?'Sửa trong danh bạ':'Lưu vào danh bạ')+'</a>':'';
   var n=x?0:nxLoc_(ten).length;
   return (!x&&n?'<span style="color:var(--warn)">Có '+n+' nhà xe khớp, chọn trong danh sách bên dưới ô.</span>'
     :!x?'<span style="color:var(--warn)">Nhà xe mới: gõ rõ địa chỉ nhà xe ở TP.HCM.</span>'
@@ -6774,6 +6794,7 @@ function chanhGoiY_(ten,p){ ten=String(ten||'').trim(); if(!ten) return ''; var 
     :'Trong danh bạ nhà xe'+(x.tuyen?' · '+esc(x.tuyen):'')+(x.gio?' · nhận '+esc(x.gio):''))+a }
 /* 16/12/2026: nhân viên thêm / sửa / xoá từng nhà xe — gửi lên cửa 'nhaxe' của máy chủ (không ghi đè cả danh bạ). */
 var NX_SUA=null, NX_P='';
+var CO_DANH_BA=false;   // 23/12: máy chủ đang chạy chưa có cửa 'nhaxe' — bật khi đã deploy
 function dtChe(c){ DT_CHE=c; $('dtSegKH').classList.toggle('on',c==='kh'); $('dtSegNX').classList.toggle('on',c==='nx');
   $('dtKH').classList.toggle('hide',c!=='kh'); $('dtNX').classList.toggle('hide',c!=='nx'); if(c==='nx'){ if(!NX_P){ $('nxVe').classList.add('hide'); nxForm_(null) } veNxDs_() } else NX_P='' }
 var DT_CHE='kh';
@@ -7262,9 +7283,12 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261222x', ngay:'22/12/2026', ten:'Vận đơn, giờ hẹn, danh bạ nhà xe cùng giao diện đơn hàng mới',
-  muc:[['sua','Đơn có <b>phí chành</b> tính là <b>Gửi chành</b>: không xếp xe máy, in phiếu ký nhận nhà xe.'],
-       ['sua','Khách có <b>Kênh</b> trong hồ sơ thì nhãn theo hồ sơ; hồ sơ ghi Lẻ thì không hiện Sỉ. Giá bán không đổi.']]},
+ {ban:'20261223a', ngay:'23/12/2026', ten:'Giao diện mới, tab Vận đơn, giờ hẹn',
+  muc:[['moi','Chế độ sáng đổi giao diện: thẻ món nhiều màu có hình, chữ ở khung <b>Đơn hàng</b> to hơn. Nút vẫn ở chỗ cũ.'],
+       ['moi','Tab Phiếu giao hàng đổi tên <b>Vận đơn</b>: lọc theo cách giao, khu vực, ngày lên đơn; bổ sung địa chỉ ngay trên đơn.'],
+       ['moi','Lên đơn có ô <b>Giờ hẹn</b>. Ô <b>Gửi chành</b> ghi tên và địa chỉ nhà xe.'],
+       ['moi','Vào <b>Cài đặt</b> điền số tài khoản công ty một lần để có nút <b>Mã QR</b> đúng số tiền của đơn.'],
+       ['sua','Đơn có <b>phí chành</b> tính là Gửi chành. Khách có Kênh trong hồ sơ thì nhãn theo hồ sơ; giá bán không đổi.']]},
  {ban:'20261222w', ngay:'22/12/2026', ten:'Phiếu soạn hàng, chép đơn gửi khách, khung đơn hàng mới',
   muc:[['moi','In phiếu giao ra thêm <b>phiếu soạn hàng</b> (không ghi giá). Đơn gửi chành thì ra <b>phiếu ký nhận nhà xe</b> thay phiếu giao.'],
        ['moi','Thẻ đơn và thanh chọn đơn có nút <b>Chép hình đơn</b> và <b>Chép chữ</b>, bấm rồi dán vào khung chat.'],
@@ -7272,23 +7296,6 @@ var CAP_NHAT=[
        ['sua','Máy tính: khung Đơn hàng bên phải đổi màu cho dễ nhìn. Bỏ nút Ảnh gửi sếp và Đặt lại đơn này.']]},
  {ban:'20261222g', ngay:'22/12/2026', ten:'Đơn đang lên nằm bên phải (bản thử)',
    muc:[['moi','Trên máy tính, phần <b>Đơn hàng</b> (giỏ, tiền ship, giảm giá, tổng tiền, nút Lưu đơn) nằm cột bên phải, đứng yên khi cuộn. Khung chọn món giữ nguyên.'],['sua','Điện thoại không đổi: giỏ ở dưới, thanh tổng tiền dán đáy.']]},
- {ban:'20261216a', ngay:'16/12/2026', ten:'Tab Vận đơn: lọc theo cách giao, khu vực, ngày',
-   muc:[['sua','Tab <b>Phiếu giao hàng</b> đổi tên thành <b>Vận đơn</b>.'],
-       ['moi','Lọc theo <b>cách giao</b> (xe máy, gửi chành, khách tự book, thiếu địa chỉ), <b>khu vực</b> (bấm được nhiều quận) và <b>ngày lên đơn</b>. Đổi bộ lọc thì đơn đã tích vẫn giữ; nút <b>Xem đơn đã chọn</b> và <b>Chọn hết đơn đang lọc</b>.'],
-       ['moi','Mỗi đơn có dòng cân nặng · khu vực. Đơn thiếu địa chỉ bấm nhãn <b>Thiếu địa chỉ · bổ sung</b> để gõ địa chỉ ngay tại đơn.'],
-       ['moi','Tích các đơn rồi bấm <b>🗺 Xếp chuyến</b> ở thanh dưới: máy chia đơn cho từng shipper, ghi giờ tới từng nhà, km, ký, giờ về (bản xem, chưa kéo thả, chưa lưu chuyến).']]},
- {ban:'20261215c', ngay:'16/12/2026', ten:'Tab Đối tác: khách hàng và nhà xe',
-  muc:[['moi','Tab <b>Khách hàng</b> đổi tên thành <b>Đối tác</b>, bên trong có nút chuyển <b>Khách hàng / Nhà xe</b>. Phần Nhà xe để thêm, sửa, xoá nhà xe; mọi máy cùng thấy. Ở Lên đơn, link <b>📒 Danh bạ nhà xe</b> và <b>Lưu vào danh bạ</b> mở thẳng phần này.'],
-       ['moi','Xoá nhầm thì báo quản lý: nhà xe đã xoá được giữ 30 ngày, khôi phục được.'],
-       ['sua','Ô tên nhà xe (Lên đơn, Sửa đơn, Đã thu): bấm vào ô hoặc mũi tên ▾ là ra danh sách nhà xe. Gõ vài chữ là lọc ngay, khớp giống ô tìm món: gõ không dấu (<b>to chau</b>) ra cả chữ có dấu, gõ có dấu (<b>tô châu</b>) thì so đúng dấu; tìm cả theo tên đường (<b>le hong phong</b>); chọn bằng chạm hoặc phím lên/xuống + Enter.']]},
- {ban:'20261215b', ngay:'16/12/2026', ten:'Nhà xe: ghi lúc giao, đổi ở Lịch sử',
-  muc:[['moi','Lên đơn và Sửa đơn không còn bắt ghi nhà xe. Chưa biết xe nào thì để trống, máy chỉ nhắc. Chỉ khi chốt <b>Đã thu</b> có phí chành mới phải ghi tên và địa chỉ nhà xe.'],
-       ['moi','Mở một đơn ở tab Lịch sử có nút <b>🚚 Đổi nhà xe</b> ngay dưới địa chỉ giao.'],
-       ['dep','Bỏ nút Ảnh gửi sếp và Đặt lại đơn này.']]},
- {ban:'20261215a', ngay:'15/12/2026', ten:'Gửi chành: ghi rõ nhà xe',
-  muc:[['moi','Lên đơn, Sửa đơn và hộp Đã thu có ô <b>Gửi chành</b>: chọn nhà xe trong danh bạ là tự điền địa chỉ nhà xe ở TP.HCM. Nhà xe mới thì gõ địa chỉ.'],
-       ['moi','Khách từng gửi chành: gõ số là điền sẵn nhà xe lần trước.'],
-       ['moi','Phiếu giao hàng và phiếu nhà xe in thêm dòng 🚚 Gửi chành. Đơn cũ giữ nguyên.']]},
  {ban:'20261214l', ngay:'15/12/2026', ten:'Giá riêng của khách',
   muc:[['moi','Khách có giá riêng theo gói lẻ mà mua nguyên bao: máy so với giá bao theo bảng và lấy giá thấp hơn.']]},
  {ban:'20261214j', ngay:'14/12/2026', ten:'Khách có giá riêng',

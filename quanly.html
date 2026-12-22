@@ -1071,14 +1071,14 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
     <button id="tb-lam" class="on" onclick="tab('lam')">Cần làm <span id="lamSo"></span></button>
     <button id="tb-bc" onclick="tab('bc')">Báo cáo</button>
     <button id="tb-so" onclick="tab('so')">Sổ cái</button>
-    <button id="tb-kh" onclick="tab('kh')">Đối tác</button>
+    <button id="tb-kh" onclick="tab('kh')">Khách hàng</button>
     <button id="tb-gia" onclick="tab('gia')">Bảng giá</button>
     <button id="tb-ts" onclick="tab('ts')">Tính giá sàn</button>
     <button id="tb-vc" onclick="tab('vc')">Điều hành công việc</button>
     <button id="tb-ns" onclick="tab('ns')">Nhân sự <span id="nsSo"></span></button>
     <button id="tb-in" onclick="tab('in')">Nạp đơn</button>
     <button id="tb-cb" onclick="tab('cb')">Cảnh báo <span id="cbSo"></span></button>
-    <button id="tb-nk" onclick="tab('nk')">Nhật ký</button>
+    <button id="tb-nk" class="hide" onclick="tab('nk')">Nhật ký</button>
     <button id="tb-vh" onclick="tab('vh')">Vận hành <span id="vhSo"></span></button>
   </nav>
 </aside>
@@ -1181,7 +1181,7 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
 
 <section id="pg-kh" class="hide">
   <!-- 16/12/2026 chủ: tab "Khách hàng" đổi tên "Đối tác" — khách hàng và nhà xe (gửi chành) -->
-  <div class="khSeg dtSeg"><button id="dtSegKH" class="on" onclick="dtChe('kh')">Khách hàng</button><button id="dtSegNX" onclick="dtChe('nx')">Nhà xe</button></div>
+  <div class="khSeg dtSeg hide"><button id="dtSegKH" class="on" onclick="dtChe('kh')">Khách hàng</button><button id="dtSegNX" onclick="dtChe('nx')">Nhà xe</button></div>
   <div id="dtNX" class="hide">
   <div class="card" id="nxCard"><h2>Danh bạ nhà xe (gửi chành) <span class="pill" id="nxSo"></span></h2>
     <div class="sm" style="margin-bottom:8px">Nhân viên chọn nhà xe ở ô <b>Gửi chành</b> khi lên đơn, máy tự điền địa chỉ nhà xe ở TP.HCM để tính đường giao.
@@ -1360,7 +1360,7 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
   </div>
 
 
-  <div class="card"><h2>Giờ giao hàng</h2>
+  <div class="card hide"><h2>Giờ giao hàng</h2>
     <div class="sm" style="margin-bottom:8px">Máy xếp chuyến dùng các giờ này: ca sáng phải giao xong trước giờ nghỉ trưa, ca chiều trước giờ tan ca; không kịp thì máy mới đề xuất thêm người. Máy nhân viên nhận cùng bảng giá.</div>
     <div id="gcDs" class="gcO"></div>
   </div>
@@ -1607,7 +1607,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261222a';
+var APP_VER='20261223a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -8657,7 +8657,8 @@ async function kiemXungDot(loaiVer, tenViec){
 }
 var LUU_LUC=0, CD_LOI='';   // lần lưu lên máy chủ thành công gần nhất (bảng giá hoặc cài đặt khung/nhãn), lỗi đường cài đặt
 // 15/12 bản thử: một nút Giao diện thử chung cho Báo cáo + Bảng giá
-function gdVe_(){ var gd=get('bcgd','co'); ['bc','pg-gia'].forEach(function(id){ var e=$(id); if(e) e.classList.toggle('gdCo',gd==='co') });
+function gdVe_(){ return;   // 23/12: giao diện thử ColorOS chủ chưa chọn, không bật ở bản thật
+  var gd=get('bcgd','co'); ['bc','pg-gia'].forEach(function(id){ var e=$(id); if(e) e.classList.toggle('gdCo',gd==='co') });
   var h='Giao diện thử:'+[['cu','Hiện tại'],['co','ColorOS']].map(function(k){ return '<button class="chip'+(gd===k[0]?' on':'')+'" onclick="gdDat_(\''+k[0]+'\')">'+k[1]+'</button>' }).join('');
   document.querySelectorAll('.bcGd').forEach(function(e){ e.innerHTML=h }) }
 function gdDat_(v){ set('bcgd',v); gdVe_(); try{ if(!$('pg-bc')||!$('pg-bc').classList.contains('hide')) veBC() }catch(e){} }
@@ -10029,44 +10030,12 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261222a', ngay:'22/12/2026', ten:'Nhãn Sỉ theo hồ sơ khách',
-   muc:[['sua','Khách có <b>Kênh</b> trong hồ sơ là Sỉ (hoặc Breeder, Thú y) thì hiện đúng nhãn đó, dù đơn cũ ghi Lẻ. Hồ sơ ghi Lẻ thì không hiện Sỉ. Giá bán không đổi.']]},
- {ban:'20261216a', ngay:'16/12/2026', ten:'Giờ giao hàng · đơn hoàn hàng',
-  vaPhieu:[],
-  muc:[['moi','Tab Cần làm nhắc <b>đơn hoàn hàng chưa huỷ</b> (khách từ chối nhận, đã chọn hoàn hàng): bấm vào ra đúng các đơn đó ở Sổ cái để huỷ.'],['moi','Tab Vận hành có thẻ <b>Giờ giao hàng</b>: giờ bắt đầu ca sáng, nghỉ trưa, ca chiều và giờ tan ca. Máy xếp chuyến của nhân viên dùng các giờ này.']]},
- {ban:'20261215l', ngay:'16/12/2026', ten:'Tab Đối tác · tab Nhật ký',
-  vaPhieu:[],
-  muc:[['moi','Nhân viên được thêm, sửa, xoá nhà xe ngay trên máy bán hàng. Mỗi nhà xe ghi ai sửa, lúc nào.'],
-       ['moi','Tab <b>Khách hàng</b> đổi tên <b>Đối tác</b>, có nút chuyển <b>Khách hàng / Nhà xe</b>. Danh bạ nhà xe chuyển từ Vận hành sang đây.'],
-       ['moi','Tab mới <b>Nhật ký</b>, mục <b>Nhà xe</b>: ai xoá hoặc sửa đè nhà xe (nhân viên lẫn quản lý), lúc nào, bản cũ, nút Khôi phục. Giữ 30 ngày.']]},
- {ban:'20261215k', ngay:'16/12/2026', ten:'Sửa đơn: nhà xe không bắt buộc',
-  vaPhieu:[],
-  muc:[['moi','Sửa đơn ở Sổ cái không còn bắt ghi nhà xe khi có phí chành.']]},
- {ban:'20261215j', ngay:'15/12/2026', ten:'Danh bạ nhà xe (gửi chành)',
-  vaPhieu:[],
-  muc:[['moi','Tab <b>Vận hành</b> có thẻ <b>Danh bạ nhà xe</b>: tên, địa chỉ ở TP.HCM, tuyến, giờ nhận. Nhà xe nhân viên đã ghi mà chưa có trong danh bạ hiện ở đầu thẻ, bấm Thêm là đưa vào.'],
-       ['moi','Sửa đơn có ô Gửi chành. Sổ cái hiện dòng 🚚 nhà xe của đơn. Đơn cũ giữ nguyên.']]},
- {ban:'20261215i', ngay:'15/12/2026', ten:'ColorOS: rê chuột không còn tối chữ',
-  vaPhieu:[],
-  muc:[['sua','Kiểu ColorOS: rê chuột lên nút (vd "✎ Tên khung") chữ không còn chìm xuống màu tối, nút chỉ sáng nhẹ lên.']]},
- {ban:'20261215h', ngay:'15/12/2026', ten:'Cần làm: tab con Hai món khác nhau',
-  vaPhieu:[],
-  muc:[['moi','Danh sách cặp đã đánh dấu <b>hai món khác nhau</b> chuyển sang tab con riêng trong <b>Cần làm</b>, có ô tìm theo tên. Chỗ cũ còn một dòng dẫn sang.']]},
- {ban:'20261215g', ngay:'15/12/2026', ten:'Bảng giá: thử giao diện ColorOS',
-  vaPhieu:[],
-  muc:[['moi','Nút <b>Giao diện thử</b> giờ áp cho cả tab <b>Bảng giá</b> (dạng khung): khung kính mờ, góc bo lớn, nút dạng viên thuốc. Cỡ ô và thứ tự giữ nguyên.']]},
- {ban:'20261215f', ngay:'15/12/2026', ten:'Báo cáo: ô số không tràn',
-  vaPhieu:[],
-  muc:[['sua','Dải ô đầu tab <b>Báo cáo</b> tự xuống dòng theo bề rộng màn hình, phóng to hay thu nhỏ trình duyệt số vẫn nằm gọn trong ô.']]},
- {ban:'20261215e', ngay:'15/12/2026', ten:'Báo cáo: thử giao diện ColorOS',
-  vaPhieu:[],
-  muc:[['moi','Tab <b>Báo cáo</b> có nút <b>Giao diện thử: Hiện tại / ColorOS</b> để so: kính mờ, góc bo lớn, số to, màu tươi. Chỉ tab Báo cáo đổi, các tab khác giữ nguyên.']]},
- {ban:'20261215d', ngay:'15/12/2026', ten:'Bảng giá: biết chắc đã lưu',
-  vaPhieu:[],
-  muc:[['moi','Đầu màn <b>Bảng giá</b> có dải trạng thái: <b>Đang lưu…</b> → <b>Đã lưu lúc …</b>, kèm bao nhiêu máy nhân viên đã nhận bảng giá mới. Lưu không được thì dải đỏ ghi lý do và có nút <b>Thử lại ngay</b>. Áp cho cả sửa giá, vốn lẫn đổi nhãn, kéo ô trong khung.']]},
- {ban:'20261215c', ngay:'15/12/2026', ten:'Báo cáo: lãi sau thuế',
-  vaPhieu:[],
-  muc:[['moi','Dải ô đầu tab <b>Báo cáo</b> có thêm <b>Lãi trước thuế</b>, <b>Thuế TNDN</b> (chọn 15/17/20% ngay trong ô, mọi máy quản lý dùng chung) và <b>Lãi sau thuế</b>. Khung Lãi ròng thành hình vòng <b>100 đồng bán ra chia về đâu</b>: giá vốn, chi phí, VAT, thuế TNDN và lãi sau thuế, mỗi phần ghi số đồng trên 100đ kèm số tiền thật.']]},
+ {ban:'20261223a', ngay:'23/12/2026', ten:'Lãi sau thuế, biết bảng giá đã lưu, nhãn Sỉ theo hồ sơ',
+  muc:[['moi','Báo cáo có <b>lãi trước thuế, thuế thu nhập, lãi sau thuế</b> và hình "100 đồng bán ra chia về đâu". Ô số tự xuống dòng.'],
+       ['moi','Đầu tab Bảng giá báo đang lưu, đã lưu lúc nào, hay lưu lỗi (máy tự gửi lại).'],
+       ['moi','Cần làm có tab con <b>Hai món khác nhau</b>.'],
+       ['moi','Sửa đơn ghi được nhà xe gửi chành.'],
+       ['sua','Khách ghi Kênh trong hồ sơ thì nhãn theo hồ sơ. Giá bán không đổi.']]},
  {ban:'20261214g', ngay:'14/12/2026', ten:'Bảng giá sỉ: khách có giá riêng',
   vaPhieu:[],
   muc:[['moi','Màn Bậc giá sỉ: mỗi nhóm chọn được khách đã có giá riêng thì theo giá riêng hay theo bảng. Nhóm cũ vẫn theo bảng, nhóm tạo mới thì theo giá riêng.'],
