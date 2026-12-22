@@ -636,6 +636,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   .gioDinh .total .in{max-width:none}
   #pg-new .gioDinh .cTien>div{flex:1 1 40%!important}
 }
+.qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}
 </style></head><body>
 
 <div class="demo" id="mangBar"></div>
@@ -730,6 +731,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
           <div id="ttCocO" class="hide"><label>Số tiền đã trả</label>
             <input id="ttDaTra" inputmode="numeric" value="0" oninput="dinhDangTien(this)" onchange="veGio()"></div>
         </div>
+        <div id="qrDon" class="qrKhoi hide" aria-live="polite"></div>
       </div>
     <div id="khInfo"></div>
   </div>
@@ -966,8 +968,9 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
     <h2 style="margin:0" id="ttNhanhTen">Đánh dấu đã thu</h2>
   </div>
   <div class="mt"><label>Đã thu bằng hình thức nào?</label>
-    <select id="ttNhanhHt"><option>Tiền mặt</option><option>CK HKD</option><option>CK Cty</option></select>
+    <select id="ttNhanhHt" onchange="qrThu_()"><option>Tiền mặt</option><option>CK HKD</option><option>CK Cty</option></select>
   </div>
+  <div id="ttNhanhQr" class="qrKhoi hide" aria-live="polite"></div>
   <div class="mt"><label>Người hoàn tất / giao đơn (không bắt buộc)</label>
     <input id="ttNhanhShipper" list="dsShip" placeholder="Để trống nếu bạn tự giao">
     <div class="sm" style="opacity:.7;margin-top:3px" id="ttNhanhShipperHint"></div>
@@ -1133,7 +1136,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222g';
+var APP_VER='20261222h';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3956,7 +3959,7 @@ function veGio(){
   if(!GIO.length){
     $('gio').innerHTML='<div class="empty">Chưa có sản phẩm nào</div>';
     $('soDong').textContent='';$('tSL').textContent='0 sản phẩm';
-    $('tTien').textContent='0 đ';$('btnLuu').disabled=true;
+    $('tTien').textContent='0 đ';$('btnLuu').disabled=true; qrDon_();
     if($('tongMonTim')) $('tongMonTim').textContent='Giỏ hàng đang trống';
     return}
   $('gio').innerHTML=GIO.map(function(g,i){
@@ -3987,7 +3990,7 @@ function veGio(){
   if($('tongMonTim')) $('tongMonTim').textContent='Đang chọn: '+s+' món ('+GIO.length+' dòng hàng) — tổng '+tien(t);
   $('tSL').textContent=s+' sp · hàng '+tien(t)+(ship?' · ship '+tien(ship):'')+(giam?' · giảm '+tien(giam):'');
   $('tTien').textContent=tien(t+ship-giam);
-  $('btnLuu').disabled=false;
+  $('btnLuu').disabled=false; qrDon_();
   veBacSi_(RB);
 }
 /* đổi Túi ↔ Tải/Bao ngay trên dòng giỏ (chủ 10/12: bấm vị rồi mới chọn tải hay túi) */
@@ -5876,6 +5879,68 @@ function veShipperList(){
    Báo cáo bên quanly.html) đã tự gộp theo đúng giá trị `ttHt` — đổi ở đây là
    tự động chia đúng mục theo hình thức tại mọi chỗ đó, không phải sửa thêm.
    Đơn cũ ghi "Chuyển khoản" (trước 15/09) giữ nguyên y hệt, không viết lại. */
+/* Mã VietQR (chuẩn NAPAS 247) tạo ngay trên máy, không gọi dịch vụ ngoài. Tài khoản đọc từ cài đặt 'qrtk'
+   {'CK Cty':{bin,stk,ten}} — KHÔNG ghi cứng số tài khoản vào mã (repo công khai). Chưa cài thì không hiện gì. */
+var QR_ND='Thanh toan don hang';
+function vietQR_(bin,stk,tien){
+  var f=function(i,v){return i+('0'+v.length).slice(-2)+v};
+  var p=f('00','01')+f('01','12')+f('38',f('00','A000000727')+f('01',f('00',bin)+f('01',stk))+f('02','QRIBFTTA'))+
+    f('53','704')+f('54',String(tien))+f('58','VN')+f('62',f('08',QR_ND))+'6304', c=0xFFFF;
+  for(var i=0;i<p.length;i++){ c^=p.charCodeAt(i)<<8; for(var j=0;j<8;j++) c=(c&0x8000?(c<<1)^0x1021:c<<1)&0xFFFF }
+  return p+('000'+c.toString(16).toUpperCase()).slice(-4);
+}
+/* QR version 8, sửa lỗi M, mask 0, kiểu byte (tối đa 152 ký tự ASCII — chuỗi VietQR ~130). */
+function qrMaTran_(s){
+  if(s.length>152) return null;
+  var N=49,i,j,v,bits=[],put=function(x,n){for(var k=n-1;k>=0;k--)bits.push(x>>>k&1)};
+  put(4,4); put(s.length,8); for(i=0;i<s.length;i++) put(s.charCodeAt(i),8);
+  put(0,4); while(bits.length%8) bits.push(0);
+  var d=[]; for(i=0;i<bits.length&&d.length<154;i+=8){ for(v=0,j=0;j<8;j++) v=v<<1|bits[i+j]; d.push(v) }
+  for(i=0;d.length<154;i++) d.push(i%2?17:236);
+  var EX=[],LG=[]; for(i=0,v=1;i<255;i++){ EX[i]=v; LG[v]=i; v<<=1; if(v&256) v^=285 }
+  var nhan=function(a,b){return a&&b?EX[(LG[a]+LG[b])%255]:0};
+  var gen=[1]; for(i=0;i<22;i++){ var g=gen.concat(0); for(j=0;j<gen.length;j++) g[j+1]^=nhan(gen[j],EX[i]); gen=g }
+  var khoi=[],ecc=[],p=0;
+  [38,38,39,39].forEach(function(n){ var k=d.slice(p,p+=n),r=k.concat(new Array(22).fill(0));
+    for(var x=0;x<n;x++){ var h=r[x]; if(h) for(var y=0;y<gen.length;y++) r[x+y]^=nhan(gen[y],h) }
+    khoi.push(k); ecc.push(r.slice(n)) });
+  var cw=[]; for(i=0;i<39;i++) khoi.forEach(function(k){ if(i<k.length) cw.push(k[i]) });
+  for(i=0;i<22;i++) ecc.forEach(function(e){ cw.push(e[i]) });
+  var M=[]; for(i=0;i<N;i++) M.push(new Array(N).fill(null));
+  var o=function(r,c,x){M[r][c]=x?1:0};
+  [[0,0],[0,N-7],[N-7,0]].forEach(function(g){ for(var r=-1;r<8;r++)for(var c=-1;c<8;c++){ var y=g[0]+r,x=g[1]+c;
+    if(y<0||x<0||y>=N||x>=N) continue; var m=Math.max(Math.abs(r-3),Math.abs(c-3)); o(y,x,m!==2&&m!==4) } });
+  [6,24,42].forEach(function(R){[6,24,42].forEach(function(C){ if(M[R][C]!==null) return;
+    for(var r=-2;r<3;r++)for(var c=-2;c<3;c++) o(R+r,C+c,Math.max(Math.abs(r),Math.abs(c))!==1) })});
+  for(i=8;i<N-8;i++){ if(M[6][i]===null) o(6,i,i%2===0); if(M[i][6]===null) o(i,6,i%2===0) }
+  for(i=0;i<15;i++){ var b=0x5412>>i&1;
+    if(i<6) o(i,8,b); else if(i<8) o(i+1,8,b); else o(N-15+i,8,b);
+    if(i<8) o(8,N-1-i,b); else if(i<9) o(8,15-i,b); else o(8,14-i,b) }
+  o(N-8,8,1);
+  for(i=0;i<18;i++){ var w=0x085BC>>i&1; o(i/3|0,i%3+N-11,w); o(i%3+N-11,i/3|0,w) }
+  var k=0,len=cw.length*8,len_=true;
+  for(var col=N-1;col>0;col-=2){ if(col===6) col--;
+    for(var t=0;t<N;t++){ var r=len_?N-1-t:t; for(var q=0;q<2;q++){ var c=col-q; if(M[r][c]!==null) continue;
+      var x=k<len?cw[k>>3]>>(7-(k&7))&1:0; k++; M[r][c]=x^((r+c)%2===0?1:0) } }
+    len_=!len_ }
+  return M;
+}
+function veQR_(el,ht,tienQR){
+  if(!el) return;
+  var cf=get('qrtk',null), tk=cf&&cf[ht];
+  var hien=!!cf&&(ht==='CK Cty'||ht==='CK HKD')&&tienQR>0;
+  el.classList.toggle('hide',!hien); if(!hien){ el.innerHTML=''; return }
+  if(!tk){ el.innerHTML='<div class="sm">'+esc(ht)+': chưa có tài khoản, chờ chủ cài.</div>'; return }
+  var M=qrMaTran_(vietQR_(tk.bin,tk.stk,tienQR)); if(!M){ el.innerHTML=''; return }
+  var d=''; M.forEach(function(h,r){h.forEach(function(x,c){ if(x) d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z' })});
+  el.innerHTML='<svg viewBox="0 0 57 57" role="img" aria-label="Mã QR chuyển khoản '+tien(tienQR)+'"><rect width="57" height="57" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'+
+    '<div class="qrSo">'+tien(tienQR)+'</div><div class="sm">'+esc(tk.ten)+'<br>ACB · '+esc(tk.stk)+' · '+QR_ND+'</div>';
+}
+function qrDon_(){
+  var e=$('ttHt'); if(!e) return;
+  veQR_($('qrDon'), e.value, TT==='COC'?so($('ttDaTra').value):so($('tTien').textContent));
+}
+function qrThu_(){ var d=getDon(MA_DANG_THU_NHANH); veQR_($('ttNhanhQr'), $('ttNhanhHt').value, d?conThuDon(d):0) }
 function laCK_(v){ return v==='CK HKD'||v==='CK Cty'||v==='Chuyển khoản' }
 function veHinhThucTT(){
   // #ttHt giờ CỐ ĐỊNH lựa chọn (COD/CK HKD/CK Cty/Tiền mặt) — không tự dựng nữa.
@@ -5884,6 +5949,7 @@ function veHinhThucTT(){
 }
 function veTkNhan(){
   var eHt=$('ttHt'), eTk=$('ttHtTK'); if(!eHt||!eTk) return;
+  qrDon_();
   var laCK = laCK_(eHt.value);
   eTk.classList.toggle('hide', !laCK);
   if(!laCK) return;
@@ -6005,6 +6071,7 @@ function doiTT(ma){
   $('ttNhanhShipperHint').textContent=d.nguoiGiao
     ?'Đơn đã gán sẵn "'+d.nguoiGiao+'" — để nguyên hoặc đổi nếu khác người.'
     :'Dùng chung danh sách shipper đã khai ở tab Vận hành (máy quản lý).';
+  qrThu_();
   $('dlgThuTien').showModal();
 }
 var MA_DANG_THU_NHANH=null;
