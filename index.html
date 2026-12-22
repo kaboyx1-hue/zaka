@@ -210,7 +210,7 @@ header .who b{display:block;font-size:15px}header .who{font-size:12px;color:var(
     vertical-align:middle;white-space:nowrap}
 .ph-cod.ph-tiep{border-style:dashed}
 .ph-gc{font-size:.88em;margin-top:.35em;font-style:italic}
-.phSoan .ph-tb td.o{width:1.6em}.phSoan .ph-tb td.o i{display:block;width:1em;height:1em;border:1.5pt solid #000;margin-top:.1em}
+.phSoan .ph-tb td{vertical-align:middle}.phSoan .ph-tb td.o{width:2em;text-align:center}.phSoan .ph-tb td.o i{display:block;width:1em;height:1em;border:1.5pt solid #000;margin:0 auto}.phSoan .ph-tb td.dvt{text-align:center;white-space:nowrap;padding-left:.5em;padding-right:.5em}
 .ph-day{margin-top:auto;border-top:1pt solid #000;padding-top:.35em}.ph-day~.ph-ft{margin-top:.6em}.ph-tb{border-top:1pt dashed #000}
 .ph-ft{margin-top:auto;padding-top:.45em;border-top:1pt dashed #000;
     font-size:.78em;display:flex;justify-content:space-between;align-items:flex-end}
@@ -1146,7 +1146,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222q';
+var APP_VER='20261222r';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -5769,10 +5769,11 @@ function phieuSoan_(d,cu){
     '<div class="ph-ma">'+esc(d.ma)+(d._soTrang>1?' <span class="ph-tr">TỜ '+d._trang+'/'+d._soTrang+'</span>':'')+'</div>'+
     '<div class="ph-ten">'+esc(d.khach||'KHÁCH LẺ')+'</div>'+
     '<div class="ph-dc">'+esc([d.sdt,d.dc].filter(Boolean).join(' · '))+'</div>'+
-    '<table class="ph-tb"><tr><th>✓</th><th>Sản phẩm</th><th style="text-align:center">SL</th></tr>'+
+    '<table class="ph-tb"><tr><th style="text-align:center">✓</th><th>Sản phẩm</th><th style="text-align:center">ĐVT</th><th style="text-align:center">SL</th></tr>'+
       d.dong.map(function(x){var sku=skuHienNV_(x.sku);
         return '<tr><td class="o"><i></i></td><td>'+esc(x.ten)+nhanChiet_(x.ten,x.sku)+
-          '<div class="dv">'+esc(x.dv)+(x.hs>1?' (= '+x.hs+' '+esc(dvLe_(x.sku))+')':'')+(sku?' · '+esc(sku):'')+(x.gia>0?'':' · TẶNG')+'</div></td>'+
+          (sku||!(x.gia>0)?'<div class="dv">'+esc(sku)+(x.gia>0?'':(sku?' · ':'')+'TẶNG')+'</div>':'')+'</td>'+
+          '<td class="dvt">'+esc(x.dv)+(x.hs>1?'<div class="dv">= '+x.hs+' '+esc(dvLe_(x.sku))+'</div>':'')+'</td>'+
           '<td class="c">'+x.sl+'</td></tr>'}).join('')+
     '</table>'+
     (d.ghichu?'<div class="ph-gc">Ghi chú: <b>'+esc(d.ghichu)+'</b></div>':'')+
