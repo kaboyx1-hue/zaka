@@ -749,6 +749,17 @@ body.sang .gioCot .line .qty input{font-size:17px;height:37px}body.sang .gioCot 
 body.sang .gioCot .line .tt{font-size:18px;font-weight:800}body.sang .gioCot .line .qty button{flex:none}body.sang .gioCot .total .sum small{white-space:normal}@media(max-width:600px){body.sang .gioCot .line .qty{gap:3px}body.sang .gioCot .line .qty input{width:38px;padding:6px 2px}body.sang .gioCot .line .edDv{font-size:15px;min-width:0;white-space:nowrap}body.sang .gioCot .line .pr{flex:1 0 96px;min-width:96px}body.sang .gioCot .line .pr input{width:100%;font-size:15px!important;padding:6px}}@media(max-width:600px){body.sang .gioCot .total .sum small{font-size:13px!important;line-height:1.2}body.sang .gioCot .total .sum b{font-size:21px!important;line-height:1.2}}
 body.sang .gioCot label{font-size:14px}body.sang .gioCot .chanhO .sm,body.sang .gioCot .chanhO .sm a,body.sang .gioCot #chGoiY{font-size:13px}
 body.sang .gioCot .total .sum small{font-size:14px}body.sang .gioCot .total .sum b{font-size:22px}
+/* chủ 23/12: đẩy khung chọn món sát thanh mục, dồn chỗ trống cho cột Đơn hàng (chỉ màn hình rộng; dưới ~1600px giữ như cũ) */
+@media(min-width:901px){body.sang main:has(> #pg-new:not(.hide)){max-width:none;margin:0;width:100%}
+body.sang #pg-new:not(.dangXemLuu){--gioW:max(clamp(340px,30vw,560px),min(1100px,100% - 940px))}}
+@media(min-width:1700px){body.sang .gioCot h2{font-size:19px}body.sang .gioCot .line .nm{font-size:19px}body.sang .gioCot .line .tt{font-size:20px}
+body.sang .gioCot .line .nm .tag,body.sang .gioCot .line .nm i,body.sang .gioCot .line .nm .skuNho,body.sang .gioCot .line .nm [class*=Tag],body.sang .gioCot .line .edDv small{font-size:14px}
+body.sang .gioCot .line .edDv,body.sang .gioCot label{font-size:16px}body.sang .gioCot .line .pr input,body.sang .gioCot .line .qty input{font-size:18px}body.sang .gioCot .line .pr input{width:130px}
+body.sang .gioCot .total .sum small{font-size:15px}body.sang .gioCot .total .sum b{font-size:26px}}
+@media(min-width:2300px){body.sang .gioCot h2{font-size:23px}body.sang .gioCot .line .nm{font-size:23px}body.sang .gioCot .line .tt{font-size:24px}
+body.sang .gioCot .line .nm .tag,body.sang .gioCot .line .nm i,body.sang .gioCot .line .nm .skuNho,body.sang .gioCot .line .nm [class*=Tag],body.sang .gioCot .line .edDv small,body.sang .gioCot .pill,body.sang .gioCot .chanhO .sm,body.sang .gioCot .chanhO .sm a{font-size:17px}
+body.sang .gioCot .line .edDv,body.sang .gioCot label,body.sang .gioCot input{font-size:19px}body.sang .gioCot .line .pr input,body.sang .gioCot .line .qty input{font-size:21px;height:auto}body.sang .gioCot .line .pr input{width:160px}
+body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum b{font-size:32px}}
 </style><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 </head><body>
 
