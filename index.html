@@ -649,7 +649,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   body.sang .gioDinh>.total{border-color:#14213D}
   .gioDinh>.total .sum small{color:#C9D3E6}
   .gioDinh>.total .sum b{color:#F5C518}
-  .gioDinh>.total .go{background:#F5C518;color:#14213D}
+  .gioDinh>.total .go,body.sang .gioDinh>.total .go{background:#F5C518;color:#14213D}
   .gioDinh>.total .go:disabled{background:#2B3B5C;color:#C9D3E6}
 }
 .qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}.qrChep{margin-top:10px;background:#F5C518;color:#14213D;font-weight:700}
@@ -4046,9 +4046,9 @@ function veGio(){
     return '<div class="line'+(g.tang?' dongTang':'')+'"><div class="top"><div class="nm">'+
       esc(g.ten)+nhanChiet_(g.ten,g.sku)+nhanTuoi_('',g.ten,g.sku)+nhanCty_(g.sku)+'<span class="skuNho">'+esc(skuHienNV_(g.sku))+'</span>'+
       (pB&&mucDv_(pB).length>1&&!g.tang?'<div class="opts" style="margin-top:4px">'+mucDv_(pB).map(function(m,q){ var on=(g.hs||1)===m.sl;
-        return '<button class="opt" style="padding:3px 9px;font-size:12px'+(on?';background:var(--acc,#A86A33);color:#fff':'')+'" onclick="doiDv_('+i+','+q+')">'+esc(m.dv)+'</button>' }).join('')+'</div>':'')+
+        return '<button class="opt" style="padding:3px 9px;font-size:12px'+(on?';background:var(--acc,#A86A33);color:var(--trenAcc)':'')+'" onclick="doiDv_('+i+','+q+')">'+esc(m.dv)+'</button>' }).join('')+'</div>':'')+
       (g.hs===1&&!g.tang&&DH&&DH[g.sku]?'<div class="opts" style="margin-top:4px">'+DH[g.sku].ds.map(function(x){
-        return '<button class="opt" style="padding:3px 9px;font-size:12px'+(x.sku===g.sku?';background:var(--acc,#A86A33);color:#fff':'')+'" onclick="doiCo_('+i+',\''+x.sku+'\')">'+dhNhan_(x.kl)+'</button>' }).join('')+'</div>':'')+
+        return '<button class="opt" style="padding:3px 9px;font-size:12px'+(x.sku===g.sku?';background:var(--acc,#A86A33);color:var(--trenAcc)':'')+'" onclick="doiCo_('+i+',\''+x.sku+'\')">'+dhNhan_(x.kl)+'</button>' }).join('')+'</div>':'')+
       (bang>0&&g.gia>0&&g.gia!==bang&&!g.tang&&!g.rg?'<div class="gbBot'+(g.gia>bang?' cao':'')+'">Giá bảng '+soVN_(bang)+'/'+esc(String(g.dv).toLowerCase())+' → '+
         (g.gia<bang?'giảm '+soVN_((bang-g.gia)*g.sl):'cao hơn '+soVN_((g.gia-bang)*g.sl))+'</div>':'')+
       (g.rg&&!g.tuTai&&!g.tay?'<span class="tag kh">Giá riêng của khách, không theo bảng giá sỉ</span>':'')+
