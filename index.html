@@ -926,6 +926,13 @@ body:not(.coQR) .qrNut{display:none!important}
     <button class="btn-main mt" onclick="luuShop()">Lưu</button>
     <button class="btn-main mt" onclick="camOnMacDinh()" style="background:var(--c2);color:var(--tx2)">Dùng lại lời mặc định</button>
     <div class="sm">Điền một lần, in phiếu nào cũng có.</div></div>
+  <div class="card"><h2>Mã QR nhận chuyển khoản (ACB công ty)</h2>
+    <label>Số tài khoản</label><input id="qrStk" inputmode="numeric" autocomplete="off">
+    <div class="mt"><label>Tên chủ tài khoản</label><input id="qrTen" autocomplete="off"></div>
+    <button class="btn-main mt" onclick="luuQRTk()">Lưu tài khoản</button>
+    <button class="btn-main mt" onclick="xoaQRTk()" style="background:var(--c2);color:var(--tx2)">Xoá, ẩn mã QR</button>
+    <div id="qrCaiThu" class="hide mt" style="text-align:center;max-width:300px"></div>
+    <div class="sm">Chỉ lưu trên máy này. Lưu xong, lấy app ngân hàng quét mã 10.000 đ ở trên để xem đúng tên công ty chưa (không cần chuyển tiền).</div></div>
   <div class="card"><h2>Bảng giá đang dùng</h2>
     <div id="cBG" class="sm"></div>
     <button class="btn-main mt" onclick="kiemGia(true)" style="background:var(--c2);color:var(--acc)">Kiểm tra bảng giá mới ngay</button>
@@ -1167,7 +1174,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222w';
+var APP_VER='20261222y';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1908,6 +1915,18 @@ function luuShop(){
   set('shop',SHOP); bao('cfgMsg','Đã lưu thông tin in trên phiếu','ok');
 }
 function camOnMacDinh(){ $('shCamon').value=CAMON_MAC_DINH; luuShop() }
+function veQRCai_(){
+  var tk=(get('qrtk',null)||{})['CK Cty']||{};
+  $('qrStk').value=tk.stk||''; $('qrTen').value=tk.ten||'';
+  veQR_($('qrCaiThu'),'CK Cty',10000);
+}
+function luuQRTk(){
+  var stk=$('qrStk').value.replace(/\s/g,''), ten=$('qrTen').value.trim();
+  if(!/^\d{6,19}$/.test(stk)||!ten){ alert('Nhập số tài khoản (chỉ chữ số) và tên chủ tài khoản.'); return }
+  if(!confirm('Tiền khách chuyển sẽ vào:\n\nACB · '+stk+'\n'+ten+'\n\nĐúng chưa?')) return;
+  set('qrtk',{'CK Cty':{bin:'970416',stk:stk,ten:ten}}); veQRCai_(); veGio();
+}
+function xoaQRTk(){ set('qrtk',null); veQRCai_(); veGio() }
 function luuUrl(){ CFG.url=$('cUrl').value.trim(); set('cfg',CFG); veOut();
   bao('cfgMsg',CFG.url?'Đã lưu link. Từ giờ bấm Xuất là gửi thẳng lên Drive.':'Đã bỏ link. Chỉ tải file về máy.','ok') }
 /* Ép máy này quay về đúng link chuẩn ghi trong file (seed_nv.js). */
@@ -4974,7 +4993,8 @@ function chiTiet(ma){
   box.classList.remove('hide');
 }
 /* ── LỊCH SỬ / KHÁCH / XUẤT ── */
-function tab(t){['new','pg','gd','list','kh','out','cfg','cp'].forEach(function(x){
+function tab(t){ if(t==='cfg') veQRCai_();
+  ['new','pg','gd','list','kh','out','cfg','cp'].forEach(function(x){
   $('pg-'+x).classList.toggle('hide',x!==t);$('tb-'+x).classList.toggle('on',x===t)});
   $('thanhToan').classList.toggle('hide',t!=='new');
   if(t==='pg')vePG(); if(t==='gd')veGiaoDoTab_(); if(t==='list')veDon(); if(t==='kh')veKH(); if(t==='out')veOut(); if(t==='cp')veChiPhi();
@@ -7170,6 +7190,8 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261222y', ngay:'22/12/2026', ten:'Mã QR chuyển khoản',
+  muc:[['moi','Vào <b>Cài đặt</b>, điền số tài khoản công ty một lần. Máy sẽ hiện nút <b>Mã QR</b> đúng số tiền của đơn.']]},
  {ban:'20261222w', ngay:'22/12/2026', ten:'Phiếu soạn hàng, chép đơn gửi khách, khung đơn hàng mới',
   muc:[['moi','In phiếu giao ra thêm <b>phiếu soạn hàng</b> (không ghi giá). Đơn gửi chành thì ra <b>phiếu ký nhận nhà xe</b> thay phiếu giao.'],
        ['moi','Thẻ đơn và thanh chọn đơn có nút <b>Chép hình đơn</b> và <b>Chép chữ</b>, bấm rồi dán vào khung chat.'],
