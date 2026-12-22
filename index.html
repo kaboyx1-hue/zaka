@@ -210,6 +210,7 @@ header .who b{display:block;font-size:15px}header .who{font-size:12px;color:var(
     vertical-align:middle;white-space:nowrap}
 .ph-cod.ph-tiep{border-style:dashed}
 .ph-gc{font-size:.88em;margin-top:.35em;font-style:italic}
+.phSoan .ph-tb td.o{width:1.6em}.phSoan .ph-tb td.o i{display:block;width:1em;height:1em;border:1.5pt solid #000;margin-top:.1em}
 .ph-day{margin-top:auto;border-top:1pt solid #000;padding-top:.35em}.ph-day~.ph-ft{margin-top:.6em}.ph-tb{border-top:1pt dashed #000}
 .ph-ft{margin-top:auto;padding-top:.45em;border-top:1pt dashed #000;
     font-size:.78em;display:flex;justify-content:space-between;align-items:flex-end}
@@ -1145,7 +1146,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222p';
+var APP_VER='20261222q';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -5760,8 +5761,27 @@ function nenVua(el,base){
   return 0;   // 0 = ép hết cỡ vẫn tràn, phải cho lên khổ lớn hơn
 }
 
+/* Phiếu soạn hàng: không có giá, có ô đánh dấu, in kèm ngay sau phiếu thu tiền (chủ 22/12). */
+function phieuSoan_(d,cu){
+  var tongSL=d.dong.reduce(function(a,x){return a+x.sl},0);
+  return '<div class="phieu phSoan" data-ma="'+esc(d.ma)+'" style="font-size:'+cu.pt.toFixed(2)+'pt">'+
+    '<div class="ph-top"><div class="ph-shop">PHIẾU SOẠN HÀNG</div><div>'+esc(d.ngay)+'</div></div>'+
+    '<div class="ph-ma">'+esc(d.ma)+(d._soTrang>1?' <span class="ph-tr">TỜ '+d._trang+'/'+d._soTrang+'</span>':'')+'</div>'+
+    '<div class="ph-ten">'+esc(d.khach||'KHÁCH LẺ')+'</div>'+
+    '<div class="ph-dc">'+esc([d.sdt,d.dc].filter(Boolean).join(' · '))+'</div>'+
+    '<table class="ph-tb"><tr><th>✓</th><th>Sản phẩm</th><th style="text-align:center">SL</th></tr>'+
+      d.dong.map(function(x){var sku=skuHienNV_(x.sku);
+        return '<tr><td class="o"><i></i></td><td>'+esc(x.ten)+nhanChiet_(x.ten,x.sku)+
+          '<div class="dv">'+esc(x.dv)+(x.hs>1?' (= '+x.hs+' '+esc(dvLe_(x.sku))+')':'')+(sku?' · '+esc(sku):'')+(x.gia>0?'':' · TẶNG')+'</div></td>'+
+          '<td class="c">'+x.sl+'</td></tr>'}).join('')+
+    '</table>'+
+    (d.ghichu?'<div class="ph-gc">Ghi chú: <b>'+esc(d.ghichu)+'</b></div>':'')+
+    '<div class="ph-ft"><div>'+d.dong.length+' dòng · <b>'+tongSL+'</b> món<br>NV lên đơn: '+esc(d.nv||'')+'</div>'+
+      '<div>NV soạn hàng: ______________</div></div></div>';
+}
 function phieuHTML(d,cu){
   cu=cu||{pt:8.4};
+  if(d._soan) return phieuSoan_(d,cu);
   var gonDV=(d.dong||[]).length>12;
   var mon=d.dong.reduce(function(a,x){return a+x.sl},0);
   var sTen=SHOP.ten||'ZAKA STORE',
@@ -6373,9 +6393,7 @@ function xepTrang(ds,n,veHTML,kho){
   var qua=[], ps=K.querySelectorAll('.phieu');
   for(var j=0;j<ps.length;j++){
     if(nenVua(ps[j], cuChu(n,kho))===0){
-      var ma=ps[j].getAttribute('data-ma');
-      var d=ds.filter(function(x){return x.ma===ma})[0];
-      if(d) qua.push(d);
+      if(ds[j]) qua.push(ds[j]);   // mỗi mục trong ds vẽ đúng một phiếu, theo thứ tự
     }
   }
   K.classList.remove('dothu');
@@ -6397,6 +6415,7 @@ function inChung(ds,moiTrang,veHTML,nhan){
   var soDonGoc=ds.length;
   if(veHTML===phieuHTML){ try{ ds=moRongPhieu_(ds,n,kho) }catch(e){} }
   var soTo=ds.length;
+  if(veHTML===phieuHTML){ var kem=[]; ds.forEach(function(d){ kem.push(d, Object.assign({},d,{_soan:1})) }); ds=kem }   // mỗi đơn: phiếu thu tiền rồi phiếu soạn hàng
   var r=xepTrang(ds,n,veHTML,kho);
   if(soTo>soDonGoc){
     bao('pgMsg','Có đơn nhiều món quá một tờ — đã <b>chia thành nhiều tờ cùng khổ</b> '+
