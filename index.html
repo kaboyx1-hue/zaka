@@ -1145,7 +1145,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222a';
+var APP_VER='20261222b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4505,7 +4505,7 @@ function vdMon_(d){ return (d.dong||[]).map(function(x){ return {sku:x.sku,ten:x
 function vdInfo_(d){ var Z=window.ZakaXep, dc=String(d.dc||'').trim(), o={cach:'',khu:'',kg:null};
   if(Z&&Z.choDuoc) try{ o.kg=Z.choDuoc(vdMon_(d)).kg }catch(e){}
   if(!dc){ o.cach='Thiếu địa chỉ'; return o }
-  if(tachChanh_(dc).ch){ o.cach='Gửi chành'; return o }
+  if(tachChanh_(dc).ch||(Number(d.phiChanh)||0)>0){ o.cach='Gửi chành'; return o }   // chủ 22/12: có phí chành là gửi chành
   if(Z&&Z.khu) try{ var k=Z.khu(dc); if(k&&k.cach){ o.cach=k.cach; o.khu=k.khu||'';
     if(o.cach==='Xe máy'&&Z.loaiXe) o.cach=Z.loaiXe(vdMon_(d),get('bgdoixe',{})||{})||o.cach;   // loại xe nhỏ nhất chở được đơn, cùng ngưỡng sức chở với xep() (Đội xe máy chủ gửi; trống thì mặc định ZakaXep)
     return o } }catch(e){}
@@ -6854,6 +6854,8 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261222b', ngay:'22/12/2026', ten:'Đơn có phí chành tính là Gửi chành',
+   muc:[['sua','Đơn có <b>phí chành</b> được xếp vào <b>Gửi chành</b>, không xếp lên xe máy. Đơn chưa có địa chỉ vẫn ở mục <b>Thiếu địa chỉ</b>.']]},
  {ban:'20261216a', ngay:'16/12/2026', ten:'Tab Vận đơn: lọc theo cách giao, khu vực, ngày',
    muc:[['sua','Tab <b>Phiếu giao hàng</b> đổi tên thành <b>Vận đơn</b>.'],
        ['moi','Lọc theo <b>cách giao</b> (xe máy, gửi chành, khách tự book, thiếu địa chỉ), <b>khu vực</b> (bấm được nhiều quận) và <b>ngày lên đơn</b>. Đổi bộ lọc thì đơn đã tích vẫn giữ; nút <b>Xem đơn đã chọn</b> và <b>Chọn hết đơn đang lọc</b>.'],
