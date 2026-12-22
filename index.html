@@ -210,6 +210,7 @@ header .who b{display:block;font-size:15px}header .who{font-size:12px;color:var(
     vertical-align:middle;white-space:nowrap}
 .ph-cod.ph-tiep{border-style:dashed}
 .ph-gc{font-size:.88em;margin-top:.35em;font-style:italic}
+.ph-day{margin-top:auto;border-top:1pt solid #000;padding-top:.35em}.ph-day~.ph-ft{margin-top:.6em}.ph-tb{border-top:1pt dashed #000}
 .ph-ft{margin-top:auto;padding-top:.45em;border-top:1pt dashed #000;
     font-size:.78em;display:flex;justify-content:space-between;align-items:flex-end}
 .ph-lh{font-weight:bold;letter-spacing:.3px}
@@ -1144,7 +1145,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222n';
+var APP_VER='20261222o';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -5778,8 +5779,6 @@ function phieuHTML(d,cu){
     '<div class="ph-sdt">'+esc(d.sdt||'—')+'</div>'+
     '<div class="ph-dc">'+esc(d.dc||'(chưa có địa chỉ)')+'</div>'+
     (d.nguoiGiao?'<div class="sm">Người giao: <b>'+esc(d.nguoiGiao)+'</b></div>':'')+
-    '<div class="ph-lb">HÀNG GIAO'+
-      (d._soTrang>1?' — phần '+d._trang+' trong '+d._soTrang:'')+'</div>'+
     '<table class="ph-tb"><tr><th>Sản phẩm</th><th style="text-align:center">SL</th><th class="r">Thành tiền</th></tr>'+
       d.dong.map(function(x){return '<tr><td>'+esc(x.ten)+nhanChiet_(x.ten,x.sku)+nhanTuoi_('',x.ten,x.sku)+
         (gonDV?'':'<div class="dv">'+esc(x.dv)+(x.hs>1?' (= '+x.hs+' '+esc(dvLe_(x.sku))+')':'')+' × '+pTien(x.gia)+'</div>')+
@@ -5793,7 +5792,7 @@ function phieuHTML(d,cu){
         '<div class="ph-ft"><div>NV lên đơn: '+esc(d.nv||'')+' · '+esc(d.may||'')+'</div>'+
         '<div>Tiền và chữ ký nằm ở tờ '+d._soTrang+'/'+d._soTrang+'</div></div></div>'
       :
-    '<div class="ph-sum"><div><span>Tiền hàng'+(d._soTrang>1?' (cả '+d._soTrang+' tờ)':'')+'</span><span>'+pTien(d.tienHang)+'</span></div>'+
+    '<div class="ph-sum ph-day"><div><span>Tiền hàng'+(d._soTrang>1?' (cả '+d._soTrang+' tờ)':'')+'</span><span>'+pTien(d.tienHang)+'</span></div>'+
       (d.ship?'<div><span>Phí giao hàng</span><span>'+pTien(d.ship)+'</span></div>':'')+
       (d.giam?'<div><span>Giảm giá</span><span>− '+pTien(d.giam)+'</span></div>':'')+'</div>'+
     (function(){
@@ -5810,8 +5809,8 @@ function phieuHTML(d,cu){
     })()+
     (d.ghichu?'<div class="ph-gc">Ghi chú: <b>'+esc(d.ghichu)+'</b></div>':'')+
     '<div class="ph-ft"><div>NV lên đơn: '+esc(d.nv||'')+' · '+esc(d.may||'')+'</div>'+
-      (d.nguoiGiao?'<div style="font-size:1.2em">Người giao: <b>'+esc(d.nguoiGiao)+'</b></div>'
-        :'<div>Người nhận ký: ______________</div>')+'</div>'+
+      '<div style="text-align:right">'+(d.nguoiGiao?'<div style="font-size:1.2em">Người giao: <b>'+esc(d.nguoiGiao)+'</b></div>':'')+
+        '<div style="margin-top:.6em">NV soạn hàng: ______________</div></div></div>'+
     '<div class="ph-camon">'+esc(SHOP.camon||CAMON_MAC_DINH).replace(/\n/g,'<br>')+'</div>'+
   '</div>');
 }
