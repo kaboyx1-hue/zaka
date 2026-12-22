@@ -656,6 +656,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
 .qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}.qrChep{margin-top:10px;background:#F5C518;color:#14213D;font-weight:700}
 #pg-new.dangXemLuu>:not(#tabNhap):not(#xemLuu){display:none}#pg-new.dangXemLuu{padding-right:0}
 .tabnhap.daLuu{border:1px solid var(--ok);white-space:nowrap}.pga .na-qr{font-weight:700;background:#F5C518;color:#14213D}
+.chepHinh{background:#F8C8DC!important;color:#5C1F3A!important;border-color:#E9A6C3!important}   /* nút chép hình đơn: hồng pastel (chủ 22/12) */
 </style></head><body>
 
 <div class="demo" id="mangBar"></div>
@@ -819,7 +820,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
     <span class="fabnx" onclick="event.stopPropagation();inGuiDaChon()" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonIn(),'pgMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx" onclick="event.stopPropagation();fabQR_(dsChonIn(),this)">▦ Mã QR</span>
-    <span class="fabnx" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this)">📋 Chép hình đơn</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this)">📋 Chép hình đơn</span>
     <span class="fabnx" onclick="event.stopPropagation();fabChu_(dsChonIn(),this)">Chép chữ</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetIn(0)">✕ bỏ chọn</span>
   </div>
@@ -864,7 +865,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
     <span class="fabnx" onclick="event.stopPropagation();moKienHang(dsChonInLS(),$('moiTrangLS').value)" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonInLS(),'listMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx" onclick="event.stopPropagation();fabQR_(dsChonInLS(),this)">▦ Mã QR</span>
-    <span class="fabnx" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this)">📋 Chép hình đơn</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this)">📋 Chép hình đơn</span>
     <span class="fabnx" onclick="event.stopPropagation();fabChu_(dsChonInLS(),this)">Chép chữ</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetInLS(0)">✕ bỏ chọn</span>
   </div>
@@ -1165,7 +1166,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222v';
+var APP_VER='20261222w';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4627,7 +4628,7 @@ function thePG_(d,mo){
       /* Ba nút hay dùng nhất đứng ngoài; phần còn lại nằm sau nút Thêm */
       '<div class="pga">'+
       '<button onclick="inPhieu([\''+d.ma+'\'],1)" class="na na-chinh">In phiếu giao</button>'+nutQR+
-      '<button onclick="chepHinhDon_(\''+d.ma+'\',this)" class="na">📋 Chép hình đơn</button>'+
+      '<button onclick="chepHinhDon_(\''+d.ma+'\',this)" class="na chepHinh">📋 Chép hình đơn</button>'+
       '<button onclick="chepChuDon_(\''+d.ma+'\',this)" class="na">Chép chữ</button>'+
       '<button onclick="'+(mo?'tab(\'pg\');':'')+'suaTaiCho(\''+d.ma+'\',1)" class="na">Sửa đơn</button>'+
       '<button onclick="doiTT(\''+d.ma+'\')" class="na">'+
