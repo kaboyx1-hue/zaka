@@ -246,6 +246,7 @@ h2{font-size:15px;margin:0 0 10px}
 .tabnhap.on{background:var(--acc);color:var(--trenAcc);font-weight:600}
 .tabnhap a{color:inherit;opacity:.6;text-decoration:none;font-weight:700;padding:0 2px}
 .tabnhap a:hover{opacity:1}
+.tabnhap a{opacity:.85;display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;margin:-6px -6px -6px 6px;font-size:22px;line-height:1;border-radius:8px}.tabnhap a:hover{background:rgba(0,0,0,.18)}
 .tabnhap-them{background:transparent;border:1px dashed var(--line);color:var(--tx2);
   padding:6px 10px;border-radius:9px;font-size:13px;white-space:nowrap;flex-shrink:0}
 .chip{background:var(--c2);color:var(--tx2);border:1px solid transparent;padding:6px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap}
@@ -627,8 +628,8 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
 @media(min-width:901px){
   /* Khối giỏ trong mã nằm lồng trong thẻ Khách hàng (thẻ đó không đóng thẻ) — không dời mã để điện thoại giữ y nguyên;
      máy tính: #pg-new chừa lề phải, giỏ đặt tuyệt đối vào lề đó, phần bên trong dính khi cuộn. */
-  main:has(> #pg-new:not(.hide)){max-width:1540px;padding-bottom:28px}
-  #pg-new{position:relative;--gioW:clamp(320px,30vw,420px);padding-right:calc(var(--gioW) + 16px)}
+  main:has(> #pg-new:not(.hide)){max-width:1800px;padding-bottom:28px}
+  #pg-new{position:relative;--gioW:clamp(340px,30vw,560px);padding-right:calc(var(--gioW) + 16px)}
   #pg-new .gioCot{position:absolute;top:0;right:0;bottom:0;width:var(--gioW)}
   .gioDinh{position:sticky;top:calc(var(--dau,0px) + 12px);max-height:calc(100vh - var(--dau,0px) - 24px);display:flex;flex-direction:column;gap:8px}
   .gioDinh>.cGio{flex:1 1 auto;min-height:0;overflow:auto;margin:0!important}
@@ -1142,7 +1143,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222j';
+var APP_VER='20261222k';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
