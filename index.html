@@ -640,6 +640,17 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
   .gioDinh>.total{position:static;flex:none;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
   .gioDinh .total .in{max-width:none}
   #pg-new .gioDinh .cTien>div{flex:1 1 40%!important}
+  /* cột đơn hàng tách khỏi nền: tông navy, tổng tiền vàng (22/12) — đổi biến màu để mọi thứ bên trong theo */
+  .gioDinh>.cGio{--card:#16264A;--c2:#213761;--line:#3D598E;--tx2:#BAC8E4;--vien:#3D598E;background:var(--card);border:2px solid #5C7BB8}
+  .gioDinh>.cGio h2{color:#F5C518}
+  body.sang .gioDinh>.cGio{--card:#E6EDFA;--c2:#fff;--line:#A9BBDD;--tx2:#43526E;--vien:#A9BBDD;border-color:#1F3A68}
+  body.sang .gioDinh>.cGio h2{color:#1F3A68}
+  .gioDinh>.total{background:#14213D;border-color:#5C7BB8}
+  body.sang .gioDinh>.total{border-color:#14213D}
+  .gioDinh>.total .sum small{color:#C9D3E6}
+  .gioDinh>.total .sum b{color:#F5C518}
+  .gioDinh>.total .go{background:#F5C518;color:#14213D}
+  .gioDinh>.total .go:disabled{background:#2B3B5C;color:#C9D3E6}
 }
 .qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}.qrChep{margin-top:10px;background:#F5C518;color:#14213D;font-weight:700}
 #pg-new.dangXemLuu>:not(#tabNhap):not(#xemLuu){display:none}#pg-new.dangXemLuu{padding-right:0}
@@ -1153,7 +1164,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261222u';
+var APP_VER='20261222v';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -6018,9 +6029,8 @@ function qrMaTran_(s){
 function veQR_(el,ht,tienQR){
   if(!el) return;
   var cf=get('qrtk',null), tk=cf&&cf[ht];
-  var hien=!!cf&&(ht==='CK Cty'||ht==='CK HKD')&&tienQR>0;
+  var hien=!!tk&&tienQR>0;   // chỉ hình thức đã cài tài khoản (chủ 22/12: CK HKD không cần QR)
   el.classList.toggle('hide',!hien); if(!hien){ el.innerHTML=''; return }
-  if(!tk){ el.innerHTML='<div class="sm">'+esc(ht)+': chưa có tài khoản, chờ chủ cài.</div>'; return }
   var M=qrMaTran_(vietQR_(tk.bin,tk.stk,tienQR)); if(!M){ el.innerHTML=''; return }
   var d=''; M.forEach(function(h,r){h.forEach(function(x,c){ if(x) d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z' })});
   el.innerHTML='<svg viewBox="0 0 57 57" role="img" aria-label="Mã QR chuyển khoản '+tien(tienQR)+'"><rect width="57" height="57" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'+
