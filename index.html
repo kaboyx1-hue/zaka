@@ -1061,13 +1061,9 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <button class="btn-main mt" onclick="luuShop()">Lưu</button>
     <button class="btn-main mt" onclick="camOnMacDinh()" style="background:var(--c2);color:var(--tx2)">Dùng lại lời mặc định</button>
     <div class="sm">Điền một lần, in phiếu nào cũng có.</div></div>
-  <div class="card"><h2>Mã QR nhận chuyển khoản (ACB công ty)</h2>
-    <label>Số tài khoản</label><input id="qrStk" inputmode="numeric" autocomplete="off">
-    <div class="mt"><label>Tên chủ tài khoản</label><input id="qrTen" autocomplete="off"></div>
-    <button class="btn-main mt" onclick="luuQRTk()">Lưu tài khoản</button>
-    <button class="btn-main mt" onclick="xoaQRTk()" style="background:var(--c2);color:var(--tx2)">Xoá, ẩn mã QR</button>
-    <div id="qrCaiThu" class="hide mt" style="text-align:center;max-width:300px"></div>
-    <div class="sm">Chỉ lưu trên máy này. Lưu xong, lấy app ngân hàng quét mã 10.000 đ ở trên để xem đúng tên công ty chưa (không cần chuyển tiền).</div></div>
+  <div class="card"><h2>Mã QR nhận chuyển khoản</h2>
+    <div id="qrCai" class="sm"></div>
+    <div id="qrCaiThu" class="hide mt" style="text-align:center;max-width:300px"></div></div>
   <div class="card"><h2>Bảng giá đang dùng</h2>
     <div id="cBG" class="sm"></div>
     <button class="btn-main mt" onclick="kiemGia(true)" style="background:var(--c2);color:var(--acc)">Kiểm tra bảng giá mới ngay</button>
@@ -1295,7 +1291,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261223a';
+var APP_VER='20261223c';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1466,6 +1462,7 @@ var CAMON_MAC_DINH='Cảm ơn anh/chị đã tin tưởng ZAKA STORE.\n'+
 /* Kho dữ liệu tách theo MÃ MÁY. Chrome coi mọi file mở từ ổ đĩa là CÙNG MỘT NƠI LƯU,
    nên nếu không tách thì hai file NV01 và NV02 để chung một máy tính sẽ giẫm lên nhau. */
 var K='dnv_'+((typeof MA_MAY!=='undefined'?MA_MAY:'NV01'))+'_';
+SHIP_CHINH=get('shipchinh',[]); TK_CHINH=get('tkchinh',[]);   // 23/12: hai dòng khai ở trên chạy khi K chưa có
 (function chuyenKhoCu(){
   try{
     if(localStorage.getItem(K+'cfg')) return;              // kho mới đã có, thôi
@@ -1600,9 +1597,29 @@ function bao(el,t,cl){$(el).innerHTML='<div class="msg '+(cl||'ok')+'">'+t+'</di
 function get(k,d){try{var v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}}
 /* 11/12/2026 (lỗi bộ nhớ đầy): set() trả true/false. Ghi hỏng sổ đơn / bảng giá / khách / giỏ → hiện băng đỏ,
    không im lặng nữa (trước đây bảng giá ghi hỏng mà máy vẫn ghi "đã nhận" → tải lại trang bán giá cũ). */
-function set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v)); if(k==='don'||k==='huy') catCho_(); if(LUU_HONG[k]){ delete LUU_HONG[k]; var bd=$('bnDay'); if(bd&&!Object.keys(LUU_HONG).length) bd.remove() } return true}catch(e){
-  if(/^(don|bgsp|bg|kh|gio|nhap|huy|dontt)$/.test(k)){ LUU_HONG[k]=v; baoDay_(k); nhaCho_(); if(k==='don'||k==='huy') catCho_() }
+function set(k,v){if(k==='don'&&DON_LON){ catCho_(); luuSoDon_(); return true }
+  try{localStorage.setItem(K+k,JSON.stringify(v)); if(k==='don'||k==='huy') catCho_(); if(LUU_HONG[k]){ delete LUU_HONG[k]; var bd=$('bnDay'); if(bd&&!Object.keys(LUU_HONG).length) bd.remove() } return true}catch(e){
+  LUU_HONG[k]=v; baoDay_(k); nhaCho_(); if(k==='don'||k==='huy') catCho_()   // 23/12: MỌI khoá ghi hỏng đều báo (trước: lưu cài đặt hỏng thì im)
   return false}}
+/* ═══ SỔ ĐƠN Ở KHO LỚN — 23/12/2026 ═══ localStorage ~5,2 triệu ký tự dùng chung với app quản lý, riêng sổ đơn 60 ngày ~2,5 triệu → đầy.
+   Sổ đơn (K+'don') nay nằm ở IndexedDB. localStorage còn khoá 'don' thì bản đó MỚI hơn (bản app cũ vừa ghi) → chép sang rồi mới xoá.
+   Lùi về bản cũ: bản cũ thấy sổ trống, đăng nhập có mạng thì tải lại đủ đơn từ Sheet; đơn chưa gửi vẫn ở ngăn 'cho:' bản cũ đọc được. */
+var DON_LON=false, DON_DB=null, DON_DOC=null, DON_CHUA=false, DON_DANG=false;
+async function napSoDon_(){
+  try{
+    DON_DB=await moKho_(); if(!DON_DB) return;                 // không mở được kho lớn: giữ cách cũ
+    var cu=localStorage.getItem(K+'don');
+    if(cu!==null){ await khoGhi_(DON_DB,K+'don',cu); localStorage.removeItem(K+'don'); DON_DOC=cu }
+    else DON_DOC=await khoDoc_(DON_DB,K+'don')||null;
+    DON_LON=true;
+  }catch(e){ console.warn('napSoDon_',e) }
+}
+async function luuSoDon_(){
+  DON_CHUA=true; if(DON_DANG) return; DON_DANG=true;
+  try{ while(DON_CHUA){ DON_CHUA=false; await khoGhi_(DON_DB,K+'don',JSON.stringify(DON)) } }
+  catch(e){ console.warn('luuSoDon_',e); DON_LON=false; set('don',DON) }   // kho lớn hỏng: về cách cũ, đầy thì set() tự báo
+  DON_DANG=false;
+}
 /* ═══ KHO LỚN — 12/12/2026 ═══ App nhân viên và app quản lý chung một địa chỉ nên chung 1 kho localStorage (~5,2 triệu ký tự);
    riêng sổ đơn máy quản lý đã ~4 triệu → máy mở cả hai thì đầy. Sổ đơn máy quản lý ('dql_so') nay nằm ở IndexedDB (kho lớn cùng trình duyệt).
    Luật: localStorage còn 'dql_so' thì bản đó là bản MỚI hơn (bản app cũ vừa ghi) → chép sang kho lớn xong mới xoá,
@@ -1709,7 +1726,8 @@ var MK_PHIEN='', DANG_DN=false;
    là script dừng giữa chừng, đăng nhập trống mã máy (đã dính 2 lần: 16/11 và 11/12). Nay gọi ở CUỐI script, mọi thứ đã sẵn sàng. */
 function khoiDongNV_(){
   napSangToi(); $('henO_ghichu').innerHTML=henUI_('ghichu');
-  CFG=get('cfg',CFG); DON=get('don',[]);
+  CFG=get('cfg',CFG); DON=DON_DOC?JSON.parse(DON_DOC):get('don',[]); DON_DOC=null;
+  ghiDemMa_(DON);                       // bộ đếm mã đơn không phụ thuộc sổ (lùi bản cũ, sổ chưa tải lại)
   // Reset VER.don moi lan mo app — buoc hoi Sheet xem co don moi khong.
   // Chi ton them 1 request tt=1 nho luc khoi dong, doi lai khong bao gio bi ket phien ban.
   VER.don=''; set('ver',VER);
@@ -2036,18 +2054,14 @@ function luuShop(){
   set('shop',SHOP); bao('cfgMsg','Đã lưu thông tin in trên phiếu','ok');
 }
 function camOnMacDinh(){ $('shCamon').value=CAMON_MAC_DINH; luuShop() }
+/* 23/12/2026: tài khoản nhận do QUẢN LÝ đặt, máy NV nhận qua bg=1 (j.qrtk). Giữ thêm trong bộ nhớ chạy: máy đầy vẫn có mã. */
+var QRTK_=null;
+function qrTK_(){ return QRTK_||get('qrtk',null) }
 function veQRCai_(){
-  var tk=(get('qrtk',null)||{})['CK Cty']||{};
-  $('qrStk').value=tk.stk||''; $('qrTen').value=tk.ten||'';
+  var tk=(qrTK_()||{})['CK Cty'];
+  $('qrCai').textContent=tk?'ACB · '+tk.stk+' · '+tk.ten+'. Quản lý đặt, máy này tự nhận. Quét mã 10.000 đ dưới đây để xem đúng tên công ty (không cần chuyển).':'Chưa có. Quản lý đặt ở máy quản lý, máy này tự nhận.';
   veQR_($('qrCaiThu'),'CK Cty',10000);
 }
-function luuQRTk(){
-  var stk=$('qrStk').value.replace(/\s/g,''), ten=$('qrTen').value.trim();
-  if(!/^\d{6,19}$/.test(stk)||!ten){ alert('Nhập số tài khoản (chỉ chữ số) và tên chủ tài khoản.'); return }
-  if(!confirm('Tiền khách chuyển sẽ vào:\n\nACB · '+stk+'\n'+ten+'\n\nĐúng chưa?')) return;
-  set('qrtk',{'CK Cty':{bin:'970416',stk:stk,ten:ten}}); veQRCai_(); veGio();
-}
-function xoaQRTk(){ set('qrtk',null); veQRCai_(); veGio() }
 function luuUrl(){ CFG.url=$('cUrl').value.trim(); set('cfg',CFG); veOut();
   bao('cfgMsg',CFG.url?'Đã lưu link. Từ giờ bấm Xuất là gửi thẳng lên Drive.':'Đã bỏ link. Chỉ tải file về máy.','ok') }
 /* Ép máy này quay về đúng link chuẩn ghi trong file (seed_nv.js). */
@@ -2860,6 +2874,7 @@ async function taiGia(ver){
   var j=await hoi('bg=1&ver='+encodeURIComponent(bgThieu_()?'':(VER.bg||'')));
   if(!j.ok||!j.moi) return '';
   if(j.ngung) set('bgngung',(j.ngung||[]).map(spTuMay_));
+  if(j.qrtk){ QRTK_=j.qrtk; set('qrtk',j.qrtk); veQRCai_(); veGio() }
   if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); if(j.nhaxe) set('bgnhaxe',j.nhaxe); if(j.cannang){ set('bgcannang',j.cannang); if(window.ZakaXep) ZakaXep.can(j.cannang) } if(j.doixe) set('bgdoixe',j.doixe); if(j.giaoca) set('bggiaoca',j.giaoca); set('bgapp',APP_VER);
   if(j.khung){ set('bgkhung',j.khung); KIDX__=null } if(j.bac) set('bgbac',j.bac); if(j.nhomhien) set('bgnhomhien',j.nhomhien);
   set('bgmasan',j.masan||maSanNV_());   // máy chủ cũ không gửi masan → giữ bảng cố định, không xin lại cả bảng mãi
@@ -4935,7 +4950,7 @@ function thePG_(d,mo){
     var mon=d.dong.reduce(function(a,x){return a+x.sl},0);
     var gon=!mo&&gonHay_(d.ma);
     var conThu=conThuDon(d), idW=(mo?'xl_':'pgw_')+d.ma;
-    var nutQR=conThu>0&&(get('qrtk',null)||{})['CK Cty']?'<button onclick="moQRDon_(\''+d.ma+'\')" class="na na-qr">▦ Mã QR thanh toán</button>':'';
+    var nutQR=conThu>0&&d.ttHt!=='CK HKD'&&(qrTK_()||{})['CK Cty']?'<button onclick="moQRDon_(\''+d.ma+'\')" class="na na-qr">▦ Mã QR thanh toán</button>':'';
 
     /* ── DÒNG GỌN: luôn hiện, bấm đâu cũng bung ── */
     var dongGon=
@@ -6384,7 +6399,7 @@ function qrMaTran_(s){
 }
 function veQR_(el,ht,tienQR){
   if(!el) return;
-  var cf=get('qrtk',null), tk=cf&&cf[ht];
+  var cf=qrTK_(), tk=cf&&cf[ht];
   var hien=!!tk&&tienQR>0;   // chỉ hình thức đã cài tài khoản (chủ 22/12: CK HKD không cần QR)
   el.classList.toggle('hide',!hien); if(!hien){ el.innerHTML=''; return }
   var M=qrMaTran_(vietQR_(tk.bin,tk.stk,tienQR)); if(!M){ el.innerHTML=''; return }
@@ -6423,7 +6438,7 @@ function chepQR_(nut){ var el=nut.closest('.qrKhoi'); chepAnh_(nut,veAnhQR_(el.q
 /* Phiếu đơn gửi khách: hình (kèm mã QR nếu còn phải thu) và đoạn chữ để dán vào ô chú thích. Chỉ có giá bán. */
 function veAnhDon_(d){
   var W=720,L=36,R=W-36,mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x};
-  var cv=document.createElement('canvas'),g=cv.getContext('2d'),conThu=conThuDon(d),tk=(get('qrtk',null)||{})['CK Cty'];
+  var cv=document.createElement('canvas'),g=cv.getContext('2d'),conThu=conThuDon(d),tk=d.ttHt!=='CK HKD'&&(qrTK_()||{})['CK Cty'];   // chủ 22/12: CK HKD không kèm mã
   var M=conThu>0&&tk?qrMaTran_(vietQR_(tk.bin,tk.stk,conThu)):null;
   var ve=function(that){
     var y=44;
@@ -6463,7 +6478,7 @@ function chepChuDon_(ma,nut){
   try{ navigator.clipboard.writeText(t).then(xong,hong) }catch(e){ hong() }
 }
 function qrDon_(){
-  document.body.classList.toggle('coQR',!!get('qrtk',null));   // chưa cài tài khoản nhận thì ẩn hết nút Mã QR
+  document.body.classList.toggle('coQR',!!(qrTK_()||{})['CK Cty']);   // chưa cài tài khoản nhận thì ẩn hết nút Mã QR
   var e=$('ttHt'); if(!e) return;
   veQR_($('qrDon'), e.value, TT==='COC'?so($('ttDaTra').value):so($('tTien').textContent));
 }
@@ -7283,6 +7298,8 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261223c', ngay:'23/12/2026', ten:'Hết báo đầy bộ nhớ, mã QR do quản lý đặt',
+   muc:[['sua','Sổ đơn chuyển sang kho lớn của trình duyệt, không còn <b>đầy bộ nhớ</b>.'],['sua','Mã QR chuyển khoản tự nhận từ máy quản lý, không phải nhập ở máy này. Đơn <b>CK HKD</b> không kèm mã.']]},
  {ban:'20261223a', ngay:'23/12/2026', ten:'Giao diện mới, tab Vận đơn, giờ hẹn',
   muc:[['moi','Chế độ sáng đổi giao diện: thẻ món nhiều màu có hình, chữ ở khung <b>Đơn hàng</b> to hơn. Lên đơn có thêm ô nên vài nút nằm thấp hơn một chút.'],
        ['moi','Tab Phiếu giao hàng đổi tên <b>Vận đơn</b>: lọc theo cách giao, khu vực, ngày lên đơn; bổ sung địa chỉ ngay trên đơn.'],
@@ -7880,7 +7897,7 @@ function cnKhoiVa(){
     };
   }
 })();
-khoiDongNV_();
+napSoDon_().then(khoiDongNV_);   // đọc xong sổ đơn mới mở app
 </script>
 <div id="inKhung"></div>
 <div style="position:fixed;right:8px;bottom:4px;font-size:10px;opacity:.35;pointer-events:none;z-index:99">v1.0-zaka</div>
