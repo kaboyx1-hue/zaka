@@ -274,12 +274,18 @@ function setDuong(d) {
   IX = { by, qi, qn: new Map(d.qn), tv: new Set(d.tenvung), pk: d.phuong.map(p => kd(p[0])) };
 }
 const oXY = o => { const [W, S, DX, DY, NC] = D.luoi, r = Math.floor(o / NC), c = o % NC; return [W + (c + .5) * DX, S + (r + .5) * DY]; };   // [lon, lat]
-function timQuan(a) { const m = a.match(/\b(?:q|quan)\.?\s*(\d{1,2})\b/); if (m) return IX.qn.get('q' + m[1]);
-  for (const [k, n] of D.qn) if (!k.startsWith('q') && a.includes(k)) return n; }
+const cuoiTu = (a, t) => { let r = -1; for (let i = a.indexOf(t); i >= 0; i = a.indexOf(t, i + 1)) if (tu(a, t, i)) r = i; return r; };
+// 28/12 (lệch quận): quận tên chữ (Tân Bình, Bình Thạnh, Gò Vấp, Bình Tân, Phú Nhuận, Tân Phú) trước đây KHÔNG bao giờ được nhận (khoá 'qtan binh' chỉ khớp qua số).
+// Nay tên quận đứng SAU CÙNG trong địa chỉ thắng (quận ghi sau phường). Quận nội thành tên chữ không nhận khi địa chỉ có tên tỉnh, trừ khi có chữ q/quận ngay trước.
+function timQuan(a) { const m = a.match(/\b(?:q|quan)\.?\s*(\d{1,2})\b/); if (m && IX.qn.has('q' + m[1])) return IX.qn.get('q' + m[1]);
+  const tinh = D.tinh.some(t => a.includes(t)); let b, bi = -1;
+  for (const [k, n] of D.qn) { if (/\d/.test(k)) continue; const noi = k.startsWith('q'), t = noi ? k.slice(1) : k, i = cuoiTu(a, t);
+    if (i > bi && (!noi || !tinh || /\b(?:q|quan)\.?\s*$/.test(a.slice(0, i)))) { bi = i; b = n; } }
+  return b; }
 function timPhuongCu(a, quan) {
   const m = a.match(/\b(?:p|f|phuong)\.?\s*(\d{1,2})\b/);
   if (m && quan) { const i = D.phuong.findIndex((p, i) => i < D.ncu && p[1] === quan && IX.pk[i] === 'phuong ' + m[1]); if (i >= 0) return [i, 'phường ' + m[1] + ' ' + quan]; }
-  for (let i = 0; i < D.ncu; i++) { const k = IX.pk[i]; if (!/\d/.test(k) && k.length > 10 && a.includes(k) && (!quan || D.phuong[i][1] === quan)) return [i, D.phuong[i][0] + (D.phuong[i][1] ? ' ' + D.phuong[i][1] : '')]; }
+  for (let i = 0; i < D.ncu; i++) { const k = IX.pk[i]; if (!/\d/.test(k) && k.length > 10 && coTu(a, k) && (!quan || D.phuong[i][1] === quan)) return [i, D.phuong[i][0] + (D.phuong[i][1] ? ' ' + D.phuong[i][1] : '')]; }
 }
 function timPhuongMoi(a) { for (let i = D.ncu; i < D.phuong.length; i++) { const k = IX.pk[i].replaceAll('phuong ', '').replaceAll('xa ', ''); if (k.length > 3 && coTu(a, k)) return [i, D.phuong[i][0]]; } }
 function phanHcm(a) { const p = a.split(/\s+-\s+|:/).filter(x => x.trim()), h = p.filter(x => /\b(q|quan)\.?\s*\d{1,2}\b|tan binh|binh tan|phu nhuan/.test(x)); return p.length > 1 && h.length ? h[h.length - 1] : a; }
@@ -298,16 +304,21 @@ function dinhVi(diachi) {   // -> {muc, nhan, o?, xy?:[lon,lat], km?, quan?}
   if (m) { const g = m[1].trim(); ti = D.duong.findIndex(t => t.length >= 4 && g.startsWith(t) && tu(g, t, 0)); }
   if (ti < 0) ti = D.duong.findIndex(t => t.length >= 5 && !IX.tv.has(t) && coTu(a, t));
   const ra = (o, muc, nh) => ({ muc, nhan: nh, o, xy: oXY(o), km: D.o[o][0], quan: D.quan[D.o[o][1]] || '' });
+  // 28/12 (lệch quận): đường không có ở phường/quận đã ghi thì KHÔNG lấy trung vị cả thành phố rồi ghi "tốt" nữa.
+  // qv = quận của vùng (đã ghi, hoặc quận của phường; phường mới: quận của ô giữa phường). okQ: tâm quận nằm đúng trong quận
+  // (Củ Chi, Cần Giờ, Bình Chánh, Nhơn Trạch, Long Thành, Biên Hoà có tâm ngoài lưới -> ô ghi trong qo/po là rác). F = ô tâm vùng dùng được.
+  const oQ = o => D.quan[D.o[o][1]] || '', qv = quan || (p != null ? D.phuong[p][1] || oQ(D.po[p]) : ''), qi = IX.qi.get(qv), okQ = qi != null && oQ(D.qo[qi]) === qv;
+  const F = p != null && (okQ || oQ(D.po[p]) === qv) ? D.po[p] : okQ ? D.qo[qi] : null;
   if (ti >= 0) {
-    let e = IX.by.get(ti) || [];
-    if (coVung) { const qi = IX.qi.get(quan), hq = ([pp, o]) => D.phuong[pp][1] === quan || D.o[o][1] === qi, e2 = p != null ? e.filter(([pp]) => pp === p) : []; e = e2.length ? e2 : e.filter(hq).length ? e.filter(hq) : e; }   // không khớp phường thì lùi về quận, không lấy cả thành phố
+    let e = IX.by.get(ti) || [], trong = true;
+    if (coVung) { const e2 = p != null ? e.filter(([pp]) => pp === p) : [], ez = e2.length ? e2 : e.filter(([pp, o]) => D.phuong[pp][1] === qv || D.o[o][1] === qi);
+      if (ez.length) e = ez; else if (F != null) e = []; else trong = false; }   // có tâm vùng: rơi xuống tâm phường/quận ("chỉ vùng"); vùng ngoài lưới: giữ điểm cũ nhưng chỉ ghi "chỉ tên đường"
     if (e.length) { const xy = e.map(([, o]) => oXY(o)), med = v => v.sort((u, w) => u - w)[v.length >> 1], mx = med(xy.map(v => v[0])), my = med(xy.map(v => v[1]));
       const o = e.map(([, o]) => o).reduce((b, o) => { const [u, v] = oXY(o), [U, V] = oXY(b); return (u - mx) ** 2 + (v - my) ** 2 < (U - mx) ** 2 + (V - my) ** 2 ? o : b; });
-      return ra(o, coVung ? 'tốt' : 'chỉ tên đường', 'đường ' + D.duong[ti] + (nhan ? ' · ' + nhan : '')); }
+      return ra(o, coVung && trong ? 'tốt' : 'chỉ tên đường', 'đường ' + D.duong[ti] + (nhan ? ' · ' + nhan : '')); }
   }
-  if (p != null) return ra(D.po[p], 'chỉ vùng', nhan);
-  if (quan) return ra(D.qo[IX.qi.get(quan)], 'chỉ vùng', nhan);
-  return { muc: 'không định vị', nhan: '' };
+  if (F != null) return ra(F, 'chỉ vùng', nhan);
+  return { muc: 'không định vị', nhan: coVung ? (qv || nhan) + ' (ngoài vùng bản đồ)' : '' };
 }
 // ---------- CHIA CHUYẾN THEO GIỜ CHẠY THẬT (17/12, thay cách chấm điểm theo góc của giai.py) ----------
 // Gốc lỗi cũ: điểm chuyến = độ lệch góc nhìn từ kho + phạt cân, km hệ số 0 -> chuyến 1 đơn "miễn phí", Q6 (sát kho) bị ghép với Gò Vấp vì cùng góc.
