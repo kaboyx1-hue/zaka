@@ -1296,7 +1296,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228k';
+var APP_VER='20261228l';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4301,10 +4301,11 @@ var QT_DUONG={}, QT_PH={}, QT_KD={d:{},p:{}}, QT_BO='|AN PHÚ|TÂN BÌNH|PHÚ TH
   'Hóc Môn':'NHỊ BÌNH|THỚI TAM THÔN|TRUNG CHÁNH|TÂN HIỆP|TÂN THỚI NHÌ|TÂN XUÂN|XUÂN THỚI THƯỢNG|XUÂN THỚI ĐÔNG',
   'Củ Chi':'TÂN PHÚ TRUNG|TÂN THẠNH ĐÔNG',
   'Q3':'VÕ THỊ SÁU'});
-var QT_TINH=/HÀ NỘI|(^|\s)HN$|HẢI PHÒNG|ĐÀ NẴNG|CẦN THƠ|AN GIANG|KIÊN GIANG|RẠCH GIÁ|RẠCH SỎI|PHÚ QUỐC|BẠC LIÊU|CÀ MAU|SÓC TRĂNG|TRÀ VINH|VĨNH LONG|BẾN TRE|TIỀN GIANG|MỸ THO|ĐỒNG THÁP|CAO LÃNH|SA ĐÉC|LONG AN|TÂN AN|TÂY NINH|ĐỒNG NAI|BIÊN HÒA|LONG KHÁNH|LONG THÀNH|NHƠN TRẠCH|BÌNH PHƯỚC|VŨNG TÀU|BÀ RỊA|ĐẤT ĐỎ|PHÚ MỸ|RẠCH DỪA|BÌNH THUẬN|PHAN THIẾT|NINH THUẬN|KHÁNH HÒA|NHA TRANG|PHÚ YÊN|BÌNH ĐỊNH|QUY NHƠN|QUẢNG (?:NAM|NGÃI|BÌNH|TRỊ|NINH)|(?:^|[^H]\s)GIA LAI|KON ?TUM|ĐẮK|ĐẮC|ĐAK|DAK|BUÔN M|LÂM ĐỒNG|ĐÀ LẠT|BẢO LỘC|HUẾ|NGHỆ AN|HÀ TĨNH|THANH HÓA|NAM ĐỊNH|LONG XUYÊN|CHÂU ĐỐC|THỦ DẦU MỘT|BÌNH DƯƠNG|TÂN UYÊN|BẾN CÁT/;
+var QT_TINH=/HÀ NỘI|(^|\s)HN$|HẢI PHÒNG|ĐÀ NẴNG|CẦN THƠ|AN GIANG|KIÊN GIANG|RẠCH GIÁ|RẠCH SỎI|PHÚ QUỐC|BẠC LIÊU|CÀ MAU|SÓC TRĂNG|TRÀ VINH|VĨNH LONG|BẾN TRE|TIỀN GIANG|MỸ THO|ĐỒNG THÁP|CAO LÃNH|SA ĐÉC|LONG AN|TÂN AN|TÂY NINH|ĐỒNG NAI|BIÊN HÒA|LONG KHÁNH|LONG THÀNH|NHƠN TRẠCH|(?:^|[^P]\s|[^\s])BÌNH PHƯỚC|VŨNG TÀU|BÀ RỊA|ĐẤT ĐỎ|PHÚ MỸ|RẠCH DỪA|BÌNH THUẬN|PHAN THIẾT|NINH THUẬN|KHÁNH HÒA|NHA TRANG|PHÚ YÊN|BÌNH ĐỊNH|QUY NHƠN|QUẢNG (?:NAM|NGÃI|BÌNH|TRỊ|NINH)|(?:^|[^H]\s)GIA LAI|KON ?TUM|ĐẮK|ĐẮC|ĐAK|DAK|BUÔN M|LÂM ĐỒNG|ĐÀ LẠT|BẢO LỘC|HUẾ|NGHỆ AN|HÀ TĨNH|THANH HÓA|NAM ĐỊNH|LONG XUYÊN|CHÂU ĐỐC|THỦ DẦU MỘT|BÌNH DƯƠNG|TÂN UYÊN|BẾN CÁT/;
 var QT_GHE=/(^|[\s(])(GHÉ|TỰ BOOK|BOOK XE|TỰ LẤY|LẤY TẠI|VÔ KHO)(?![A-ZÀ-Ỹ])/;
 // chữ XE đứng trước các chữ này không phải tên nhà xe
-var QT_TACH=/(?:^|[\s,.(–-])(?:NHÀ XE|CHÀNH XE|CHÀNH|XE)\s(?!VỀ |ĐẬU |CHẠY|HƠI|GIAO |SAU |TRƯỚC |VAN(?:\s|$)|ĐẾN |VÔ |RA |- |0\d{8}|MIỀN )/;
+var QT_TACH=/(?:^|[\s,.(–-])(?:NHÀ XE|CHÀNH XE|CHÀNH|XE)\s(?!VỀ |ĐẬU |CHẠY|HƠI|GIAO |SAU |TRƯỚC |VAN(?:\s|$)|ĐẾN |VÔ |RA |- |0\d{8}|MIỀN |ANH TƯ(?![A-ZÀ-Ỹ]))/;   // anh Tư: xe thuê ngoài, giao tận nhà khách (chủ 28/12)
+var QT_XE={hien:'Q5'};   // nhà xe chủ cho biết chỗ (28/12): Hiến ở phường Chợ Lớn, P13 cũ Q5
 function qtHoa_(s){ return String(s||'').normalize('NFKC').toUpperCase().replace(/O([ÀÁẢÃẠ])/g,function(_,c){ return 'ÒÓỎÕỌ'['ÀÁẢÃẠ'.indexOf(c)]+'A' }).replace(/U([ỲÝỶỸỴ])/g,function(_,c){ return 'ÙÚỦŨỤ'['ỲÝỶỸỴ'.indexOf(c)]+'Y' })
   .replace(/(^|[^A-ZÀ-Ỹ])VVK(?![A-ZÀ-Ỹ])/g,'$1VÕ VĂN KIỆT').replace(/(\d+[A-Z]?)\s*-\s*\d+[A-Z]?(?=\s+[A-ZÀ-Ỹ]{2})/g,'$1').replace(/\s+/g,' ').trim() }
 // Các phần shipper có thể phải tới, xét lần lượt: dòng Chành, phần sau chữ xe/chành; không có nhà xe thì cả địa chỉ
@@ -4330,7 +4331,7 @@ function qtDuong_(A){ var d=qtNha_(A); if(!d) return ''; var kh=qtKhongDau_(A), 
   for(n=Math.min(6,d.w.length);n>1;n--){ t=d.w.slice(0,n).join(' '); if(kh) t=kd(t); if(!(t in B)) continue; c=d.w.slice(n);   // chữ còn lại phải là phường/quận/chữ dẫn, không thì tên đường đang bị đọc cụt
     return !c.length||QT_SAU.test(c[0])||[1,2,3,4].some(function(z){ var v=c.slice(0,z).join(' '); return (kh?kd(v):v) in W||qtTenQuan_(kd(v)) })?B[t]:'' } return '' }
 function qtKhoa_(A){ var d=qtNha_(A); return d&&/^\d/.test(d.so)?kd(d.so+' '+d.w.slice(0,2).join(' ')):'' }
-function qtTenXe_(p){ if(!p.xe) return ''; var t=p.A.split(/\s*(?:[\d(:,–—\-]|ĐỊA CHỈ|(?:^|\s)(?:SỐ|VỀ|GỬI|BÁO|LÊ HỒNG|GIAO|QUẬN|Q|TRẠM|BX|BXMĐ|BẾN)(?=[\s\d]|$))/)[0].trim(); return t.indexOf(' ')>0?kd(t):'' }
+function qtTenXe_(p){ if(!p.xe) return ''; var t=p.A.split(/\s*(?:[\d(:,–—\-]|ĐỊA CHỈ|(?:^|\s)(?:SỐ|VỀ|GỬI|BÁO|LÊ HỒNG|GIAO|QUẬN|Q|TRẠM|BX|BXMĐ|BẾN)(?=[\s\d]|$))/)[0].trim(); return t.indexOf(' ')>0||kd(t) in QT_XE?kd(t):'' }
 function qtGoc_(A){ return quan_({dc:A.replace(/(^|\s)(NHÀ XE|CHÀNH XE|CHÀNH|XE)(?=\s)/g,'$1')}) }   // cách nhận cũ, chạy lại trên phần đã tách đúng
 // Sổ chỗ đã biết: dựng 1 lần từ các đơn máy đang có (DON). Một chỗ ghi hai quận khác nhau thì bỏ.
 function qtSo_(ds){ var S={n:{},x:{}}; function ghi(M,k,q){ if(k) M[k]=k in M&&M[k]!==q?'':q }
@@ -4339,7 +4340,7 @@ function qtChung_(q){ return q==='Q2'||q==='Q9'?'Thủ Đức':q }   // phườn
 function quanThem_(d,S){ var P=qtPhan_(d.dc), i, r; if(QT_GHE.test(qtHoa_(d.dc))) return '';
   for(i=0;i<P.length;i++){ r=qtMot_(P[i],S); if(r) return r } return '' }
 function qtMot_(p,S){ var A=p.A, r=[], u=[]; if(!QT_TINH.test(A)) r=[qtGoc_(A),qtTat_(A),qtPhuong_(A),qtPhuongCu_(A),qtDuong_(A)];
-  r.push(/(BX|BẾN XE) ?(MIỀN ĐÔNG|MĐ) CŨ|BXMĐ CŨ/.test(A)?'Bình Thạnh':/(BX|BẾN XE) ?MIỀN TÂY/.test(A)?'Bình Tân':'', S.n[qtKhoa_(A)]||'', S.x[qtTenXe_(p)]||'');
+  r.push(/(BX|BẾN XE) ?(MIỀN ĐÔNG|MĐ) CŨ|BXMĐ CŨ/.test(A)?'Bình Thạnh':/(BX|BẾN XE) ?MIỀN TÂY/.test(A)?'Bình Tân':'', S.n[qtKhoa_(A)]||'', QT_XE[qtTenXe_(p)]||S.x[qtTenXe_(p)]||'');
   r.filter(Boolean).forEach(function(q){ q=qtChung_(q); if(u.indexOf(q)<0) u.push(q) }); return u.length===1?u[0]:'' }
 function quanTen_(q){ return q?q.replace(/^Q(\d+)$/,'Quận $1'):'Chưa rõ quận' }
 function quanMau_(q){ return q?QUAN_MAU[QUAN.indexOf(q)]:'#6b6b6b' }
@@ -7481,7 +7482,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261228k', ngay:'28/12/2026', ten:'Chép hình nhiều đơn, mở trang hết chớp tối', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình</b>, các đơn dàn ngang thành nhiều cột. Mỗi quận một màu, đơn cùng quận và quận giáp nhau nằm cạnh nhau. Địa chỉ viết tắt hay thiếu chữ quận, máy tự nhận thêm khi chắc chắn. Đầu hình ghi số đơn, tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.'],['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
+ {ban:'20261228l', ngay:'28/12/2026', ten:'Chép hình nhiều đơn, mở trang hết chớp tối', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình</b>, các đơn dàn ngang thành nhiều cột. Mỗi quận một màu, đơn cùng quận và quận giáp nhau nằm cạnh nhau. Địa chỉ viết tắt hay thiếu chữ quận, máy tự nhận thêm khi chắc chắn. Đầu hình ghi số đơn, tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.'],['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
  {ban:'20261228i', ngay:'28/12/2026', ten:'Sửa lỗi mất khoản chi',
    muc:[['sua','Khoản chi ghi sau khi mở lại app không còn bị <b>mất</b>. Khoản ghi lúc mất mạng cũng tự gửi lại.'],
         ['sua','Máy không mở được sổ đơn cũ thì <b>báo rõ</b>, đơn lên lúc đó tự gộp vào sổ.'],['sua','Đơn <b>CK HKD</b> chọn ở thanh dưới không ra mã QR.']]},
