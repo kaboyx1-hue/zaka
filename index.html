@@ -5073,7 +5073,7 @@ function henChuyen_(id){ var o=$(id), g=henDoan_(o&&o.value); if(!g) return; $('
 var XC_NAP=null;
 function xcNap_(){ return XC_NAP||(XC_NAP=new Promise(function(ok,loi){ var s=document.createElement('script'); s.src='xepchuyen/man.js?v='+APP_VER;
     s.onload=function(){ window.ZakaXC?ok():loi(new Error('tệp hỏng')) }; s.onerror=function(){ s.remove(); loi(new Error('không tải được, kiểm tra mạng')) }; document.head.appendChild(s) }).catch(function(e){ XC_NAP=null; throw e })) }
-function xcGoi_(viec){ xcNap_().then(function(){ ZakaXC[viec]() }).catch(function(e){ bao('pgMsg','Chưa mở được xếp chuyến ('+esc(e&&e.message||e)+'). Các phần khác của app vẫn dùng bình thường.','bad') }) }
+function xcGoi_(viec){ if(!window.ZakaXC) bao('pgMsg','Đang mở xếp chuyến…','wa'); xcNap_().then(function(){ if(/Đang mở xếp chuyến/.test($('pgMsg').textContent)) bao('pgMsg','',''); ZakaXC[viec]() }).catch(function(e){ bao('pgMsg','Chưa mở được xếp chuyến ('+esc(e&&e.message||e)+'). Các phần khác của app vẫn dùng bình thường.','bad') }) }
 function xcThe_(){ try{ var o=$('choThe'), c=JSON.parse(localStorage.getItem('zaka_xc_cho'))||{}, t=JSON.parse(localStorage.getItem('zaka_xc_tuxep'))||{};   // chỉ đọc kho riêng của xếp chuyến
     var n=(c.ds||[]).filter(function(m){ return getDon(m)&&!((c.co||{})[m]||{}).khoa }).length, k=(t.c||[]).filter(function(x){ return x.chot }).length; o.hidden=!n&&!k;
     o.innerHTML='<span><b>Chờ xếp chuyến: '+n+' đơn</b>'+(k?'<br>'+k+' chuyến đã chốt':'')+'</span><button type="button" class="btn btn-main" onclick="xcGoi_(\'choMo_\')">Mở danh sách</button>' }catch(e){} }
