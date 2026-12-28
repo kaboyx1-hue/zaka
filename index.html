@@ -1293,7 +1293,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228e';
+var APP_VER='20261228f';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4196,26 +4196,79 @@ function fabQR_(mas){
   if(!(tong>0)){ alert('Các đơn đang chọn đã thu đủ.'); return }
   veQR_($('qrLon'),'CK Cty',tong); $('dlgQR').showModal();
 }
-/* Ghép nhiều phiếu thành 1 hình gửi quản lý, người bấm chọn kiểu. Dọc: một cột. Ngang: 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất). */
-function xepCot_(cao,soCot,ho){   // mỗi phiếu vào cột đang thấp nhất
-  var h=[]; for(var i=0;i<soCot;i++) h.push(0);
-  var cho=cao.map(function(c){ var k=h.indexOf(Math.min.apply(null,h)), y=h[k]; h[k]+=c+ho; return [k,y] });
-  return {cho:cho,cao:Math.max.apply(null,h)-ho};
+/* Phường/xã mới → khu cũ, tính từ ranh giới OpenStreetMap (ODbL, © OpenStreetMap contributors), ≥85% diện tích. Khoá '' = vắt nhiều khu: ghi tên phường. */
+var VD_PHUONG={}, VD_PH_RE;
+(function(G){ Object.keys(G).forEach(function(k){ G[k].split('|').forEach(function(p){ VD_PHUONG[p]=k }) });
+  VD_PH_RE=new RegExp('(?:PHƯỜNG\\s*|XÃ\\s*|(?:^|[\\s,])[PFX](?:\\.\\s*|\\s+))('+Object.keys(VD_PHUONG).sort(function(a,b){ return b.length-a.length }).join('|')+')(?![A-ZÀ-Ỹ])') })({
+  'Gò Vấp':'AN HỘI TÂY|AN HỘI ĐÔNG|AN NHƠN|GÒ VẤP|HẠNH THÔNG|THÔNG TÂY HỘI',
+  'Thủ Đức':'AN KHÁNH|BÌNH TRƯNG|CÁT LÁI|HIỆP BÌNH|LINH XUÂN|LONG BÌNH|LONG PHƯỚC|LONG TRƯỜNG|PHƯỚC LONG|TAM BÌNH|THỦ ĐỨC|TĂNG NHƠN PHÚ',
+  'Bình Tân':'AN LẠC|BÌNH HƯNG HÒA|BÌNH TRỊ ĐÔNG|BÌNH TÂN|TÂN TẠO',
+  'Thuận An':'AN PHÚ|BÌNH HÒA|LÁI THIÊU|THUẬN AN|THUẬN GIAO',
+  'Q12':'AN PHÚ ĐÔNG|THỚI AN|TRUNG MỸ TÂY|TÂN THỚI HIỆP|ĐÔNG HƯNG THUẬN',
+  'Q5':'AN ĐÔNG|CHỢ LỚN|CHỢ QUÁN',
+  'Q3':'BÀN CỜ|NHIÊU LỘC|XUÂN HÒA',
+  'Bình Thạnh':'BÌNH LỢI TRUNG|BÌNH QUỚI|BÌNH THẠNH|GIA ĐỊNH|THẠNH MỸ TÂY',
+  'Q6':'BÌNH PHÚ|BÌNH TIÊN|BÌNH TÂY|PHÚ LÂM',
+  'Q11':'BÌNH THỚI|HÒA BÌNH|MINH PHỤNG|PHÚ THỌ',
+  'Q8':'BÌNH ĐÔNG|CHÁNH HƯNG|PHÚ ĐỊNH',
+  'Tân Bình':'BẢY HIỀN|TÂN BÌNH|TÂN HÒA|TÂN SƠN|TÂN SƠN HÒA|TÂN SƠN NHẤT',
+  'Q1':'BẾN THÀNH|CẦU ÔNG LÃNH|SÀI GÒN|TÂN ĐỊNH',
+  'Phú Nhuận':'CẦU KIỆU|PHÚ NHUẬN|ĐỨC NHUẬN',
+  'Q10':'DIÊN HỒNG|HÒA HƯNG|VƯỜN LÀI',
+  'Dĩ An':'DĨ AN|ĐÔNG HÒA',
+  'Q4':'KHÁNH HỘI|VĨNH HỘI|XÓM CHIẾU',
+  'Q7':'PHÚ THUẬN|TÂN HƯNG|TÂN MỸ|TÂN THUẬN',
+  'Tân Phú':'PHÚ THẠNH|PHÚ THỌ HÒA|TÂN PHÚ|TÂN SƠN NHÌ|TÂY THẠNH',
+  '':'TÂN ĐÔNG HIỆP',
+  'Hóc Môn':'BÀ ĐIỂM|HÓC MÔN|XUÂN THỚI SƠN|ĐÔNG THẠNH',
+  'Bình Chánh':'BÌNH CHÁNH|BÌNH HƯNG|BÌNH LỢI|TÂN NHỰT|TÂN VĨNH LỘC|VĨNH LỘC',
+  'Cần Giờ':'BÌNH KHÁNH',
+  'Củ Chi':'BÌNH MỸ|CỦ CHI|PHÚ HÒA ĐÔNG',
+  'Nhà Bè':'HIỆP PHƯỚC|NHÀ BÈ'});
+/* Quận trên hình nhiều đơn (chủ 28/12). Thứ tự này đi từ Bắc xuống Nam, hai tên liền nhau luôn giáp ranh thật (đo từ ranh giới OSM); mỗi quận một màu cố định, hai quận liền nhau khác màu rõ. */
+var QUAN='Củ Chi|Hóc Môn|Q12|Thuận An|Dĩ An|Thủ Đức|Q9|Q2|Bình Thạnh|Gò Vấp|Phú Nhuận|Tân Bình|Tân Phú|Bình Tân|Q6|Q11|Q5|Q10|Q3|Q1|Q4|Q8|Bình Chánh|Q7|Nhà Bè|Cần Giờ'.split('|'),
+  QUAN_MAU='#fba962,#4d2b64,#aef2fe,#8d671d,#1e249e,#c2f6b6,#54360b,#7151d3,#20f6a5,#983e1b,#d8c7f9,#2672b7,#71102d,#afce00,#f695ee,#2e5072,#edee31,#80c7f8,#be296a,#2f6e1f,#b8c592,#77108b,#004b1e,#f6a3af,#82456f,#2fd8d0'.split(',');
+function quan_(d){   // '' = chưa rõ, không đoán. Đơn gửi nhà xe tính theo chỗ nhà xe, vì shipper chạy tới đó
+  var t=tachChanh_(d.dc), A=(t.ch?t.ch.dc:t.dc).normalize('NFC').toUpperCase().replace(/O([ÀÁẢÃẠ])/g,function(_,c){ return 'ÒÓỎÕỌ'['ÀÁẢÃẠ'.indexOf(c)]+'A' });
+  if(!t.ch) A=A.split(/(?:^|[\s,.–-])(?:NHÀ XE|CHÀNH XE|CHÀNH|XE)\s/).pop();
+  var ph=VD_PH_RE.exec(A); if(ph) A=A.replace(ph[0],' ');
+  var m=A.match(/(?:^|[^A-ZÀ-Ỹ])(?:QUẬN|QUAN|Q)\.?\s*0?(\d{1,2})(?!\d)/); if(m&&QUAN.indexOf('Q'+m[1])>=0) return 'Q'+m[1];
+  var khongDau=kd(A)===A.toLowerCase(), tim=khongDau?kd(A):A, cho=-1, q='';   // gõ không dấu cả địa chỉ thì so tên không dấu
+  QUAN.filter(function(k){ return !/^Q\d/.test(k) }).map(function(k){ return [k,k.toUpperCase()] }).concat([['Gò Vấp','GV'],['Thủ Đức','TĐ']]).forEach(function(k){
+    var re=new RegExp('(?:^|[^A-Za-zÀ-ỹ])'+(khongDau?kd(k[1]):k[1])+'(?![A-Za-zÀ-ỹ])','g'), x; while((x=re.exec(tim))) if(x.index>=cho){ cho=x.index; q=k[0] } });   // tên quận thường đứng cuối địa chỉ
+  if(q) return q;
+  q=ph?VD_PHUONG[ph[1]]:''; return QUAN.indexOf(q)>=0?q:'' }
+function quanTen_(q){ return q?q.replace(/^Q(\d+)$/,'Quận $1'):'Chưa rõ quận' }
+function quanMau_(q){ return q?QUAN_MAU[QUAN.indexOf(q)]:'#6b6b6b' }
+function quanChu_(mau){ return [1,3,5].reduce(function(a,i,k){ return a+parseInt(mau.substr(i,2),16)*[.299,.587,.114][k] },0)>140?'#000':'#fff' }   // chữ đen trên màu sáng, trắng trên màu đậm
+function xepQuan_(ds){ return ds.map(function(d,i){ var q=quan_(d); return {d:d,q:q,i:i,k:q?QUAN.indexOf(q):99} }).sort(function(a,b){ return a.k-b.k||a.i-b.i }) }
+/* Ghép nhiều phiếu thành 1 hình gửi quản lý, người bấm chọn kiểu. Dọc: một cột. Ngang: 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất).
+   the = [{cv,q,kg}] đã xếp theo quận; đọc hết cột này mới sang cột kế, nên một quận luôn liền nhau. */
+function xepCot_(cao,soCot,ho){   // chia dãy thẻ thành các đoạn liền nhau, cột cao nhất thấp hết mức
+  var chia=function(tran){ var c=0,y=0; return cao.map(function(h){ if(y&&y+h>tran){ c++; y=0 } var o=[c,y]; y+=h+ho; return o }) };
+  var lo=Math.max.apply(null,cao), hi=cao.reduce(function(a,h){return a+h+ho},0);
+  while(lo<hi){ var g=(lo+hi)>>1, k=chia(g); if(k[k.length-1][0]<soCot) hi=g; else lo=g+1 }
+  var cho=chia(lo); return {cho:cho,n:cho[cho.length-1][0]+1,cao:Math.max.apply(null,cho.map(function(o,i){ return o[1]+cao[i] }))};
 }
-function ghepHinh_(cvs,dau,ngang){
-  var W=cvs[0].width,ho=16,cao=cvs.map(function(c){return c.height}),t;
-  (ngang?[2,3,4].filter(function(n){return n<=cvs.length}):[1]).forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=n*(W+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
-  var px=Math.max(32,Math.round(t.rong/40)),dinh=px*2,mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x};
-  var cv=document.createElement('canvas'); cv.width=t.rong; cv.height=t.cao+dinh;
-  var g=cv.getContext('2d'); g.fillStyle='#888'; g.fillRect(0,0,cv.width,cv.height);
-  g.fillStyle=m('--card','#fff'); g.fillRect(0,0,cv.width,dinh-ho);
-  g.fillStyle=m('--tx','#000'); g.font='700 '+px+'px "Be Vietnam Pro",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(dau,cv.width/2,(dinh-ho)/2,cv.width-32);
-  cvs.forEach(function(c,i){ g.drawImage(c,t.cho[i][0]*(W+ho),dinh+t.cho[i][1]) });
+function ghepHinh_(the,dau,ngang){
+  var W=the[0].cv.width,ho=16,BANG=84,V=10,rong=W+2*V,cao=the.map(function(x){return x.cv.height+BANG+V}),t;
+  (ngang?[2,3,4].filter(function(n){return n<=the.length}):[1]).forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=x.n*(rong+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
+  var mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x}, cv=document.createElement('canvas'),g=cv.getContext('2d'), font=function(px){ g.font='700 '+px+'px "Be Vietnam Pro",sans-serif' };
+  var px=Math.max(36,Math.round(t.rong/44)), pc=Math.max(28,Math.round(t.rong/62)), cg=[], o={}, x=ho, y=px*2;   // đầu hình: tổng, rồi chú giải quận · số đơn · kg
+  the.forEach(function(e){ var c=o[e.q]; if(!c) cg.push(c=o[e.q]={q:e.q,n:0,kg:0,co:1}); c.n++; if(e.kg==null) c.co=0; else c.kg+=e.kg });
+  font(pc); cg.forEach(function(c){ c.chu=quanTen_(c.q)+' · '+c.n+' đơn'+(c.co?' · '+Math.round(c.kg)+' kg':''); c.w=g.measureText(c.chu).width+pc; if(x>ho&&x+c.w>t.rong-ho){ x=ho; y+=pc*2 } c.x=x; c.y=y; x+=c.w+12 });
+  var dinh=Math.round(y+pc*1.7+ho+ho);
+  cv.width=t.rong; cv.height=t.cao+dinh; g.textBaseline='middle';
+  g.fillStyle='#888'; g.fillRect(0,0,cv.width,cv.height); g.fillStyle=m('--card','#fff'); g.fillRect(0,0,cv.width,dinh-ho);
+  font(px); g.fillStyle=m('--tx','#000'); g.textAlign='center'; g.fillText(dau,cv.width/2,px,cv.width-32); g.textAlign='left';
+  font(pc); cg.forEach(function(c){ g.fillStyle=quanMau_(c.q); g.fillRect(c.x,c.y,c.w,pc*1.7); g.fillStyle=quanChu_(quanMau_(c.q)); g.fillText(c.chu,c.x+pc/2,c.y+pc*.88) });
+  font(46); the.forEach(function(e,i){ var X=t.cho[i][0]*(rong+ho),Y=dinh+t.cho[i][1],mq=quanMau_(e.q);
+    g.fillStyle=mq; g.fillRect(X,Y,rong,cao[i]); g.fillStyle=quanChu_(mq); g.fillText(quanTen_(e.q),X+V+24,Y+BANG/2+2); g.drawImage(e.cv,X+V,Y+BANG) });
   return cv;
 }
 function fabHinh_(mas,nut,ngang){
-  var ds=mas.map(getDon).filter(Boolean),cvs=ds.map(function(d){return veAnhDon_(d,ds.length>1)}); if(!cvs.length) return;
-  var cv=cvs.length>1?ghepHinh_(cvs,ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0)),ngang):cvs[0];
+  var ds=mas.map(getDon).filter(Boolean); if(!ds.length) return;
+  var cv=ds.length>1?ghepHinh_(xepQuan_(ds).map(function(x){return {cv:veAnhDon_(x.d,true),q:x.q}}),ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0)),ngang):veAnhDon_(ds[0]);
   fabNhan_(nut);
   var cho=$('qrLon'); cho.innerHTML='';   // máy không cho chép thì ảnh hiện trong hộp này
   chepAnh_(nut,cv,cho);
@@ -7318,7 +7371,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261228e', ngay:'28/12/2026', ten:'Chép hình nhiều đơn: dọc hoặc ngang', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình dọc</b> (một cột) hoặc <b>Chép hình ngang</b> (nhiều cột). Đầu hình ghi số đơn và tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.']]},
+ {ban:'20261228f', ngay:'28/12/2026', ten:'Chép hình nhiều đơn: dọc hoặc ngang, tô màu theo quận', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình dọc</b> (một cột) hoặc <b>Chép hình ngang</b> (nhiều cột). Mỗi quận một màu, đơn cùng quận và quận giáp nhau nằm cạnh nhau. Đầu hình ghi số đơn, tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.']]},
  {ban:'20261228b', ngay:'28/12/2026', ten:'Phiếu không in số shop hai lần', muc:[['sua','Phiếu giao và phiếu gửi nhà xe chỉ còn <b>một</b> chỗ in số điện thoại shop.']]},
  {ban:'20261228a', ngay:'28/12/2026', ten:'Phiếu soạn hàng có tổng tiền, ảnh chép đơn có khung',
    muc:[['sua','Phiếu soạn hàng in thêm <b>tổng tiền</b> đơn để cuối ngày đối chiếu.'],['sua','Ảnh chép đơn có <b>viền khung</b>, số tiền in đậm, dễ đọc hơn.']]},
