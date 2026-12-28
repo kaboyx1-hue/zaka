@@ -935,7 +935,8 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <span class="fabnx" onclick="event.stopPropagation();inGuiDaChon()" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonIn(),'pgMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx qrNut" onclick="event.stopPropagation();fabQR_(dsChonIn(),this)">▦ Mã QR</span>
-    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this)">📋 Chép hình đơn</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this)" title="Một cột chạy xuống">📋 Chép hình dọc</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this,1)" title="Chia nhiều cột cạnh nhau">📋 Chép hình ngang</span>
     <span class="fabnx" onclick="event.stopPropagation();fabChu_(dsChonIn(),this)">Chép chữ</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetIn(0)">✕ bỏ chọn</span>
   </div>
@@ -980,7 +981,8 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <span class="fabnx" onclick="event.stopPropagation();moKienHang(dsChonInLS(),$('moiTrangLS').value)" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonInLS(),'listMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx qrNut" onclick="event.stopPropagation();fabQR_(dsChonInLS(),this)">▦ Mã QR</span>
-    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this)">📋 Chép hình đơn</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this)" title="Một cột chạy xuống">📋 Chép hình dọc</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this,1)" title="Chia nhiều cột cạnh nhau">📋 Chép hình ngang</span>
     <span class="fabnx" onclick="event.stopPropagation();fabChu_(dsChonInLS(),this)">Chép chữ</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetInLS(0)">✕ bỏ chọn</span>
   </div>
@@ -1291,7 +1293,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228d';
+var APP_VER='20261228e';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4194,15 +4196,15 @@ function fabQR_(mas){
   if(!(tong>0)){ alert('Các đơn đang chọn đã thu đủ.'); return }
   veQR_($('qrLon'),'CK Cty',tong); $('dlgQR').showModal();
 }
-/* Ghép nhiều phiếu thành 1 hình gửi quản lý. 2–3 đơn: một cột. Từ 4 đơn: 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất). */
+/* Ghép nhiều phiếu thành 1 hình gửi quản lý, người bấm chọn kiểu. Dọc: một cột. Ngang: 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất). */
 function xepCot_(cao,soCot,ho){   // mỗi phiếu vào cột đang thấp nhất
   var h=[]; for(var i=0;i<soCot;i++) h.push(0);
   var cho=cao.map(function(c){ var k=h.indexOf(Math.min.apply(null,h)), y=h[k]; h[k]+=c+ho; return [k,y] });
   return {cho:cho,cao:Math.max.apply(null,h)-ho};
 }
-function ghepHinh_(cvs,dau){
+function ghepHinh_(cvs,dau,ngang){
   var W=cvs[0].width,ho=16,cao=cvs.map(function(c){return c.height}),t;
-  (cvs.length<4?[1]:[2,3,4]).forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=n*(W+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
+  (ngang?[2,3,4].filter(function(n){return n<=cvs.length}):[1]).forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=n*(W+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
   var px=Math.max(32,Math.round(t.rong/40)),dinh=px*2,mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x};
   var cv=document.createElement('canvas'); cv.width=t.rong; cv.height=t.cao+dinh;
   var g=cv.getContext('2d'); g.fillStyle='#888'; g.fillRect(0,0,cv.width,cv.height);
@@ -4211,9 +4213,9 @@ function ghepHinh_(cvs,dau){
   cvs.forEach(function(c,i){ g.drawImage(c,t.cho[i][0]*(W+ho),dinh+t.cho[i][1]) });
   return cv;
 }
-function fabHinh_(mas,nut){
-  var ds=mas.map(getDon).filter(Boolean),cvs=ds.map(veAnhDon_); if(!cvs.length) return;
-  var cv=cvs.length>1?ghepHinh_(cvs,ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0))):cvs[0];
+function fabHinh_(mas,nut,ngang){
+  var ds=mas.map(getDon).filter(Boolean),cvs=ds.map(function(d){return veAnhDon_(d,ds.length>1)}); if(!cvs.length) return;
+  var cv=cvs.length>1?ghepHinh_(cvs,ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0)),ngang):cvs[0];
   fabNhan_(nut);
   var cho=$('qrLon'); cho.innerHTML='';   // máy không cho chép thì ảnh hiện trong hộp này
   chepAnh_(nut,cv,cho);
@@ -6454,10 +6456,10 @@ function chepAnh_(nut,cv,cho){
 }
 function chepQR_(nut){ var el=nut.closest('.qrKhoi'); chepAnh_(nut,veAnhQR_(el.qrDl),el) }
 /* Phiếu đơn gửi khách: hình (kèm mã QR nếu còn phải thu) và đoạn chữ để dán vào ô chú thích. Chỉ có giá bán. */
-function veAnhDon_(d){
+function veAnhDon_(d,boQR){   // boQR: hình nhiều đơn gửi quản lý không kèm mã (chủ 28/12)
   var W=720,L=48,R=W-48,mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x};
   var cv=document.createElement('canvas'),g=cv.getContext('2d'),conThu=conThuDon(d),tk=d.ttHt!=='CK HKD'&&(qrTK_()||{})['CK Cty'];   // chủ 22/12: CK HKD không kèm mã
-  var M=conThu>0&&tk?qrMaTran_(vietQR_(tk.bin,tk.stk,conThu)):null;
+  var M=conThu>0&&tk&&!boQR?qrMaTran_(vietQR_(tk.bin,tk.stk,conThu)):null;
   var ve=function(that){
     var y=44;
     var font=function(px,dam){g.font=(dam?'700 ':'400 ')+px+'px "Be Vietnam Pro",sans-serif'};
@@ -7316,7 +7318,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261228d', ngay:'28/12/2026', ten:'Chép hình nhiều đơn: chia cột cho dễ đọc', muc:[['sua','Chọn từ <b>4 đơn</b> rồi bấm Chép hình đơn: hình chia thành nhiều cột, gửi qua chat không còn bị nhỏ chữ. Đầu hình ghi số đơn và tổng tiền.']]},
+ {ban:'20261228e', ngay:'28/12/2026', ten:'Chép hình nhiều đơn: dọc hoặc ngang', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình dọc</b> (một cột) hoặc <b>Chép hình ngang</b> (nhiều cột). Đầu hình ghi số đơn và tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.']]},
  {ban:'20261228b', ngay:'28/12/2026', ten:'Phiếu không in số shop hai lần', muc:[['sua','Phiếu giao và phiếu gửi nhà xe chỉ còn <b>một</b> chỗ in số điện thoại shop.']]},
  {ban:'20261228a', ngay:'28/12/2026', ten:'Phiếu soạn hàng có tổng tiền, ảnh chép đơn có khung',
    muc:[['sua','Phiếu soạn hàng in thêm <b>tổng tiền</b> đơn để cuối ngày đối chiếu.'],['sua','Ảnh chép đơn có <b>viền khung</b>, số tiền in đậm, dễ đọc hơn.']]},
