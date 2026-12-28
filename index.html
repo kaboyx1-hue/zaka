@@ -1291,7 +1291,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228b';
+var APP_VER='20261228d';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4194,12 +4194,26 @@ function fabQR_(mas){
   if(!(tong>0)){ alert('Các đơn đang chọn đã thu đủ.'); return }
   veQR_($('qrLon'),'CK Cty',tong); $('dlgQR').showModal();
 }
+/* Ghép nhiều phiếu thành 1 hình gửi quản lý. 2–3 đơn: một cột. Từ 4 đơn: 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất). */
+function xepCot_(cao,soCot,ho){   // mỗi phiếu vào cột đang thấp nhất
+  var h=[]; for(var i=0;i<soCot;i++) h.push(0);
+  var cho=cao.map(function(c){ var k=h.indexOf(Math.min.apply(null,h)), y=h[k]; h[k]+=c+ho; return [k,y] });
+  return {cho:cho,cao:Math.max.apply(null,h)-ho};
+}
+function ghepHinh_(cvs,dau){
+  var W=cvs[0].width,ho=16,cao=cvs.map(function(c){return c.height}),t;
+  (cvs.length<4?[1]:[2,3,4]).forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=n*(W+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
+  var px=Math.max(32,Math.round(t.rong/40)),dinh=px*2,mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x};
+  var cv=document.createElement('canvas'); cv.width=t.rong; cv.height=t.cao+dinh;
+  var g=cv.getContext('2d'); g.fillStyle='#888'; g.fillRect(0,0,cv.width,cv.height);
+  g.fillStyle=m('--card','#fff'); g.fillRect(0,0,cv.width,dinh-ho);
+  g.fillStyle=m('--tx','#000'); g.font='700 '+px+'px "Be Vietnam Pro",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(dau,cv.width/2,(dinh-ho)/2,cv.width-32);
+  cvs.forEach(function(c,i){ g.drawImage(c,t.cho[i][0]*(W+ho),dinh+t.cho[i][1]) });
+  return cv;
+}
 function fabHinh_(mas,nut){
-  var cvs=mas.map(getDon).filter(Boolean).map(veAnhDon_); if(!cvs.length) return;
-  var cv=cvs[0];
-  if(cvs.length>1){ cv=document.createElement('canvas'); cv.width=cvs[0].width;
-    cv.height=cvs.reduce(function(a,c){return a+c.height+16},-16);
-    var g=cv.getContext('2d'),y=0; g.fillStyle='#888'; g.fillRect(0,0,cv.width,cv.height); cvs.forEach(function(c){ g.drawImage(c,0,y); y+=c.height+16 }) }
+  var ds=mas.map(getDon).filter(Boolean),cvs=ds.map(veAnhDon_); if(!cvs.length) return;
+  var cv=cvs.length>1?ghepHinh_(cvs,ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0))):cvs[0];
   fabNhan_(nut);
   var cho=$('qrLon'); cho.innerHTML='';   // máy không cho chép thì ảnh hiện trong hộp này
   chepAnh_(nut,cv,cho);
@@ -7302,6 +7316,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261228d', ngay:'28/12/2026', ten:'Chép hình nhiều đơn: chia cột cho dễ đọc', muc:[['sua','Chọn từ <b>4 đơn</b> rồi bấm Chép hình đơn: hình chia thành nhiều cột, gửi qua chat không còn bị nhỏ chữ. Đầu hình ghi số đơn và tổng tiền.']]},
  {ban:'20261228b', ngay:'28/12/2026', ten:'Phiếu không in số shop hai lần', muc:[['sua','Phiếu giao và phiếu gửi nhà xe chỉ còn <b>một</b> chỗ in số điện thoại shop.']]},
  {ban:'20261228a', ngay:'28/12/2026', ten:'Phiếu soạn hàng có tổng tiền, ảnh chép đơn có khung',
    muc:[['sua','Phiếu soạn hàng in thêm <b>tổng tiền</b> đơn để cuối ngày đối chiếu.'],['sua','Ảnh chép đơn có <b>viền khung</b>, số tiền in đậm, dễ đọc hơn.']]},
