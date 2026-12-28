@@ -935,8 +935,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <span class="fabnx" onclick="event.stopPropagation();inGuiDaChon()" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonIn(),'pgMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx qrNut" onclick="event.stopPropagation();fabQR_(dsChonIn(),this)">▦ Mã QR</span>
-    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this)" title="Một cột chạy xuống">📋 Chép hình dọc</span>
-    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this,1)" title="Chia nhiều cột cạnh nhau">📋 Chép hình ngang</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this)">📋 Chép hình</span>
     <span class="fabnx" onclick="event.stopPropagation();fabChu_(dsChonIn(),this)">Chép chữ</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetIn(0)">✕ bỏ chọn</span>
   </div>
@@ -981,8 +980,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <span class="fabnx" onclick="event.stopPropagation();moKienHang(dsChonInLS(),$('moiTrangLS').value)" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonInLS(),'listMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx qrNut" onclick="event.stopPropagation();fabQR_(dsChonInLS(),this)">▦ Mã QR</span>
-    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this)" title="Một cột chạy xuống">📋 Chép hình dọc</span>
-    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this,1)" title="Chia nhiều cột cạnh nhau">📋 Chép hình ngang</span>
+    <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonInLS(),this)">📋 Chép hình</span>
     <span class="fabnx" onclick="event.stopPropagation();fabChu_(dsChonInLS(),this)">Chép chữ</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetInLS(0)">✕ bỏ chọn</span>
   </div>
@@ -1293,7 +1291,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228f';
+var APP_VER='20261228g';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4242,7 +4240,7 @@ function quanTen_(q){ return q?q.replace(/^Q(\d+)$/,'Quận $1'):'Chưa rõ qu�
 function quanMau_(q){ return q?QUAN_MAU[QUAN.indexOf(q)]:'#6b6b6b' }
 function quanChu_(mau){ return [1,3,5].reduce(function(a,i,k){ return a+parseInt(mau.substr(i,2),16)*[.299,.587,.114][k] },0)>140?'#000':'#fff' }   // chữ đen trên màu sáng, trắng trên màu đậm
 function xepQuan_(ds){ return ds.map(function(d,i){ var q=quan_(d); return {d:d,q:q,i:i,k:q?QUAN.indexOf(q):99} }).sort(function(a,b){ return a.k-b.k||a.i-b.i }) }
-/* Ghép nhiều phiếu thành 1 hình gửi quản lý, người bấm chọn kiểu. Dọc: một cột. Ngang: 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất).
+/* Ghép nhiều phiếu thành 1 hình gửi quản lý, luôn dàn ngang (chủ 28/12: hình dọc khó nhìn): 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất).
    the = [{cv,q,kg}] đã xếp theo quận; đọc hết cột này mới sang cột kế, nên một quận luôn liền nhau. */
 function xepCot_(cao,soCot,ho){   // chia dãy thẻ thành các đoạn liền nhau, cột cao nhất thấp hết mức
   var chia=function(tran){ var c=0,y=0; return cao.map(function(h){ if(y&&y+h>tran){ c++; y=0 } var o=[c,y]; y+=h+ho; return o }) };
@@ -4250,9 +4248,9 @@ function xepCot_(cao,soCot,ho){   // chia dãy thẻ thành các đoạn liền 
   while(lo<hi){ var g=(lo+hi)>>1, k=chia(g); if(k[k.length-1][0]<soCot) hi=g; else lo=g+1 }
   var cho=chia(lo); return {cho:cho,n:cho[cho.length-1][0]+1,cao:Math.max.apply(null,cho.map(function(o,i){ return o[1]+cao[i] }))};
 }
-function ghepHinh_(the,dau,ngang){
+function ghepHinh_(the,dau){
   var W=the[0].cv.width,ho=16,BANG=84,V=10,rong=W+2*V,cao=the.map(function(x){return x.cv.height+BANG+V}),t;
-  (ngang?[2,3,4].filter(function(n){return n<=the.length}):[1]).forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=x.n*(rong+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
+  [2,3,4].forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=x.n*(rong+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
   var mau=getComputedStyle(document.body),m=function(v,x){return mau.getPropertyValue(v).trim()||x}, cv=document.createElement('canvas'),g=cv.getContext('2d'), font=function(px){ g.font='700 '+px+'px "Be Vietnam Pro",sans-serif' };
   var px=Math.max(36,Math.round(t.rong/44)), pc=Math.max(28,Math.round(t.rong/62)), cg=[], o={}, x=ho, y=px*2;   // đầu hình: tổng, rồi chú giải quận · số đơn · kg
   the.forEach(function(e){ var c=o[e.q]; if(!c) cg.push(c=o[e.q]={q:e.q,n:0,kg:0,co:1}); c.n++; if(e.kg==null) c.co=0; else c.kg+=e.kg });
@@ -4266,9 +4264,9 @@ function ghepHinh_(the,dau,ngang){
     g.fillStyle=mq; g.fillRect(X,Y,rong,cao[i]); g.fillStyle=quanChu_(mq); g.fillText(quanTen_(e.q),X+V+24,Y+BANG/2+2); g.drawImage(e.cv,X+V,Y+BANG) });
   return cv;
 }
-function fabHinh_(mas,nut,ngang){
+function fabHinh_(mas,nut){
   var ds=mas.map(getDon).filter(Boolean); if(!ds.length) return;
-  var cv=ds.length>1?ghepHinh_(xepQuan_(ds).map(function(x){return {cv:veAnhDon_(x.d,true),q:x.q}}),ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0)),ngang):veAnhDon_(ds[0]);
+  var cv=ds.length>1?ghepHinh_(xepQuan_(ds).map(function(x){return {cv:veAnhDon_(x.d,true),q:x.q}}),ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0))):veAnhDon_(ds[0]);
   fabNhan_(nut);
   var cho=$('qrLon'); cho.innerHTML='';   // máy không cho chép thì ảnh hiện trong hộp này
   chepAnh_(nut,cv,cho);
@@ -7371,7 +7369,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261228f', ngay:'28/12/2026', ten:'Chép hình nhiều đơn: dọc hoặc ngang, tô màu theo quận', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình dọc</b> (một cột) hoặc <b>Chép hình ngang</b> (nhiều cột). Mỗi quận một màu, đơn cùng quận và quận giáp nhau nằm cạnh nhau. Đầu hình ghi số đơn, tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.']]},
+ {ban:'20261228g', ngay:'28/12/2026', ten:'Chép hình nhiều đơn, tô màu theo quận', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình</b>, các đơn dàn ngang thành nhiều cột. Mỗi quận một màu, đơn cùng quận và quận giáp nhau nằm cạnh nhau. Đầu hình ghi số đơn, tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.']]},
  {ban:'20261228b', ngay:'28/12/2026', ten:'Phiếu không in số shop hai lần', muc:[['sua','Phiếu giao và phiếu gửi nhà xe chỉ còn <b>một</b> chỗ in số điện thoại shop.']]},
  {ban:'20261228a', ngay:'28/12/2026', ten:'Phiếu soạn hàng có tổng tiền, ảnh chép đơn có khung',
    muc:[['sua','Phiếu soạn hàng in thêm <b>tổng tiền</b> đơn để cuối ngày đối chiếu.'],['sua','Ảnh chép đơn có <b>viền khung</b>, số tiền in đậm, dễ đọc hơn.']]},
