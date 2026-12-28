@@ -1291,7 +1291,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228a';
+var APP_VER='20261228b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -6206,10 +6206,12 @@ function phieuHTML(d,cu){
   var sTen=SHOP.ten||'ZAKA STORE',
       sDt =SHOP.dt ||'082-837-8011',
       sDc =SHOP.dc ||'';
+  /* 28/12 chủ: số shop in hai lần là dư. Lời cảm ơn cuối phiếu đã có số thì bỏ dòng LIÊN HỆ ở đầu; tờ chưa phải tờ cuối không in lời cảm ơn nên vẫn giữ. */
+  var coSoCuoi=!(d._soTrang>1&&d._trang<d._soTrang) && String(SHOP.camon||CAMON_MAC_DINH).replace(/\D/g,'').indexOf(String(sDt).replace(/\D/g,''))>=0;
   return '<div class="phieu" data-ma="'+esc(d.ma)+'" style="font-size:'+cu.pt.toFixed(2)+'pt">'+
     '<div class="ph-top"><div><div class="ph-shop">'+esc(sTen)+'</div>'+
       (sDc?'<div>'+esc(sDc)+'</div>':'')+'</div>'+
-      '<div style="text-align:right"><div class="ph-lh">LIÊN HỆ: '+esc(sDt)+'</div>'+
+      '<div style="text-align:right">'+(coSoCuoi?'':'<div class="ph-lh">LIÊN HỆ: '+esc(sDt)+'</div>')+
       '<div>'+esc(d.ngay)+'</div></div></div>'+
     '<div class="ph-ma">'+esc(d.ma)+
       (d._soTrang>1?' <span class="ph-tr">TỜ '+d._trang+'/'+d._soTrang+'</span>':'')+'</div>'+
@@ -6725,8 +6727,7 @@ function phieuGuiHTML(d,cu){
   var L=loaiHangChinh(d,dot);
   var sTen=SHOP.ten||'ZAKA STORE', sDt=SHOP.dt||'082-837-8011';
   return '<div class="phieu pgui" data-ma="'+esc(d.ma)+'" style="font-size:'+cu.pt.toFixed(2)+'pt">'+
-    '<div class="ph-top"><div><div class="ph-shop">'+esc(sTen)+'</div>'+
-      '<div class="ph-lh">LIÊN HỆ: '+esc(sDt)+'</div></div>'+
+    '<div class="ph-top"><div><div class="ph-shop">'+esc(sTen)+'</div></div>'+   // số shop đã có ở dòng NGƯỜI GỬI cuối phiếu (chủ 28/12)
       '<div style="text-align:right"><div class="pg-nhan">PHIẾU KÝ NHẬN GỬI HÀNG</div>'+
       '<div>'+esc(d.ngay)+'</div></div></div>'+
     '<div class="ph-ma">'+esc(d.ma)+'</div>'+
@@ -7301,6 +7302,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261228b', ngay:'28/12/2026', ten:'Phiếu không in số shop hai lần', muc:[['sua','Phiếu giao và phiếu gửi nhà xe chỉ còn <b>một</b> chỗ in số điện thoại shop.']]},
  {ban:'20261228a', ngay:'28/12/2026', ten:'Phiếu soạn hàng có tổng tiền, ảnh chép đơn có khung',
    muc:[['sua','Phiếu soạn hàng in thêm <b>tổng tiền</b> đơn để cuối ngày đối chiếu.'],['sua','Ảnh chép đơn có <b>viền khung</b>, số tiền in đậm, dễ đọc hơn.']]},
  {ban:'20261223c', ngay:'23/12/2026', ten:'Hết báo đầy bộ nhớ, mã QR do quản lý đặt',
