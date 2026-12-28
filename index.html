@@ -1299,7 +1299,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228o';
+var APP_VER='20261229a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -7495,6 +7495,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261229a', ngay:'29/12/2026', ten:'Xếp chuyến: nhận quận chính xác hơn', muc:[['sua','Địa chỉ ghi phường kèm quận (ví dụ f10 Tân Bình) nay ra đúng quận, bớt dấu <b>?</b> báo thừa. Đơn nhà xe ở Tân Phú cũng được đặt tạm giữa quận.']]},
  {ban:'20261228o', ngay:'28/12/2026', ten:'Xếp chuyến: báo đơn nghi sai vị trí', muc:[['sua','Đơn mà chấm trên bản đồ rơi vào quận khác với quận ghi trong địa chỉ nay có dấu <b>?</b> và dòng nhắc xem lại địa chỉ.'],['moi','Đơn gửi nhà xe chưa rõ địa chỉ nhà xe nhưng biết quận: máy đặt tạm ở giữa quận đó, có dấu <b>?</b>. Ghi địa chỉ nhà xe vào ô Gửi chành thì đơn về đúng chỗ.']]},
  {ban:'20261228n', ngay:'28/12/2026', ten:'Xếp chuyến giao hàng', muc:[['moi','Ở <b>Vận đơn</b>, tích các đơn rồi bấm <b>Đưa vào danh sách chờ</b>. Mở bản đồ, chạm từng đơn theo thứ tự muốn giao, máy cộng km, giờ về và số tải. Xong thì <b>Chốt tuyến</b>. Xe đi thì bấm báo rời kho, giao xong bấm báo đủ hoặc đơn rớt, đều bấm trên chính máy đã xếp.'],['moi','Danh sách chờ và chuyến chỉ lưu trên máy đã bấm, máy khác không thấy. Xếp chuyến không sửa đơn và không gửi gì lên máy chủ.']]},
  {ban:'20261228m', ngay:'28/12/2026', ten:'Chép hình nhiều đơn, mở trang hết chớp tối', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình</b>, các đơn dàn ngang thành nhiều cột. Mỗi quận một màu, đơn cùng quận và quận giáp nhau nằm cạnh nhau. Địa chỉ viết tắt hay thiếu chữ quận, máy tự nhận thêm khi chắc chắn. Đầu hình ghi số đơn, tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.'],['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
