@@ -12,6 +12,10 @@
 <meta http-equiv="Expires" content="0">
 <title>ZAKA — Bán hàng</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<script>/* 28/12 chủ: mở trang thấy giao diện tối 1 giây rồi mới đổi sang. Máy để SÁNG: đánh dấu ngay từ đầu trang để khung hình đầu đã sáng,
+   thẻ <script> ngay sau <body> chuyển dấu này thành body.sang. napSangToi() vẫn chạy như cũ. */
+try{ Object.keys(localStorage).some(function(k){ if(!/^dnv_.*_sangtoi$/.test(k)) return false; if(localStorage.getItem(k)==='"sang"') document.documentElement.classList.add('nenSang'); return true }) }catch(e){}</script>
+<style>html.nenSang body:not(.sang){background:#FCFAF5}</style>
 <style>
 /* ══ BẢNG MÀU — ĐỒNG BỘ 09/09/2026 ══
    Dùng CHUNG một bộ với máy quản lý (quanly.html): tối = "Xanh rêu", sáng =
@@ -766,6 +770,7 @@ body.sang .gioCot .line .edDv,body.sang .gioCot label,body.sang .gioCot input{fo
 body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum b{font-size:32px}}
 </style><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 </head><body>
+<script>var h=document.documentElement; if(h.classList.contains('nenSang')){ document.body.classList.add('sang'); h.classList.remove('nenSang') }</script>
 
 <div class="demo" id="mangBar"></div>
 <div id="quaHanBar" style="display:none;background:#4a1414;color:#ffb4b4;padding:10px 14px;font-size:13px;text-align:center"></div>
@@ -1291,7 +1296,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228b';
+var APP_VER='20261228c';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -7302,6 +7307,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261228c', ngay:'28/12/2026', ten:'Mở trang không còn chớp giao diện tối', muc:[['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
  {ban:'20261228b', ngay:'28/12/2026', ten:'Phiếu không in số shop hai lần', muc:[['sua','Phiếu giao và phiếu gửi nhà xe chỉ còn <b>một</b> chỗ in số điện thoại shop.']]},
  {ban:'20261228a', ngay:'28/12/2026', ten:'Phiếu soạn hàng có tổng tiền, ảnh chép đơn có khung',
    muc:[['sua','Phiếu soạn hàng in thêm <b>tổng tiền</b> đơn để cuối ngày đối chiếu.'],['sua','Ảnh chép đơn có <b>viền khung</b>, số tiền in đậm, dễ đọc hơn.']]},

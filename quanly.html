@@ -12,6 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="ZAKA QL">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0A0C0B">
+<script>/* 28/12 chủ: mở trang thấy giao diện tối 1 giây rồi mới đổi sang. Máy để SÁNG: đánh dấu ngay từ đầu trang để khung hình đầu đã sáng,
+   thẻ <script> ngay sau <body> chuyển dấu này thành body.sang. napSangToi() vẫn chạy như cũ. */
+try{ if(localStorage.getItem('dql_sangtoi')==='"sang"') document.documentElement.classList.add('nenSang') }catch(e){}</script>
+<style>html.nenSang body:not(.sang){background:#FCFAF5}</style>
 <style>
 /* ══ Bảng màu — chốt theo bản duyệt 2026-09-08: tối = "Xanh rêu" (mặc định :root),
    sáng = "Mùn cưa" (body.sang). Thêm 2 biến mới --brand/--brandTx (màu thương hiệu
@@ -1028,6 +1032,7 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
 @media(prefers-reduced-motion:reduce){#pg-gia.gdCo .kfO{transition:none}}
 @media(max-width:480px){#pg-gia.gdCo{padding:8px;border-radius:22px}#pg-gia.gdCo .kfK{border-radius:20px}#pg-gia.gdCo #luuBar,#pg-gia.gdCo .bgPill{border-radius:16px}}
 </style></head><body>
+<script>var h=document.documentElement; if(h.classList.contains('nenSang')){ document.body.classList.add('sang'); h.classList.remove('nenSang') }</script>
 <div id="khoa">
   <div class="logoMark">🐾</div>
   <h1>ZAKA — Máy quản lý</h1>
@@ -1616,7 +1621,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261223c';
+var APP_VER='20261228c';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -10050,6 +10055,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261228c', ngay:'28/12/2026', ten:'Mở trang không còn chớp giao diện tối', muc:[['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
  {ban:'20261223c', ngay:'23/12/2026', ten:'Đặt tài khoản mã QR cho máy nhân viên',
    muc:[['moi','Tab Vận hành → <b>Mã QR gửi xuống máy nhân viên</b>: đặt một lần, mọi máy nhân viên tự nhận.']]},
  {ban:'20261223a', ngay:'23/12/2026', ten:'Lãi sau thuế, biết bảng giá đã lưu, nhãn Sỉ theo hồ sơ',
