@@ -677,6 +677,7 @@ body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[styl
 .qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}.qrChep{margin-top:10px;background:#F5C518;color:#14213D;font-weight:700}
 #pg-new.dangXemLuu>:not(#tabNhap):not(#xemLuu){display:none}#pg-new.dangXemLuu{padding-right:0}
 .tabnhap.daLuu{border:1px solid var(--ok);white-space:nowrap}.pga .na-qr{font-weight:700;background:#F5C518;color:#14213D}
+#choThe{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding:12px;border:1px solid var(--tx2);border-radius:12px;background:var(--card)}#choThe[hidden]{display:none}#choThe .btn{width:auto;min-height:44px;margin:0}
 .chepHinh{background:#F8C8DC!important;color:#5C1F3A!important;border-color:#E9A6C3!important}   /* nút chép hình đơn: hồng pastel (chủ 22/12) */
 body:not(.coQR) .qrNut{display:none!important}
 /* ══ GIAO DIỆN SÁNG theo mẫu thẻ chủ duyệt 22/12 — chỉ body.sang, chế độ tối giữ nguyên ══ */
@@ -904,6 +905,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
 
 <section id="pg-pg" class="hide">
   <div id="pgMsg"></div>
+  <div id="choThe" hidden></div>
   <div class="card"><input id="fpg" placeholder="Tìm mã đơn, tên khách, số điện thoại…" oninput="vePG()">
     <select id="locTT" onchange="vePG()" style="margin-top:8px"></select>
     <select id="locNVpg" onchange="vePG()" style="margin-top:8px"></select>
@@ -940,6 +942,7 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
     <span class="fabnx" onclick="event.stopPropagation();inGuiDaChon()" title="In phiếu gửi nhà xe cho các đơn đang chọn">🚚 Phiếu nhà xe</span>
     <span class="fabnx" onclick="event.stopPropagation();thuTienHangLoat(dsChonIn(),'pgMsg')" title="Đánh dấu ĐÃ THU (tiền mặt) cho các đơn đang chọn">💰 Đã thu tiền</span>
     <span class="fabnx qrNut" onclick="event.stopPropagation();fabQR_(dsChonIn(),this)">▦ Mã QR</span>
+    <span class="fabnx" onclick="event.stopPropagation();xcGoi_('choDua_')" title="Gom các đơn đang tích để xếp chuyến giao">📥 Đưa vào danh sách chờ</span>
     <span class="fabnx chepHinh" onclick="event.stopPropagation();fabHinh_(dsChonIn(),this)">📋 Chép hình</span>
     <span class="fabnx" onclick="event.stopPropagation();fabChu_(dsChonIn(),this)">Chép chữ</span>
     <span class="fabx" onclick="event.stopPropagation();chonHetIn(0)">✕ bỏ chọn</span>
@@ -1296,7 +1299,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261228m';
+var APP_VER='20261228n';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -5065,6 +5068,15 @@ function henChuyen_(id){ var o=$(id), g=henDoan_(o&&o.value); if(!g) return; $('
   $('henA_'+id).value=g.a!=null&&g.a>=0?henGio_(g.a):''; $('henB_'+id).value=g.b!=null&&g.b>=0?henGio_(g.b):''; henDoi_(id);
   var h=henDon_(o.value); if(g.mo) henNhac_(id,'Giờ trong ghi chú chưa rõ sáng hay chiều. Chọn giờ ở ô hẹn.'); else if(h&&!h.sai) henNhac_(id,'Đã ghi "Hẹn: '+esc(h.chu)+'". Kiểm lại trước khi lưu.');
   var f=$(g.mo||!$('henA_'+id).value&&g.kieu!=='sang'&&g.kieu!=='chieu'?'henA_'+id:'henK_'+id); if(f) f.focus() }
+/* XẾP CHUYẾN (28/12): toàn bộ màn nằm ở xepchuyen/man.js, chỉ tải khi bấm. Không gọi máy chủ, không sửa đơn, chỉ ghi localStorage khoá zaka_xc_*.
+   Tệp thiếu hay lỗi thì chỉ báo một dòng; lên đơn, lưu đơn, Vận đơn không phụ thuộc gì vào đây. */
+var XC_NAP=null;
+function xcNap_(){ return XC_NAP||(XC_NAP=new Promise(function(ok,loi){ var s=document.createElement('script'); s.src='xepchuyen/man.js?v='+APP_VER;
+    s.onload=function(){ window.ZakaXC?ok():loi(new Error('tệp hỏng')) }; s.onerror=function(){ s.remove(); loi(new Error('không tải được, kiểm tra mạng')) }; document.head.appendChild(s) }).catch(function(e){ XC_NAP=null; throw e })) }
+function xcGoi_(viec){ xcNap_().then(function(){ ZakaXC[viec]() }).catch(function(e){ bao('pgMsg','Chưa mở được xếp chuyến ('+esc(e&&e.message||e)+'). Các phần khác của app vẫn dùng bình thường.','bad') }) }
+function xcThe_(){ try{ var o=$('choThe'), c=JSON.parse(localStorage.getItem('zaka_xc_cho'))||{}, t=JSON.parse(localStorage.getItem('zaka_xc_tuxep'))||{};   // chỉ đọc kho riêng của xếp chuyến
+    var n=(c.ds||[]).filter(function(m){ return getDon(m)&&!((c.co||{})[m]||{}).khoa }).length, k=(t.c||[]).filter(function(x){ return x.chot }).length; o.hidden=!n&&!k;
+    o.innerHTML='<span><b>Chờ xếp chuyến: '+n+' đơn</b>'+(k?'<br>'+k+' chuyến đã chốt':'')+'</span><button type="button" class="btn btn-main" onclick="xcGoi_(\'choMo_\')">Mở danh sách</button>' }catch(e){} }
 var XEP_NAP=null, XEP_JS=null;
 function xepJs_(){ return XEP_JS||(XEP_JS=new Promise(function(ok,loi){ if(window.ZakaXep&&ZakaXep.nap) return ok(); var s=document.createElement('script'); s.src='xep/xep.js'; s.onload=ok; s.onerror=loi; document.head.appendChild(s) })
     .then(function(){ ZakaXep.can(get('bgcannang',{})||{}) }).catch(function(e){ XEP_JS=null; throw e })) }   // chỉ bộ xếp (~40 KB, không bản đồ): đủ tính cân từng đơn
@@ -5215,6 +5227,7 @@ function thePG_(d,mo){
    }
 }
 function vePG(epVe){
+  xcThe_();   // thẻ "Chờ xếp chuyến" (chỉ đọc kho riêng của xếp chuyến, tự nuốt lỗi)
   /* epVe=true: buộc vẽ dù đang sửa — CHỈ dùng lúc mở form sửa từ tab Phiếu giao
      hàng, vì chính lần vẽ đó mới tạo ra ô chứa form. Mọi lời gọi nền khác đều bị
      chặn khi đang sửa đơn (xem giải thích dài ở veDon). */
@@ -7482,6 +7495,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261228n', ngay:'28/12/2026', ten:'Xếp chuyến giao hàng', muc:[['moi','Ở <b>Vận đơn</b>, tích các đơn rồi bấm <b>Đưa vào danh sách chờ</b>. Mở bản đồ, chạm từng đơn theo thứ tự muốn giao, máy cộng km, giờ về và số tải. Xong thì <b>Chốt tuyến</b>, xe đi thì báo rời kho, giao xong báo đủ hoặc đơn rớt.'],['moi','Danh sách chờ và chuyến chỉ lưu trên máy đã bấm, máy khác không thấy. Xếp chuyến không sửa đơn và không gửi gì lên máy chủ.']]},
  {ban:'20261228m', ngay:'28/12/2026', ten:'Chép hình nhiều đơn, mở trang hết chớp tối', muc:[['sua','Chọn nhiều đơn rồi bấm <b>Chép hình</b>, các đơn dàn ngang thành nhiều cột. Mỗi quận một màu, đơn cùng quận và quận giáp nhau nằm cạnh nhau. Địa chỉ viết tắt hay thiếu chữ quận, máy tự nhận thêm khi chắc chắn. Đầu hình ghi số đơn, tổng tiền, không kèm mã QR. Chép hình một đơn vẫn có mã QR như cũ.'],['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
  {ban:'20261228i', ngay:'28/12/2026', ten:'Sửa lỗi mất khoản chi',
    muc:[['sua','Khoản chi ghi sau khi mở lại app không còn bị <b>mất</b>. Khoản ghi lúc mất mạng cũng tự gửi lại.'],
