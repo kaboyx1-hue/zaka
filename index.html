@@ -4262,7 +4262,7 @@ function xepQuan_(ds){ return ds.map(function(d,i){ var q=quan_(d); return {d:d,
 /* Hình chép luôn theo màu chế độ sáng, kể cả khi app đang tối (chủ 28/12). Bốn số này chép từ body.sang. */
 var HINH_MAU={card:'#FFFEFB',line:'#E7E1CF',tx:'#333B49',tx2:'#5F6877'};
 /* Ghép nhiều phiếu thành 1 hình gửi quản lý, luôn dàn ngang (chủ 28/12: hình dọc khó nhìn): 2–4 cột, lấy số cột cho cạnh dài ngắn nhất (chat nén theo cạnh dài nên chữ còn to nhất).
-   the = [{cv,q,kg}] đã xếp theo quận; đọc hết cột này mới sang cột kế, nên một quận luôn liền nhau. */
+   the = [{cv,q}] đã xếp theo quận; đọc hết cột này mới sang cột kế, nên một quận luôn liền nhau. */
 function xepCot_(cao,soCot,ho){   // chia dãy thẻ thành các đoạn liền nhau, cột cao nhất thấp hết mức
   var chia=function(tran){ var c=0,y=0; return cao.map(function(h){ if(y&&y+h>tran){ c++; y=0 } var o=[c,y]; y+=h+ho; return o }) };
   var lo=Math.max.apply(null,cao), hi=cao.reduce(function(a,h){return a+h+ho},0);
@@ -4273,9 +4273,9 @@ function ghepHinh_(the,dau){
   var W=the[0].cv.width,ho=16,BANG=84,V=10,rong=W+2*V,cao=the.map(function(x){return x.cv.height+BANG+V}),t;
   [2,3,4].forEach(function(n){ var x=xepCot_(cao,n,ho); x.rong=x.n*(rong+ho)-ho; if(!t||Math.max(x.rong,x.cao)<Math.max(t.rong,t.cao)) t=x });
   var cv=document.createElement('canvas'),g=cv.getContext('2d'), font=function(px){ g.font='700 '+px+'px "Be Vietnam Pro",sans-serif' };
-  var px=Math.max(36,Math.round(t.rong/44)), pc=Math.max(28,Math.round(t.rong/62)), cg=[], o={}, x=ho, y=px*2;   // đầu hình: tổng, rồi chú giải quận · số đơn · kg
-  the.forEach(function(e){ var c=o[e.q]; if(!c) cg.push(c=o[e.q]={q:e.q,n:0,kg:0,co:1}); c.n++; if(e.kg==null) c.co=0; else c.kg+=e.kg });
-  font(pc); cg.forEach(function(c){ c.chu=quanTen_(c.q)+' · '+c.n+' đơn'+(c.co?' · '+Math.round(c.kg)+' kg':''); c.w=g.measureText(c.chu).width+pc; if(x>ho&&x+c.w>t.rong-ho){ x=ho; y+=pc*2 } c.x=x; c.y=y; x+=c.w+12 });
+  var px=Math.max(36,Math.round(t.rong/44)), pc=Math.max(28,Math.round(t.rong/62)), cg=[], o={}, x=ho, y=px*2;   // đầu hình: tổng, rồi chú giải quận · số đơn
+  the.forEach(function(e){ var c=o[e.q]; if(!c) cg.push(c=o[e.q]={q:e.q,n:0}); c.n++ });
+  font(pc); cg.forEach(function(c){ c.chu=quanTen_(c.q)+' · '+c.n+' đơn'; c.w=g.measureText(c.chu).width+pc; if(x>ho&&x+c.w>t.rong-ho){ x=ho; y+=pc*2 } c.x=x; c.y=y; x+=c.w+12 });
   var dinh=Math.round(y+pc*1.7+ho+ho);
   cv.width=t.rong; cv.height=t.cao+dinh; g.textBaseline='middle';
   g.fillStyle='#888'; g.fillRect(0,0,cv.width,cv.height); g.fillStyle=HINH_MAU.card; g.fillRect(0,0,cv.width,dinh-ho);
