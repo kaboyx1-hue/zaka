@@ -315,9 +315,9 @@ function dinhVi(diachi) {   // -> {muc, nhan, o?, xy?:[lon,lat], km?, quan?}
       if (ez.length) e = ez; else if (F != null) e = []; else trong = false; }   // có tâm vùng: rơi xuống tâm phường/quận ("chỉ vùng"); vùng ngoài lưới: giữ điểm cũ nhưng chỉ ghi "chỉ tên đường"
     if (e.length) { const xy = e.map(([, o]) => oXY(o)), med = v => v.sort((u, w) => u - w)[v.length >> 1], mx = med(xy.map(v => v[0])), my = med(xy.map(v => v[1]));
       const o = e.map(([, o]) => o).reduce((b, o) => { const [u, v] = oXY(o), [U, V] = oXY(b); return (u - mx) ** 2 + (v - my) ** 2 < (U - mx) ** 2 + (V - my) ** 2 ? o : b; });
-      return ra(o, coVung && trong ? 'tốt' : 'chỉ tên đường', 'đường ' + D.duong[ti] + (nhan ? ' · ' + nhan : '')); }
+      const r = ra(o, coVung && trong ? 'tốt' : 'chỉ tên đường', 'đường ' + D.duong[ti] + (nhan ? ' · ' + nhan : '')); if (coVung && trong && qv) r.quan = qv; return r; }
   }
-  if (F != null) return ra(F, 'chỉ vùng', nhan);
+  if (F != null) return { ...ra(F, 'chỉ vùng', nhan), quan: p != null && p >= D.ncu && quan && oQ(F) !== quan ? oQ(F) : qv };   // điểm lấy từ vùng đã ghi: quận là quận của vùng đó, không phải quận của ô lưới 500 m (ô sát ranh hay mang tên quận bên cạnh)
   return { muc: 'không định vị', nhan: coVung ? (qv || nhan) + ' (ngoài vùng bản đồ)' : '' };
 }
 // ---------- CHIA CHUYẾN THEO GIỜ CHẠY THẬT (17/12, thay cách chấm điểm theo góc của giai.py) ----------
