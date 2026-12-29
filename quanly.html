@@ -9812,7 +9812,7 @@ function lucMs_(v){
   return m? Date.parse(m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)+'T'+('0'+m[4]).slice(-2)+':'+m[5]+':'+(m[6]||'00')+'+07:00')||0 : 0;
 }
 function verMs_(v){ var m=String(v||'').match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/); return m? Date.parse(m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+m[6]+'+07:00')||0 : 0 }
-function gioVN_(ms){ if(!ms) return '—'; var d=new Date(ms+7*36e5), h=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2),
+function gioVN_(ms){ if(!(ms>0)) return '—'; var d=new Date(ms+7*36e5), h=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2),
   n=new Date(Date.now()+7*36e5); return d.toISOString().slice(0,10)===n.toISOString().slice(0,10)? h : ('0'+d.getUTCDate()).slice(-2)+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+' '+h }
 function truoc_(ms){ var p=(Date.now()-ms)/6e4; return p<1.5?'vừa xong':p<60?Math.round(p)+' phút trước':p<36*60?Math.round(p/60)+' giờ trước':Math.round(p/1440)+' ngày trước' }
 /* 12/12/2026 — việc chưa gửi của từng máy nhân viên (máy chủ giữ số báo cuối, máy tắt vẫn còn). Quá 10 phút = kẹt. */
