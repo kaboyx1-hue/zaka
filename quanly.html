@@ -1031,7 +1031,27 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
 #pg-gia.gdCo .kfSide :is(input,select){border-radius:12px}
 @media(prefers-reduced-motion:reduce){#pg-gia.gdCo .kfO{transition:none}}
 @media(max-width:480px){#pg-gia.gdCo{padding:8px;border-radius:22px}#pg-gia.gdCo .kfK{border-radius:20px}#pg-gia.gdCo #luuBar,#pg-gia.gdCo .bgPill{border-radius:16px}}
-</style></head><body>
+/* ══ GIAO DIỆN SÁNG đồng bộ máy nhân viên — 29/12/2026 (chủ: "giao diện nền trắng của admin chưa được đổi cho đồng bộ với nhân viên").
+   Token và kiểu nút / ô / thẻ CHÉP từ index.html khối "GIAO DIỆN SÁNG theo mẫu thẻ chủ duyệt 22/12", không pha màu mới. Chỉ body.sang; chế độ tối giữ nguyên.
+   --brand ở máy quản lý là màu NÚT CHÍNH (index: #4A3F8F chữ #FFFEFA); đầu trang đặt riêng bên dưới. ══ */
+body.sang{--bg:#FCFAF5;--bg2:#F5F1E6;--card:#FFFEFB;--c2:#F5F3EC;--line:#E7E1CF;--line2:#9C93C4;--tx:#333B49;--tx2:#5F6877;--acc:#4A3F8F;--acc2:#8A5FB0;--brand:#4A3F8F;--brandTx:#FFFEFA;
+--ok:#35703F;--warn:#955808;--bad:#A4472C;--pur:#7A5398;--info:#2F6592;--shadow:0 10px 26px -20px rgba(74,63,143,.25);--btnGlow:none;font-family:Manrope,system-ui,sans-serif;font-size-adjust:.5}
+body.sang button,body.sang input,body.sang select,body.sang textarea{font-family:inherit;border-radius:14px}
+body.sang input:not([type=checkbox]):not([type=radio]),body.sang select,body.sang textarea{background:#FFFEFB;border:1px solid var(--line)}
+body.sang input:focus,body.sang select:focus,body.sang textarea:focus{border-color:var(--acc);outline:2px solid #D5D0EE}
+body.sang .card,body.sang dialog{border-radius:22px;border-color:var(--line);box-shadow:var(--shadow)}
+body.sang h1,body.sang h2,body.sang h3{color:var(--acc)}
+body.sang header{background:#FCFAF5;color:var(--tx);box-shadow:none}body.sang header div{color:var(--tx2);opacity:1}
+body.sang .side{background:#FCFAF5;box-shadow:none}
+body.sang .side-brand .mark{background:#ECEBF6;color:#4A3F8F}
+body.sang .side nav button{color:var(--tx)}
+body.sang .side nav button.on{background:#ECEBF6;box-shadow:inset 0 0 0 1px #D5D0EE;color:#4A3F8F}
+body.sang .chip.on{background:#ECEBF6;border-color:#4A3F8F;color:#4A3F8F}
+body.sang .btn:hover{background:#3C3277}
+body.sang .kfO.chon{box-shadow:0 0 0 3px rgba(74,63,143,.18)}
+body.sang a{color:var(--acc)}
+.qrXem{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px}.qrXem:empty{display:none}.qrXem svg{width:180px;height:180px;flex:none;border:1px solid var(--line);border-radius:8px}
+</style><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap"></head><body>
 <script>var h=document.documentElement; if(h.classList.contains('nenSang')){ document.body.classList.add('sang'); h.classList.remove('nenSang') }</script>
 <div id="khoa">
   <div class="logoMark">🐾</div>
@@ -1397,7 +1417,8 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
       <div><label class="sm" for="qrQLTen">Tên chủ tài khoản</label><input id="qrQLTen" autocomplete="off"></div>
     </div>
     <button class="btn-nho mt" onclick="luuQRQL()">Lưu và gửi xuống máy nhân viên</button>
-    <button class="btn-nho mt" onclick="xoaQRQL()">Xoá, ẩn mã QR</button></div>
+    <button class="btn-nho mt" onclick="xoaQRQL()">Xoá, ẩn mã QR</button>
+    <div id="qrQLXem" class="qrXem" aria-live="polite"></div></div>
 
   <div class="card"><h2>Tài khoản nhận chuyển khoản</h2>
     <div class="sm" style="margin-bottom:8px">Tách "CK HKD"/"CK Cty" thành từng số tài khoản cụ thể — nhân viên chọn đúng
@@ -1621,7 +1642,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261228j';
+var APP_VER='20261229b';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3417,7 +3438,56 @@ var TK=get('tk',[]);       // danh sách tài khoản nhận chuyển khoản: {
    Lưu trong CAI_DAT_QL (khoá 'cpcd'). Báo cáo chia đều theo ngày: mỗi ngày trong kỳ cộng tien/số ngày của tháng đó. */
 var CPCD=get('cpcd',{});
 /* 23/12/2026: tài khoản nhận của mã QR — chỉ máy quản lý đặt, CAI_DAT_QL 'qrtk' phát xuống máy NV kèm bảng giá. */
-function veQRQL(){ var o=$('qrQLDang'); if(!o) return; var tk=(get('qrtk',null)||{})['CK Cty'];
+/* 29/12/2026: mã QR XEM THỬ ngay sau khi Lưu, để chủ quét bắt gõ nhầm số trước khi khách chuyển tiền. Hai hàm dưới CHÉP Y HỆT index.html (cùng cách dựng mã như máy nhân viên). */
+var QR_ND='Thanh toan don hang';
+function vietQR_(bin,stk,tien){
+  var f=function(i,v){return i+('0'+v.length).slice(-2)+v};
+  var p=f('00','01')+f('01','12')+f('38',f('00','A000000727')+f('01',f('00',bin)+f('01',stk))+f('02','QRIBFTTA'))+
+    f('53','704')+f('54',String(tien))+f('58','VN')+f('62',f('08',QR_ND))+'6304', c=0xFFFF;
+  for(var i=0;i<p.length;i++){ c^=p.charCodeAt(i)<<8; for(var j=0;j<8;j++) c=(c&0x8000?(c<<1)^0x1021:c<<1)&0xFFFF }
+  return p+('000'+c.toString(16).toUpperCase()).slice(-4);
+}
+/* QR version 8, sửa lỗi M, mask 0, kiểu byte (tối đa 152 ký tự ASCII — chuỗi VietQR ~130). */
+function qrMaTran_(s){
+  if(s.length>152) return null;
+  var N=49,i,j,v,bits=[],put=function(x,n){for(var k=n-1;k>=0;k--)bits.push(x>>>k&1)};
+  put(4,4); put(s.length,8); for(i=0;i<s.length;i++) put(s.charCodeAt(i),8);
+  put(0,4); while(bits.length%8) bits.push(0);
+  var d=[]; for(i=0;i<bits.length&&d.length<154;i+=8){ for(v=0,j=0;j<8;j++) v=v<<1|bits[i+j]; d.push(v) }
+  for(i=0;d.length<154;i++) d.push(i%2?17:236);
+  var EX=[],LG=[]; for(i=0,v=1;i<255;i++){ EX[i]=v; LG[v]=i; v<<=1; if(v&256) v^=285 }
+  var nhan=function(a,b){return a&&b?EX[(LG[a]+LG[b])%255]:0};
+  var gen=[1]; for(i=0;i<22;i++){ var g=gen.concat(0); for(j=0;j<gen.length;j++) g[j+1]^=nhan(gen[j],EX[i]); gen=g }
+  var khoi=[],ecc=[],p=0;
+  [38,38,39,39].forEach(function(n){ var k=d.slice(p,p+=n),r=k.concat(new Array(22).fill(0));
+    for(var x=0;x<n;x++){ var h=r[x]; if(h) for(var y=0;y<gen.length;y++) r[x+y]^=nhan(gen[y],h) }
+    khoi.push(k); ecc.push(r.slice(n)) });
+  var cw=[]; for(i=0;i<39;i++) khoi.forEach(function(k){ if(i<k.length) cw.push(k[i]) });
+  for(i=0;i<22;i++) ecc.forEach(function(e){ cw.push(e[i]) });
+  var M=[]; for(i=0;i<N;i++) M.push(new Array(N).fill(null));
+  var o=function(r,c,x){M[r][c]=x?1:0};
+  [[0,0],[0,N-7],[N-7,0]].forEach(function(g){ for(var r=-1;r<8;r++)for(var c=-1;c<8;c++){ var y=g[0]+r,x=g[1]+c;
+    if(y<0||x<0||y>=N||x>=N) continue; var m=Math.max(Math.abs(r-3),Math.abs(c-3)); o(y,x,m!==2&&m!==4) } });
+  [6,24,42].forEach(function(R){[6,24,42].forEach(function(C){ if(M[R][C]!==null) return;
+    for(var r=-2;r<3;r++)for(var c=-2;c<3;c++) o(R+r,C+c,Math.max(Math.abs(r),Math.abs(c))!==1) })});
+  for(i=8;i<N-8;i++){ if(M[6][i]===null) o(6,i,i%2===0); if(M[i][6]===null) o(i,6,i%2===0) }
+  for(i=0;i<15;i++){ var b=0x5412>>i&1;
+    if(i<6) o(i,8,b); else if(i<8) o(i+1,8,b); else o(N-15+i,8,b);
+    if(i<8) o(8,N-1-i,b); else if(i<9) o(8,15-i,b); else o(8,14-i,b) }
+  o(N-8,8,1);
+  for(i=0;i<18;i++){ var w=0x085BC>>i&1; o(i/3|0,i%3+N-11,w); o(i%3+N-11,i/3|0,w) }
+  var k=0,len=cw.length*8,len_=true;
+  for(var col=N-1;col>0;col-=2){ if(col===6) col--;
+    for(var t=0;t<N;t++){ var r=len_?N-1-t:t; for(var q=0;q<2;q++){ var c=col-q; if(M[r][c]!==null) continue;
+      var x=k<len?cw[k>>3]>>(7-(k&7))&1:0; k++; M[r][c]=x^((r+c)%2===0?1:0) } }
+    len_=!len_ }
+  return M;
+}
+function veQRXem_(tk){ var e=$('qrQLXem'); if(!e) return; var M=tk&&qrMaTran_(vietQR_(tk.bin,tk.stk,10000)); if(!M){ e.innerHTML=''; return }
+  var d=''; M.forEach(function(h,r){h.forEach(function(x,c){ if(x) d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z' })});
+  e.innerHTML='<svg viewBox="0 0 57 57" role="img" aria-label="Mã QR xem thử"><rect width="57" height="57" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'+
+    '<div><b>Quét thử mã này bằng app ngân hàng</b><div class="sm">Thấy đúng tên chủ tài khoản thì xong; sai thì bấm Xoá rồi nhập lại.</div><div class="sm">Mã thử ghi sẵn 10.000đ. Chỉ quét để xem tên, không cần chuyển tiền.</div></div>' }
+function veQRQL(){ var o=$('qrQLDang'); if(!o) return; var tk=(get('qrtk',null)||{})['CK Cty']; veQRXem_(tk);
   o.textContent=tk?'Đang gửi: ACB · '+tk.stk+' · '+tk.ten:'Chưa đặt: máy nhân viên chưa có mã QR.';
   if(tk&&document.activeElement!==$('qrQLStk')&&document.activeElement!==$('qrQLTen')){ $('qrQLStk').value=tk.stk; $('qrQLTen').value=tk.ten } }
 function datQRQL_(v){ if(!set('qrtk',v)){ alert('Máy này đầy bộ nhớ, CHƯA lưu được tài khoản. Báo kỹ sư.'); return } veQRQL() }
@@ -10055,6 +10125,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261229b', ngay:'29/12/2026', ten:'Màu sáng giống máy nhân viên, mã QR xem thử', muc:[['moi','Chế độ sáng của máy quản lý đổi sang cùng bộ màu trắng và tím than với máy nhân viên. Chế độ tối giữ nguyên.'],['moi','Vận hành → Mã QR: lưu xong hiện ngay mã xem thử. Quét bằng app ngân hàng, thấy đúng tên chủ tài khoản thì xong; sai thì bấm Xoá.']]},
  {ban:'20261228j', ngay:'28/12/2026', ten:'Mở trang không còn chớp giao diện tối', muc:[['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
  {ban:'20261223c', ngay:'23/12/2026', ten:'Đặt tài khoản mã QR cho máy nhân viên',
    muc:[['moi','Tab Vận hành → <b>Mã QR gửi xuống máy nhân viên</b>: đặt một lần, mọi máy nhân viên tự nhận.']]},
