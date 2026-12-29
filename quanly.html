@@ -9092,7 +9092,7 @@ function nsQuyTrinh_(p){
   if(Number(p.real)) s.push({id:'mk',t:'Đăng nhập trang công việc',ok:!!x&&x.trangthai==='HOAT DONG',bb:true,h:'Dùng mã '+esc(p.code||'')+' + mã đăng nhập máy bán hàng'});
   else s.push({id:'mk',t:'Mật khẩu trang công việc',ok:!!String(p.mk||''),bb:true,h:String(p.mk||'')?'Đăng nhập được trên điện thoại':'Chưa đặt → mở link công việc sẽ bị từ chối'});
   if(false) s.push({id:'maybh',t:'Tài khoản máy bán hàng',ok:!!x&&x.trangthai!=='NGUNG',bb:false,h:x?(x.trangthai==='NGUNG'?'Đang bị ngưng → không lên đơn được':'Mã đăng nhập máy bán hàng: '+esc(x.key||'')):'Không thấy trên danh sách tài khoản'});
-  if(!Number(p.real)) s.push({id:'sdt',t:'Số điện thoại',ok:!!String(p.sdt||''),bb:qtBatBuoc_('sdt'),h:String(p.sdt||'')?esc(p.sdt)+' — đăng nhập bằng số này cũng được':'Chưa có → khó liên lạc, không gửi link Zalo được'});
+  if(!Number(p.real)) s.push({id:'sdt',t:'Số điện thoại',ok:!!String(p.sdt||''),bb:qtBatBuoc_('sdt'),h:String(p.sdt||'')?'Đăng nhập bằng số này cũng được':'Chưa có → khó liên lạc, không gửi link Zalo được'});
   if(ship){ s.push({id:'luong',t:'Lương/giờ shipper',ok:!!(sh&&sh.luongGio>0),bb:qtBatBuoc_('luong'),h:sh&&sh.luongGio>0?VN(sh.luongGio)+'đ/giờ → tính vào chi phí giao ở Tính giá sàn':'Chưa khai → bảng tính giá đang tính tiền công giao = 0đ'});
     s.push({id:'bien',t:'Biển số xe',ok:!!(sh&&sh.bienSo),bb:qtBatBuoc_('bien'),h:sh&&sh.bienSo?esc(sh.bienSo):'Chưa có → phiếu nhà xe in thiếu biển số'}) }
   // công đoạn chủ tự thêm: chung mọi bộ phận + riêng từng bộ phận người này thuộc về
@@ -9426,7 +9426,7 @@ function veNsHoSo_(){
     [VN(L.tienChuaThu)+'đ','tiền khách còn nợ ở các đơn người này giao',L.chuaThu.length+' đơn chưa thu','Xem các đơn còn nợ',L.chuaThu.length?'w':'',"nsXemDon_('"+p.key+"','no')"]];
   h+=gap('lk','Đang dính tới những gì',L.viec.length+' việc · '+(L.donLen.length+L.donGiao.length)+' đơn',
     '<div class="sm" style="margin:0 0 10px">Số việc, số đơn đang gắn tên người này ở các phần khác của phần mềm, '+
-    'để biết trước nếu đổi bộ phận hay cho nghỉ thì ảnh hưởng tới đâu. Bấm vào một ô để xem chi tiết.</div><div class="ns-lk">'+lk.map(function(x){return '<div class="'+x[4]+'" role="button" tabindex="0" style="cursor:pointer" onclick="$(\'nsKhung\').close();'+x[5]+'"><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(x[2]?'<span>'+x[2]+'</span>':'')+'<small>↳ '+x[3]+'</small></div>'}).join('')+'</div>'+veNsMap_(p,L));
+    'để biết trước nếu đổi bộ phận hay cho nghỉ thì ảnh hưởng tới đâu. Bấm vào một ô để xem chi tiết.</div><div class="ns-lk">'+lk.map(function(x){return '<div class="'+x[4]+'" role="button" tabindex="0" style="cursor:pointer" onclick="$(\'nsKhung\').close();'+x[5]+'"><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(x[2]?'<span>'+x[2]+'</span>':'')+'<small>↳ '+x[3]+'</small></div>'}).join('')+'</div>');
   h+=gap('lon',Number(p.real)?'Cho nghỉ, cho làm lại':'Xoá khỏi danh sách','xem trước hệ quả rồi mới làm',
     p.key!=='giamdoc'?'<div class="row" style="gap:6px">'+
     (Number(p.real)?(lam?'<button class="btn-nho" onclick="nsXemTruoc(\'nghi\')">Cho nghỉ (ngưng tài khoản)</button>':'<button class="btn-nho" onclick="nsLamLai('+k+')">Cho làm lại</button>')+
@@ -9434,24 +9434,6 @@ function veNsHoSo_(){
      :'<button class="btn-nho" style="color:var(--bad)" onclick="nsXemTruoc(\'xoa\')">Xoá khỏi danh sách</button>')+'</div>':'');
   h+='</div>';
   e.innerHTML=h }
-/* Sơ đồ: người ở giữa, những nơi đang đọc hồ sơ này xung quanh. Liền xanh = đang
-   nối, đứt đỏ = thiếu bước nên chưa nối, xám = không áp dụng. */
-function veNsMap_(p,L){
-  var ds=nsPhong_(p), ship=ds.indexOf('ship')>=0, sh=nsShipCua_(p), x=nsNV_(p), mk=!!String(p.mk||'');
-  var nut=[['Máy bán hàng',Number(p.real)?(x&&x.trangthai!=='NGUNG'?'đang dùng':'đang ngưng'):'không dùng',Number(p.real)&&x&&x.trangthai!=='NGUNG',!Number(p.real)],
-    ['Điều hành công việc',mk?L.viec.length+' việc':'chưa có mật khẩu',mk&&ds.length>0,false],
-    ['Ô chọn người giao',ship?'có tên':'không phải shipper',ship,!ship],
-    ['Tính giá sàn (lương)',ship?(sh&&sh.luongGio?VN(sh.luongGio)+'đ/giờ':'thiếu lương'):'không tính',ship&&sh&&sh.luongGio>0,!ship],
-    ['Sổ cái',(L.donLen.length+L.donGiao.length)+' đơn',true,false]];
-  var W=640,H=230,cx=320,cy=115,pos=[[110,40],[530,40],[90,190],[550,190],[320,205]], s='<svg viewBox="0 0 640 230" style="width:100%;max-width:420px;height:auto;margin:8px auto 0;display:block" role="img" aria-label="Những nơi đang dùng hồ sơ này">';
-  function mau(n){return n[3]?'var(--line)':n[2]?'var(--ok)':'var(--bad)'}
-  nut.forEach(function(n,i){s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pos[i][0]+'" y2="'+pos[i][1]+'" stroke="'+mau(n)+'" stroke-width="2"'+(n[2]||n[3]?'':' stroke-dasharray="5 5"')+'/>'});
-  s+='<circle cx="'+cx+'" cy="'+cy+'" r="30" fill="var(--c2)" stroke="var(--acc)" stroke-width="2"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" fill="var(--tx)" font-size="12" font-weight="700">'+esc(p.name)+'</text>';
-  nut.forEach(function(n,i){var x2=pos[i][0],y=pos[i][1];
-    s+='<rect x="'+(x2-80)+'" y="'+(y-18)+'" width="160" height="36" rx="8" fill="var(--card)" stroke="'+mau(n)+'"/>'+
-      '<text x="'+x2+'" y="'+(y-3)+'" text-anchor="middle" fill="var(--tx)" font-size="12" font-weight="600">'+esc(n[0])+'</text><text x="'+x2+'" y="'+(y+12)+'" text-anchor="middle" fill="var(--tx2)" font-size="11">'+esc(n[1])+'</text>'});
-  return s+'</svg>' }
-
 /* ══════════════════════ DANH SÁCH NGƯỜI PHỤ TRÁCH ══════════════════════
    Nạp cho ô "Người phụ trách" ở tab Việc cần làm (viec_can_lam.html, chạy
    trong iframe riêng) qua postMessage — cục bộ máy này (KHÔNG lưu Sheet),
