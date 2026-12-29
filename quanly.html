@@ -7509,7 +7509,7 @@ async function luuDoiSku_(){
   }catch(e){ b.disabled=false; b.textContent='Đổi mã'; bao('giaMsg','Chưa đổi được: '+esc(e.message),'er') }
 }
 function chonGia(sku,ck){ if(ck) GIA_CHON[sku]=true; else delete GIA_CHON[sku]; veChonGia() }
-function boChonGia(){ GIA_CHON={}; veChonGia() }
+function boChonGia(){ GIA_CHON={}; veChonGia(); document.querySelectorAll('#dsGia input[onchange^="chonGia("]').forEach(function(c){ c.checked=false }) }   /* 29/12: trước đây ô tích trên dòng vẫn còn dấu dù đã bỏ chọn */
 function veChonGia(){
   var bar=$('ggChonBar'); if(!bar) return;
   var ds=Object.keys(GIA_CHON).filter(function(k){return GIA[k]});
