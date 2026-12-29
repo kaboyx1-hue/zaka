@@ -114,6 +114,9 @@ header .who b{display:block;font-size:15px}header .who{font-size:12px;color:var(
 .pgsel{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .pgsel input[type=checkbox]{width:19px;height:19px;accent-color:var(--acc)}
 .ttchon{display:flex;gap:7px;flex-wrap:wrap}
+#kenhHint .sm{margin-top:6px;line-height:1.5}
+@media(max-width:700px){#kenhChon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#kenhChon .ttb{min-height:44px;padding-left:4px;padding-right:4px}}
+#kenhKhoi.thieu .ttb{border-color:var(--bad)}#kenhKhoi.thieu #kenhHint{color:var(--bad);font-weight:600}#kenhKhoi.thieu #kenhHint .sm{color:inherit}
 .ttb{background:var(--c2);color:var(--tx2);padding:9px 13px;font-size:13px;border-radius:10px;
   border:1px solid transparent;flex:1;white-space:nowrap}
 .ttb.on{background:var(--okBg);color:var(--ok);border-color:var(--ok);font-weight:600}
@@ -292,7 +295,7 @@ button.vdBs{cursor:pointer;border:0;font:inherit;font-size:11.5px}
 @media(min-width:601px){ main:has(> #pg-new:not(.hide)){max-width:1125px;width:100%} #pg-new .khO:not(:has(> .khCo)){padding-left:66px} }
 @media(min-width:1180px){
   #pg-new>.cKh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:14px;align-items:start}
-  .cKh>*{grid-column:1/-1}.cKh>.row{grid-column:span 5}.cKh>.cRong{grid-column:span 7}.cKh>.cRong.mtDau{margin-top:0}
+  .cKh>*{grid-column:1/-1}.cKh>.row{grid-column:span 5}.cKh>.cRong{grid-column:span 7}.cKh>.row:has(#sdt){grid-column:1/-1}
   #pg-new .cTien>div{flex:1 1 20%!important}
   .cKh>.card{margin-top:14px;margin-bottom:0}.cKh>.card+.card{margin-top:14px}
 }
@@ -844,12 +847,13 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
       <div><label>Số điện thoại</label><input id="sdt" inputmode="tel" placeholder="Gõ số → tự ra tên" autocomplete="off"></div>
       <div><label>Tên khách</label><input id="khten" placeholder="Khách mới thì gõ tên"></div>
     </div>
+    <div class="mt" id="kenhKhoi"><label id="kenhNhan">Loại khách <span class="sm">(bắt buộc, không ảnh hưởng giá)</span></label>
+      <div class="ttchon" id="kenhChon" role="group" aria-labelledby="kenhNhan"></div><div id="kenhHint" aria-live="polite"></div><select id="kenh" hidden></select></div>
     <div class="mt cRong mtDau"><label>Địa chỉ giao hàng</label>
       <div class="dcwrap"><input id="dc" placeholder="Tự điền theo khách — sửa được nếu giao chỗ khác">
         <button type="button" class="dcnut" id="dcNut" hidden onclick="dcMoDong_()"></button></div>
       <div id="dcDs"></div></div>
     <div class="row mt">
-      <div><label>Kênh bán</label><select id="kenh"></select></div>
       <div><label for="ghichu">Ghi chú</label><input id="ghichu" oninput="henXem_('ghichu')"><div id="henO_ghichu"></div></div>
     </div>
     <div class="mt cRong"><label>Thanh toán</label>
@@ -1299,7 +1303,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261229a';
+var APP_VER='20261229p';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1422,7 +1426,9 @@ setTimeout(doBanMoi_, 3000);
 setInterval(doBanMoi_, 120000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) doBanMoi_() });
 
-var KENH=['Lẻ','Sỉ','Breeder','Thú y','Shopee','TikTok Shop'];
+/* LOẠI KHÁCH — chủ 29/12: đơn mới bắt buộc chọn; Sỉ tách 3 loại; chỉ để phân loại, KHÔNG đổi giá. Vẫn ghi vào cột Kenh; đơn/hồ sơ cũ ghi 'Sỉ' trơn giữ nguyên. */
+var KENH=['Lẻ','Sỉ hamster','Sỉ mèo chó','Sỉ tổng hợp','Breeder','Thú y','Shopee','TikTok Shop'];
+function laSi_(k){ return /^Sỉ/.test(String(k||'').normalize('NFC')) }   // CHÉP Y HỆT ở quanly.html
 var NHOM=['CÁT VỆ SINH','THỨC ĂN','THÚ NHỎ','PHỤ KIỆN','CHĂM SÓC','KHÁC'];
 var HAN=90; // ngay hieu luc gia rieng
 /* ── CRM thú cưng · nhắc chăm sóc · kênh liên lạc ── */
@@ -1775,7 +1781,7 @@ function khoiDongNV_(){
   if(moi.length) SP=moi.concat(SP);
   napSPCD();  // gop them "san pham cho duyet" cua CAC MAY KHAC (xem taiSPCD ben duoi)
   SEQ=get('seq',1);
-  KENH.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;$('kenh').appendChild(o)});
+  $('kenh').innerHTML='<option></option>'+KENH.map(function(k){ return '<option>'+esc(k)+'</option>' }).join('');
   NHOM.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;$('nNhom').appendChild(o)});
   var gz=get('gio',null);   // nháp kiểu CŨ (bản trước khi có nhiều tab) — chuyển sang tab đầu tiên
   NHAP=get('nhap',null);
@@ -2896,6 +2902,7 @@ async function taiGia(ver){
   if(!j.ok||!j.moi) return '';
   if(j.ngung) set('bgngung',(j.ngung||[]).map(spTuMay_));
   if(j.qrtk){ QRTK_=j.qrtk; set('bgqrtk',j.qrtk); veQRCai_(); veGio() }
+  if(j.nguongHuyHieu) set('bghangkh',j.nguongHuyHieu);
   if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); if(j.nhaxe) set('bgnhaxe',j.nhaxe); if(j.cannang){ set('bgcannang',j.cannang); if(window.ZakaXep) ZakaXep.can(j.cannang) } if(j.doixe) set('bgdoixe',j.doixe); if(j.giaoca) set('bggiaoca',j.giaoca); set('bgapp',APP_VER);
   if(j.khung){ set('bgkhung',j.khung); KIDX__=null } if(j.bac) set('bgbac',j.bac); if(j.nhomhien) set('bgnhomhien',j.nhomhien);
   set('bgmasan',j.masan||maSanNV_());   // máy chủ cũ không gửi masan → giữ bảng cố định, không xin lại cả bảng mãi
@@ -3219,7 +3226,7 @@ $('sdt').addEventListener('input',function(){
   var s=this.value.replace(/\D/g,'');
   if(!KH[s]&&KH_GOP_[s]){ s=KH_GOP_[s]; this.value=s }   // 11/12/2026 (gopkh): số cũ đã gộp → số giữ lại
   var k=KH[s];
-  if(k){ $('khten').value=k.ten; $('kenh').value=k.kenh||'Lẻ';
+  if(k){ $('khten').value=k.ten; datKenh_(k.kenh,1);
     var gr=Object.keys(k.gia||{}).filter(function(x){return k.gia[x].het>=today()});
     var n=soLan(s);
     var dsCN=null;   // 28/09/2026: chi nhánh giờ chọn qua nút ▾ ngay ở ô địa chỉ (dcVe_)
@@ -3236,7 +3243,7 @@ $('sdt').addEventListener('input',function(){
         }).join('')+'</div>':'')+
       '</div>';
     CHI_NHANH_DS=dsCN; DC_MO=false; DC_HOI=-1; dcVe_();
-  } else { if(!KH[s])$('dc').value=''; CHI_NHANH_DS=null; DC_MO=false; dcVe_(); $('khInfo').innerHTML=s.length>=9&&chuaCoDB_()?'<div class="khbox" style="color:var(--warn)">Chưa tải xong danh bạ, chưa biết khách này mới hay cũ.</div>':s.length>=9?'<div class="khbox" style="color:var(--warn)">Khách mới — gõ tên và địa chỉ, lưu đơn xong hệ thống tự thêm vào danh sách</div>':''; }
+  } else { if($('kenh').dataset.tu) datKenh_(''); else veKenh_(); if(!KH[s])$('dc').value=''; CHI_NHANH_DS=null; DC_MO=false; dcVe_(); $('khInfo').innerHTML=s.length>=9&&chuaCoDB_()?'<div class="khbox" style="color:var(--warn)">Chưa tải xong danh bạ, chưa biết khách này mới hay cũ.</div>':s.length>=9?'<div class="khbox" style="color:var(--warn)">Khách mới — gõ tên và địa chỉ, lưu đơn xong hệ thống tự thêm vào danh sách</div>':''; }
   chanhTheoKh_(s);
   veGio();   // KHÔNG dùng veLai() — nó nhả con trỏ, gõ số bị đứt sau mỗi chữ
   if(/^0\d{9}$/.test(s)) khDoi_();   // đủ 10 số mới tính lại giá; số dở dang, xoá trống, máy bàn thì đợi rời ô
@@ -3333,7 +3340,36 @@ function khHienTai(){ return KH[$('sdt').value.replace(/\D/g,'')] }
    nguồn khác nhau thì DỄ RA HUY HIỆU KHÁC NHAU cho cùng một khách. Truyền
    thẳng mảng đơn (DON ở đây, SO bên quanly.html) để hai file dùng chung
    ĐÚNG một hàm, chỉ khác chỗ gọi. */
-var NGUONG_QUEN_=3000000, NGUONG_VIP_=10000000, NGUONG_VVIP_BREEDER_=NGUONG_VIP_*4;
+/* HẠNG KHÁCH — chủ 29/12: theo tiền mua 12 tháng gần nhất (tháng này + 11 tháng trước; hai máy tính như nhau). Mốc do admin đặt ở máy quản lý
+   (khoá nguongHuyHieu, phát kèm bảng giá); chưa nhận được thì dùng mốc dưới đây. CHÉP Y HỆT hangMoc_/moc12T_/hangCua_ ở quanly.html. */
+var HANG_MAC_DINH_={hang:[{ten:'Khách quen',tu:3000000},{ten:'VIP',tu:10000000}],vvipBreeder:40000000};
+function hangMoc_(){ var o=get('bghangkh',null)||HANG_MAC_DINH_;
+  return {ds:(o.hang||[{ten:'Khách quen',tu:o.quen},{ten:'VIP',tu:o.vip}]).filter(function(x){ return x.ten&&x.tu>0 }).sort(function(a,b){ return a.tu-b.tu }), vvip:Number(o.vvipBreeder)||HANG_MAC_DINH_.vvipBreeder} }
+function moc12T_(){ var d=today().split('-'), t=+d[0]*12+(+d[1]-1)-11; return Math.floor(t/12)+'-'+('0'+(t%12+1)).slice(-2) }
+function hangCua_(tien){ var ds=hangMoc_().ds, i=-1; ds.forEach(function(x,j){ if(tien>=x.tu) i=j });
+  return {hang:i<0?null:{loai:i===ds.length-1?'vip':'quen',nhan:ds[i].ten}, ke:ds[i+1]||null} }
+/* Tiền theo tháng trong sổ tóm tắt đơn cũ. Sổ của bản trước chưa có: tạm dồn vào tháng mua cuối, lần kéo đủ sổ kế tiếp dựng lại đúng. */
+function thKh_(c){ if(!c.th){ c.th={}; if(c.t) c.th[String(c.c||'').slice(0,7)]=c.t } return c.th }
+function tien12T_(sdt){ var k=chuanSdt_(sdt), moc=moc12T_(), t=0; if(!k) return 0;
+  DON.forEach(function(d){ if(!d.huy&&String(d.iso||'')>=moc&&chuanSdt_(d.sdt)===k) t+=Number(d.tong)||0 });
+  var c=DTT.kh[k]; if(c){ var th=thKh_(c); Object.keys(th).forEach(function(m){ if(m>=moc) t+=th[m] }) }
+  return t }
+var KENH_THIEU=false;
+function datKenh_(v,tu){   // tu=1: máy điền theo hồ sơ khách (đổi sang khách khác thì bỏ)
+  var e=$('kenh'); v=v||''; [].slice.call(e.options).forEach(function(o){ if(o.dataset.cu) o.remove() });
+  e.dataset.goc=v; e.dataset.tu=tu?'1':''; KENH_THIEU=false;
+  if(v&&KENH.indexOf(v)<0){ if(SUA){ var o=new Option(v+' (cũ)',v); o.dataset.cu='1'; e.add(o) } else v='' }   // hồ sơ 'Sỉ' trơn: đơn mới phải chọn lại, sửa đơn cũ thì giữ
+  e.value=v; veKenh_() }
+function chonKenh_(k){ var e=$('kenh'); e.value=k; e.dataset.tu=''; KENH_THIEU=false; veKenh_(); luuGio() }
+function veKenh_(){
+  var e=$('kenh'), v=e.value, s=$('sdt').value.replace(/\D/g,''), h='';
+  $('kenhChon').innerHTML=[].slice.call(e.options).filter(function(o){ return o.value }).map(function(o){ var on=o.value===v;
+    return '<button type="button" class="ttb'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="chonKenh_(\''+esc(o.value)+'\')">'+(o.value==='Lẻ'?'Khách lẻ':esc(o.textContent))+'</button>' }).join('');
+  $('kenhKhoi').classList.toggle('thieu',KENH_THIEU);
+  if(!v) h=laSi_(e.dataset.goc)?'Khách này đang ghi là <b>Sỉ</b>. Chọn đúng loại sỉ, lần sau máy tự điền.':KENH_THIEU?'Chưa chọn loại khách nên đơn chưa lưu. Bấm một ô ở trên rồi lưu lại.':'';
+  else if((v==='Lẻ'||v==='Thú y')&&s.length>=9){ var t=tien12T_(s), g=hangCua_(t);
+    h=(g.hang?'Hạng <span class="badge '+g.hang.loai+'">'+esc(g.hang.nhan)+'</span>':t?'Chưa có hạng':'Khách chưa mua lần nào')+' · 12 tháng qua mua <b>'+tien(t)+'</b>'+(g.ke?' · thêm '+tien(g.ke.tu-t)+' là lên '+esc(g.ke.ten):'') }
+  $('kenhHint').innerHTML=h?'<div class="sm">'+h+'</div>':'' }
 /* So khớp SĐT CHỊU ĐƯỢC lỗi mất số 0 đầu (bug đã biết ở KHACH_HANG — xem "Việc 3"
    trong CLAUDE.md: luuKhach_ ghi SĐT không có dấu nháy nên Sheets tự đổi thành số).
    DON_HANG thì KHÔNG bị lỗi này (ghiDon_ đã ghi "'"+sdt), nên KH và DON có thể
@@ -3351,9 +3387,10 @@ function huyHieuKhach_(sdt, ds){
   var soCu=0;
   if(ds===DON){ var c=ttKh_(sdt); soCu=c.n||0; tongChiK+=c.t||0;     // đơn cũ hơn 60 ngày đã cắt khỏi máy
     Object.keys(c.kn||{}).forEach(function(k){ dem[k]=(dem[k]||0)+c.kn[k] }) }
+  var nam=ds===DON?tien12T_(sdt):cua.reduce(function(a,d){ return a+(String(d.iso||'')>=moc12T_()?Number(d.tong)||0:0) },0);
   var kenh='', max=0;
   Object.keys(dem).forEach(function(k){ if(dem[k]>max){ max=dem[k]; kenh=k } });
-  var ho=(KH[sdtCo0_(sdt)||sdt]||{}).kenh; if(ho&&(ho!=='Lẻ'||kenh==='Sỉ')) kenh=ho;   // chủ 22/12: theo hồ sơ khách; hồ sơ 'Lẻ' thì bỏ nhãn Sỉ suy từ đơn cũ (Breeder/Thú y suy từ đơn vẫn giữ)
+  var ho=(KH[sdtCo0_(sdt)||sdt]||{}).kenh; if(ho&&(ho!=='Lẻ'||laSi_(kenh))) kenh=ho;   // chủ 22/12: theo hồ sơ khách; hồ sơ 'Lẻ' thì bỏ nhãn Sỉ suy từ đơn cũ (Breeder/Thú y suy từ đơn vẫn giữ)
   /* SUA 23/09/2026 — chu bao "da Khach quen sao con la Khach moi nua": "moi"
      truoc day gan doc lap theo SO DON (<=1), khong biet gi den cac huy hieu
      theo CHI TIEU (quen/vip/vvip) o duoi — mot khach MOI mua LAN DAU nhung
@@ -3364,15 +3401,12 @@ function huyHieuKhach_(sdt, ds){
      y nghia "lan dau mua kenh nay". */
   var mang=[], dinhBac=false;
   var theKenh=null;
-  if(kenh==='Sỉ'){
-    theKenh={loai:'si',nhan:'Sỉ'};
+  if(laSi_(kenh)){
+    theKenh={loai:'si',nhan:kenh};
   } else if(kenh==='Breeder'){
     theKenh={loai:'breeder',nhan:'Breeder'};
-    if(tongChiK>=NGUONG_VVIP_BREEDER_) dinhBac={loai:'vvip',nhan:'VVIP'};
-  } else {
-    if(tongChiK>=NGUONG_VIP_) dinhBac={loai:'vip',nhan:'VIP'};
-    else if(tongChiK>=NGUONG_QUEN_) dinhBac={loai:'quen',nhan:'Khách quen'};
-  }
+    if(nam>=hangMoc_().vvip) dinhBac={loai:'vvip',nhan:'VVIP'};
+  } else dinhBac=hangCua_(nam).hang||false;
   if(cua.length+soCu<=1 && !dinhBac) mang.push({loai:'moi',nhan:'Khách mới'});
   if(theKenh) mang.push(theKenh);
   if(dinhBac) mang.push(dinhBac);
@@ -3924,6 +3958,7 @@ function ttThem_(d){
   var key=chuanSdt_(d.sdt); if(!key) return;
   var c=DTT.kh[key]||(DTT.kh[key]={s:d.sdt,ten:'',k:'',n:0,t:0,kn:{},c:'',ch:0,dc:{},sp:{}});
   var iso=String(d.iso||''), moc=mocDon_(d), da={};
+  var th=thKh_(c), thg=iso.slice(0,7); th[thg]=(th[thg]||0)+(Number(d.tong)||0);   // tiền theo tháng cho hạng 12 tháng
   c.n++; c.t+=Number(d.tong)||0; var kn=d.kenh||'?'; c.kn[kn]=(c.kn[kn]||0)+1;
   if(iso>=c.c){ c.c=iso; c.s=d.sdt; c.ten=d.khach||c.ten; c.k=d.kenh||c.k }
   if((Number(d.phiChanh)||0)>0) c.ch=1;
@@ -4167,7 +4202,7 @@ function napNhap(i,khoiDong){
   $('ship').value=so(n.ship).toLocaleString('vi-VN'); $('giam').value=so(n.giam).toLocaleString('vi-VN');
   $('phiChanh').value=so(n.phiChanh).toLocaleString('vi-VN'); $('shipShop').value=so(n.shipShop).toLocaleString('vi-VN');
   $('sdt').value=n.sdt||''; $('khten').value=n.khten||''; $('dc').value=n.dc||''; chanhDat_('ch',{ten:n.chTen,dc:n.chDc});
-  if(n.kenh) $('kenh').value=n.kenh; else if($('kenh').options.length) $('kenh').selectedIndex=0;
+  datKenh_(n.kenh);
   $('ghichu').value=n.gc||''; henXem_('ghichu'); $('khInfo').innerHTML='';
   veGio(); veTabNhap();
   if(!khoiDong||KH_TIM!=null){ KH_TIM=null; khDoi_() }   // khung chọn món theo khách của tab này
@@ -4654,6 +4689,7 @@ async function luuMoi(){
 /* ── LƯU ĐƠN ── */
 function luu(){
   if(!GIO.length)return;
+  if(!SUA&&KENH.indexOf($('kenh').value)<0){ KENH_THIEU=true; veKenh_(); $('kenhKhoi').scrollIntoView({behavior:'smooth',block:'center'}); return }
   if(!SUA&&!choDB_()) return;
   if(!hoiTang0_(GIO)) return;
   if(!SUA&&(khDoi_()||Date.now()-DK_LUC<1500)){ DK_LUC=0; window.scrollTo({top:0,behavior:'smooth'}); return }   // giá vừa đổi theo khách mới: cho xem lại đã, bấm Lưu lần nữa là lưu
@@ -4786,7 +4822,7 @@ function moSua(ma){
   if(GIO.length&&!SUA&&!confirm('Giỏ hàng đang có '+GIO.length+' dòng. Bỏ để sửa đơn '+ma+'?'))return;
   SUA=ma;
   GIO=d.dong.map(function(x){return {sku:x.sku,ten:x.ten,brand:x.brand,dv:x.dv,hs:x.hs,gia:x.gia,goc:x.gia,sl:x.sl,'riêng':false,tang:laTang_(x)?1:undefined,cu0:!laTang_(x)&&!(x.gia>0)?1:undefined}});
-  $('sdt').value=d.sdt;$('khten').value=d.khach;$('kenh').value=d.kenh;
+  $('sdt').value=d.sdt;$('khten').value=d.khach;datKenh_(d.kenh);
   $('ghichu').value=d.ghichu||'';henXem_('ghichu');$('ship').value=so(d.ship).toLocaleString('vi-VN');
   $('giam').value=so(d.giam).toLocaleString('vi-VN');$('phiChanh').value=so(d.phiChanh).toLocaleString('vi-VN');
   $('shipShop').value=so(d.shipShop).toLocaleString('vi-VN'); chanhDat_('ch',tachChanh_(d.dc).ch);
@@ -4812,7 +4848,7 @@ function huyToanBoDon(){
   if(!GIO.length && !$('sdt').value && !$('khten').value){ return }   // dang trong san, khong co gi de huy
   if(!confirm('Huỷ toàn bộ đơn đang gõ dở?\n\nGiỏ hàng và thông tin khách sẽ mất hết, chưa lưu gì nên không ảnh hưởng sổ sách.'))return;
   GIO=[];$('sdt').value='';$('khten').value='';$('ghichu').value='';henXem_('ghichu');$('dc').value='';chanhDat_('ch',null);
-  $('ship').value=0;$('giam').value=0;$('phiChanh').value=0;$('shipShop').value=0;$('khInfo').innerHTML='';
+  $('ship').value=0;$('giam').value=0;$('phiChanh').value=0;$('shipShop').value=0;$('khInfo').innerHTML='';datKenh_('');
   luuGio(); veTabNhap();
   veGio();timSP();
   bao('newMsg','Đã huỷ toàn bộ đơn đang gõ dở.','wa');
@@ -7495,6 +7531,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261229p', ngay:'29/12/2026', ten:'Chọn loại khách khi lên đơn', muc:[['moi','Đơn mới phải chọn <b>Loại khách</b> rồi mới lưu được. Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Khách cũ thì máy điền sẵn.'],['moi','Khách lẻ hiện ngay <b>hạng</b> theo tiền mua 12 tháng gần nhất. Loại khách và hạng không làm đổi giá.']]},
  {ban:'20261229a', ngay:'29/12/2026', ten:'Xếp chuyến: nhận quận chính xác hơn', muc:[['sua','Địa chỉ ghi phường kèm quận (ví dụ f10 Tân Bình) nay ra đúng quận, bớt dấu <b>?</b> báo thừa. Đơn nhà xe ở Tân Phú cũng được đặt tạm giữa quận.']]},
  {ban:'20261228o', ngay:'28/12/2026', ten:'Xếp chuyến: báo đơn nghi sai vị trí', muc:[['sua','Đơn mà chấm trên bản đồ rơi vào quận khác với quận ghi trong địa chỉ nay có dấu <b>?</b> và dòng nhắc xem lại địa chỉ.'],['moi','Đơn gửi nhà xe chưa rõ địa chỉ nhà xe nhưng biết quận: máy đặt tạm ở giữa quận đó, có dấu <b>?</b>. Ghi địa chỉ nhà xe vào ô Gửi chành thì đơn về đúng chỗ.']]},
  {ban:'20261228n', ngay:'28/12/2026', ten:'Xếp chuyến giao hàng', muc:[['moi','Ở <b>Vận đơn</b>, tích các đơn rồi bấm <b>Đưa vào danh sách chờ</b>. Mở bản đồ, chạm từng đơn theo thứ tự muốn giao, máy cộng km, giờ về và số tải. Xong thì <b>Chốt tuyến</b>. Xe đi thì bấm báo rời kho, giao xong bấm báo đủ hoặc đơn rớt, đều bấm trên chính máy đã xếp.'],['moi','Danh sách chờ và chuyến chỉ lưu trên máy đã bấm, máy khác không thấy. Xếp chuyến không sửa đơn và không gửi gì lên máy chủ.']]},
