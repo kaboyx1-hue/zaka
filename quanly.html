@@ -1060,7 +1060,7 @@ body.sang #pg-gia.gdCo .kfO{background:rgba(255,255,255,.85);border-color:rgba(2
    Token và kiểu nút / ô / thẻ CHÉP từ index.html khối "GIAO DIỆN SÁNG theo mẫu thẻ chủ duyệt 22/12", không pha màu mới. Chỉ body.sang; chế độ tối giữ nguyên.
    --brand ở máy quản lý là màu NÚT CHÍNH (index: #4A3F8F chữ #FFFEFA); đầu trang đặt riêng bên dưới. ══ */
 body.sang{--bg:#FCFAF5;--bg2:#F5F1E6;--card:#FFFEFB;--c2:#F5F3EC;--line:#E7E1CF;--line2:#9C93C4;--tx:#333B49;--tx2:#5F6877;--acc:#4A3F8F;--acc2:#8A5FB0;--brand:#4A3F8F;--brandTx:#FFFEFA;
---ok:#35703F;--warn:#955808;--bad:#A4472C;--pur:#7A5398;--info:#2F6592;--shadow:0 10px 26px -20px rgba(74,63,143,.25);--btnGlow:none;font-family:Manrope,system-ui,sans-serif;font-size-adjust:.5}
+--ok:#35703F;--warn:#955808;--bad:#A4472C;--pur:#7A5398;--info:#2F6592;--shadow:0 10px 26px -20px rgba(74,63,143,.25);--btnGlow:none;font-family:Manrope,system-ui,sans-serif}   /* 29/12: bỏ font-size-adjust .5 của máy NV ở đây — nó ép chữ Manrope nhỏ đi khoảng 7%, chủ chê chữ nhỏ */
 body.sang button,body.sang input,body.sang select,body.sang textarea{font-family:inherit;border-radius:14px}
 body.sang input:not([type=checkbox]):not([type=radio]),body.sang select,body.sang textarea{background:#FFFEFB;border:1px solid var(--line)}
 body.sang input:focus,body.sang select:focus,body.sang textarea:focus{border-color:var(--acc);outline:2px solid #D5D0EE}
@@ -1112,6 +1112,19 @@ body.sang .btn2,body.sang .btn-nho,body.sang .mini{box-shadow:inset 0 0 0 1px #8
 @media(max-width:760px){.giaDinh{position:static}.giaThanh>input{flex:1 1 100%}.giaThanh>button,.giaThanh .bgCC{flex:1 1 30%}.giaThanh .bgCC>summary{display:block}.bgCCds{left:auto;right:0;max-width:calc(100vw - 24px)}
  #pg-gia .btn2,#pg-gia .giaKieu button{min-height:44px}}
 .qrXem{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px}.qrXem:empty{display:none}.qrXem svg{width:180px;height:180px;flex:none;border:1px solid var(--line);border-radius:8px}
+/* ═══ CỠ CHỮ 29/12/2026 (chủ xem Bảng giá: "chữ hơi nhỏ") — máy quản lý, cả sáng lẫn tối. Sàn 13px cho mọi chữ; Bảng giá theo mức điều phối giao:
+   tên món trên ô 16, giá bán 17 đậm, mã / vốn / lãi / quy đổi 14, chip + nhãn + nút nhỏ + dòng trạng thái 14, tiêu đề nhóm 17. Ô nới rộng cho vừa chữ. ═══ */
+.sm,small,th,.tag,.badge,.kpihint,.side-brand .sub,label,.ttSt,.kfTag,.bgCCn,.ns-nguoi i,.ns-luu,.ns-dau,.chip small,.tabnhap,.pill{font-size:13px!important}
+.mini,.btn-nho,.csDang,.csBo,.chip{font-size:14px!important}
+table,td,header div,.spbd-truc span,.spbd-x span,.spbd-x small,.ns-st>span,.ns-lk span,.ns-lk small,#btnCanDuyet span,.ctac,.mui,.chip i,.chip span{font-size:13px!important}
+[style*="font-size:9"],[style*="font-size:10"],[style*="font-size:11"],[style*="font-size:12"],[style*="font-size: 11"],[style*="font-size: 12"]{font-size:13px!important}
+#pg-gia .kfO{padding:9px 11px}
+@media(min-width:481px){#pg-gia .kfOs{grid-template-columns:repeat(auto-fill,236px)}#pg-gia .kfO,#pg-gia .kfLe1{width:236px}}   /* ô nới từ 210 lên 236 cho vừa chữ; lưới đi theo để ô không đè nhau. Điện thoại giữ 2 ô một hàng */
+#pg-gia .kfO b,#pg-gia .kfLe1 b{font-size:16px!important;line-height:1.3}
+#pg-gia .kfO .gia{font-size:14px;align-items:baseline}#pg-gia .kfO .gia>span:first-child{font-size:17px;font-weight:700}
+#pg-gia .kfO .ma,#pg-gia .kfO .lai,#pg-gia .kfO .qd{font-size:14px!important}
+#pg-gia .kfNhom{font-size:17px}
+#pg-gia .chip,#pg-gia .gnC,#pg-gia .ttBar button,#pg-gia .giaKieu button,#pg-gia .bgPill,#pg-gia .bgPill *,#pg-gia #luuBar,#pg-gia .mini,#pg-gia .kfTag,#pg-gia .ttSt,#pg-gia .giaLocThem>summary,#pg-gia #gcnt,#pg-gia #gcnt *,#pg-gia .giaKieu .sm,#pg-gia .kfNhom .sm,#pg-gia #btnPhatGia small{font-size:14px!important}
 </style><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap"></head><body>
 <script>var h=document.documentElement; if(h.classList.contains('nenSang')){ document.body.classList.add('sang'); h.classList.remove('nenSang') }</script>
 <div id="khoa">
