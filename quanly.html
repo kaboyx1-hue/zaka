@@ -56,7 +56,18 @@ button.daChep{background:#2f7d4f!important;color:#fff!important}
   padding:6px 11px;font-size:12px;border-radius:8px}
 .chip{background:var(--c2);color:var(--tx);border:1px solid var(--line);
   padding:6px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap}
-.ns-dept{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.ns-dept{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ns-dept .chip small{font-weight:400;opacity:.75;margin-left:4px}.ns-dept .chip i{font-style:normal;color:var(--bad);font-weight:700;margin-left:4px}
+.ns-them{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--line)}.ns-them>input{flex:1 1 100%;min-width:0}.ns-them>select{flex:1 1 120px;min-width:0}.ns-them>button{flex:none;min-height:40px}
+.ns-gap>summary,.ns-hs>details>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.ns-gap>summary::-webkit-details-marker,.ns-hs>details>summary::-webkit-details-marker{display:none}
+.ns-gap>summary::before,.ns-hs>details>summary::before{content:'▸';color:var(--tx2);flex:none}.ns-gap[open]>summary::before,.ns-hs>details[open]>summary::before{content:'▾'}
+.ns-gap>summary .sm,.ns-hs>details>summary .sm{font-weight:400}
+.ns-hs>details{border-top:1px solid var(--line)}.ns-hs>details>div{padding:0 0 12px}
+.ns-o{margin-top:6px;max-width:320px}
+.ns-qtds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ns-gap>summary:focus-visible,.ns-hs>details>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:860px){.ns-dept .chip,.ns-them>button,.ns-qtds button{min-height:44px}}
+.ns-p i{display:block;font-style:normal;font-size:12px;color:var(--tx2)}
 .ns-d{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--tx);cursor:pointer;font:inherit}
 .ns-d span{font-size:12px;color:var(--tx2)} .ns-d i{font-style:normal;font-size:12px;color:var(--bad);font-weight:600}
 .ns-d.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
@@ -1311,19 +1322,21 @@ body.sang a{color:var(--acc)}
 <section id="pg-ns" class="hide">
   <div id="nsMsg"></div>
   <div id="nsCho"></div>
-  <div class="ns-dept" id="nsDept"></div>
+  <div class="ns-dept" id="nsDept" role="group" aria-label="Lọc theo bộ phận"></div>
   <div class="ns-main">
     <div class="card" style="padding:0;overflow:hidden">
-      <div class="row" style="padding:10px;border-bottom:1px solid var(--line);gap:6px">
-        <input id="nsTim" placeholder="Tìm tên, mã NV…" oninput="veNsDs_()" style="flex:1 1 120px">
-        <input id="nsTen" placeholder="Tên người mới" style="flex:1 1 120px">
-        <button class="btn-nho" onclick="themNhanSu()">+ Thêm</button>
+      <div class="ns-them">
+        <input id="nsTen" placeholder="Tên người mới" aria-label="Tên người mới" onkeydown="if(event.key==='Enter')themNhanSu()">
+        <select id="nsBp" aria-label="Bộ phận của người mới"></select>
+        <button class="btn" onclick="themNhanSu()">+ Thêm</button>
       </div>
+      <div style="padding:8px 10px;border-bottom:1px solid var(--line)"><input id="nsTim" placeholder="Tìm tên, mã NV…" aria-label="Tìm người" oninput="veNsDs_()"></div>
       <div id="nsDs"></div>
     </div>
     <div id="nsHoSo"></div>
   </div>
-  <div class="card mt" id="mayNVCard"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h2 style="margin:0;margin-right:auto">Máy nhân viên</h2><span class="sm" id="mayNVLuc"></span><button class="btn2" onclick="taiMayNV_(1)">↻ Xem lại</button></div><div id="dsMay" style="margin-top:10px"></div></div>
+  <details class="card mt ns-gap" id="nsQtGap"><summary>Quy trình vào làm của từng bộ phận</summary><div id="nsQtDs" class="ns-qtds"></div></details>
+  <details class="card mt ns-gap" id="mayNVCard"><summary>Máy nhân viên <span class="sm" id="mayNVLuc"></span></summary><div style="margin-top:8px"><button class="btn2" onclick="taiMayNV_(1)">↻ Xem lại</button></div><div id="dsMay" style="margin-top:10px"></div></details>
 </section>
 
 <section id="pg-cb" class="hide"><div id="cbMaSan"></div><div id="cb"></div></section>
@@ -9012,7 +9025,7 @@ function nsLuu_(coViec){
    chỗ sửa người nữa (2-3 nơi cùng sửa = workflow lộn xộn). Khuôn chủ duyệt qua demo
    "Nhân sự": quy trình vào làm còn thiếu gì, đang nối với những gì, và mọi thay đổi
    lớn (bỏ bộ phận / cho nghỉ / xoá) đều XEM TRƯỚC HỆ QUẢ rồi mới làm. */
-var NS_CHON='', NS_HD=null, NS_LOC='';
+var NS_CHON='', NS_HD=null, NS_LOC='', NS_MO={};   /* NS_MO: phần nào của hồ sơ đang mở (giữ qua các lần vẽ lại) */
 function VN(x){ return (Math.round(x)||0).toLocaleString('vi-VN') }
 function nsNguoi_(k){ return TRUC_NS.filter(function(p){return p.key===k})[0] }
 function nsNV_(p){ return NVS.filter(function(x){return x.ma===p.code})[0] }
@@ -9187,8 +9200,9 @@ function themNhanSu(){
   var ten=$('nsTen').value.trim();
   if(!ten){ bao('nsMsg','Gõ tên người mới trước.','er'); return }
   if(!TRUC_DA_NAP){ bao('nsMsg','Chưa kéo được danh sách từ Sheet — sang tab Nạp đơn bấm <b>Kéo đơn mới</b> trước.','er'); return }
-  var p={key:'p'+Date.now(),name:ten,code:nsMaMoi_(),mk:'',depts:'["tv"]',real:0,leadOf:'',malink:'',sdt:''};
-  TRUC_NS.push(p); $('nsTen').value=''; NS_CHON=p.key; NS_HD=null;
+  var bp=$('nsBp').value, p={key:'p'+Date.now(),name:ten,code:nsMaMoi_(),mk:'',depts:'["tv"]',real:0,leadOf:'',malink:'',sdt:''};
+  if(NS_PHONG[bp]) nsDatPhong_(p,[bp]);   /* 29/12: chọn bộ phận ngay lúc thêm (thêm shipper = 1 lượt) */
+  TRUC_NS.push(p); $('nsTen').value=''; NS_CHON=p.key; NS_HD=null; NS_MO={};
   nsLuu_();
 }
 function nsSua(key,field,v){
@@ -9284,17 +9298,22 @@ function veNhanSu(){ if(!$('nsDs')) return; veNsDept_(); veNsDs_(); veNsHoSo_() 
 function veNhanSuNen_(){ if(!$('nsDs')) return; veNsDept_(); veNsDs_(); var e=$('nsHoSo'), dg=document.activeElement;
   if(e && dg && e.contains(dg) && /INPUT|TEXTAREA|SELECT/.test(dg.tagName)) return; veNsHoSo_() }
 function veNsDept_(){
-  $('nsDept').innerHTML='<button class="ns-d'+(NS_LOC===''?' on':'')+'" onclick="NS_LOC=\'\';veNhanSu()"><b>Tất cả</b><span>'+TRUC_NS.filter(nsDangLam_).length+' người</span></button>'+
+  /* 29/12 (chủ: "tối giản lại phần nhân sự, tôi bị ngộp"): hàng nút lọc nhỏ thay 7 thẻ to. Chỉ việc CHẶN (người chưa đủ hồ sơ) mới hiện dấu;
+     cảnh báo nhẹ nằm trong chữ rê chuột. Nút ⚙ Quy trình dời xuống khối gập cuối trang. */
+  $('nsDept').innerHTML='<button class="chip'+(NS_LOC===''?' on':'')+'" aria-pressed="'+(NS_LOC==='')+'" onclick="nsLoc_(\'\')">Tất cả<small>'+TRUC_NS.filter(nsDangLam_).length+'</small></button>'+
     Object.keys(NS_PHONG).map(function(k){
       var tv=nsThanhVien_(k), tr=nsTruongCua_(k);
       var vo=TRUC_VIEC.filter(function(t){return t.dept===k&&!t.owner&&t.status!=='done'}).length;
       var tre=TRUC_VIEC.filter(function(t){return t.dept===k&&nsTre_(t)>0}).length;
       var chan=tv.filter(function(p){return nsThieuBB_(p)}).length;
-      var w=!tv.length?'Chưa có ai':chan?chan+' người chưa đủ hồ sơ':!tr.length?'Chưa có trưởng':vo?vo+' việc chưa ai nhận':tre?tre+' việc trễ':'';
-      var soCd=qtCuaBp_(k).length;
-      return '<div class="ns-d'+(NS_LOC===k?' on':'')+'" role="button" tabindex="0" onclick="NS_LOC=\''+k+'\';veNhanSu()"><b>'+NS_PHONG[k]+'</b><span>'+tv.length+' người · trưởng: '+(tr.map(function(q){return esc(q.name)}).join(', ')||'—')+'</span>'+(w?'<i>⚠ '+w+'</i>':'')+
-        '<span><button class="mini" style="margin-top:4px" onclick="event.stopPropagation();qtMo(\''+k+'\')">⚙ Quy trình'+(soCd?' ('+soCd+')':'')+'</button></span></div>'}).join('')+
-      '<div class="ns-d" role="button" tabindex="0" onclick="qtMo(\'*\')"><b>⚙ Quy trình chung</b><span>công đoạn áp dụng cho mọi bộ phận'+(qtCuaBp_('*').length?' ('+qtCuaBp_('*').length+')':'')+'</span></div>' }
+      var w=[!tv.length?'chưa có ai':'',chan?chan+' người chưa đủ hồ sơ':'',tv.length&&!tr.length?'chưa có trưởng':'',vo?vo+' việc chưa ai nhận':'',tre?tre+' việc trễ':''].filter(Boolean).join(' · ');
+      return '<button class="chip'+(NS_LOC===k?' on':'')+'" aria-pressed="'+(NS_LOC===k)+'" title="'+esc((tr.length?'Trưởng: '+tr.map(function(q){return q.name}).join(', '):'')+(w?(tr.length?' · ':'')+w:''))+'" onclick="nsLoc_(\''+k+'\')">'+NS_PHONG[k]+'<small>'+tv.length+'</small>'+(chan?'<i>⛔'+chan+'</i>':'')+'</button>'}).join('');
+  var b=$('nsBp'), v=NS_PHONG[NS_LOC]?NS_LOC:b.value;
+  b.innerHTML='<option value="">Chưa xếp bộ phận</option>'+Object.keys(NS_PHONG).map(function(k){return '<option value="'+k+'">'+NS_PHONG[k]+'</option>'}).join(''); b.value=v||'';
+  $('nsQtDs').innerHTML=Object.keys(NS_PHONG).map(function(k){ var n=qtCuaBp_(k).length; return '<button class="chip" onclick="qtMo(\''+k+'\')">⚙ '+NS_PHONG[k]+(n?' ('+n+')':'')+'</button>'}).join('')+
+    '<button class="chip" onclick="qtMo(\'*\')">⚙ Quy trình chung'+(qtCuaBp_('*').length?' ('+qtCuaBp_('*').length+')':'')+'</button>' }
+function nsLoc_(k){ NS_LOC=k; $('nsBp').value=k; veNhanSu() }
+function nsChon_(key){ NS_CHON=key; NS_HD=null; NS_MO={}; NS_QT_BP=''; veNsDs_(); veNsHoSo_(); if(innerWidth<=860) $('nsHoSo').scrollIntoView({behavior:'smooth',block:'start'}) }
 function veNsDs_(){
   var e=$('nsDs'); if(!e) return;
   if(!TRUC_NS.length){ e.innerHTML='<div class="empty">Chưa kéo về. Sang tab Nạp đơn bấm <b>Kéo đơn mới</b>.</div>'; return }
@@ -9303,10 +9322,11 @@ function veNsDs_(){
   if(!NS_CHON||!nsNguoi_(NS_CHON)) NS_CHON=(ds[0]||TRUC_NS[0]).key;
   e.innerHTML=ds.map(function(p){
     var L=nsLienKet_(p), th=nsThieu_(p), lam=nsDangLam_(p);
-    return '<button class="ns-p'+(p.key===NS_CHON?' on':'')+(lam?'':' nghi')+'" onclick="NS_CHON=\''+p.key+'\';NS_HD=null;veNsDs_();veNsHoSo_()">'+
+    return '<button class="ns-p'+(p.key===NS_CHON?' on':'')+(lam?'':' nghi')+'" onclick="nsChon_(\''+p.key+'\')">'+
       '<span class="ns-av">'+esc((p.name||'?')[0])+'</span><span><b>'+esc(p.name)+'</b>'+(Number(p.real)?' 🔒':'')+
-      '<small>'+esc(p.code||'—')+' · '+(lam?(nsPhong_(p).map(function(k){return NS_PHONG[k].split(' ')[0]+(nsTruong_(p).indexOf(k)>=0?'★':'')}).join(' ')||'chưa bộ phận')+' · '+L.viec.length+' việc':'đã ngưng')+'</small>'+
-      (L.tre.length?'<em class="bad">'+L.tre.length+' trễ</em>':'')+(lam&&nsThieuBB_(p)?'<em class="bad">⛔ chưa hoạt động</em>':(th&&lam?'<em>thiếu '+th+' bước</em>':''))+'</span></button>'}).join('')||'<div class="empty">Không có ai khớp.</div>' }
+      '<small>'+(lam?(nsPhong_(p).map(function(k){return NS_PHONG[k]+(nsTruong_(p).indexOf(k)>=0?' ★':'')}).join(' · ')||'Chưa xếp bộ phận'):'Đã ngưng')+'</small>'+
+      (lam&&nsThieuBB_(p)?'<em class="bad">⛔ chưa hoạt động</em>':'')+
+      '<i>'+[esc(p.code||''),lam&&L.viec.length?L.viec.length+' việc':'',L.tre.length?L.tre.length+' trễ':'',th&&lam&&!nsThieuBB_(p)?'thiếu '+th+' bước':''].filter(Boolean).join(' · ')+'</i></span></button>'}).join('')||'<div class="empty">Không có ai khớp.</div>' }
 function veNsHoSo_(){
   var e=$('nsHoSo'); if(!e) return;
   if(NS_QT_BP){ e.innerHTML=veQuyTrinhBp_(NS_QT_BP); return }
@@ -9320,41 +9340,46 @@ function veNsHoSo_(){
       TRUC_NS.filter(function(q){return q.key!==p.key&&nsDangLam_(q)}).map(function(q){return '<option value="'+esc(q.key)+'">'+esc(q.name)+' ('+(nsPhong_(q).map(function(d){return NS_PHONG[d]}).join(', ')||'chưa bộ phận')+')</option>'}).join('')+'</select>';
     h+='<div class="row mt"><button class="btn-nho" style="'+(NS_HD.loai==='xoa'?'color:var(--bad)':'font-weight:700')+'" onclick="nsLam()">Đồng ý, làm</button><button class="btn-nho" onclick="nsHuy()">Thôi</button></div></div>';
   }
-  h+='<div class="card"><div class="ns-who"><span class="ns-av big">'+esc((p.name||'?')[0])+'</span><div style="flex:1;min-width:0">'+
+  var gap=function(id,ten,phu,than,mo){ return than?'<details'+(NS_MO[id]||mo?' open':'')+' ontoggle="NS_MO.'+id+'=this.open"><summary>'+ten+(phu?' <span class="sm">'+phu+'</span>':'')+'</summary><div>'+than+'</div></details>':'' };
+  var thieuBB=nsThieuBB_(p), th=nsThieu_(p);
+  h+='<div class="card ns-hs"><div class="ns-who"><span class="ns-av big">'+esc((p.name||'?')[0])+'</span><div style="flex:1;min-width:0">'+
     '<input class="ns-ten" value="'+esc(p.name)+'" onchange="nsSua('+k+',\'name\',this.value)" aria-label="Tên">'+
-    '<div class="sm">'+(p.code?esc(p.code):(p.key==='giamdoc'?'không cần mã NV':'chưa có mã NV <button class="mini" onclick="nsCapMa('+k+')">Cấp mã tự động</button>'))+(Number(p.real)?' · 🔒 có tài khoản máy bán hàng — đổi tên ở đây là đổi luôn bên đó':'')+'</div></div>'+
+    (Number(p.real)?'<div class="sm">🔒 có tài khoản máy bán hàng, đổi tên ở đây là đổi luôn bên đó</div>':'')+'</div>'+
     '<span class="tag '+(lam?'':'w')+'">'+(lam?'Đang làm':'Đã ngưng')+'</span></div>'+
-    (Number(p.real)?'<div class="sm" style="margin-top:10px">Đăng nhập trang công việc bằng <b>'+esc(p.code||'')+'</b> + <b>mã đăng nhập máy bán hàng</b> — không cần số điện thoại hay mật khẩu riêng.</div><div class="ns-f">'
-     :'<div class="ns-f"><label class="sm">Số điện thoại<input value="'+esc(p.sdt||'')+'" inputmode="tel" onchange="nsSua('+k+',\'sdt\',this.value)"></label>'+
-    '<label class="sm">Mật khẩu trang công việc<input value="'+esc(p.mk==null?'':p.mk)+'" placeholder="chưa đặt" onchange="nsSua('+k+',\'mk\',this.value)"></label>')+
-    (sh&&ds.indexOf('ship')>=0?'<label class="sm">Lương/giờ (đ)<input value="'+(sh.luongGio||0).toLocaleString('vi-VN')+'" inputmode="numeric" oninput="dinhDangTien(this)" onchange="nsShipSua('+k+',\'luongGio\',this.value)"></label>'+
-        '<label class="sm">Biển số xe<input value="'+esc(sh.bienSo||'')+'" onchange="nsShipSua('+k+',\'bienSo\',this.value)"></label>':'')+'</div>'+
-    '<div class="sm" style="margin-top:12px">Bộ phận — bấm để thêm/bỏ · ★ = trưởng bộ phận</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">'+
+    '<div class="sm" style="margin-top:12px">Bộ phận: bấm để thêm hoặc bỏ · ★ = trưởng bộ phận</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px">'+
     Object.keys(NS_PHONG).map(function(dk){ var co=ds.indexOf(dk)>=0, laTr=tr.indexOf(dk)>=0;
       return '<span style="display:inline-flex;gap:2px"><button class="chip'+(co?' on':'')+'" aria-pressed="'+co+'" onclick="nsPhong('+k+',\''+dk+'\')">'+NS_PHONG[dk]+'</button>'+
         (co?'<button class="chip'+(laTr?' on':'')+'" aria-pressed="'+laTr+'" title="Trưởng bộ phận" onclick="nsTruongBat('+k+',\''+dk+'\')">★</button>':'')+'</span>'}).join('')+'</div>'+
-    (NS_BAO_PHONG&&NS_BAO_PHONG.key===p.key?'<div class="msg wa" style="margin-top:8px">'+NS_BAO_PHONG.html+(NS_HOANTAC&&NS_HOANTAC.key===p.key?' <button class="mini" onclick="nsHoanTac()">↶ Hoàn tác</button>':'')+'</div>':'');
-  if(p.code&&(String(p.mk||'')||Number(p.real))) h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"><button class="btn-nho" onclick="nsChep_(nsLinkCv_(),\'đường link\')">🔗 Chép link trang công việc</button>'+
-    '<button class="btn-nho" onclick="nsChep3_('+k+')">📋 Chép link + mã + mật khẩu (gửi Zalo)</button></div>';
-  h+='</div>';
-  var thieuBB=nsThieuBB_(p);
-  if(thieuBB) h='<div class="msg er" style="margin-bottom:12px"><b>⛔ Chưa được hoạt động</b> — còn thiếu bước bắt buộc: <b>'+esc(thieuBB)+'</b>. '+esc(p.name)+' chưa đăng nhập được trang công việc và chưa nhận được việc cho tới khi đủ.</div>'+h;
-  h+='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Quy trình vào làm — còn thiếu gì</h2>'+
-    '<span>'+nsPhong_(p).map(function(dk){return '<button class="mini" onclick="qtMo(\''+dk+'\')" title="Thiết lập quy trình bộ phận này">⚙ '+NS_PHONG[dk].split(' ').slice(1).join(' ')+'</button>'}).join(' ')+'</span></div>'+
+    (NS_BAO_PHONG&&NS_BAO_PHONG.key===p.key?'<div class="msg wa" style="margin:0 0 12px">'+NS_BAO_PHONG.html+(NS_HOANTAC&&NS_HOANTAC.key===p.key?' <button class="mini" onclick="nsHoanTac()">↶ Hoàn tác</button>':'')+'</div>':'');
+  /* Các phần dưới GẬP SẴN (không bỏ gì): mở ra vẫn chạy như cũ */
+  /* 29/12: thông tin + quy trình là MỘT danh sách — thiếu gì thì điền ngay tại dòng báo thiếu */
+  var oDien={ma:!p.code&&p.key!=='giamdoc'?'<button class="mini" onclick="nsCapMa('+k+')">Cấp mã tự động</button>':'',
+    mk:Number(p.real)?'':'<input value="'+esc(p.mk==null?'':p.mk)+'" placeholder="chưa đặt" aria-label="Mật khẩu trang công việc" onchange="nsSua('+k+',\'mk\',this.value)">',
+    sdt:'<input value="'+esc(p.sdt||'')+'" inputmode="tel" placeholder="chưa có" aria-label="Số điện thoại" onchange="nsSua('+k+',\'sdt\',this.value)">',
+    luong:sh?'<input value="'+(sh.luongGio||0).toLocaleString('vi-VN')+'" inputmode="numeric" aria-label="Lương mỗi giờ (đồng)" oninput="dinhDangTien(this)" onchange="nsShipSua('+k+',\'luongGio\',this.value)">':'',
+    bien:sh?'<input value="'+esc(sh.bienSo||'')+'" placeholder="chưa có" aria-label="Biển số xe" onchange="nsShipSua('+k+',\'bienSo\',this.value)">':''};
+  h+=gap('qt','Hồ sơ vào làm',th?'còn thiếu '+th+' bước':'đủ',
     nsQuyTrinh_(p).map(function(s){
     return '<div class="ns-st '+(s.ok?'ok':(s.bb?'thieu':'ok'))+'"><span>'+(s.ok?'✓':(s.bb?'!':'·'))+'</span><div><b>'+esc(s.t)+'</b>'+(s.bb?' <span class="tag'+(s.ok?'':' w')+'">bắt buộc</span>':'')+
       (s.tay?' <label class="sm" style="margin-left:6px"><input type="checkbox" '+(s.ok?'checked':'')+' onchange="nsTichXong('+k+',\''+s.id+'\',this.checked)"> đã xong</label>':'')+
-      '<div class="sm">'+s.h+'</div></div></div>'}).join('')+'</div>';
+      '<div class="sm">'+s.h+'</div>'+(oDien[s.id]?'<div class="ns-o">'+oDien[s.id]+'</div>':'')+'</div></div>'}).join('')+
+    (p.code&&(String(p.mk||'')||Number(p.real))?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"><button class="btn-nho" onclick="nsChep_(nsLinkCv_(),\'đường link\')">🔗 Chép link trang công việc</button>'+
+      '<button class="btn-nho" onclick="nsChep3_('+k+')">📋 Chép link + mã + mật khẩu (gửi Zalo)</button></div>':'')+
+    (ds.length?'<div class="sm" style="margin-top:10px">Đổi các bước của bộ phận: '+ds.map(function(dk){return '<button class="mini" onclick="qtMo(\''+dk+'\')">⚙ '+NS_PHONG[dk].split(' ').slice(1).join(' ')+'</button>'}).join(' ')+'</div>':''),!!thieuBB);
   var lk=[[L.viec.length,'việc đang giao chưa xong',L.tre.length?L.tre.length+' việc đã quá hạn: '+L.tre.map(function(t){return esc(t.title)+' (trễ '+nsTre_(t)+' ngày)'}).join('; '):'không có việc nào quá hạn','Mở Điều hành công việc',L.tre.length?'bad':'',"tab('vc')"],
     [L.donLen.length,'đơn người này đã lên (bán)','','Xem các đơn ở Sổ cái','',"nsXemDon_('"+p.key+"','len')"],
     [L.donGiao.length,'đơn người này cầm đi giao','','Xem các đơn ở Sổ cái','',"nsXemDon_('"+p.key+"','giao')"],
     [VN(L.tienChuaThu)+'đ','tiền khách còn nợ ở các đơn người này giao',L.chuaThu.length+' đơn chưa thu','Xem các đơn còn nợ',L.chuaThu.length?'w':'',"nsXemDon_('"+p.key+"','no')"]];
-  h+='<div class="card"><h2>Người này đang dính tới những gì</h2><div class="sm" style="margin:-6px 0 10px">Số việc, số đơn đang gắn tên người này ở các phần khác của phần mềm — '+
-    'để biết trước nếu đổi bộ phận hay cho nghỉ thì ảnh hưởng tới đâu. Bấm vào một ô để xem chi tiết.</div><div class="ns-lk">'+lk.map(function(x){return '<div class="'+x[4]+'" role="button" tabindex="0" style="cursor:pointer" onclick="'+x[5]+'"><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(x[2]?'<span>'+x[2]+'</span>':'')+'<small>↳ '+x[3]+'</small></div>'}).join('')+'</div>'+veNsMap_(p,L)+'</div>';
-  if(p.key!=='giamdoc') h+='<div class="card"><h2>Thay đổi lớn — xem trước hệ quả rồi mới làm</h2><div class="row" style="gap:6px">'+
+  h+=gap('lk','Đang dính tới những gì',L.viec.length+' việc · '+(L.donLen.length+L.donGiao.length)+' đơn',
+    '<div class="sm" style="margin:0 0 10px">Số việc, số đơn đang gắn tên người này ở các phần khác của phần mềm, '+
+    'để biết trước nếu đổi bộ phận hay cho nghỉ thì ảnh hưởng tới đâu. Bấm vào một ô để xem chi tiết.</div><div class="ns-lk">'+lk.map(function(x){return '<div class="'+x[4]+'" role="button" tabindex="0" style="cursor:pointer" onclick="'+x[5]+'"><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(x[2]?'<span>'+x[2]+'</span>':'')+'<small>↳ '+x[3]+'</small></div>'}).join('')+'</div>'+veNsMap_(p,L));
+  h+=gap('lon',Number(p.real)?'Cho nghỉ, cho làm lại':'Xoá khỏi danh sách','xem trước hệ quả rồi mới làm',
+    p.key!=='giamdoc'?'<div class="row" style="gap:6px">'+
     (Number(p.real)?(lam?'<button class="btn-nho" onclick="nsXemTruoc(\'nghi\')">Cho nghỉ (ngưng tài khoản)</button>':'<button class="btn-nho" onclick="nsLamLai('+k+')">Cho làm lại</button>')+
-      '<span class="sm">Tài khoản bán hàng không xoá hẳn — để đơn cũ vẫn khớp tên.</span>'
-     :'<button class="btn-nho" style="color:var(--bad)" onclick="nsXemTruoc(\'xoa\')">Xoá khỏi danh sách</button>')+'</div></div>';
+      '<span class="sm">Tài khoản bán hàng không xoá hẳn, để đơn cũ vẫn khớp tên.</span>'
+     :'<button class="btn-nho" style="color:var(--bad)" onclick="nsXemTruoc(\'xoa\')">Xoá khỏi danh sách</button>')+'</div>':'');
+  h+='</div>';
+  if(thieuBB) h='<div class="msg er" style="margin-bottom:12px"><b>⛔ Chưa được hoạt động</b>, còn thiếu bước bắt buộc: <b>'+esc(thieuBB)+'</b>. '+esc(p.name)+' chưa đăng nhập được trang công việc và chưa nhận được việc cho tới khi đủ.'+(ds.indexOf('ship')>=0?' Tên vẫn có ở ô chọn người giao và ở xếp chuyến.':'')+' Điền ngay ở mục Hồ sơ vào làm bên dưới.</div>'+h;
   e.innerHTML=h }
 /* Sơ đồ: người ở giữa, những nơi đang đọc hồ sơ này xung quanh. Liền xanh = đang
    nối, đứt đỏ = thiếu bước nên chưa nối, xám = không áp dụng. */
@@ -10125,6 +10150,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261229a', ngay:'29/12/2026', ten:'Tab Nhân sự gọn lại', muc:[['moi','Mở tab chỉ còn hàng lọc bộ phận, danh sách người và ô thêm người. Thêm người thì chọn bộ phận ngay tại chỗ.'],['moi','Bấm vào một người: thấy tên, trạng thái, bộ phận. Mật khẩu, số điện thoại, lương, biển số gom về một mục Hồ sơ vào làm: thiếu gì thì điền ngay tại dòng đó. Các đơn đang dính tới, cho nghỉ hoặc xoá vẫn còn, bấm vào tên từng phần để mở.']]},
  {ban:'20261229b', ngay:'29/12/2026', ten:'Màu sáng giống máy nhân viên, mã QR xem thử', muc:[['moi','Chế độ sáng của máy quản lý đổi sang cùng bộ màu trắng và tím than với máy nhân viên. Chế độ tối giữ nguyên.'],['moi','Vận hành → Mã QR: lưu xong hiện ngay mã xem thử. Quét bằng app ngân hàng, thấy đúng tên chủ tài khoản thì xong; sai thì bấm Xoá.']]},
  {ban:'20261228j', ngay:'28/12/2026', ten:'Mở trang không còn chớp giao diện tối', muc:[['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
  {ban:'20261223c', ngay:'23/12/2026', ten:'Đặt tài khoản mã QR cho máy nhân viên',
