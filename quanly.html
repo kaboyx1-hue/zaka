@@ -7460,6 +7460,11 @@ function kiemSkuMoi_(){
   $('skuLoi').textContent=l||canh; $('skuLoi').style.color=l?'':'var(--warn)'; $('btnDoiSku').disabled=!v||!!l;
   $('btnDoiSku').textContent=trung.length?'Gắn trùng SKU '+v:'Đổi mã'; return l?'':v;
 }
+/* Đổi mã trong một cài đặt lồng nhau: chuỗi nào đúng bằng mã cũ thì thành mã mới, khoá nào là mã cũ thì chuyển sang khoá mã mới (phần của món đang đổi thắng). */
+function doiMaSau_(o,cu,moi){ var doi=false, con=function(v){ return v&&typeof v==='object'&&doiMaSau_(v,cu,moi) };
+  if(Array.isArray(o)) o.forEach(function(v,i){ if(v===cu){ o[i]=moi; doi=true } else if(con(v)) doi=true });
+  else Object.keys(o).forEach(function(k){ var v=o[k]; if(v===cu){ o[k]=moi; doi=true } else if(con(v)) doi=true; if(k===cu){ o[moi]=o[k]; delete o[k]; doi=true } });
+  return doi }
 async function luuDoiSku_(){
   var cu=DOI_SKU, moi=kiemSkuMoi_(); if(!cu||!moi||!GIA[cu]) return;
   var trung=monCungSku_(moi,cu);
@@ -7487,6 +7492,9 @@ async function luuDoiSku_(){
     var p=GIA[cu]; xoaGia_(cu); p.sku=moi; GIA[moi]=p;
     if(KF.M&&KF.M.sku===cu) KF.M.sku=moi;   /* 29/12: khung sửa đang mở đi theo mã mới */
     var Kd=kfDs_(), doiK=false; Kd.forEach(function(k){ (k.ds||[]).forEach(function(x){ if(x[0]===cu){ x[0]=moi; doiK=true } }) }); if(doiK) set('khung',Kd);   /* 29/12: ô trong khung trỏ sang mã mới — trước đây khung giữ mã cũ nên món rơi ra thành món lẻ */
+    /* 29/12 (điều phối): bảng giá theo số lượng, mức combo, nhãn, nhóm hiện, quy định quà đều khoá theo MÃ THÔ → đổi mã mà không đổi theo thì món mất bảng giá, nhân viên bán sai giá.
+       Ghi qua đúng đường set() sẵn có (→ CAI_DAT_QL → phát kèm bảng giá xuống máy NV). Gắn trùng SKU ở nhánh trên không tới đây vì mã máy không đổi. */
+    ['bac','qdthem','nhanmon','nhomhien'].forEach(function(kh){ var o=get(kh,null); if(o&&doiMaSau_(o,cu,moi)) set(kh,o) });
     if(MASAN[cu]){ msDat_(cu,''); if(MASAN[cu]) MASAN[moi]=MASAN[cu]; delete MASAN[cu]; set('masan',MASAN) }   // đổi mã thật → SKU hiển thị theo mã mới, mã Shopee cũ giữ lại (khép ngày) để còn đọc đơn cũ
     Object.keys(ALIAS).forEach(function(k){ if(ALIAS[k]===cu) ALIAS[k]=moi });
     ALIAS[cu]=moi; delete GIA_CHON[cu];
