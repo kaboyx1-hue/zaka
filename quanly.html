@@ -1040,7 +1040,7 @@ body.sang button,body.sang input,body.sang select,body.sang textarea{font-family
 body.sang input:not([type=checkbox]):not([type=radio]),body.sang select,body.sang textarea{background:#FFFEFB;border:1px solid var(--line)}
 body.sang input:focus,body.sang select:focus,body.sang textarea:focus{border-color:var(--acc);outline:2px solid #D5D0EE}
 body.sang .card,body.sang dialog{border-radius:22px;border-color:var(--line);box-shadow:var(--shadow)}
-body.sang h1,body.sang h2,body.sang h3{color:var(--acc)}
+body.sang h1,body.sang h2,body.sang h3{color:var(--acc);font-weight:700}
 body.sang header{background:#FCFAF5;color:var(--tx);box-shadow:none}body.sang header div{color:var(--tx2);opacity:1}
 body.sang .side{background:#FCFAF5;box-shadow:none}
 body.sang .side-brand .mark{background:#ECEBF6;color:#4A3F8F}
@@ -3424,8 +3424,9 @@ napSangToi();
    Tab đó là một trang riêng nhúng vào (truc.html) nên phải báo sang cho nó biết,
    nó tự đổi bảng màu. Bọc ngoài 2 hàm có sẵn thay vì sửa ruột chúng. */
 function baoSangToiChoVc(){
-  var f=$('ifVc'); if(!f||!f.contentWindow) return;
+  var f=$('ifVc')||{}; if(!f.contentWindow) f={contentWindow:{postMessage:function(){}}};
   f.contentWindow.postMessage({type:'giao-dien', sang:document.body.classList.contains('sang')}, '*');
+  var t=$('ifTs'); if(t&&t.contentWindow) t.contentWindow.postMessage({type:'giao-dien', sang:document.body.classList.contains('sang')}, '*');   /* 29/12: trang Tính giá sàn cũng theo sáng/tối */
 }
 (function(){
   var doiGoc=doiSangToi, napGoc=napSangToi;
@@ -4253,7 +4254,7 @@ function guiCatalogChoTs(){
 // việc gửi catalog trước khi bên kia kịp lắng nghe (postMessage gửi sớm quá
 // sẽ mất tin, không có cách gửi lại).
 window.addEventListener('message', function(e){
-  if (e.data && e.data.type === 'ts-ready'){ guiCatalogChoTs(); guiTinhGiaChoTs(); guiLuongShipperChoTs(); guiKhoChoTs_() }
+  if (e.data && e.data.type === 'ts-ready'){ baoSangToiChoVc(); guiCatalogChoTs(); guiTinhGiaChoTs(); guiLuongShipperChoTs(); guiKhoChoTs_() }
   if (e.data && e.data.type === 'tg-kho-luu'){ set('tinhgia', e.data.data||{}) }
   if (e.data && e.data.type === 'tg-luu') nhanLuuTinhGiaTuTs_(e.data.item);
   if (e.data && e.data.type === 'tg-xoa') nhanXoaTinhGiaTuTs_(e.data.ma);

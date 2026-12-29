@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Điều hành công việc</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap">
 <script>
 /**
  * @license React
@@ -330,22 +330,31 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
    sang; phan mem quan ly bao sang day moi lan doi (xem doiSangToi/napSangToi ben
    quanly.html), trang tu gan class .sang len body. Moi mau deu di qua 13 bien
    duoi day nen khong phai sua tung cho. */
-body.sang {
-  --bg: #F1F5F3;
-  --panel: #FFFFFF;
-  --panel-2: #F7FAF8;
-  --panel-3: #EBF1EE;
-  --border: #D6E1DC;
-  --text: #11211E;
-  --text-dim: #4D675F;
-  --text-faint: #7B928A;
-  --gold: #8A5A0B;
-  --gold-soft: #FBF0D8;
-  --sage: #1B7A5A;
-  --coral: #B93A22;
-  --coral-soft: #FBE6E1;
+body.sang {   /* 29/12/2026: bộ màu sáng của máy nhân viên (index.html); --gold ở chế độ sáng là màu NHẤN tím than */
+  --bg: #FCFAF5;
+  --panel: #FFFEFB;
+  --panel-2: #F5F3EC;
+  --panel-3: #ECEBF6;
+  --border: #E7E1CF;
+  --text: #333B49;
+  --text-dim: #5F6877;
+  --text-faint: #5F6877;
+  --gold: #4A3F8F;
+  --gold-soft: #ECEBF6;
+  --sage: #35703F;
+  --coral: #A4472C;
+  --coral-soft: #F6E2DA;
   color-scheme: light;
+  font-family: Manrope, system-ui, sans-serif; font-size-adjust: .5;
 }
+body.sang h1, body.sang h2, body.sang h3 { font-family: inherit; font-weight: 700; color: #4A3F8F; }
+body.sang .btn.primary, body.sang .seg-btn.active, body.sang .status-btns button.on, body.sang .brand-mark { color: #FFFEFA; }
+body.sang .brand-mark { background: #4A3F8F; font-family: inherit; }
+body.sang, body.sang * { font-family: Manrope, system-ui, sans-serif !important; }
+body.sang .sidebar { background: #FCFAF5; }
+body.sang .nav-item.active { background: #ECEBF6; border-color: #D5D0EE; }
+body.sang .nav-dot { border-color: #FCFAF5; }
+body.sang .emp-code { font-family: ui-monospace, monospace !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body {
