@@ -1956,7 +1956,7 @@ function tien(n){return (Math.round(n)||0).toLocaleString('vi-VN')+' đ'}
    thì dùng đúng mặc định cũ. CHỈ chỉnh được trên máy quản lý này — máy
    nhân viên (index.html) vẫn dùng mặc định cũ cho tới khi đồng bộ qua
    Apps Script (cần chủ duyệt riêng, xem CLAUDE.md). */
-var NGUONG_HH_MACDINH_={hang:[{ten:'Thân thiết',tu:1000000},{ten:'Khách quen',tu:3000000},{ten:'VIP',tu:6000000}],vvipBreeder:40000000,quay:['NV04']};
+var NGUONG_HH_MACDINH_={hang:[{ten:'Thân thiết',tu:1000000},{ten:'VIP',tu:3000000},{ten:'VVIP',tu:6000000}],vvipBreeder:40000000,quay:['NV04']};
 var NGUONG_HH_=get('nguongHuyHieu', NGUONG_HH_MACDINH_);
 /* LOẠI KHÁCH + HẠNG — chủ 29/12: Sỉ tách 3 loại, hạng khách lẻ theo tiền mua 12 tháng gần nhất, không đổi giá. CHÉP Y HỆT laSi_/hangMoc_/moc12T_/hangCua_ ở index.html. */
 function laSi_(k){ return /^Sỉ/.test(String(k||'').normalize('NFC')) }
@@ -1966,7 +1966,7 @@ function hangMoc_(){ var o=NGUONG_HH_;
   return {ds:(o.hang||NGUONG_HH_MACDINH_.hang).filter(function(x){ return x.ten&&x.tu>0 }).sort(function(a,b){ return a.tu-b.tu }), vvip:Number(o.vvipBreeder)||NGUONG_HH_MACDINH_.vvipBreeder, quay:o.quay||NGUONG_HH_MACDINH_.quay} }
 function moc12T_(){ var d=homNayVN_().split('-'), t=+d[0]*12+(+d[1]-1)-11; return Math.floor(t/12)+'-'+('0'+(t%12+1)).slice(-2) }
 function hangCua_(tien){ var ds=hangMoc_().ds, i=-1; ds.forEach(function(x,j){ if(tien>=x.tu) i=j });
-  return {hang:i<0?null:{loai:i===ds.length-1?'vip':'quen',nhan:ds[i].ten}, ke:ds[i+1]||null} }
+  return {hang:i<0?null:{loai:!i?'quen':i===ds.length-1?'vvip':'vip',nhan:ds[i].ten}, ke:ds[i+1]||null} }
 /* So khớp SĐT CHỊU ĐƯỢC lỗi mất số 0 đầu — ĐÚNG BẢN SAO của chuanSdt_ bên
    index.html, xem ghi chú đầy đủ ở đó (liên quan "Việc 3" trong CLAUDE.md). */
 /* Kênh trong hồ sơ khách (KHACH_HANG), cửa kh=1 có sẵn, máy quản lý vào bằng key. Hồ sơ thắng đơn cũ; riêng hồ sơ 'Lẻ' chỉ bỏ nhãn Sỉ. */
@@ -8284,7 +8284,7 @@ function veKH(){
   var sel=$('khKenh'), kenhCu=sel.value, dsK={}; all.forEach(function(o){dsK[o.kenh]=1});
   sel.innerHTML='<option value="">Tất cả loại khách</option>'+(Object.keys(dsK).filter(laSi_).length>1?'<option value="Sỉ*"'+(kenhCu==='Sỉ*'?' selected':'')+'>Sỉ, cả các loại</option>':'')+Object.keys(dsK).sort().map(function(k){return '<option'+(k===kenhCu?' selected':'')+'>'+esc(k)+'</option>'}).join('');
   var loc={'':['Tất cả',function(){return true}], no:['Còn nợ',function(o){return o.no>0}], roi:['Lâu chưa quay lại',function(o){return o.roiBo}],
-    vip:['VIP / Khách quen',function(o){return o.hh.some(function(b){return /vip|vvip|quen/.test(b.loai)})}], moi:['Khách mới (30 ngày)',function(o){return o.moi}]};
+    vip:['Khách có hạng',function(o){return o.hh.some(function(b){return /vip|vvip|quen/.test(b.loai)})}], moi:['Khách mới (30 ngày)',function(o){return o.moi}]};
   $('khLoc').innerHTML=Object.keys(loc).map(function(k){var n=all.filter(loc[k][1]).length;
     return '<button class="chip'+(KH_LOC===k?' on':'')+'" onclick="KH_LOC=\''+k+'\';KH_LIM=60;veKH()">'+loc[k][0]+' ('+n+')</button>'}).join('');
   var ds=all.filter(loc[KH_LOC]?loc[KH_LOC][1]:loc[''][1]).filter(function(o){
