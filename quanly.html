@@ -7502,7 +7502,7 @@ async function luuDoiSku_(){
       xoaGia_(moi) }
     var aCu=ALIAS[moi]; delete ALIAS[moi]; if(typeof ALIAS_HS!=='undefined') delete ALIAS_HS[moi];   // mã mới từng là mã cũ → gỡ dấu gộp cũ, tránh vòng
     if(aCu) ghiLS_({loai:'gop', chinh:moi, tenChinh:GIA[cu].ten, phu:[], snap:{}, noi:'Dùng lại mã '+moi+' (trước là mã cũ của '+aCu+') cho '+cu+' → '+moi});
-    var p=GIA[cu]; xoaGia_(cu); p.sku=moi; GIA[moi]=p;
+    var p=GIA[cu]; xoaGia_(cu); p.sku=moi; GIA[moi]=p; delete XOA_TAY[moi]; set('xoatay',XOA_TAY);   /* 29/12: mã mới vừa nhường từ món ngừng bán (xoaGia_) không được nằm trong danh sách xoá gửi máy chủ, kẻo món vừa đổi mã bị bỏ */
     if(KF.M&&KF.M.sku===cu) KF.M.sku=moi;   /* 29/12: khung sửa đang mở đi theo mã mới */
     var Kd=kfDs_(), doiK=false; Kd.forEach(function(k){ (k.ds||[]).forEach(function(x){ if(x[0]===cu){ x[0]=moi; doiK=true } }) }); if(doiK) set('khung',Kd);   /* 29/12: ô trong khung trỏ sang mã mới — trước đây khung giữ mã cũ nên món rơi ra thành món lẻ */
     /* 29/12 (điều phối): bảng giá theo số lượng, mức combo, nhãn, nhóm hiện, quy định quà đều khoá theo MÃ THÔ → đổi mã mà không đổi theo thì món mất bảng giá, nhân viên bán sai giá.
