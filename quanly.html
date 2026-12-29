@@ -2748,6 +2748,11 @@ function veLam(){
     vi:'Khách từ chối nhận và đã chọn <b>hoàn hàng</b>, nhưng đơn vẫn đang tính vào doanh thu và công nợ. Mở Sổ cái rồi huỷ từng đơn như huỷ thường.',
     nut:'Xem trong Sổ cái', ham:'xemHoan_()'});
 
+  var tlLo=tlLoVon_(), dauTl=tlLo.map(function(l){ return l.id+':'+l.gia }).join();
+  if(tlLo.length && get('anviec',{}).tl!==dauTl) viec.push({ an:['tl',dauTl], do:true, ten:tlLo.length+' lô thanh lý đang bán dưới giá vốn',
+    vi:tlLo.map(function(l){ var p=GIA[l.sku]; return '<b>'+l.id+'</b> · '+esc(p.ten)+' ('+esc(l.dau)+'): bán '+f0_(l.gia)+'đ, vốn '+f0_(p.von)+'đ, '+esc(l.nguoi||'')+' khai' }).join('<br>')+'<br>Thấy đúng thì bấm ✕ để ẩn. Không đúng thì mở ra sửa giá hoặc dừng bán.',
+    nut:'Xem các lô thanh lý', ham:"tab('gia');tlMo_()" });
+
   // ── Việc 1: món trùng nhau ──
   var nhom=nhomTrungTen();
   if(nhom.length) viec.push({
@@ -3053,7 +3058,7 @@ function gomVaDon_(phu, chinh, lyDo, hs){
   ALIAS[phu]=chinh;
   if(hs>0 && hs!==1){ ALIAS_HS[phu]=hs; g.hs=hs } else {
     delete ALIAS_HS[phu];
-    var tl=get('thanhly',null); if(tl&&doiMaSau_(tl,phu,chinh)) set('thanhly',tl);   // lô thanh lý theo mã gốc
+    tlDoiMa_(phu,chinh);
     boGopGR_(phu); GOP_GR.push({cu:phu,moi:chinh}); set('gopgr',GOP_GR); setTimeout(dayGopGR_,0);   // 11/12/2026 (gopgr)
   }
   set('aliashs',ALIAS_HS);
@@ -3729,7 +3734,7 @@ var TRUC_DA_NAP=false, TRUC_LUU_LUC=0, KEO_BAT_DAU=0;
    CAI_DAT_QL (1 dòng/khoá, giá trị JSON). Lần đầu một máy nối vào: GỘP phần máy đó đang có với
    phần trên Sheet (không mất quyết định nào của máy nào) rồi đẩy lên. Từ đó Sheet là bản gốc.
    ponytail: ghi đè cả gói — hai máy cùng sửa trong ~20 giây thì bản ghi sau thắng. */
-var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','tndn','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem','giaoca','qrtk','thanhly'];   // 16/12: 'nhaxe' không gửi cả bảng nữa — sửa từng nhà xe qua cửa 'nhaxe' (nxGui_)
+var CD_KHOA=['alias','khacmon','ksxong','anviec','hanthu','nguongHuyHieu','lydogom','ks_phieu','tinhgia','cpcd','tndn','aliashs','maunhom','lsbg','dongxet','masan','dsshopee','khung','bac','nhomhien','nhanmon','qdthem','giaoca','qrtk'];   // 16/12: 'nhaxe' không gửi cả bảng nữa — sửa từng nhà xe qua cửa 'nhaxe' (nxGui_)
 /* 26/11/2026 — MÃ SHOPEE riêng từng món ({mã ZAKA: mã Shopee}). Mã ZAKA vẫn là khoá duy nhất (đơn, giá vốn bám theo);
    mã Shopee được phép TRÙNG giữa nhiều món (chủ cố ý) → món dùng chung có nhãn vàng + khối "theo dõi đặc biệt" ở Cảnh báo.
    Lưu trong cài đặt chung các máy quản lý (CAI_DAT_QL), không thêm cột Sheet. */
@@ -3862,7 +3867,7 @@ function napCaiDat_(ds){
   if(sv.masan===undefined && !Object.keys(MASAN).length){ MASAN=JSON.parse(JSON.stringify(MASAN_MAC_DINH_)); set('masan',MASAN) }   // 26/11: 3 mã dùng chung chủ chốt
   // nạp lại biến đang chạy
   ALIAS=get('alias',{}); KHAC_MON=get('khacmon',{}); KS_XONG=get('ksxong',{})||{}; LY_DO_GOM=get('lydogom',{});
-  HAN_THU=get('hanthu',7); NGUONG_HH_=get('nguongHuyHieu',NGUONG_HH_MACDINH_); CPCD=get('cpcd',{}); set('nhaxe',sv.nhaxe||[]); set('nhaxexoa',sv.nhaxexoa||[]); NHA_XE=get('nhaxe',[]).concat(NHA_XE.filter(function(x){ return x._moi })); NX_XOA=get('nhaxexoa',[]); ALIAS_HS=get('aliashs',{}); MAU_NHOM=get('maunhom',{}); LS_BG=get('lsbg',[]); DH_XET=get('dongxet',{});
+  HAN_THU=get('hanthu',7); NGUONG_HH_=get('nguongHuyHieu',NGUONG_HH_MACDINH_); CPCD=get('cpcd',{}); set('thanhly',sv.thanhly||{}); if($('dlgTL').open) tlVeDs_(); set('nhaxe',sv.nhaxe||[]); set('nhaxexoa',sv.nhaxexoa||[]); NHA_XE=get('nhaxe',[]).concat(NHA_XE.filter(function(x){ return x._moi })); NX_XOA=get('nhaxexoa',[]); ALIAS_HS=get('aliashs',{}); MAU_NHOM=get('maunhom',{}); LS_BG=get('lsbg',[]); DH_XET=get('dongxet',{});
   if(GIA){ if(donAlias_() && !lanDau) henDayVon_();   // 16/11/2026: dọn tự gộp vào chính nó / gộp vòng tròn / quy đổi cũ
     var va=false; Object.keys(ALIAS).forEach(function(k){ if(GIA[k]&&!GIA[k].gopVao&&ALIAS[k]!==k){ GIA[k].gopVao=skuChinh(k); GIA[k].ngung=true; va=true } });
     if(goSotGop_()) va=true; if(va) set('gia',GIA); dongBoQuyDoi_() }
@@ -7022,48 +7027,55 @@ function kfLuuBac_(){ var bao=function(k,chu){ BAC_MO[k]=true; BAC_TIM=''; veBac
 /* ── HÀNG TẶNG — 12/12/2026 chủ: "1 tải citycat mặc định 1 túi men tặng thì không cần nhấn tặng thêm 1 lần nữa".
    Quy định nằm chung khoá 'bac': quaDs [{id, nhom (khoá nhóm bậc giá) | mua:[mã], don:'tai'|'le', moi, qua, sl, on, combo}],
    tangChon [mã nhân viên được bấm 🎁]. Máy nhân viên tự thêm dòng tặng. laTang_/boChuTang_/quaDs_ GIỐNG index.html — sửa 1 bên phải sửa bên kia. */
-/* ── HÀNG THANH LÝ — 29/12/2026 (lời chủ ở index.html). Khoá 'thanhly' {L3:{id,sku,gia,sl,dau,hsd,luc,tat}}: 1 lô = 1 kệ hàng có dấu riêng, dán mã lô.
+/* ── HÀNG THANH LÝ — 29/12/2026 (lời chủ ở index.html). Khoá 'thanhly' {L3:{id,sku,gia,sl,dau,hsd,nguoi,luc,lan,tat}}: 1 lô = 1 kệ hàng có dấu riêng, dán mã lô.
+   Nhân viên hay quản lý khai đều dùng ngay; ghi TỪNG lô qua cửa 'thanhly' (máy chủ cấp số lô), KHÔNG nằm trong CD_KHOA.
    Không tạo mã mới: đơn giữ mã + vốn món gốc. Số đã bán đếm từ tên dòng đơn (laTL_, GIỐNG index.html). Lô đã dừng/hết giữ lại để tra, không xoá. */
 function laTL_(x){ var m=/ — THANH LÝ (L\d+)/.exec(x&&x.ten||''); return m?m[1]:'' }
 function tlDs_(){ var o=get('thanhly',null)||{}; return Object.keys(o).map(function(k){ return o[k] }) }
 function tlDaBan_(id){ return slSo_(SO.reduce(function(t,d){ return d.huy?t:(d.dong||[]).reduce(function(a,x){ return laTL_(x)===id?a+(Number(x.sl)||0)*(x.hs||1):a },t) },0)) }
-function tlTT_(l){ return l.tat?'Đã dừng':l.hsd&&l.hsd<homNayVN_()?'Quá hạn, tự ẩn':tlDaBan_(l.id)>=l.sl?'Đã bán hết':'' }   // '' = đang bán
+function tlTT_(l){ return l.tat?'Đã dừng':tlDaBan_(l.id)>=l.sl?'Đã bán hết':'' }   // '' = đang bán
 function tlChu_(l){ return 'THANH LÝ '+l.id+': '+l.dau+(l.hsd?', hạn '+ngayVi_(l.hsd):'') }
 function tlTag_(sku){ return tlDs_().some(function(l){ return l.sku===sku&&!tlTT_(l) })?'<span class="bgTag tlTag" title="Đang có hàng thanh lý">Thanh lý</span>':'' }
 function tlHTML_(sku){ var ds=tlDs_().filter(function(l){ return l.sku===sku&&!tlTT_(l) });
   return '<fieldset class="kfQd" id="kfTl"><legend>Hàng thanh lý</legend><p class="sm" style="margin:0">'+(ds.length?ds.map(function(l){ return '<b>'+esc(tlChu_(l))+'</b> · '+f0_(l.gia)+'đ · còn '+slSo_(l.sl-tlDaBan_(l.id)) }).join('<br>'):'Chưa có lô nào đang bán.')+
     '</p><button class="btn2" style="width:100%;margin-top:8px" onclick="tlMo_('+kfQ_(sku)+')">'+(ds.length?'Xem, thêm lô thanh lý':'+ Khai lô thanh lý')+'</button></fieldset>' }
-var TL_F=null;   // lô đang khai / đang sửa
-/* ponytail: 2 máy quản lý khai lô mới trong cùng ~20 giây sẽ trùng số lô, máy lưu sau thắng; hiếm, cần thì cấp số ở máy chủ. */
-function tlMoi_(sku){ return {id:'L'+(tlDs_().reduce(function(a,l){ return Math.max(a,parseInt(l.id.slice(1),10)||0) },0)+1),sku:sku||'',gia:'',sl:'',dau:'',hsd:''} }
+function tlLoVon_(){ return tlDs_().filter(function(l){ var p=GIA[l.sku]; return p&&coVon_(p)&&l.gia<p.von&&!tlTT_(l) }) }
+async function tlGui_(o){ if(!QCFG.url||!QCFG.key) return 'Cần link và mật khẩu quản lý.';
+  try{ var j=JSON.parse(await (await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'thanhly'},o))})).text());
+    if(j.thanhly) set('thanhly',j.thanhly); if(!j.ok||!j.thanhly) return j.loi||'Máy chủ chưa có phần hàng thanh lý.'; TL_MOI=j.id; tlVeNgoai_(); return ''
+  }catch(e){ return 'Chưa lưu được, thử lại khi có mạng.' } }
+function tlDoiMa_(cu,moi){ if(tlDs_().some(function(l){ return l.sku===cu })) tlGui_({op:'doima',cu:cu,moi:moi}).then(function(e){ if(e) alert('Lô thanh lý của mã '+cu+' chưa chuyển sang '+moi+': '+e) }) }
+var TL_F=null, TL_MOI='';   // lô đang khai / đang sửa; mã lô máy chủ vừa trả
+function tlMoi_(sku){ return {id:'',lan:0,sku:sku||'',gia:'',sl:'',dau:'',hsd:'',khoa:'QL-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)} }
 function tlMo_(sku){ TL_F=tlMoi_(sku&&skuChinh(sku)); tlVe_(); if(!$('dlgTL').open) $('dlgTL').showModal() }
-function tlVe_(loi){ var F=TL_F, p=GIA[F.sku], dv=esc((p&&p.dvt||'cái').toLowerCase()), sua=!!(get('thanhly',null)||{})[F.id];
-  $('tlThan').innerHTML='<h3 style="margin:0 44px 4px 0">Hàng thanh lý</h3><p class="sm" style="margin:0 0 10px">Khai trên món đang có, không cần tạo mã mới. Giá vốn vẫn theo món gốc. Bán đủ số thì máy nhân viên tự ẩn lô.</p>'+
-    '<section class="kfK" style="padding:12px 14px"><b>'+(sua?'Sửa lô '+F.id:'Khai lô mới: '+F.id)+'</b>'+
+function tlVe_(loi,xong){ var F=TL_F, p=GIA[F.sku], dv=esc((p&&p.dvt||'cái').toLowerCase()), sua=!!F.id;
+  $('tlThan').innerHTML='<h3 style="margin:0 44px 4px 0">Hàng thanh lý</h3><p class="sm" style="margin:0 0 10px">Khai trên món đang có, không cần tạo mã mới. Giá vốn vẫn theo món gốc. Nhân viên cũng tự khai được. Bán đủ số thì lô tự ẩn.</p>'+
+    '<section class="kfK" style="padding:12px 14px"><b>'+(sua?'Sửa lô '+F.id:'Khai lô mới')+'</b>'+
     (p?'<div style="margin:8px 0">'+esc(p.ten)+' <span class="sm">· giá thường '+f0_(p.gb||0)+'đ/'+dv+'</span>'+(sua?'':' <button class="mini" onclick="tlGiu_();TL_F.sku=\'\';tlVe_()">Đổi món</button>')+(p.ngung?'<div style="color:var(--bad);font-size:13px">Món này đang ngừng bán nên máy nhân viên không thấy. Bấm "Bán lại" cho món trước.</div>':'')+'</div>':
       '<label>Món nào<input id="tlTim" placeholder="Gõ tên hoặc mã món…" autocomplete="off" oninput="tlTim_()"></label><div id="tlKq"></div>')+
     '<div class="kf2"><label>Giá thanh lý 1 '+dv+'<input id="tlGia" inputmode="numeric" value="'+(F.gia||'')+'" oninput="tlLai_()"></label><label>Số lượng ('+dv+')<input id="tlSl" inputmode="decimal" value="'+esc(String(F.sl||'').replace('.',','))+'"></label></div>'+
     '<div class="kf2"><label>Dấu nhận biết<input id="tlDau" maxlength="40" placeholder="vd móp hộp, rách bao" value="'+esc(F.dau)+'" oninput="tlLai_()"></label><label>Hạn dùng (nếu có)<input id="tlHsd" type="date" value="'+esc(F.hsd||'')+'" onchange="tlLai_()"></label></div>'+
-    '<div id="tlLai" class="sm" style="margin:6px 0"></div>'+(loi?'<div class="msg er">'+loi+'</div>':'')+
-    '<div class="kf2 kfNut"><button class="btn2" onclick="'+(sua?'TL_F=tlMoi_();tlVe_()':'$(\'dlgTL\').close()')+'">Huỷ</button><button class="btn" onclick="tlLuu_()">'+(sua?'Lưu lô '+F.id:'Lưu, gửi xuống máy nhân viên')+'</button></div></section>'+
-    '<div id="tlDsLo">'+(tlDs_().sort(function(a,b){ return (tlTT_(a)?1:0)-(tlTT_(b)?1:0)||parseInt(b.id.slice(1),10)-parseInt(a.id.slice(1),10) }).map(function(l){ var tt=tlTT_(l), g=GIA[l.sku]||{};
-      return '<section class="kfK tlLo'+(tt?' quaTat':'')+'" style="padding:10px 14px"><div><b>'+l.id+'</b> · '+esc(g.ten||l.sku)+'</div><div class="sm">'+esc(l.dau)+(l.hsd?' · hạn '+ngayVi_(l.hsd):'')+' · '+f0_(l.gia)+'đ/'+esc((g.dvt||'cái').toLowerCase())+'</div>'+
-        '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="flex:1">Đã bán <b>'+slSo_(tlDaBan_(l.id))+'/'+l.sl+'</b> · <b style="color:var('+(tt?'--tx2':'--ok')+')">'+(tt||'Đang bán')+'</b></span><button class="btn2" onclick="tlSua_(\''+l.id+'\')">Sửa</button><button class="btn2" onclick="tlTat_(\''+l.id+'\')">'+(l.tat?'Bán tiếp':'Dừng bán')+'</button></div></section>' }).join('')||'<p class="sm">Chưa khai lô nào.</p>')+'</div>'; tlLai_() }
+    '<div id="tlLai" class="sm" style="margin:6px 0"></div>'+(loi?'<div class="msg er">'+esc(loi)+'</div>':xong?'<div class="msg ok">'+xong+'</div>':'')+
+    '<div class="kf2 kfNut"><button class="btn2" onclick="'+(sua?'TL_F=tlMoi_();tlVe_()':'$(\'dlgTL\').close()')+'">Huỷ</button><button class="btn" id="tlLuuNut" onclick="tlLuu_()">'+(sua?'Lưu lô '+F.id:'Lưu, gửi xuống máy nhân viên')+'</button></div></section>'+
+    '<div id="tlDsLo"></div>'; tlVeDs_(); tlLai_() }
+function tlVeDs_(){ $('tlDsLo').innerHTML=tlDs_().sort(function(a,b){ return (tlTT_(a)?1:0)-(tlTT_(b)?1:0)||b.id.slice(1)-a.id.slice(1) }).map(function(l){ var tt=tlTT_(l), g=GIA[l.sku]||{}, lo=coVon_(g)&&l.gia<g.von, qh=l.hsd&&l.hsd<homNayVN_();
+      return '<section class="kfK tlLo'+(tt?' quaTat':'')+'" style="padding:10px 14px"><div><b>'+l.id+'</b> · '+esc(g.ten||l.sku)+'</div><div class="sm">'+esc(l.dau)+(l.hsd?' · '+(qh?'<b style="color:var(--bad)">quá hạn từ '+ngayVi_(l.hsd)+'</b>':'hạn '+ngayVi_(l.hsd)):'')+' · '+f0_(l.gia)+'đ/'+esc((g.dvt||'cái').toLowerCase())+(lo?' · <b style="color:var(--bad)">dưới vốn '+f0_(g.von-l.gia)+'đ</b>':'')+'</div>'+
+        '<div class="sm">'+esc(l.nguoi||'')+' khai '+gioVN_(l.luc)+(l.suaBoi?'; '+esc(l.suaBoi)+' sửa '+gioVN_(l.suaLuc):'')+'</div>'+
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="flex:1">Còn <b>'+slSo_(Math.max(0,l.sl-tlDaBan_(l.id)))+'</b>/'+l.sl+' · <b style="color:var('+(tt?'--tx2':'--ok')+')">'+(tt||'Đang bán')+'</b></span><button class="btn2" onclick="tlSua_(\''+l.id+'\')">Sửa</button><button class="btn2" onclick="tlTat_(\''+l.id+'\')">'+(l.tat?'Bán tiếp':'Dừng bán')+'</button></div></section>' }).join('')||'<p class="sm">Chưa khai lô nào.</p>' }
 function tlGiu_(){ var F=TL_F; F.gia=n2($('tlGia').value)||''; F.sl=$('tlSl').value; F.dau=$('tlDau').value; F.hsd=$('tlHsd').value }
 function tlTim_(){ var q=$('tlTim').value.trim(); $('tlKq').innerHTML=q.length<2?'':Object.keys(GIA).filter(function(k){ var p=GIA[k]; return !p.ngung&&!p.gopVao&&khop_(p.ten+' '+k+' '+skuHien_(k),q) }).slice(0,8).map(function(k){ return '<button class="btn2" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="tlGiu_();TL_F.sku='+kfQ_(k)+';tlVe_()">'+esc(GIA[k].ten)+' <span class="sm">'+f0_(GIA[k].gb||0)+'đ</span></button>' }).join('')||'<p class="sm">Không thấy món nào khớp.</p>' }
 function tlLai_(){ var p=GIA[TL_F.sku], o=$('tlLai'), g=n2($('tlGia').value), d=$('tlDau').value.trim(); if(!p||!g){ o.innerHTML=''; return }
   var lai=g-(p.von||0), dv=esc((p.dvt||'cái').toLowerCase());
   o.innerHTML=(coVon_(p)?'Vốn '+f0_(p.von)+'đ → '+(lai<0?'<b style="color:var(--bad)">lỗ '+f0_(-lai)+'đ/'+dv+'</b>':'<b style="color:var(--ok)">lãi '+f0_(lai)+'đ/'+dv+'</b>')+'. ':'Món này chưa có giá vốn. ')+(p.gb&&g>=p.gb?'<b style="color:var(--warn)">Giá này không thấp hơn giá thường.</b> ':'')+
-    (d?'<br>Trên đơn và phiếu ghi: <b>'+esc(tlChu_({id:TL_F.id,dau:d,hsd:$('tlHsd').value}))+'</b>. Nhớ dán <b>'+TL_F.id+'</b> lên hàng.':'') }
-function tlLuu_(){ tlGiu_(); var F=TL_F, sl=slSo_(F.sl), dau=F.dau.replace(/[—|]/g,' ').replace(/\s+/g,' ').trim();
-  var loi=!GIA[F.sku]?'Chọn món trước.':!(F.gia>0)?'Điền giá thanh lý.':!(sl>0)?'Điền số lượng hàng thanh lý đang có.':dau.length<3?'Ghi dấu nhận biết để nhân viên không lấy nhầm hàng mới.':F.hsd&&F.hsd<homNayVN_()?'Hạn dùng đã qua. Hàng quá hạn không bán được.':'';
-  if(loi) return tlVe_(loi);
-  var o=get('thanhly',null)||{}, cu=o[F.id]; o[F.id]=Object.assign({},cu,{id:F.id,sku:F.sku,gia:F.gia,sl:sl,dau:dau,hsd:F.hsd||'',luc:cu&&cu.luc||homNayVN_()});
-  tlGhi_(o); bao('giaMsg','Đã lưu lô <b>'+F.id+'</b>: '+esc(GIA[F.sku].ten)+'. Nhớ dán '+F.id+' lên hàng.','ok'); TL_F=tlMoi_(); tlVe_() }
-function tlGhi_(o){ var xong=tlDs_().filter(tlTT_).map(function(l){ return l.id }).sort(function(a,b){ return a.slice(1)-b.slice(1) }); xong.slice(0,Math.max(0,xong.length-60)).forEach(function(k){ delete o[k] });   // giữ 60 lô cũ gần nhất cho vừa 1 ô Sheet
-  set('thanhly',o); var k=$('kfTl'); if(k&&KF.M){ var x=KF.M.kieu==='le'?KF.M.sku:((kfDs_()[KF.M.ki]||{ds:[]}).ds[KF.M.i]||[])[0]; if(x) k.outerHTML=tlHTML_(x) } if(GIA_KIEU==='khung') kfVeDs_(); else veGia() }
+    ($('tlHsd').value&&$('tlHsd').value<homNayVN_()?'<b style="color:var(--bad)">Hàng đã quá hạn: vẫn bán được, máy nhân viên sẽ nhắc báo khách.</b> ':'')+(d?'<br>Trên đơn và phiếu ghi: <b>'+esc(tlChu_({id:TL_F.id||'(mã lô)',dau:d,hsd:$('tlHsd').value}))+'</b>':'') }
+async function tlLuu_(){ tlGiu_(); var F=TL_F, sl=slSo_(F.sl), dau=F.dau.trim();
+  var loi=!GIA[F.sku]?'Chọn món trước.':!(F.gia>0)?'Điền giá thanh lý.':!(sl>0)?'Điền số lượng hàng thanh lý đang có.':dau.length<3?'Ghi dấu nhận biết để nhân viên không lấy nhầm hàng mới.':'';
+  if(loi) return tlVe_(loi); $('tlLuuNut').disabled=true;
+  loi=await tlGui_({op:'luu',khoa:F.khoa,lo:{id:F.id,lan:F.lan||0,sku:F.sku,gia:F.gia,sl:sl,dau:dau,hsd:F.hsd||''}}); if(loi) return tlVe_(loi);
+  TL_F=tlMoi_(); tlVe_('','Đã lưu lô <b>'+esc(TL_MOI)+'</b>. Viết <b>'+esc(TL_MOI)+'</b> lên hàng.') }
+function tlVeNgoai_(){ var k=$('kfTl'); if(k&&KF.M){ var x=KF.M.kieu==='le'?KF.M.sku:((kfDs_()[KF.M.ki]||{ds:[]}).ds[KF.M.i]||[])[0]; if(x) k.outerHTML=tlHTML_(x) } if(GIA_KIEU==='khung') kfVeDs_(); else veGia(); veLam() }
 function tlSua_(id){ TL_F=Object.assign({},(get('thanhly',null)||{})[id]); tlVe_(); $('dlgTL').scrollTop=0 }
-function tlTat_(id){ var o=get('thanhly',null)||{}; if(!o[id]) return; if(o[id].tat) delete o[id].tat; else o[id].tat=1; tlGhi_(o); tlVe_() }
+async function tlTat_(id){ var l=(get('thanhly',null)||{})[id]; if(!l) return; var e=await tlGui_({op:'tat',id:id,tat:l.tat?0:1}); if(e) alert(e); tlVeDs_() }
 var CHU_TANG_=' — HÀNG TẶNG';
 function laTang_(x){ return !!x&&!(Number(x.gia)>0)&&String(x.ten||'').indexOf('HÀNG TẶNG')>=0 }
 function boChuTang_(t){ return String(t||'').replace(/\s*—\s*HÀNG TẶNG/g,'') }
@@ -7566,7 +7578,7 @@ async function luuDoiSku_(){
     var Kd=kfDs_(), doiK=false; Kd.forEach(function(k){ (k.ds||[]).forEach(function(x){ if(x[0]===cu){ x[0]=moi; doiK=true } }) }); if(doiK) set('khung',Kd);   /* 29/12: ô trong khung trỏ sang mã mới — trước đây khung giữ mã cũ nên món rơi ra thành món lẻ */
     /* 29/12 (điều phối): bảng giá theo số lượng, mức combo, nhãn, nhóm hiện, quy định quà đều khoá theo MÃ THÔ → đổi mã mà không đổi theo thì món mất bảng giá, nhân viên bán sai giá.
        Ghi qua đúng đường set() sẵn có (→ CAI_DAT_QL → phát kèm bảng giá xuống máy NV). Gắn trùng SKU ở nhánh trên không tới đây vì mã máy không đổi. */
-    ['bac','qdthem','nhanmon','nhomhien','thanhly'].forEach(function(kh){ var o=get(kh,null); if(o&&doiMaSau_(o,cu,moi)) set(kh,o) });
+    ['bac','qdthem','nhanmon','nhomhien'].forEach(function(kh){ var o=get(kh,null); if(o&&doiMaSau_(o,cu,moi)) set(kh,o) }); tlDoiMa_(cu,moi);
     if(MASAN[cu]){ msDat_(cu,''); if(MASAN[cu]) MASAN[moi]=MASAN[cu]; delete MASAN[cu]; set('masan',MASAN) }   // đổi mã thật → SKU hiển thị theo mã mới, mã Shopee cũ giữ lại (khép ngày) để còn đọc đơn cũ
     Object.keys(ALIAS).forEach(function(k){ if(ALIAS[k]===cu) ALIAS[k]=moi });
     ALIAS[cu]=moi; delete GIA_CHON[cu];
@@ -10358,7 +10370,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Bấm một món ở Bảng giá → <b>Khai lô thanh lý</b> (hoặc Công cụ → Hàng thanh lý): giá, số lượng, dấu nhận biết. Không phải tạo mã mới; máy nhân viên hiện ô riêng, bán đủ số thì tự ẩn.']]},
+ {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Bấm một món ở Bảng giá → <b>Khai lô thanh lý</b> (hoặc Công cụ → Hàng thanh lý) để xem ai khai lô nào, còn mấy, sửa giá, dừng bán. Nhân viên cũng tự khai được; lô nào giá dưới vốn thì tab Cần làm báo. Không phải tạo mã mới; máy nhân viên hiện ô riêng, bán đủ số thì tự ẩn.']]},
  {ban:'20261229p', ngay:'29/12/2026', ten:'Loại khách và hạng khách lẻ', muc:[['moi','Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Báo cáo vẫn cộng chung thành Sỉ và có thêm bảng theo từng loại.'],['moi','Vận hành → <b>Hạng khách lẻ</b>: tự đặt tên hạng và mốc tiền mua 12 tháng gần nhất, thêm bớt hạng được; chọn máy bán tại quầy. Không ảnh hưởng giá.']]},
  {ban:'20261229d', ngay:'29/12/2026', ten:'Bảng giá: nút về đúng chỗ', muc:[['sua','Thay đổi bảng giá chưa kịp lưu <b>không còn mất</b> khi tải lại trang: máy tự gửi tiếp. Giá vốn lưu xong mới gửi giá cho nhân viên; lưu hỏng thì báo đỏ. Bản chụp trên máy nằm ở Công cụ → Bản sao lưu.'],['sua','Đổi mã sang mã của món ngừng bán không còn làm mất món.'],['moi','Thanh trên cùng đi theo khi cuộn: ô tìm, Thêm sản phẩm, Cập nhật bảng giá, Công cụ.'],['moi','Đổi mã ngay trong khung sửa món: bấm một món, bấm ✏ Đổi mã cạnh mã.'],['moi','Lọc gọn còn một hàng, bấm Lọc thêm để mở. Công cụ chia nhóm; việc xoá để riêng dưới cùng.']]},
  {ban:'20261229c', ngay:'29/12/2026', ten:'Tab Nhân sự làm lại', muc:[['moi','Mỗi người một hàng: tên, bộ phận, mật khẩu trang công việc, trạng thái. Thiếu gì thì điền ngay trên hàng đó.'],['moi','Thêm người: gõ tên, chọn bộ phận, bấm Thêm người. Bấm tên hoặc nút Hồ sơ để mở: số điện thoại, lương, biển số, việc đang giữ, cho nghỉ hoặc xoá.'],['moi','Máy nhân viên và Quy trình vào làm thành hai mục riêng ở đầu tab.']]},

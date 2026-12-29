@@ -307,7 +307,7 @@ button.vdBs{cursor:pointer;border:0;font:inherit;font-size:11.5px}
 .edKhung .sp{margin:4px 0}
 .chietTag{display:inline-block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.35;padding:1px 5px;margin-left:6px;vertical-align:middle;border-radius:4px;background:#F3E7C6;color:#5A3E0B;border:1px solid #B8892E}
 .opt[data-mau]{border:1.5px solid var(--mv);background:color-mix(in srgb,var(--mv) 18%,var(--c2))}.coN{color:var(--mv)}
-.tlTen{color:var(--bad);font-weight:800;overflow-wrap:anywhere}.tlKhoi{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.tlKhoi .opts{margin-top:4px}.opt.tlO{border:2px dashed var(--bad)!important;background:var(--badBg)!important;text-align:left}.opt.tlO .tlTen{color:var(--bad)!important}.tlO .oTen{display:block}.tlLoi{color:var(--bad);font-weight:700;font-size:13px;margin-top:4px}
+.bgNutO{display:flex;gap:6px;flex:0 0 auto}@media(max-width:700px){.bgNutO{flex-direction:column}}.tlTen{color:var(--bad);font-weight:800;overflow-wrap:anywhere}.tlKhoi{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.tlKhoi .opts{margin-top:4px}.opt.tlO{border:2px dashed var(--bad)!important;background:var(--badBg)!important;text-align:left}.opt.tlO .tlTen{color:var(--bad)!important}.tlO .oTen{display:block}.tlLoi{color:var(--bad);font-weight:700;font-size:13px;margin-top:4px}
 #inKhung .tlTen{color:#000!important;border:1.5px solid #000;padding:0 3px}.ph-tl{border:2px solid #000;font-weight:800;text-align:center;padding:2px 4px;margin:4px 0}
 .opt.coChiet{position:relative}.opt.coChiet .chietTag{position:absolute;top:-8px;right:6px;margin:0}
 #inKhung .chietTag{background:#fff!important;color:#000!important;border:1.5px solid #000!important}
@@ -3640,7 +3640,7 @@ function tenOpt_(s){ var g=KIDX_()[s]; if(!g) return ''; var x=g.ds.filter(funct
 var CHU_TANG_=' — HÀNG TẶNG';
 function laTang_(x){ return !!x&&(!!x.tang||(!(Number(x.gia)>0)&&String(x.ten||'').indexOf('HÀNG TẶNG')>=0)) }
 /* ── HÀNG THANH LÝ — 29/12/2026 chủ: "làm sao để nhân viên biết nó có là thanh lý hay không ... giá thanh lý mà không có ghi thông tin thì nhân viên nhặt lon mới đưa là lỗ".
-   Quản lý khai lô (CAI_DAT_QL 'thanhly' {L3:{id,sku,gia,sl,dau,hsd,tat}}), không tạo mã mới. Dòng đơn giữ mã + vốn món gốc, dấu lô nằm ngay trong TÊN HÀNG
+   NV hoặc quản lý khai lô, dùng ngay (chủ 29/12: "Cho nhân viên tích tự động ko cần duyệt"; quá hạn "Vẫn bán, có cảnh báo") (CAI_DAT_QL 'thanhly' {L3:{id,sku,gia,sl,dau,hsd,tat}}), không tạo mã mới. Dòng đơn giữ mã + vốn món gốc, dấu lô nằm ngay trong TÊN HÀNG
    nên phiếu, hình, máy khác đều đọc được, không thêm cột. laTL_ GIỐNG quanly.html. Giá thanh lý không nhớ cho khách, không tính vào bậc sỉ, không tính quà. */
 function laTL_(x){ var m=/ — THANH LÝ (L\d+)/.exec(x&&x.ten||''); return m?m[1]:'' }
 function boTL_(t){ return String(t||'').replace(/ — THANH LÝ L\d+.*$/,'') }
@@ -3649,18 +3649,44 @@ function tenMon_(t){ return esc(t).replace(/ — (THANH LÝ L\d+.*)$/,' <b class
 function tlDs_(){ var o=get('bgthanhly',null)||{}; return Object.keys(o).map(function(k){ return o[k] }) }
 function tlLo_(id){ return (get('bgthanhly',null)||{})[id] }
 function tlCon_(l,boMa){ return slSo_(l.sl-DON.reduce(function(t,d){ return d.huy||d.ma===boMa?t:(d.dong||[]).reduce(function(a,x){ return laTL_(x)===l.id?a+x.sl*(x.hs||1):a },t) },0)) }
-function tlBanDuoc_(l,boMa){ return !!l&&!l.tat&&(!l.hsd||l.hsd>=today())&&tlCon_(l,boMa)>0 }
+function tlBanDuoc_(l){ return !!l&&!l.tat&&tlCon_(l)>0 }
+function tlHan_(l){ return !l.hsd?'':(l.hsd<today()?'QUÁ HẠN từ ':'hạn ')+l.hsd.split('-').reverse().join('/') }
 function tlChu_(l){ return 'THANH LÝ '+l.id+': '+l.dau+(l.hsd?', hạn '+l.hsd.split('-').reverse().join('/'):'') }
 function tlTim_(){ var o={}; tlDs_().forEach(function(l){ if(tlBanDuoc_(l)) o[l.sku]=(o[l.sku]||'')+' '+tlChu_(l) }); return o }
 function tlNut_(skus,fn){ var ds=tlDs_().filter(function(l){ return skus.indexOf(l.sku)>=0&&tlBanDuoc_(l) });
   return ds.length?'<div class="tlKhoi"><div class="sm">Hàng thanh lý, để riêng, dán mã lô:</div><div class="opts">'+ds.map(function(l){ var p=SP.filter(function(x){ return x.sku===l.sku })[0]; return p?
-    '<button class="opt tlO" title="'+esc(p.ten)+'" onclick="'+fn+'(\''+l.id+'\')"><b class="tlTen">THANH LÝ '+l.id+'</b><span class="oTen">'+(skus.length>1?esc(tenOpt_(l.sku)||p.ten)+' · ':'')+esc(l.dau)+(l.hsd?' · hạn '+l.hsd.split('-').reverse().join('/'):'')+'</span><b>'+tien(l.gia)+'</b><small>/'+esc(p.dvt)+' · còn '+soLe_(tlCon_(l))+'</small></button>':'' }).join('')+'</div></div>':'' }
+    '<button class="opt tlO" title="'+esc(p.ten)+'" onclick="'+fn+'(\''+l.id+'\')"><b class="tlTen">THANH LÝ '+l.id+'</b><span class="oTen">'+(skus.length>1?esc(tenOpt_(l.sku)||p.ten)+' · ':'')+esc(l.dau)+(l.hsd?' · '+(l.hsd<today()?'<b class="tlTen">'+tlHan_(l)+'</b>':tlHan_(l)):'')+'</span><b>'+tien(l.gia)+'</b><small>/'+esc(p.dvt)+' · còn '+soLe_(tlCon_(l))+'</small></button>':'' }).join('')+'</div></div>':'' }
 function tlDong_(ds,id,them){ var l=tlLo_(id), p=l&&SP.filter(function(x){ return x.sku===l.sku })[0]; if(!p) return -1;
   var c=ds.filter(function(x){ return laTL_(x)===id })[0]; if(c){ c.sl++; return ds.indexOf(c) }
   return ds.push(Object.assign({sku:p.sku,ten:p.ten+' — '+tlChu_(l),brand:p.brand||'',dv:p.dvt,hs:1,sl:1,gia:l.gia,goc:l.gia},them))-1 }
 function themTL_(id){ var i=tlDong_(GIO,id,{bg:BG.ver||'',kh:chuanSdt_($('sdt').value)}); if(i<0) return; $('q').value=''; timSP(); veGio(); var o=$('slIn'+i); if(o){ o.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(function(){ o.focus(); o.select() },220) } }
 function edThemTL_(id){ if(tlDong_(ED.dong,id)>=0) edLai() }
-function tlLoi_(x,boMa){ var id=laTL_(x); if(!id) return ''; var l=tlLo_(id); if(!l||l.tat||(l.hsd&&l.hsd<today())) return 'Lô '+id+' quản lý đã dừng bán'+(l&&!l.tat?' vì quá hạn':''); var c=Math.max(0,tlCon_(l,boMa)); return x.sl*(x.hs||1)>c?'Lô '+id+' chỉ còn '+soLe_(c):'' }
+function tlLoi_(x,boMa){ var id=laTL_(x); if(!id) return ''; var l=tlLo_(id); if(!l||l.tat) return 'Lô '+id+' đã dừng bán'; var qh=l.hsd&&l.hsd<today()?'Lô '+id+' '+tlHan_(l)+', báo khách trước khi bán':''; var c=Math.max(0,tlCon_(l,boMa)); return x.sl*(x.hs||1)>c?(qh?qh+'. ':'')+'Lô '+id+' chỉ còn '+soLe_(c):qh }
+/* Khai lô ngay trên máy nhân viên. TLK = {skus: các món của thẻ vừa bấm, id: lô đang sửa, khoa: dấu lần khai này} */
+var TLK=null;
+function tlKMo_(s,id){ var l=id&&tlLo_(id)||{}; TLK={skus:s.split('|'),id:id||'',lan:l.lan||0,khoa:CFG.ma+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)}; if(!$('dlgTL')) document.body.insertAdjacentHTML('beforeend','<dialog id="dlgTL" style="max-width:560px;width:94vw"><button class="dlgX" onclick="$(\'dlgTL\').close()" title="Đóng">✕</button><div id="tlkThan"></div></dialog>');
+  var ds=TLK.skus.map(function(k){ return SP.filter(function(p){ return p.sku===k })[0] }).filter(Boolean), dang=tlDs_().filter(function(x){ return TLK.skus.indexOf(x.sku)>=0&&!x.tat&&x.id!==id });
+  $('tlkThan').innerHTML='<h2 style="margin:0 44px 4px 0">'+(id?'Sửa lô '+id:'Khai hàng thanh lý')+'</h2><div class="sm" style="margin-bottom:10px">Lưu xong bán được ngay, máy khác cũng thấy. Quản lý xem được ai khai.</div>'+
+    (id||ds.length===1?'<b>'+esc((SP.filter(function(p){ return p.sku===(l.sku||ds[0].sku) })[0]||{}).ten||l.sku)+'</b>':'<label for="tlkSku">Loại nào</label><select id="tlkSku" onchange="tlKXem_()"><option value="">Chọn đúng loại…</option>'+ds.map(function(p){ return '<option value="'+esc(p.sku)+'">'+esc(tenOpt_(p.sku)||p.ten)+' · '+tien(p.gb)+'</option>' }).join('')+'</select>')+
+    '<div class="row mt"><div><label for="tlkGia">Giá thanh lý, 1 <span class="tlkDv"></span></label><input id="tlkGia" inputmode="numeric" value="'+(l.gia?l.gia.toLocaleString('vi-VN'):'')+'" oninput="dinhDangTien(this);tlKXem_()"></div><div><label for="tlkSl">Số lượng đang có</label><input id="tlkSl" inputmode="decimal" value="'+(l.sl?String(l.sl).replace('.',','):'')+'"></div></div>'+
+    '<div class="row mt"><div><label for="tlkDau">Dấu nhận biết</label><input id="tlkDau" maxlength="40" placeholder="vd móp lon, rách bao" value="'+esc(l.dau||'')+'"></div><div><label for="tlkHsd">Hạn dùng (nếu có)</label><input id="tlkHsd" type="date" value="'+esc(l.hsd||'')+'" onchange="tlKXem_()"></div></div>'+
+    '<div id="tlkNhac" class="sm mt"></div><div id="tlkMsg"></div><button class="btn-main mt" id="tlkLuu" style="width:100%" onclick="tlKLuu_()">'+(id?'Lưu lô '+id:'Lưu lô thanh lý')+'</button>'+
+    (dang.length?'<div class="mt"><b>Lô đã khai của món này</b>'+dang.map(function(x){ var p=SP.filter(function(y){ return y.sku===x.sku })[0]; return '<div class="line"><div><b class="tlTen">'+esc(tlChu_(x))+'</b> · '+(ds.length>1&&p?esc(tenOpt_(x.sku)||p.ten)+' · ':'')+tien(x.gia)+' · còn '+soLe_(tlCon_(x))+'</div><div class="sm">'+esc(x.nguoi||'')+' khai lúc '+tlGio_(x.luc)+'</div><div style="margin-top:6px;display:flex;gap:8px"><button class="opt" onclick="tlKMo_(TLK.skus.join(\'|\'),\''+x.id+'\')">Sửa</button><button class="opt" onclick="tlKTat_(\''+x.id+'\')">Dừng bán</button></div></div>' }).join('')+'</div>':'');
+  tlKXem_(); if(!$('dlgTL').open) $('dlgTL').showModal() }
+function tlGio_(t){ var d=new Date((Number(t)||0)+7*36e5).toISOString(); return d.slice(11,16)+' '+d.slice(8,10)+'/'+d.slice(5,7) }
+function tlKSku_(){ var l=TLK.id&&tlLo_(TLK.id); return l?l.sku:$('tlkSku')?$('tlkSku').value:TLK.skus[0] }
+function tlKXem_(){ var p=SP.filter(function(x){ return x.sku===tlKSku_() })[0], g=so($('tlkGia').value), h=$('tlkHsd').value; document.querySelector('.tlkDv').textContent=p?String(p.dvt).toLowerCase():'cái';
+  $('tlkNhac').innerHTML=(p?'Giá thường '+tien(p.gb)+'. ':'')+(p&&g>=p.gb&&g?'<b style="color:var(--bad)">Giá này không thấp hơn giá thường.</b> ':'')+(h&&h<today()?'<b style="color:var(--bad)">Hàng đã quá hạn. Vẫn khai được, máy sẽ nhắc báo khách mỗi lần bán.</b>':'') }
+async function tlKGui_(o){ var url=CFG.url||URL_DRIVE, b=$('tlkLuu'); if(b.disabled) return null; b.disabled=true;
+  try{ var kq=url?await guiGoi(url,Object.assign({may:CFG.ma,nv:CFG.ten,hanhdong:'thanhly'},o)):{};
+    if(kq.j&&kq.j.thanhly){ set('bgthanhly',kq.j.thanhly); timSP(); veGio() }
+    if(!kq.doc||!kq.j||!kq.j.ok||!kq.j.thanhly){ $('tlkMsg').innerHTML='<div class="msg er">Chưa lưu được: '+esc(kq.j&&(kq.j.loi||'máy chủ chưa có phần hàng thanh lý')||'mất mạng. Có mạng rồi bấm Lưu lại, không sợ ra hai lô')+'.</div>'; return null }
+    return kq.j }finally{ b.disabled=false } }
+async function tlKLuu_(){ var sku=tlKSku_(), g=so($('tlkGia').value), sl=slSo_($('tlkSl').value), dau=$('tlkDau').value.trim(), loi=!sku?['tlkSku','Chọn đúng loại đang thanh lý.']:!(g>0)?['tlkGia','Điền giá thanh lý.']:!(sl>0)?['tlkSl','Điền số lượng đang có.']:dau.length<3?['tlkDau','Ghi dấu nhận biết để người soạn không lấy nhầm hàng mới.']:null;
+  if(loi){ $('tlkMsg').innerHTML='<div class="msg er">'+loi[1]+'</div>'; $(loi[0]).focus(); return }
+  var j=await tlKGui_({op:'luu',khoa:TLK.khoa,lo:{id:TLK.id,lan:TLK.lan,sku:sku,gia:g,sl:sl,dau:dau,hsd:$('tlkHsd').value}}); if(!j) return;
+  $('tlkThan').innerHTML='<h2 style="margin:0 44px 8px 0">Đã lưu lô '+j.id+'</h2><div class="msg ok" style="font-size:16px">Viết <b>'+j.id+'</b> lên hàng ngay bây giờ. Phiếu soạn sẽ ghi: <b>'+esc(tlChu_(tlLo_(j.id)))+'</b></div><div class="row mt"><button class="btn-main" onclick="$(\'dlgTL\').close();themTL_(\''+j.id+'\')">Bỏ vào đơn đang lên</button><button class="opt" style="text-align:center;min-height:44px" onclick="$(\'dlgTL\').close()">Xong</button></div>' }
+async function tlKTat_(id){ if(!confirm('Dừng bán lô '+id+'? Mọi máy sẽ hết thấy lô này. Đơn đã lên giữ nguyên.')) return; if(await tlKGui_({op:'tat',id:id,tat:1})) tlKMo_(TLK.skus.join('|')) }
 function tlHoi_(ds,boMa){ var k=ds.map(function(x){ var e=tlLoi_(x,boMa); return e?'• '+boTL_(x.ten)+' × '+x.sl+': '+e:'' }).filter(Boolean);
   return !k.length||confirm('Hàng thanh lý cần xem lại:\n'+k.join('\n')+'\n\nOK = hàng có thật trên tay, vẫn lưu đơn.\nHuỷ = quay lại sửa.') }
 function boChuTang_(t){ return String(t||'').replace(/\s*—\s*HÀNG TẶNG/g,'') }
@@ -3789,7 +3815,7 @@ function veBacSi_(R){
 
 /* ── Đề nghị admin: nhân viên gửi đề nghị (đổi giá, vị/phiên bản, thông tin, nâng bậc, khác). Hàng đợi 'denghicho';
    chỉ gửi khi máy chủ báo đã nhận loại này (tt=1 → ver.dn có mặt) — máy chủ cũ không hiểu thì đề nghị nằm chờ, không mất. */
-function nutBaoGia_(skus,chu){ return '<button class="bgNut" title="Gửi đề nghị cho admin về món này" onclick="event.stopPropagation();baoGia_(\''+skus.join('|')+'\')">📝 '+(chu||'Đề nghị admin')+'</button>' }
+function nutBaoGia_(skus,chu){ return (chu?'':'<span class="bgNutO"><button class="bgNut" title="Khai hàng thanh lý của món này" onclick="event.stopPropagation();tlKMo_(\''+skus.join('|')+'\')">+ Thanh lý</button>')+'<button class="bgNut" title="Gửi đề nghị cho admin về món này" onclick="event.stopPropagation();baoGia_(\''+skus.join('|')+'\')">📝 '+(chu||'Đề nghị admin')+'</button>'+(chu?'':'</span>') }
 var DN_LOAI=[['gia','Cập nhật giá'],['vi','Cập nhật số lượng vị, phiên bản'],['tt','Cập nhật thông tin sản phẩm (tên, trọng lượng…)'],['bac','Nâng bậc giá sỉ cho đơn đang lên'],['khac','Vấn đề khác']];
 function baoGia_(s,giaMoi,loai){
   var ds=s.split('|').map(function(k){return SP.filter(function(p){return p.sku===k})[0]}).filter(Boolean); if(!ds.length) return;
@@ -7576,7 +7602,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Món có hàng thanh lý hiện thêm ô viền đỏ <b>THANH LÝ</b> kèm mã lô, dấu nhận biết, giá và số còn lại. Bấm đúng ô đó khi khách lấy hàng thanh lý; ô thường vẫn là hàng mới, giá thường.'],['moi','Đơn, phiếu soạn hàng, phiếu giao và hình chép đều ghi rõ <b>THANH LÝ</b> + mã lô để lấy đúng hàng.']]},
+ {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Có hàng móp, rách, cận date: bấm <b>+ Thanh lý</b> trên thẻ món, điền giá, số lượng, dấu nhận biết. Lưu xong bán được ngay, không cần tạo mã mới. Nhớ viết mã lô máy cấp lên hàng.'],['moi','Món có hàng thanh lý hiện thêm ô viền đỏ <b>THANH LÝ</b> kèm mã lô, dấu nhận biết, giá và số còn lại. Bấm đúng ô đó khi khách lấy hàng thanh lý; ô thường vẫn là hàng mới, giá thường.'],['moi','Đơn, phiếu soạn hàng, phiếu giao và hình chép đều ghi rõ <b>THANH LÝ</b> + mã lô để lấy đúng hàng.']]},
  {ban:'20261229p', ngay:'29/12/2026', ten:'Chọn loại khách khi lên đơn', muc:[['moi','Đơn mới phải chọn <b>Loại khách</b> rồi mới lưu được. Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Khách cũ thì máy điền sẵn theo hồ sơ; chọn khác hồ sơ thì máy hỏi có đổi hồ sơ không.'],['moi','Máy bán tại quầy đặt sẵn <b>Khách lẻ vãng lai</b>, khỏi phải chọn.'],['moi','Khách lẻ hiện ngay <b>hạng</b> theo tiền mua 12 tháng gần nhất. Loại khách và hạng không làm đổi giá.']]},
  {ban:'20261229b', ngay:'29/12/2026', ten:'Hình chép đơn có ghi chú', muc:[['sua','Chép hình đơn và Chép chữ nay có đủ <b>ghi chú</b> của đơn, ghi đậm trong ô vàng. Chép nhiều đơn cũng có.']]},
  {ban:'20261229a', ngay:'29/12/2026', ten:'Xếp chuyến: nhận quận chính xác hơn', muc:[['sua','Địa chỉ ghi phường kèm quận (ví dụ f10 Tân Bình) nay ra đúng quận, bớt dấu <b>?</b> báo thừa. Đơn nhà xe ở Tân Phú cũng được đặt tạm giữa quận.']]},
