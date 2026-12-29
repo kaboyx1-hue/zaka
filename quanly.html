@@ -3436,7 +3436,8 @@ function set(k,v){
   if(k==='so'&&SO_DB){ ghiSo_(); return true }   // luôn ghi đúng biến SO
   var ok=true, s=JSON.stringify(v);
   try{localStorage.setItem(K+k,s)}catch(e){ ok=false;
-    if(k!=='giagoc') try{ localStorage.removeItem(K+'giagoc'); localStorage.setItem(K+k,s); ok=true }catch(e2){}
+    try{ localStorage.removeItem(K+'giagoc') }catch(e3){}   // 29/12: bản gốc còn một bản trong kho lớn (luuGoc_)
+    if(k!=='giagoc') try{ localStorage.setItem(K+k,s); ok=true }catch(e2){}
     if(!ok&&k==='so') baoSo_('⚠ MÁY NÀY KHÔNG CẤT ĐƯỢC SỔ ĐƠN. Đừng đóng tab; vào Sổ cái bấm "Sao lưu toàn bộ" rồi báo kỹ sư. Dữ liệu trên Sheet không ảnh hưởng.');
     if(!ok) console.warn('Bộ nhớ trình duyệt đầy — chưa lưu được "'+k+'" vào máy này (dữ liệu trên Sheet không ảnh hưởng)');
   }
@@ -3980,6 +3981,7 @@ async function keoDon(im){
 
 /* Sổ đơn đọc từ kho lớn xong mới chạy tiếp. Không đọc được thì DỪNG: không kéo Sheet, không ghi gì, chỉ cho thử lại. */
 async function khoiDongQL(){
+  try{ await chuanBiGia_() }catch(eG){ console.warn('chua chup duoc bang gia',eG) }
   if(await docSo_()){ var b=$('bnSo'); if(b) b.remove();
     try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}) }catch(e){}
     khoiDongQL2_(); return }
@@ -4031,7 +4033,8 @@ function khoiDongQL2_(){
   BGV=get('bgv',{ver:'',luc:'',so:0});
   var seedV=(typeof BGV_SEED!=='undefined')?BGV_SEED:'';
   if(GIA) Object.keys(GIA).forEach(function(k){ if(!coVon_(GIA[k])) GIA[k].von=null });   // 12/12: số 0 không dấu = chưa có vốn
-  if(!GIA){ GIA={}; BANGGIA.forEach(function(p){GIA[p.sku]=JSON.parse(JSON.stringify(p))});
+  if(!GIA){ GIA={}; GIA_GOC=null; set('vonver','');   // 29/12: máy mất bảng giá = máy mới, lấy đúng theo Sheet, không coi danh mục cài sẵn là phần chưa gửi
+            BANGGIA.forEach(function(p){GIA[p.sku]=JSON.parse(JSON.stringify(p))});
             set('gia',GIA); set('seedgia',seedV); }
   else if(seedV && get('seedgia','')!==seedV){
     var kq=napGoc(); set('seedgia',seedV);
@@ -6258,7 +6261,8 @@ function veRaDong_(){
 
 /* ═════════════ BẢN SAO LƯU HẰNG NGÀY (máy chủ tự chụp, giữ 14 ngày) ═════════════ */
 async function moSaoLuu_(){
-  HG={kieu:'sl', ds:null, loi:''}; veHG_(); if(!$('dlgHG').open) $('dlgHG').showModal();
+  HG={kieu:'sl', ds:null, loi:'', may:[]}; veHG_(); if(!$('dlgHG').open) $('dlgHG').showModal();
+  try{ if(GIA_DB) HG.may=await khoDoc_(GIA_DB,'dql_giachup')||[] }catch(eM){}
   try{
     var r=await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'saoluugia'})});
@@ -6275,6 +6279,11 @@ function veSaoLuu_(){
   else if(!HG.ds.length) h+='<div class="empty">Chưa có bản sao lưu nào. Bản đầu tiên được chụp ở lần lưu bảng giá kế tiếp.</div>';
   else h+='<div class="bangnap"><table><tr><th>Ngày</th><th class="r">Số món</th><th></th></tr>'+HG.ds.map(function(x){
     return '<tr><td>'+esc(String(x.ngay).split('-').reverse().join('/'))+'</td><td class="r">'+x.so+'</td><td><button class="btn2" onclick="layLaiSaoLuu_(\''+esc(x.ngay)+'\')">Xem &amp; lấy lại</button></td></tr>' }).join('')+'</table></div>';
+  if(GIA_LECH.length) h+='<h3>Ô máy này khác Sheet (đã lấy theo Sheet)</h3><div class="sm" style="margin-bottom:6px">Số bên Máy này đúng thì sửa lại ở Bảng giá. Xem xong bấm Đã xem.</div><div class="bangnap"><table><tr><th>Món</th><th>Mục</th><th class="r">Máy này</th><th class="r">Sheet</th></tr>'+
+    GIA_LECH.map(function(x){ return '<tr><td>'+esc(x.ten||'')+'<div class="sm">'+esc(x.sku)+' · '+esc(x.luc)+'</div></td><td>'+(LECH_TEN[x.f]||'Cả món')+'</td><td class="r">'+esc(x.may||'trống')+'</td><td class="r">'+esc(x.sheet||'trống')+'</td></tr>' }).join('')+
+    '</table></div><button class="btn2" onclick="GIA_LECH=[];set(\'gialech\',[]);veSaoLuu_()">Đã xem</button>';
+  if((HG.may||[]).length) h+='<h3>Bản chụp trên máy này</h3><div class="sm" style="margin-bottom:6px">Máy tự chụp trước khi nhận bảng giá từ Sheet, giữ 10 bản. File có giá vốn, đừng gửi cho nhân viên.</div><div class="bangnap"><table>'+
+    HG.may.map(function(x,i){ return '<tr><td>'+esc(x.luc)+'</td><td class="r">'+x.so+' món</td><td><button class="btn2" onclick="taiBangGia(JSON.parse(HG.may['+i+'].gia))">Tải CSV</button></td></tr>' }).join('')+'</table></div>';
   h+='<div class="row mt"><button class="btn2" onclick="document.getElementById(\'dlgHG\').close()">Đóng</button></div>';
   $('hgThan').innerHTML=h;
 }
@@ -7636,6 +7645,7 @@ var BGK=null, TU_PHAT={dau:'',luc:0};
 async function kiemBangNV_(v){
   if(!v||!v.bg||VON_CHO_DAY||v.von!==(VONVER||get('vonver',''))||!GIA||!Object.keys(GIA).length) return;
   var dau=dauGia_();
+  if(conKhacGoc_()){ henDayVon_(); return }   // 29/12: còn phần chưa lưu → lưu vốn trước, luuNen_ tự phát sau
   if(BGV.ver===v.bg && BGV.dau===dau) return;
   if(BGV.ver!==v.bg || !BGV.dau){
     if(!BGK||BGK.ver!==v.bg){
@@ -7665,6 +7675,8 @@ async function phatGia(im){
   // trên màn. Mọi nhánh return sớm bên dưới đều phải tự mở khoá lại.
   var bPG=$('btnPhatGia'); if(bPG) bPG.disabled=true;
   try{
+    /* 29/12: giá vốn lên Sheet xong mới phát giá bán. Đặt ở đây nên mọi chỗ gọi phatGia đều theo. */
+    if(conKhacGoc_()||DAYVON_DANG){ await dayVon(false); if(DAYVON_LOI) return; b=goiGia() }
     // Bo qua kiem xung dot khi im=true (goi tu xoaSP) — dayVon() ngay truoc do da
     // kiem roi, hoi tiep lan nua cho cung mot thao tac xoa se lam phien nguoi dung.
     if(!im && !(await kiemXungDot('bg','bảng giá'))){
@@ -8095,24 +8107,25 @@ function boQDLoat(){
     '<span class="sm">Danh sách 72 món cần soát lại nằm trong file <b>CAN_SOAT_LAI.csv</b> tôi gửi kèm.</span>','ok');
 }
 
-function luuBangGia(){
+async function luuBangGia(){
   set('gia',GIA);
   var n=Object.keys(GIA).length, thieu=Object.keys(GIA).filter(function(k){return !coVon_(GIA[k])}).length;
   bao('giaMsg','Đã lưu bảng giá — <b>'+n.toLocaleString('vi-VN')+' sản phẩm</b>'+
     (thieu?', còn <b style="color:var(--warn)">'+thieu+'</b> chưa có giá vốn':', đủ giá vốn hết')+
     '.<br>Đơn đã bán KHÔNG đổi — mỗi đơn giữ giá của ngày bán.','ok');
-  vePhat(); dayVon(false);
+  vePhat(); await dayVon(false); if(DAYVON_LOI) return;
   phatGia();   // 30/09/2026 chủ yêu cầu: Cập nhật bảng giá = phát luôn cho máy nhân viên, không còn nút riêng
 }
 /* SỬA 11/09/2026 — XUẤT ĐỦ CỘT ĐỂ TẢI XUỐNG → SỬA EXCEL → NẠP LẠI KHÔNG MẤT GÌ.
    LỖI CŨ: bản xuất thiếu cột "Ngung ban" và các cột giá sỉ. Nạp lại chính file
    vừa tải xuống là mọi hàng ĐANG NGỪNG BÁN sống dậy hết, vì bước nạp mặc định
    ngung=false khi không thấy cột đó. Nay xuất đủ, nạp lại y nguyên. */
-function taiBangGia(){
+function taiBangGia(bang){
+  bang=bang||GIA;   // 29/12: hoặc một bản chụp trên máy
   var hh=['SKU','Nhom','Thuong hieu','Ten san pham','DVT','Gia ban','Gia von',
           'DVT quy doi','1 dv = may le','Gia ban quy doi','Gia von quy doi','Ngung ban','Bien %'];
   var rows=[hh];
-  Object.keys(GIA).sort().forEach(function(k){var p=GIA[k];
+  Object.keys(bang).sort().forEach(function(k){var p=bang[k];
     rows.push([p.sku,p.nhom||'',p.brand||'',p.ten,p.dvt||'',p.gb||'',vonO_(p),
       p.qd_dv||'',p.qd_sl||'',p.qd_gb||'',p.qd_von||'', p.ngung?'x':'',
       (p.gb&&p.von)?((p.gb-p.von)/p.gb*100).toFixed(1):''])});
@@ -8137,18 +8150,17 @@ function setF(sku,f,v){
    lần đồng bộ kế tiếp còn kéo bản cũ trên Sheet đè mất số vừa gõ. Nay sửa xong (rời ô 1,5 giây) là tự tính lại
    đơn đang chờ vốn + tự lưu lên Sheet; còn thay đổi chưa gửi thì không nhận bản từ Sheet đè vào. */
 var VON_CHO_DAY=false, VON_HEN_BG=0;
-function henDayVon_(){
-  danhDauSua_(); VON_CHO_DAY=true; clearTimeout(VON_HEN_BG);
-  VON_HEN_BG=setTimeout(async function(){
-    var a=document.activeElement;
-    if(a && /^(INPUT|SELECT)$/.test(a.tagName) && a.closest && a.closest('#dsGia,#cb,#dsDan,#dsThan,#dlgHG')){ henDayVon_(); return }   // còn đang gõ ô khác
-    dongBoQuyDoi_();
-    if(tinhLaiIm_()){ veSo(); veBC(); veCB() }
-    await dayVon(false);
-    dongBoDuyetSP_();
-    if(VON_CHO_DAY){ VON_HEN_BG=setTimeout(henDayVon_,30000); bao('giaMsg','⛔ Chưa lưu được bảng giá lên Sheet'+(DAYVON_LOI?': '+esc(DAYVON_LOI):' (mạng?)')+' — sẽ tự thử lại sau 30 giây.','er'); return }
-    await phatGia(true);   // 28/10/2026 chủ: không cần bấm "Cập nhật bảng giá" — tự phát cho máy nhân viên
-  },1500);
+var VON_GIU_TU=0;
+function henDayVon_(){ danhDauSua_(); VON_CHO_DAY=true; clearTimeout(VON_HEN_BG); VON_HEN_BG=setTimeout(luuNen_,1500) }
+async function luuNen_(){
+  var a=document.activeElement, go=a && /^(INPUT|SELECT)$/.test(a.tagName) && a.closest && a.closest('#dsGia,#cb,#dsDan,#dsThan,#dlgHG');
+  /* còn đang gõ ô khác: chờ, nhưng tối đa 10 giây — trước đây con trỏ nằm yên trong ô là không bao giờ lưu (vụ CAT-0063, 29/12) */
+  if(go){ if(!VON_GIU_TU) VON_GIU_TU=Date.now(); if(Date.now()-VON_GIU_TU<10000){ VON_HEN_BG=setTimeout(luuNen_,1500); return } }
+  VON_GIU_TU=0; dongBoQuyDoi_();
+  if(tinhLaiIm_() && !go){ veSo(); veBC(); veCB() }
+  await dayVon(false); if(DAYVON_LOI) return;   // dayVon tự báo đỏ và tự hẹn thử lại
+  dongBoDuyetSP_();
+  await phatGia(true);   // 28/10/2026 chủ: không cần bấm "Cập nhật bảng giá" — tự phát cho máy nhân viên
 }
 function setN(sku,f,v){var p=GIA[sku]; if(f==='von'&&!coVon_(p)) GIA_GIU[sku]=1;
   if(f==='von') datVonLe_(p,soGo_(v)); else p[f]=n2(v)||null;
@@ -8689,7 +8701,35 @@ function goSotGop_(){
     if(p.gopVao && !ALIAS[k]){ delete p.gopVao; if(GIA_GOC&&GIA_GOC[k]) p.ngung=!!GIA_GOC[k].ngung; va=true } });
   return va;
 }
-function chupGoc_(){ var g={}; Object.keys(GIA).forEach(function(k){ g[k]=chuanP_(GIA[k]) }); GIA_GOC=g; set('giagoc',g); SUA_LUC={}; set('sualuc',SUA_LUC) }
+function chupGoc_(b){ var g={}; (b||goiVon()).forEach(function(p){ g[p.sku]=chuanP_(p) }); luuGoc_(g); SUA_LUC={}; set('sualuc',SUA_LUC) }
+/* ═══ KHÔNG MẤT PHẦN CHƯA LƯU — 29/12/2026 ═══ Trước đây "còn thay đổi chưa gửi" chỉ là một cờ trong bộ nhớ: tải lại trang là quên,
+   máy vẫn phát giá bán cho nhân viên (kiemBangNV_) mà không lưu giá vốn, rồi lần Sheet đổi kế tiếp chép đè mất (vụ CAT-0063).
+   Nay không dựa vào cờ: so bảng giá trên máy với bản gốc (GIA_GOC) là biết còn gì chưa gửi. */
+var GIA_DB=null, GIA_LECH=get('gialech',[]), KHONG_KP={};
+var GIA_TIN=get('giaok','')===get('vonver','');   // false = bảng giá trong máy ghi hỏng ở lần trước, đang là bản cũ hơn bản gốc
+function luuGoc_(g){ GIA_GOC=g; GIA_TIN=true; set('giagoc',g); if(GIA_DB) khoGhi_(GIA_DB,'dql_giagoc',{ver:VONVER,goc:g}).catch(function(e){ console.warn('goc bang gia',e) }) }
+function conKhacGoc_(){ if(!GIA_GOC||!GIA_TIN) return false;
+  return Object.keys(GIA).some(function(k){ var b=GIA_GOC[k]; if(!b) return true; var l=chuanP_(GIA[k]); return GIA_TRUONG.some(function(f){ return l[f]!==b[f] }) }) ||
+    Object.keys(GIA_GOC).some(function(k){ return !GIA[k] }) }
+async function chupBang_(){   // tối đa 10 bản, nằm ở kho lớn của trình duyệt
+  var ds=await khoDoc_(GIA_DB,'dql_giachup')||[], s=JSON.stringify(GIA); if(ds[0]&&ds[0].gia===s) return;
+  ds.unshift({luc:nowStr(),ban:APP_VER,so:Object.keys(GIA).length,gia:s}); await khoGhi_(GIA_DB,'dql_giachup',ds.slice(0,10)) }
+async function chuanBiGia_(){
+  if(!GIA_DB) GIA_DB=await moKho_(); if(!GIA_DB) return;
+  var ver=get('vonver',''); if(!Object.keys(GIA).length) GIA=get('gia',{});   // khoiDongQL2_ đọc lại sau
+  if(!ver||!Object.keys(GIA).length) return;   // máy mới: chưa có gì để giữ
+  if(!GIA_GOC){ var c=await khoDoc_(GIA_DB,'dql_giagoc'); if(c&&c.ver===ver) GIA_GOC=c.goc }
+  var ds=await khoDoc_(GIA_DB,'dql_giachup')||[];
+  if(!ds[0]||ds[0].ban!==APP_VER||!GIA_GOC||!GIA_TIN||conKhacGoc_()) await chupBang_() }
+var LECH_TEN={ten:'Tên',nhom:'Nhóm',brand:'Thương hiệu',dvt:'Đơn vị',gb:'Giá bán',von:'Giá vốn',vat:'VAT',qd_dv:'Đơn vị quy đổi',qd_sl:'Số lẻ quy đổi',qd_gb:'Giá quy đổi',qd_von:'Vốn quy đổi',ngung:'Ngừng bán'};
+function ghiLech_(k,ten,f,may,sheet){ if(!LECH_TEN[f]&&f!=='mon') return; GIA_LECH.unshift({luc:nowStr(),sku:k,ten:ten,f:f,may:may,sheet:sheet}); GIA_LECH=GIA_LECH.slice(0,500); set('gialech',GIA_LECH) }
+/* Máy từng đồng bộ mà mất bản gốc (hoặc bảng trong máy ghi hỏng): không biết ô nào mới sửa → ô khác nhau lấy theo Sheet nhưng GHI LẠI cả hai giá trị;
+   món chỉ có trên máy thì GIỮ và gửi lên (máy chủ tự bỏ nếu là mã đã xoá/đã đổi). */
+function napMatGoc_(ds,g){
+  ds.forEach(function(x){ var k=String(x.sku||'').trim(), p=GIA[k]; if(!k) return;
+    if(p){ var l=chuanP_(p); GIA_TRUONG.forEach(function(f){ if(l[f]!==g[k][f]) ghiLech_(k,p.ten,f,l[f],g[k][f]) }) }
+    dongSheetVaoP_(x,GIA[k]=p||{sku:k}) });
+  Object.keys(GIA).forEach(function(k){ if(g[k]) return; if(ALIAS[k]&&g[skuChinh(k)]) delete GIA[k]; else KHONG_KP[k]=1 }) }
 /* 25/11/2026 SỰ CỐ: 2 máy quản lý giữ 2 bản cũ khác nhau, mỗi lần lưu thì "sửa" cũ nhiều ngày của máy này đè lên số mới của máy kia
    (4 mã BYS về giá cũ, mã đã gộp sống lại). Nay mỗi ô khác bản Sheet được đóng dấu GIỜ máy này sửa; khi gộp, ô mà cả hai máy đều
    đổi khác nhau thì máy này chỉ thắng nếu vừa sửa trong SUA_MOI_MS — cũ hơn thì nhường bản trên Sheet. */
@@ -8737,7 +8777,7 @@ function gopBangGia_(ds){
   Object.keys(keys).forEach(function(k){
     var b=B[k], r=R[k], l=GIA[k];
     if(!l){ if(!b && r){ GIA[k]=dongSheetVaoP_(r,{sku:k}); n++ } return }          // máy kia thêm → thêm; máy này đã xoá → giữ xoá
-    if(!r){ if(choXoa && b && (JSON.stringify(chuanP_(l))===JSON.stringify(b) || !GIA_TRUONG.some(function(f){ return suaMoi_(k,f) }))){ delete GIA[k]; n++ } return }   // máy kia xoá, máy này không sửa → xoá theo
+    if(!r){ if(choXoa && b && (JSON.stringify(chuanP_(l))===JSON.stringify(b) || !GIA_TRUONG.some(function(f){ return suaMoi_(k,f) }))){ if(JSON.stringify(chuanP_(l))!==JSON.stringify(b)) ghiLech_(k,l.ten,'mon','giá bán '+(l.gb||0)+', vốn '+(l.von===null||l.von===undefined?'chưa có':l.von),'đã xoá'); delete GIA[k]; n++ } return }   // máy kia xoá, máy này không sửa → xoá theo
     if(!b){                                                                     // máy này thêm mới → giữ
       /* 11/12/2026 (luugia): máy kia CŨNG vừa tự cấp đúng mã này cho món KHÁC (2 máy cùng thêm món) → món máy kia giữ mã,
          món máy này chuyển sang mã trống kế tiếp, không món nào mất */
@@ -8754,8 +8794,8 @@ function gopBangGia_(ds){
     var rp=dongSheetVaoP_(r,{sku:k}), rc=chuanP_(rp), lc=chuanP_(l);
     /* 12/12: giá vốn và dấu "sửa tay" đi cùng nhau — không lấy số máy này ghép dấu máy kia (số 0 + dấu = vốn 0 thật) */
     function cum(o){ return o.von+'|'+o.suaTay }
-    if(cum(rc)!==cum(b) && cum(rc)!==cum(lc) && (cum(lc)===cum(b) || !(suaMoi_(k,'von')||suaMoi_(k,'suaTay')))){ VON_CUM.forEach(function(f){ l[f]=rp[f] }); n++ }
-    GIA_TRUONG.forEach(function(f){ if(VON_CUM.indexOf(f)>=0) return; if(rc[f]!==b[f] && rc[f]!==lc[f] && (lc[f]===b[f] || !suaMoi_(k,f))){ l[f]=rp[f]; n++ } });
+    if(cum(rc)!==cum(b) && cum(rc)!==cum(lc) && (cum(lc)===cum(b) || !(suaMoi_(k,'von')||suaMoi_(k,'suaTay')))){ if(cum(lc)!==cum(b)) ghiLech_(k,l.ten,'von',lc.von,rc.von); VON_CUM.forEach(function(f){ l[f]=rp[f] }); n++ }
+    GIA_TRUONG.forEach(function(f){ if(VON_CUM.indexOf(f)>=0) return; if(rc[f]!==b[f] && rc[f]!==lc[f] && (lc[f]===b[f] || !suaMoi_(k,f))){ if(lc[f]!==b[f]) ghiLech_(k,l.ten,f,lc[f],rc[f]); l[f]=rp[f]; n++ } });
   });
   return n;
 }
@@ -8869,6 +8909,7 @@ function veLuuBar_(){
   else if(LUU_LUC) { var dm=[]; try{ dm=dsMayNV_().filter(function(x){ return x.cls!=='mute' }) }catch(e){} var dn=dm.filter(function(x){ return x.ok }).length;
     cls='ok'; t='<b>Đã lưu lúc '+gioVN_(LUU_LUC)+'</b> · máy quản lý khác nhận sau ≤20 giây'+(dm.length?' · <b>'+dn+'/'+dm.length+'</b> máy nhân viên đã nhận bảng giá mới':'') }
   else t='Mọi thay đổi ở đây tự lưu lên máy chủ và gửi cho máy nhân viên.';
+  if(GIA_LECH.length&&!loi) t+=' · <b style="color:var(--warn)">'+GIA_LECH.length+' ô máy này khác Sheet, đã theo Sheet</b></span><button class="btn2" onclick="moSaoLuu_()">Xem</button><span>';
   o.className=cls; o.innerHTML='<i></i><span>'+t+'</span>';
 }
 /* 29/12: nút màu duy nhất của thanh trên = việc cần làm kế tiếp. Còn thay đổi chưa gửi cho máy nhân viên → "Cập nhật bảng giá" tô màu; gửi đủ rồi → "+ Thêm sản phẩm" tô màu.
@@ -8878,7 +8919,11 @@ function veNutPhat_(){ var b=$('btnPhatGia'), t=$('btnThemSP'); if(!b||!t||b.dis
 function luuThuLai_(){ DAYVON_LOI=''; CD_LOI=''; if(VON_CHO_DAY) henDayVon_(); cdHenDay_(); veLuuBar_() }
 setInterval(function(){ var g=$('pg-gia'); if(!g||g.classList.contains('hide')) return; veLuuBar_(); if(LUU_LUC&&!(VON_CHO_DAY||CD_CHO_DAY)) try{ taiMayNV_() }catch(e){} },2000);
 var DAYVON_LOI='';   // lý do lần lưu bảng giá gần nhất không thành (hiện cho chủ thay câu chung chung "mạng?")
-async function dayVon(im){
+var DAYVON_DANG=null;
+function dayVon(im){   // 29/12: mỗi lúc chỉ một lần gửi; ai gọi chen thì chờ xong, còn khác bản gốc mới gửi tiếp
+  if(DAYVON_DANG) return DAYVON_DANG.then(function(){ if(im||conKhacGoc_()) return dayVon(im) });
+  return DAYVON_DANG=dayVon1_(im).finally(function(){ DAYVON_DANG=null }) }
+async function dayVon1_(im){
   DAYVON_LOI='';
   if(!QCFG.url||!QCFG.key){ DAYVON_LOI='Máy này chưa có link/mật khẩu quản lý.'; if(im)bao('giaMsg','Cần link và mật khẩu quản lý ở tab Nạp đơn.','er'); return }
   var b; try{ b=goiVon() }catch(eB){ DAYVON_LOI='Lỗi đọc bảng giá trong máy: '+eB.message; bao('giaMsg','⛔ '+esc(DAYVON_LOI),'er'); return }
@@ -8890,10 +8935,8 @@ async function dayVon(im){
   var bDV=im?$('btnDayVon'):null; if(bDV) bDV.disabled=true;
   try{
     /* 28/11/2026: không có bản gốc thì KHÔNG lưu cả bảng lên Sheet (sẽ ghi đè ô người khác vừa sửa bằng số cũ) — kéo lại bảng từ Sheet trước. */
-    if(get('vonver','') && (!GIA_GOC||!Object.keys(GIA_GOC).length)){
-      DAYVON_LOI='máy này chưa có bản bảng giá gốc từ Sheet — đang tải lại bảng giá, sửa xong lại nếu vừa sửa gì';
-      VON_CHO_DAY=false; set('giaok',''); try{ await keoDon(0) }catch(eK){}
-      bao('giaMsg','⚠ Máy này vừa tải lại bảng giá mới nhất từ Sheet (bản trong máy đã cũ). Nếu anh vừa sửa ô nào trong vài giây trước thì kiểm lại ô đó.','wa'); return }
+    if(get('vonver','') && (!GIA_TIN||!GIA_GOC||!Object.keys(GIA_GOC).length)){
+      await keoDon(0); if(!GIA_GOC||!Object.keys(GIA_GOC).length) throw new Error('chưa lấy được bảng giá gốc từ Sheet — sẽ thử lại sau, phần sửa trên máy này vẫn giữ') }
     danhDauSua_();
     await gopNeuMayKhacVuaLuu_();   // máy kia vừa lưu → gộp từng ô; lỗi mạng thì dừng (catch dưới), không lưu đè — 11/12/2026 (luugia)
     b=goiVon();
@@ -8906,21 +8949,23 @@ async function dayVon(im){
       console.warn('dayVon: lấy lại '+hut.length+' món máy này bị thiếu so với Sheet',hut);
       setTimeout(function(){ try{ veGia() }catch(e){} },0);
     }
+    var daGuiXoa=Object.keys(XOA_TAY);
     var r=await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
       /* 11/12/2026 (hoisinh): máy chủ bỏ mã đã xoá mà máy QL cũ gửi lại; món máy này mới tạo/khôi phục (chưa có trong bản Sheet đã nhớ)
          thì gửi kèm khoiphuc để không bị bỏ oan khi trùng mã đã xoá */
-      body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'giavon',bang:b,xoa:Object.keys(XOA_TAY),
-        khoiphuc:Object.keys(GIA).filter(function(k){ return GIA_GOC && !GIA_GOC[k] })})});
+      body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'giavon',bang:b,xoa:daGuiXoa,
+        khoiphuc:Object.keys(GIA).filter(function(k){ return GIA_GOC && !GIA_GOC[k] && !KHONG_KP[k] })})});
     var j=JSON.parse(await r.text());
     if(!j.ok) throw new Error(j.loi||'Sheet từ chối');
     if(hut.length>5) setTimeout(function(){ bao('giaMsg','Máy này bị thiếu <b>'+hut.length+' món</b> so với Sheet ('+hut.slice(0,5).map(esc).join(', ')+'…) — đã lấy lại từ bản Sheet trước rồi mới lưu, không mất món nào.','wa') },50);
-    VONVER=j.ver; set('vonver',VONVER); set('giaok',set('gia',GIA)?VONVER:''); VON_CHO_DAY=false; XOA_TAY={}; set('xoatay',{});
-    VERQL.von=j.ver; set('verql',VERQL); chupGoc_(); LUU_LUC=Date.now();   // lần lưu của chính máy này không tính là "người khác vừa sửa" — tự lưu lần sau khỏi bị hỏi oan
+    VONVER=j.ver; set('vonver',VONVER); set('giaok',set('gia',GIA)?VONVER:''); VON_CHO_DAY=false; clearTimeout(VON_HEN_BG); KHONG_KP={}; daGuiXoa.forEach(function(k){ delete XOA_TAY[k] }); set('xoatay',XOA_TAY);
+    VERQL.von=j.ver; set('verql',VERQL); chupGoc_(b); LUU_LUC=Date.now(); if(conKhacGoc_()) henDayVon_();   /* sửa thêm trong lúc đang gửi */    // lần lưu của chính máy này không tính là "người khác vừa sửa" — tự lưu lần sau khỏi bị hỏi oan
     if(im) bao('giaMsg','Đã lưu <b>'+j.so.toLocaleString('vi-VN')+' dòng</b> lên Google Sheet '+
       '(trang BANG_GIA_QL, chỉ mở được bằng mật khẩu quản lý).<br>'+
       '<span class="sm">Gồm cả giá bán, giá vốn, hàng ngừng bán. Điện thoại và máy quản lý kia '+
       'sẽ khớp theo trong vòng một phút.</span>','ok');
-  }catch(e){ DAYVON_LOI=e.message||String(e); if(im || /F5|bản cũ|thiếu/.test(DAYVON_LOI)) bao('giaMsg','⛔ Chưa lưu được lên Sheet: '+esc(DAYVON_LOI),'er') } finally { if(bDV) bDV.disabled=false; }
+  }catch(e){ DAYVON_LOI=e.message||String(e); VON_CHO_DAY=true; clearTimeout(VON_HEN_BG); VON_HEN_BG=setTimeout(henDayVon_,30000);
+    bao('giaMsg','⛔ <b>Chưa lưu được bảng giá lên Sheet</b>: '+esc(DAYVON_LOI)+'. Máy nhân viên chưa nhận giá mới. Phần vừa sửa vẫn nằm trên máy này, 30 giây nữa tự thử lại.','er') } finally { if(bDV) bDV.disabled=false; }
 }
 /* Nhận bản đầy đủ từ máy quản lý kia — giá bán, tên, đơn vị, quy đổi, giá vốn,
    hàng ngừng bán, hàng mới. Tất cả. Đây là chỗ điện thoại và máy bàn khớp nhau. */
@@ -8930,19 +8975,18 @@ function napVonTuSheet(ds,ver){
   var coGoc=GIA_GOC&&Object.keys(GIA_GOC).length;
   /* 11/12/2026: bảng giá trên máy còn chưa tới nửa bản gốc (mất dữ liệu máy) → không gộp theo kiểu "ô máy này sửa" (sẽ coi như máy này xoá hết, kẹt 0 món mãi), lấy nguyên bảng từ Sheet */
   var matGia=coGoc>20&&Object.keys(GIA||{}).length<coGoc/2;
-  if(matGia){ VON_CHO_DAY=false; clearTimeout(VON_HEN_BG) }
-  if(!ver||(coGoc&&!matGia&&ver===get('vonver','')&&ver===get('giaok',''))) return;   // giaok: bảng giá của bản này đã THẬT SỰ ghi được vào máy
-  /* 02/12/2026 chủ: máy kia điền giá vốn (hộp Cần duyệt) đã lên Sheet mà máy này không thấy. Trước đây máy còn sửa chưa gửi
-     (VON_CHO_DAY) là BỎ QUA hẳn bảng mới — lần lưu mà kẹt (mạng, Sheet từ chối) thì không bao giờ nhận giá máy kia nữa.
-     Nay gộp TỪNG Ô: ô máy này đang sửa giữ nguyên chờ gửi, ô khác lấy theo Sheet; gốc chuyển sang bản Sheet mới. */
-  if(VON_CHO_DAY){
-    if(!coGoc) return;
-    danhDauSua_(); var nGop=gopBangGia_(ds), g={};
-    ds.forEach(function(x){ var k=String(x.sku||'').trim(); if(k) g[k]=chuanP_(dongSheetVaoP_(x,{sku:k})) });
-    GIA_GOC=g; set('giagoc',g); danhDauSua_();
-    VONVER=ver; set('vonver',ver); set('giaok',set('gia',GIA)?ver:'');
-    if(nGop) setTimeout(function(){ try{ dongBoQuyDoi_(); veGia(); vePhat() }catch(e){}
-      bao('giaMsg','Đã nhận <b>'+nGop+' thay đổi</b> bảng giá từ máy quản lý kia (ô máy này đang sửa vẫn giữ, chờ lưu).','ok') },600);
+  if(!ver||!ds.length) return;
+  var matGoc=get('vonver','')&&Object.keys(GIA).length&&!matGia&&(!coGoc||!GIA_TIN);
+  /* 29/12: bản Sheet không đổi mà máy còn khác bản gốc = còn phần chưa gửi (tải lại trang làm mất cờ) → gửi tiếp, không coi như đã xong */
+  if(coGoc&&!matGoc&&!matGia&&ver===get('vonver','')){ if(conKhacGoc_()&&!VON_CHO_DAY) henDayVon_(); return }
+  /* 02/12/2026: máy còn sửa chưa gửi thì gộp TỪNG Ô — ô máy này đang sửa giữ nguyên chờ gửi, ô khác lấy theo Sheet; gốc chuyển sang bản Sheet mới. */
+  if(matGoc||!matGia&&(VON_CHO_DAY||conKhacGoc_())){
+    var nGop=0, g={}; ds.forEach(function(x){ var k=String(x.sku||'').trim(); if(k) g[k]=chuanP_(dongSheetVaoP_(x,{sku:k})) });
+    if(matGoc) napMatGoc_(ds,g); else { danhDauSua_(); nGop=gopBangGia_(ds) }
+    VONVER=ver; set('vonver',ver); luuGoc_(g); danhDauSua_(); set('giaok',set('gia',GIA)?ver:'');
+    if(conKhacGoc_()) henDayVon_(); else { VON_CHO_DAY=false; clearTimeout(VON_HEN_BG) }
+    setTimeout(function(){ try{ dongBoQuyDoi_(); veGia(); vePhat() }catch(e){}
+      if(nGop) bao('giaMsg','Đã nhận <b>'+nGop+' thay đổi</b> bảng giá từ máy quản lý kia (ô máy này đang sửa vẫn giữ, chờ lưu).','ok') },600);
     return;
   }
   var them=0, sua=0, doi=[], coTrongSheet={};
@@ -10258,7 +10302,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261229d', ngay:'29/12/2026', ten:'Bảng giá: nút về đúng chỗ', muc:[['moi','Thanh trên cùng đi theo khi cuộn: ô tìm, Thêm sản phẩm, Cập nhật bảng giá, Công cụ.'],['moi','Đổi mã ngay trong khung sửa món: bấm một món, bấm ✏ Đổi mã cạnh mã.'],['moi','Lọc gọn còn một hàng, bấm Lọc thêm để mở. Công cụ chia nhóm; việc xoá để riêng dưới cùng.']]},
+ {ban:'20261229d', ngay:'29/12/2026', ten:'Bảng giá: nút về đúng chỗ', muc:[['sua','Thay đổi bảng giá chưa kịp lưu <b>không còn mất</b> khi tải lại trang: máy tự gửi tiếp. Giá vốn lưu xong mới gửi giá cho nhân viên; lưu hỏng thì báo đỏ. Bản chụp trên máy nằm ở Công cụ → Bản sao lưu.'],['sua','Đổi mã sang mã của món ngừng bán không còn làm mất món.'],['moi','Thanh trên cùng đi theo khi cuộn: ô tìm, Thêm sản phẩm, Cập nhật bảng giá, Công cụ.'],['moi','Đổi mã ngay trong khung sửa món: bấm một món, bấm ✏ Đổi mã cạnh mã.'],['moi','Lọc gọn còn một hàng, bấm Lọc thêm để mở. Công cụ chia nhóm; việc xoá để riêng dưới cùng.']]},
  {ban:'20261229c', ngay:'29/12/2026', ten:'Tab Nhân sự làm lại', muc:[['moi','Mỗi người một hàng: tên, bộ phận, mật khẩu trang công việc, trạng thái. Thiếu gì thì điền ngay trên hàng đó.'],['moi','Thêm người: gõ tên, chọn bộ phận, bấm Thêm người. Bấm tên hoặc nút Hồ sơ để mở: số điện thoại, lương, biển số, việc đang giữ, cho nghỉ hoặc xoá.'],['moi','Máy nhân viên và Quy trình vào làm thành hai mục riêng ở đầu tab.']]},
  {ban:'20261229b', ngay:'29/12/2026', ten:'Màu sáng giống máy nhân viên, mã QR xem thử', muc:[['moi','Chế độ sáng của máy quản lý đổi sang cùng bộ màu trắng và tím than với máy nhân viên. Chế độ tối giữ nguyên.'],['moi','Vận hành → Mã QR: lưu xong hiện ngay mã xem thử. Quét bằng app ngân hàng, thấy đúng tên chủ tài khoản thì xong; sai thì bấm Xoá.']]},
  {ban:'20261228j', ngay:'28/12/2026', ten:'Mở trang không còn chớp giao diện tối', muc:[['sua','Máy để chế độ sáng mở lên là <b>sáng ngay</b>, không còn chớp màn hình tối.']]},
