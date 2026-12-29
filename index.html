@@ -3223,27 +3223,25 @@ function themDc_(k,dc){
   else { var ds=dsCu||[{nhan:'CN1',dc:k.dc}], n=ds.length+1; while(ds.some(function(c){return c.nhan==='CN'+n})) n++; ds.push({nhan:'CN'+n,dc:dc}); k.dc=ghepChiNhanh_(ds) }
   return true;
 }
-$('sdt').addEventListener('input',function(){
-  var s=this.value.replace(/\D/g,'');
-  if(!KH[s]&&KH_GOP_[s]){ s=KH_GOP_[s]; this.value=s }   // 11/12/2026 (gopkh): số cũ đã gộp → số giữ lại
-  var k=KH[s];
-  if(k){ $('khten').value=k.ten; datKenh_(k.kenh,1);
+/* Khung tóm tắt khách dưới phần thanh toán. Tách riêng để vẽ lại khi sổ đơn về sau lúc gõ số (gonKhoDon_). */
+function veKhInfo_(s){ var k=KH[s]; if(!k) return;
     var gr=Object.keys(k.gia||{}).filter(function(x){return k.gia[x].het>=today()});
     var n=soLan(s);
-    var dsCN=null;   // 28/09/2026: chi nhánh giờ chọn qua nút ▾ ngay ở ô địa chỉ (dcVe_)
-    var dsDc=dsDiaChi_(s); $('dc').value=dsDc.length?dsDc[0].dc:'';
     $('khInfo').innerHTML='<div class="khbox">'+huyHieuHTML_(s,DON)+
       (n?'Khách cũ · <a href="#" class="lnk" onclick="lichSuKH(\''+s+'\');return false">'+n+' lần mua</a>'
         :'<span style="color:var(--tx2)">Chưa mua lần nào tại đây</span>')+
       (n?' · <b>'+tien(tongChi(s))+'</b>':'')+
       (gr.length?' · <span style="color:var(--pur)">'+gr.length+' sản phẩm có giá riêng</span>':'')+
-      (dsCN?'':(k.dc?'<div class="sm" style="margin-top:4px">'+esc(k.dc)+'</div>':''))+
-      (dsCN?'<div class="sm" style="margin-top:6px">Khách có '+dsCN.length+' chi nhánh — bấm đúng nơi giao lần này:</div>'+
-        '<div style="margin-top:4px">'+dsCN.map(function(c,i){
-          return '<span class="mtag" style="cursor:pointer;margin-right:6px" title="'+esc(c.dc)+'" onclick="chonChiNhanh_('+i+')">'+esc(c.nhan)+'</span>';
-        }).join('')+'</div>':'')+
-      '</div>';
-    CHI_NHANH_DS=dsCN; DC_MO=false; DC_HOI=-1; dcVe_();
+      (k.dc?'<div class="sm" style="margin-top:4px">'+esc(k.dc)+'</div>':'')+
+      '</div>'; }
+$('sdt').addEventListener('input',function(){
+  var s=this.value.replace(/\D/g,'');
+  if(!KH[s]&&KH_GOP_[s]){ s=KH_GOP_[s]; this.value=s }   // 11/12/2026 (gopkh): số cũ đã gộp → số giữ lại
+  var k=KH[s];
+  if(k){ $('khten').value=k.ten; datKenh_(k.kenh,1);
+    var dsDc=dsDiaChi_(s); $('dc').value=dsDc.length?dsDc[0].dc:'';
+    veKhInfo_(s);
+    CHI_NHANH_DS=null; DC_MO=false; DC_HOI=-1; dcVe_();
   } else { if($('kenh').dataset.tu||!$('kenh').value) datKenh_(''); else veKenh_(); if(!KH[s])$('dc').value=''; CHI_NHANH_DS=null; DC_MO=false; dcVe_(); $('khInfo').innerHTML=s.length>=9&&chuaCoDB_()?'<div class="khbox" style="color:var(--warn)">Chưa tải xong danh bạ, chưa biết khách này mới hay cũ.</div>':s.length>=9?'<div class="khbox" style="color:var(--warn)">Khách mới — gõ tên và địa chỉ, lưu đơn xong hệ thống tự thêm vào danh sách</div>':''; }
   chanhTheoKh_(s);
   veGio();   // KHÔNG dùng veLai() — nó nhả con trỏ, gõ số bị đứt sau mỗi chữ
@@ -4001,7 +3999,7 @@ function gonKhoDon_(xayLai){
   bo.forEach(ttThem_); DTT.n+=bo.length; DTT.v=Date.now();
   DON=giu;
   set('don',DON);      // ghi sổ đơn (đã nhỏ lại) TRƯỚC để nhả chỗ, rồi mới ghi tóm tắt
-  set('dontt',DTT); if(xayLai) veKenh_();   // sổ đơn vừa về → tính lại hạng khách đang gõ
+  set('dontt',DTT); if(xayLai){ veKenh_(); if(!SUA) veKhInfo_($('sdt').value.replace(/\D/g,'')) }   // sổ đơn vừa về → tính lại hạng khách đang gõ
   return bo.length;
 }
 setTimeout(function(){ try{ if(gonKhoDon_()){ veDon(); vePG(); dem() } }catch(e){ console.warn('gonKhoDon_',e) } }, 1500);
