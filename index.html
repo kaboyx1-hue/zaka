@@ -2902,7 +2902,7 @@ async function taiGia(ver){
   if(!j.ok||!j.moi) return '';
   if(j.ngung) set('bgngung',(j.ngung||[]).map(spTuMay_));
   if(j.qrtk){ QRTK_=j.qrtk; set('bgqrtk',j.qrtk); veQRCai_(); veGio() }
-  if(j.nguongHuyHieu) set('bghangkh',j.nguongHuyHieu);
+  if(j.nguongHuyHieu){ set('bghangkh',j.nguongHuyHieu); veKenh_() }
   if(j.hangcty) set('bghangcty',j.hangcty); if(j.nhanmon) set('bgnhanmon',j.nhanmon); if(j.qdthem) set('bgqdthem',j.qdthem); if(j.giacu) set('bggiacu',j.giacu); if(j.nhaxe) set('bgnhaxe',j.nhaxe); if(j.cannang){ set('bgcannang',j.cannang); if(window.ZakaXep) ZakaXep.can(j.cannang) } if(j.doixe) set('bgdoixe',j.doixe); if(j.giaoca) set('bggiaoca',j.giaoca); set('bgapp',APP_VER);
   if(j.khung){ set('bgkhung',j.khung); KIDX__=null } if(j.bac) set('bgbac',j.bac); if(j.nhomhien) set('bgnhomhien',j.nhomhien);
   set('bgmasan',j.masan||maSanNV_());   // máy chủ cũ không gửi masan → giữ bảng cố định, không xin lại cả bảng mãi
@@ -3992,7 +3992,7 @@ function gonKhoDon_(xayLai){
   bo.forEach(ttThem_); DTT.n+=bo.length; DTT.v=Date.now();
   DON=giu;
   set('don',DON);      // ghi sổ đơn (đã nhỏ lại) TRƯỚC để nhả chỗ, rồi mới ghi tóm tắt
-  set('dontt',DTT);
+  set('dontt',DTT); if(xayLai) veKenh_();   // sổ đơn vừa về → tính lại hạng khách đang gõ
   return bo.length;
 }
 setTimeout(function(){ try{ if(gonKhoDon_()){ veDon(); vePG(); dem() } }catch(e){ console.warn('gonKhoDon_',e) } }, 1500);
