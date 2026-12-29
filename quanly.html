@@ -1496,6 +1496,7 @@ table,td,header div,.spbd-truc span,.spbd-x span,.spbd-x small,.ns-st>span,.ns-l
     <div id="hangDs"></div>
     <button class="btn-nho mt" onclick="hangThem_()">+ Thêm hạng</button>
     <div class="mt"><label class="sm" for="nghhVvip">Breeder lên VVIP từ (đ)</label><input id="nghhVvip" inputmode="numeric" oninput="dinhDangTien(this)" style="max-width:240px"></div>
+    <div class="mt"><label class="sm">Máy bán tại quầy: đơn không có số điện thoại đặt sẵn "Khách lẻ vãng lai", nhân viên khỏi chọn</label><div id="quayDs" class="row" style="gap:18px"></div></div>
     <button class="btn-nho mt" onclick="luuNguongHuyHieu()">Lưu hạng khách</button>
   </div>
 
@@ -1955,14 +1956,14 @@ function tien(n){return (Math.round(n)||0).toLocaleString('vi-VN')+' đ'}
    thì dùng đúng mặc định cũ. CHỈ chỉnh được trên máy quản lý này — máy
    nhân viên (index.html) vẫn dùng mặc định cũ cho tới khi đồng bộ qua
    Apps Script (cần chủ duyệt riêng, xem CLAUDE.md). */
-var NGUONG_HH_MACDINH_={quen:3000000, vip:10000000, vvipBreeder:40000000};
+var NGUONG_HH_MACDINH_={hang:[{ten:'Thân thiết',tu:1000000},{ten:'Khách quen',tu:3000000},{ten:'VIP',tu:6000000}],vvipBreeder:40000000,quay:['NV04']};
 var NGUONG_HH_=get('nguongHuyHieu', NGUONG_HH_MACDINH_);
 /* LOẠI KHÁCH + HẠNG — chủ 29/12: Sỉ tách 3 loại, hạng khách lẻ theo tiền mua 12 tháng gần nhất, không đổi giá. CHÉP Y HỆT laSi_/hangMoc_/moc12T_/hangCua_ ở index.html. */
 function laSi_(k){ return /^Sỉ/.test(String(k||'').normalize('NFC')) }
 function kenhGoc_(k){ return laSi_(k)?'Sỉ':k }
 function hopKenh_(k,loc){ return loc==='Sỉ*'?laSi_(k):k===loc }
 function hangMoc_(){ var o=NGUONG_HH_;
-  return {ds:(o.hang||[{ten:'Khách quen',tu:o.quen},{ten:'VIP',tu:o.vip}]).filter(function(x){ return x.ten&&x.tu>0 }).sort(function(a,b){ return a.tu-b.tu }), vvip:Number(o.vvipBreeder)||NGUONG_HH_MACDINH_.vvipBreeder} }
+  return {ds:(o.hang||NGUONG_HH_MACDINH_.hang).filter(function(x){ return x.ten&&x.tu>0 }).sort(function(a,b){ return a.tu-b.tu }), vvip:Number(o.vvipBreeder)||NGUONG_HH_MACDINH_.vvipBreeder, quay:o.quay||NGUONG_HH_MACDINH_.quay} }
 function moc12T_(){ var d=homNayVN_().split('-'), t=+d[0]*12+(+d[1]-1)-11; return Math.floor(t/12)+'-'+('0'+(t%12+1)).slice(-2) }
 function hangCua_(tien){ var ds=hangMoc_().ds, i=-1; ds.forEach(function(x,j){ if(tien>=x.tu) i=j });
   return {hang:i<0?null:{loai:i===ds.length-1?'vip':'quen',nhan:ds[i].ten}, ke:ds[i+1]||null} }
@@ -3859,7 +3860,6 @@ function napCaiDat_(ds){
   // nạp lại biến đang chạy
   ALIAS=get('alias',{}); KHAC_MON=get('khacmon',{}); KS_XONG=get('ksxong',{})||{}; LY_DO_GOM=get('lydogom',{});
   HAN_THU=get('hanthu',7); NGUONG_HH_=get('nguongHuyHieu',NGUONG_HH_MACDINH_); CPCD=get('cpcd',{}); set('nhaxe',sv.nhaxe||[]); set('nhaxexoa',sv.nhaxexoa||[]); NHA_XE=get('nhaxe',[]).concat(NHA_XE.filter(function(x){ return x._moi })); NX_XOA=get('nhaxexoa',[]); ALIAS_HS=get('aliashs',{}); MAU_NHOM=get('maunhom',{}); LS_BG=get('lsbg',[]); DH_XET=get('dongxet',{});
-  if(typeof veNguongHuyHieu==='function') veNguongHuyHieu();
   if(GIA){ if(donAlias_() && !lanDau) henDayVon_();   // 16/11/2026: dọn tự gộp vào chính nó / gộp vòng tròn / quy đổi cũ
     var va=false; Object.keys(ALIAS).forEach(function(k){ if(GIA[k]&&!GIA[k].gopVao&&ALIAS[k]!==k){ GIA[k].gopVao=skuChinh(k); GIA[k].ngung=true; va=true } });
     if(goSotGop_()) va=true; if(va) set('gia',GIA); dongBoQuyDoi_() }
@@ -9077,8 +9077,10 @@ function hangDong_(x){ return '<div class="row hangD" style="align-items:flex-en
   '<div><label class="sm">Mua từ (đ)</label><input class="hangTu" inputmode="numeric" oninput="dinhDangTien(this)" value="'+(x.tu?Number(x.tu).toLocaleString('vi-VN'):'')+'"></div>'+
   '<div style="flex:0 0 auto"><button class="btn-nho" onclick="this.closest(\'.hangD\').remove()">Bỏ</button></div></div>' }
 function veNguongHuyHieu(){
-  if(!$('hangDs')||$('hangDs').contains(document.activeElement)) return;   // đang gõ thì không vẽ lại
-  var m=hangMoc_(); $('hangDs').innerHTML=m.ds.map(hangDong_).join(''); $('nghhVvip').value=m.vvip.toLocaleString('vi-VN') }
+  if(!$('hangDs')||$('hangDs').closest('.card').contains(document.activeElement)) return;   // đang gõ thì không vẽ lại
+  var m=hangMoc_(); $('hangDs').innerHTML=m.ds.map(hangDong_).join(''); $('nghhVvip').value=m.vvip.toLocaleString('vi-VN');
+  var may=NVS.filter(function(x){ return x.trangthai==='HOAT DONG' }).map(function(x){ return [x.ma,x.ten] }); m.quay.forEach(function(q){ if(!may.some(function(x){ return x[0]===q })) may.push([q,'']) });
+  $('quayDs').innerHTML=may.map(function(x){ return '<label style="flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;margin:0" value="'+esc(x[0])+'"'+(m.quay.indexOf(x[0])>=0?' checked':'')+'>'+esc(x[0]+(x[1]?' · '+x[1]:''))+'</label>' }).join('') }
 function hangThem_(){ $('hangDs').insertAdjacentHTML('beforeend',hangDong_({})); var a=$('hangDs').querySelectorAll('.hangTen'); a[a.length-1].focus() }
 function luuNguongHuyHieu(){
   var ds=[].slice.call($('hangDs').querySelectorAll('.hangD')).map(function(d){ return {ten:d.querySelector('.hangTen').value.trim(),tu:n2(d.querySelector('.hangTu').value)} })
@@ -9088,7 +9090,7 @@ function luuNguongHuyHieu(){
   ds.sort(function(a,b){ return a.tu-b.tu });
   if(ds.some(function(x,i){ return i&&(x.tu===ds[i-1].tu||kd(x.ten)===kd(ds[i-1].ten)) })) return bao('nguongHhMsg','Hai hạng không được trùng tên hoặc trùng số tiền.','er');
   if(!(vvip>0)) return bao('nguongHhMsg','Điền mốc VVIP của Breeder.','er');
-  NGUONG_HH_={quen:ds[0].tu,vip:ds[ds.length-1].tu,vvipBreeder:vvip,hang:ds};   // quen/vip: cho máy quản lý bản cũ còn đọc
+  NGUONG_HH_={quen:ds[0].tu,vip:ds[ds.length-1].tu,vvipBreeder:vvip,hang:ds,quay:[].slice.call($('quayDs').querySelectorAll('input:checked')).map(function(x){ return x.value })};   // quen/vip: cho máy quản lý bản cũ còn đọc
   set('nguongHuyHieu',NGUONG_HH_); if(document.activeElement) document.activeElement.blur(); veNguongHuyHieu();
   bao('nguongHhMsg','Đã lưu. Sổ cái, Khách hàng, Cần làm hiện hạng mới khi mở lại tab.','ok') }
 /* ══════════════════════ DANH SÁCH SHIPPER ══════════════════════
@@ -10311,7 +10313,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261229p', ngay:'29/12/2026', ten:'Loại khách và hạng khách lẻ', muc:[['moi','Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Báo cáo vẫn cộng chung thành Sỉ và có thêm bảng theo từng loại.'],['moi','Vận hành → <b>Hạng khách lẻ</b>: tự đặt tên hạng và mốc tiền mua 12 tháng gần nhất, thêm bớt hạng được. Không ảnh hưởng giá.']]},
+ {ban:'20261229p', ngay:'29/12/2026', ten:'Loại khách và hạng khách lẻ', muc:[['moi','Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Báo cáo vẫn cộng chung thành Sỉ và có thêm bảng theo từng loại.'],['moi','Vận hành → <b>Hạng khách lẻ</b>: tự đặt tên hạng và mốc tiền mua 12 tháng gần nhất, thêm bớt hạng được; chọn máy bán tại quầy. Không ảnh hưởng giá.']]},
  {ban:'20261229d', ngay:'29/12/2026', ten:'Bảng giá: nút về đúng chỗ', muc:[['sua','Thay đổi bảng giá chưa kịp lưu <b>không còn mất</b> khi tải lại trang: máy tự gửi tiếp. Giá vốn lưu xong mới gửi giá cho nhân viên; lưu hỏng thì báo đỏ. Bản chụp trên máy nằm ở Công cụ → Bản sao lưu.'],['sua','Đổi mã sang mã của món ngừng bán không còn làm mất món.'],['moi','Thanh trên cùng đi theo khi cuộn: ô tìm, Thêm sản phẩm, Cập nhật bảng giá, Công cụ.'],['moi','Đổi mã ngay trong khung sửa món: bấm một món, bấm ✏ Đổi mã cạnh mã.'],['moi','Lọc gọn còn một hàng, bấm Lọc thêm để mở. Công cụ chia nhóm; việc xoá để riêng dưới cùng.']]},
  {ban:'20261229c', ngay:'29/12/2026', ten:'Tab Nhân sự làm lại', muc:[['moi','Mỗi người một hàng: tên, bộ phận, mật khẩu trang công việc, trạng thái. Thiếu gì thì điền ngay trên hàng đó.'],['moi','Thêm người: gõ tên, chọn bộ phận, bấm Thêm người. Bấm tên hoặc nút Hồ sơ để mở: số điện thoại, lương, biển số, việc đang giữ, cho nghỉ hoặc xoá.'],['moi','Máy nhân viên và Quy trình vào làm thành hai mục riêng ở đầu tab.']]},
  {ban:'20261229b', ngay:'29/12/2026', ten:'Màu sáng giống máy nhân viên, mã QR xem thử', muc:[['moi','Chế độ sáng của máy quản lý đổi sang cùng bộ màu trắng và tím than với máy nhân viên. Chế độ tối giữ nguyên.'],['moi','Vận hành → Mã QR: lưu xong hiện ngay mã xem thử. Quét bằng app ngân hàng, thấy đúng tên chủ tài khoản thì xong; sai thì bấm Xoá.']]},
