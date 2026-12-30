@@ -948,7 +948,7 @@ function tachChanh_(dc){ var s=String(dc||''), m=s.match(/(^|\n)Chành: ([^\n]*)
 function sang_(){ if(P) document.body.classList.toggle('sang',P.document.body.classList.contains('sang')) }
 window.addEventListener('message',function(e){ if(e.data&&e.data.type==='giao-dien') sang_() });
 (function(){ sang_(); if(!P) return bao('pgMsg','Mở mục này từ trang quản lý, thẻ Chuyến giao.','wa'); napDon_(); setInterval(napDon_,2000);
-  XepChung.noi({ biet:function(m){ return !!getDon(m) }, so:function(m){ return '#'+(soDon_(m)||m) }, bao:function(){ window.ZakaXC&&ZakaXC.chungVe() }, ban:function(){ return !!window.ZakaXC&&ZakaXC.ban() }, moi:function(){ window.ZakaXC?ZakaXC.nhanMoi():xcThe_() },
+  window.XC_QL=1; XepChung.noi({ biet:function(m){ return !!getDon(m) }, so:function(m){ return '#'+(soDon_(m)||m) }, bao:function(){ window.ZakaXC&&ZakaXC.chungVe() }, ban:function(){ return !!window.ZakaXC&&ZakaXC.ban() }, moi:function(){ window.ZakaXC?ZakaXC.nhanMoi():xcThe_() },
     gui:function(g){ var C=P.QCFG; if(!C.url||!C.key) return Promise.reject(new Error('chưa có link và mật khẩu quản lý')); return P.fetch(C.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:C.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'xepchuyen'},g))}).then(function(r){ return r.json() }) } });
   var s=document.createElement('script'); s.src='man.js?v='+encodeURIComponent(P.APP_VER); s.onload=function(){ xcThe_(); P.xcHoi_&&P.xcHoi_(); ZakaXC.choMo_() }; s.onerror=function(){ bao('pgMsg','Chưa tải được màn xếp chuyến. Kiểm tra mạng rồi mở lại.','bad') }; document.body.appendChild(s) })();
 </script></body></html>
