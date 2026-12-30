@@ -1740,7 +1740,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261230q';
+var APP_VER='20261230r';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -10375,7 +10375,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261230q', ngay:'30/12/2026', ten:'Báo cáo chỉ còn VAT', muc:[['sua','Báo cáo bỏ phần thuế thu nhập doanh nghiệp. Số cuối là <b>Lãi sau chi phí và VAT</b>.'],['moi','Khung <b>Thuế VAT</b> chia rõ 8%, 10%, không chịu thuế và chưa khai. Bấm vào từng dòng để xem món nào.'],['moi','Món khai 8%: đơn từ 01/01/2027 tự tính 10%, đơn cũ giữ 8%, không phải sửa Bảng giá.']]},
+ {ban:'20261230r', ngay:'30/12/2026', ten:'Báo cáo chỉ còn VAT', muc:[['sua','Báo cáo bỏ phần thuế thu nhập doanh nghiệp. Số cuối là <b>Lãi sau chi phí và VAT</b>.'],['moi','Khung <b>Thuế VAT</b> chia rõ 8%, 10%, không chịu thuế và chưa khai. Bấm vào từng dòng để xem món nào.'],['moi','Món khai 8%: đơn từ 01/01/2027 tự tính 10%, đơn cũ giữ 8%, không phải sửa Bảng giá.'],['moi','<b>Tính giá sàn</b>: tới 01/01/2027, các ô VAT 8% tự thành 10%, kể cả số đã lưu.']]},
  {ban:'20261230o', ngay:'30/12/2026', ten:'Sửa cân thức ăn thường sỉ', muc:[['sua','<b>Xếp chuyến</b>: Thức ăn thường sỉ 1kg tính đúng 1 kg mỗi túi (trước tính nửa kg).']]},
  {ban:'20261230j', ngay:'30/12/2026', ten:'Đơn hẹn chiều', muc:[['sua','<b>Xếp chuyến</b>: đơn ghi <b>Hẹn: chiều</b> được nhận đúng là đơn buổi chiều, máy không xếp đi buổi sáng nữa.']]},
  {ban:'20261230e', ngay:'30/12/2026', ten:'Mã QR để trống nội dung', muc:[['sua','Gõ số ở các ô (giá, số tài khoản…) không còn bị màn mã PIN nghe nhầm.'],['sua','<b>Mã QR</b> không ghi sẵn nội dung nữa, ngân hàng tự điền tên người chuyển để kế toán dò ra khách.']]},

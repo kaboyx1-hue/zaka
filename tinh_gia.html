@@ -857,7 +857,7 @@ body.sang button,body.sang input,body.sang select,body.sang textarea{font-family
     <button type="button" class="vq" data-v="10">10%</button>
   </div>
   <div class="hint">Đổi theo TỪNG sản phẩm — không dùng chung 1 mức cho cả cửa hàng. Thức ăn chăn nuôi (TĂCN) và một số nông sản KHÔNG chịu VAT, bấm nút 0% ở trên.</div>
-  <div class="hint" id="hintVat27" style="display:none;color:var(--loss)">Mức 8% chỉ áp dụng đến hết 31/12/2026 (NQ 204/2025/QH15 + NĐ 174/2025/NĐ-CP). Từ 01/01/2027 VAT quay về 10% — chạy lại với 10% để xem kế hoạch giá năm 2027.</div>
+  <div class="hint" id="hintVat27" style="display:none;color:var(--loss)">Mức 8% chỉ áp dụng đến hết 31/12/2026 (NQ 204/2025/QH15 + NĐ 174/2025/NĐ-CP). Từ 01/01/2027 VAT quay về 10%, công cụ này tự đổi — chạy lại với 10% để xem kế hoạch giá năm 2027.</div>
 </div>
 
 <div class="card" id="cardShopeeMoi">
@@ -1714,9 +1714,26 @@ function hoaVonShopeeMoi_(inp){
 // bảng nháp so sánh trong lúc thao tác, khác hẳn "💾 Lưu kết quả này" (chốt
 // MỘT kết quả lên Sheet, đã có sẵn từ trước).
 // ================================================================
+/* 30/12/2026 chủ: "cứ tới 1/1/2027 thì các mặt hàng 8% được phép auto chuyển thành 10%". Theo ngày giờ VN; được gia hạn thì chỉ sửa VAT8_HET.
+   Đổi ngay trên chuỗi đã lưu, dùng chung cho kho của máy này lẫn bản kéo từ Sheet về: hai bên phải ra y như nhau, lệch là trang tự nạp lại mãi. */
+var VAT8_HET = '2026-12-31';
+function vatHet8_(){ return new Date(Date.now()+7*36e5).toISOString().slice(0,10) > VAT8_HET }
+var VAT_NAY_ = vatHet8_() ? 10 : 8;
+function doiVatKho_(k, chuoi){
+  if (VAT_NAY_ === 8 || !/zaka_tinhgia_(sp_tabs|tt_tabs|si2|si3|vat_xacnhan)$/.test(k)) return chuoi;
+  var d, doi = false, sua = function(o, f){ if (o && o[f] != null && o[f] !== '' && Number(o[f]) === 8){ o[f] = typeof o[f] === 'string' ? '10' : 10; doi = true } };
+  try { d = JSON.parse(chuoi) } catch(e){ return chuoi }
+  if (!d) return chuoi;
+  sua(d, 'vat'); if (!d.vinCu) sua(d, 'vin'); sua(d.state, 'vat'); sua(d.state, 'vin');
+  (d.tabs || []).concat(d.pt || []).forEach(function(t){ sua(t, 'vat'); sua(t, 'vatDv') });
+  return doi ? JSON.stringify(d) : chuoi;
+}
+(function(){ try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i), c = localStorage.getItem(k), m = doiVatKho_(k, c); if (m !== c) localStorage.setItem(k, m) } } catch(e){} })();
+['vat','gVat','gVin'].forEach(function(id){ $(id).value = String(VAT_NAY_) });
+if (VAT_NAY_ === 8) setInterval(function(){ if (vatHet8_()) location.reload() }, 60000);   // trang mở qua nửa đêm giao thừa
 var KHOA_SP_TABS = 'zaka_tinhgia_sp_tabs';
 var SP_TAB_MAC_DINH_ = {
-  ten:'', vonSp:85000, niemYet:159000, vat:8,
+  ten:'', vonSp:85000, niemYet:159000, vat:VAT_NAY_,
   voucherOn:false, voucherMenhGia:0, voucherTyLeChia:40, voucherTyLeDon:0,
   affOn:false, affTyLe:10,
   tyLeHoanSp:5, cpMoiHoanSp:30000, vonDaGomVat:'1', cpDongGoiSp:0, cpQuangCaoSp:0
@@ -1830,7 +1847,7 @@ function veSpTabstrip_(){
 // ================================================================
 var KHOA_TT_TABS = 'zaka_tinhgia_tt_tabs';
 var TT_TAB_MAC_DINH_ = {
-  ten:'', vonSp:85000, niemYet:159000, vat:8,
+  ten:'', vonSp:85000, niemYet:159000, vat:VAT_NAY_,
   klThuc:3.7, khuVuc:'gan', shipSanTro:0, tyLeHoanDon:3,
   dvVxp:false, bacVXP:'vxp', dvFs:false, dvFsR:5, dvAff:false, dvAffR:15
 };
@@ -2046,12 +2063,12 @@ var KHOA_SI2 = 'zaka_tinhgia_si2', KHOA_SI3 = 'zaka_tinhgia_si3';
 function siPtMau_(){ return [
   {id:'xm',ten:'Xe máy công ty',loai:'xe',xe:'m',bat:1,kmMax:30,kh:200,cau:0,nguoi:1,nlHd:1,capTay:0,xep:60,phutKien:0.5},
   {id:'bt',ten:'Bán tải công ty',loai:'xe',xe:'p',bat:1,kmMax:250,kh:1500,cau:30000,nguoi:1,nlHd:1,capTay:0,xep:85,phutKien:0.3},
-  {id:'t15',ten:'Thuê xe tải 1,5 tấn',loai:'chuyen',bat:1,kg:1500,m3:8,xep:85,kmMax:0,mo:450000,kmMo:10,dKm:14000,boc:120000,nangHa:0,pNl:0,bh:0,cau:0,ct:'vat',vatDv:8,tg:3},
-  {id:'t5',ten:'Thuê xe tải 5 tấn',loai:'chuyen',bat:1,kg:5000,m3:24,xep:85,kmMax:0,mo:1100000,kmMo:20,dKm:22000,boc:250000,nangHa:0,pNl:0,bh:0.05,cau:0,ct:'vat',vatDv:8,tg:4},
-  {id:'c20',ten:'Container 20 feet',loai:'chuyen',bat:1,kg:20000,m3:28,xep:90,kmMax:0,mo:4800000,kmMo:50,dKm:30000,boc:400000,nangHa:700000,pNl:0,bh:0.05,cau:0,ct:'vat',vatDv:8,tg:8},
-  {id:'van',ten:'Xe van gọi qua app',loai:'chuyen',bat:1,kg:500,m3:2.5,xep:85,kmMax:80,mo:160000,kmMo:4,dKm:9000,boc:0,nangHa:0,pNl:0,bh:0,cau:0,ct:'vat',vatDv:8,tg:2},
+  {id:'t15',ten:'Thuê xe tải 1,5 tấn',loai:'chuyen',bat:1,kg:1500,m3:8,xep:85,kmMax:0,mo:450000,kmMo:10,dKm:14000,boc:120000,nangHa:0,pNl:0,bh:0,cau:0,ct:'vat',vatDv:VAT_NAY_,tg:3},
+  {id:'t5',ten:'Thuê xe tải 5 tấn',loai:'chuyen',bat:1,kg:5000,m3:24,xep:85,kmMax:0,mo:1100000,kmMo:20,dKm:22000,boc:250000,nangHa:0,pNl:0,bh:0.05,cau:0,ct:'vat',vatDv:VAT_NAY_,tg:4},
+  {id:'c20',ten:'Container 20 feet',loai:'chuyen',bat:1,kg:20000,m3:28,xep:90,kmMax:0,mo:4800000,kmMo:50,dKm:30000,boc:400000,nangHa:700000,pNl:0,bh:0.05,cau:0,ct:'vat',vatDv:VAT_NAY_,tg:8},
+  {id:'van',ten:'Xe van gọi qua app',loai:'chuyen',bat:1,kg:500,m3:2.5,xep:85,kmMax:80,mo:160000,kmMo:4,dKm:9000,boc:0,nangHa:0,pNl:0,bh:0,cau:0,ct:'vat',vatDv:VAT_NAY_,tg:2},
   {id:'chanh',ten:'Chành xe / nhà xe',loai:'kg',bat:1,kmMax:0,donGia:1400,toiThieu:40000,boc:0,nangHa:0,pNl:0,bh:0,cau:0,maxKgKien:0,ct:'khong',vatDv:0,tg:24},
-  {id:'cp',ten:'Chuyển phát (theo kiện)',loai:'kien',bat:1,kmMax:0,donGia:22000,kgDau:3,dKg:4500,toiThieu:0,boc:0,nangHa:0,pNl:0,bh:0.5,cau:0,maxKgKien:30,ct:'vat',vatDv:8,tg:48}
+  {id:'cp',ten:'Chuyển phát (theo kiện)',loai:'kien',bat:1,kmMax:0,donGia:22000,kgDau:3,dKg:4500,toiThieu:0,boc:0,nangHa:0,pNl:0,bh:0.5,cau:0,maxKgKien:30,ct:'vat',vatDv:VAT_NAY_,tg:48}
 ]}
 var SI_S = {ten:'BYS Cát sạn 2kg', dv:'túi', von:39000, dg:0, dgVat:'0',
   qc:[{ten:'thùng',sl:8,kg:17,d:40,r:22.5,c:24.3},{ten:'bao lớn',sl:12,kg:25.5,d:65,r:42,c:22},{ten:'túi lẻ',sl:1,kg:2.1,d:26,r:18,c:8}],
@@ -2071,12 +2088,12 @@ var SI_S = {ten:'BYS Cát sạn 2kg', dv:'túi', von:39000, dg:0, dgVat:'0',
     ['ck','rb','fs'].forEach(function(k){ if (st[k]!==undefined) SI_S[k] = +st[k] });
     if (s2.tiers && s2.tiers.length) SI_S.tiers = s2.tiers.map(function(t){ return {ten:t.ten, margin:+t.margin||0, gia:null} });
     SI_S.vat = st.vat; SI_S.vin = st.vin; SI_S.cong = st.cong;
-    if (st.vin === undefined && st.vonVat !== undefined) SI_S.vin = (st.vonVat==='0'||st.vonVat===0) ? '0' : String(st.vat||8);
+    if (st.vin === undefined && st.vonVat !== undefined) SI_S.vin = (st.vonVat==='0'||st.vonVat===0) ? '0' : String(st.vat||VAT_NAY_);
   }
   // Thuế chung (thẻ "Thuế của công ty") trước giờ nhớ nhờ tab này — giữ nguyên việc đó.
   if (SI_S.vat !== undefined && SI_S.vat !== null && SI_S.vat !== '') $('gVat').value = SI_S.vat;
   if (SI_S.vin !== undefined && SI_S.vin !== null) $('gVin').value = SI_S.vin;
-  if (!$('gVin').value) $('gVin').value = '8';
+  if (!$('gVin').value) $('gVin').value = String(VAT_NAY_);
   if (SI_S.cong) $('gCong').value = SI_S.cong;
   if (SI_S.qcChon >= SI_S.qc.length) SI_S.qcChon = 0;
   if (SI_S.chon >= SI_S.tiers.length + 1) SI_S.chon = 1;
@@ -2087,6 +2104,7 @@ var SI_S = {ten:'BYS Cát sạn 2kg', dv:'túi', von:39000, dg:0, dgVat:'0',
 })();
 function siLuu_(){
   SI_S.vat = $('gVat').value; SI_S.vin = $('gVin').value; SI_S.cong = $('gCong').value;
+  SI_S.vinCu = VAT_NAY_ === 10 && SI_S.vin === '8' ? 1 : undefined;   // tự chọn 8% sau ngày đổi = hàng nhập từ 2026, lần sau mở giữ nguyên
   try { localStorage.setItem(KHOA_SI3, JSON.stringify(SI_S)) } catch(e){}
 }
 function siSo_(v){ var x = parseFloat(v); return isNaN(x) ? 0 : x }
@@ -2801,7 +2819,8 @@ window.addEventListener('message', function(e){
   Storage.prototype.removeItem = function(k){ gocXoa.call(this, k); if (this === localStorage && laKho(k)) hen() };
   window.addEventListener('message', function(e){
     var d = e && e.data; if (!d || d.type !== 'tg-kho') return;
-    var sv = d.data || {}, doi = false, thieu = false, local = chup();
+    var sv = Object.assign({}, d.data), doi = false, thieu = false, local = chup();
+    Object.keys(sv).forEach(function(k){ var m = doiVatKho_(k, sv[k]); if (m !== sv[k]){ sv[k] = m; thieu = true } });   // bản trên Sheet còn 8 thì đẩy bản 10 lên
     dangNap = true;
     Object.keys(sv).forEach(function(k){ if (laKho(k) && localStorage.getItem(k) !== sv[k]){ goc.call(localStorage, k, sv[k]); doi = true } });
     dangNap = false;
