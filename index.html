@@ -1313,7 +1313,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261230e';
+var APP_VER='20261230i';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -3727,24 +3727,17 @@ function giaRg_(sku,n,k){ var b=bacDs_()[dongBac_(sku)]; if(!b||!b.rieng||!k||!k
   var t=grTai_(k,sku), le=giaRgLe_(sku,k); if(t&&n>=t.n) return Math.round(t.gia*n); return le&&(n===1||le*n<giaBac_(sku,n))?le*n:null }
 function giaMua_(sku,n,k){ return giaRg_(sku,n,k)||giaBac_(sku,n) }
 function laCombo_(dv){ return /^combo/i.test(dv||'') }   // combo ở ô quy đổi chính (Felipro Combo 4) cũng giữ giá combo khi rẻ hơn bảng, như mức thêm
-function tinhBac_(){
+function tinhBac_(ds){
   var B=bacDs_(), R={};
   Object.keys(B).forEach(function(k){ if(!B[k].bac) return; var tui=0;
-    GIO.forEach(function(g){ if(!dungRieng_(g)&&B[k].sku.indexOf(g.sku)>=0) tui+=g.sl*(g.hs||1) });
+    (ds||GIO).forEach(function(g){ if(!dungRieng_(g)&&B[k].sku.indexOf(g.sku)>=0) tui+=g.sl*(g.hs||1) });
     var m=bacMuc_(B[k],tui); R[k]={tui:tui,soTai:m.t,b:m.b} });
   return R }
 function apBacSi_(){
   if(!GIO.length){ delete boQuaO_().boQua; return null }
   var B=bacDs_(), R=tinhBac_();
   var kh=khHienTai();
-  GIO.forEach(function(g){ delete g.rg; var k=dongBac_(g.sku); if(!k||dungRieng_(g)||g.tay||!R[k]) return;
-    if(B[k].den&&today()>B[k].den) return;
-    var hs=g.hs||1, v=Math.round(R[k].b[1]*hs), combo=g.muc||laCombo_(g.dv), rg=!B[k].rieng?0:g.tuTai?g.gia:giaRgLe_(g.sku,kh)*hs;
-    if(g.gia0===undefined){ g.gia0=g.gia; g.goc0=g.goc }
-    if(rg&&hs>1&&!g.tuTai&&(rg>=v||combo&&g.goc0<=rg)) rg=0;   // mua nguyên bao mà giá riêng lẻ × số gói không rẻ hơn: theo bảng / combo
-    if(rg){ g.gia=g.goc=rg; delete g.bac; g.rg=1; return }   // 15/12 chủ: giá riêng là giá đã thoả thuận với khách (cả vận chuyển, con người) — không so với bảng. Số túi dòng này vẫn tính vào bậc cho các vị khác
-    if(combo&&g.goc0<=v){ g.gia=g.goc=g.goc0; delete g.bac; return }   // combo rẻ hơn bậc hiện tại → giữ giá combo
-    g.gia=v; g.goc=v; g.bac=R[k].b[2]; delete g.tuTai });   // giá riêng tải cũ không thắng bảng bậc (chủ 10/12)
+  GIO.forEach(function(g){ apBacDong_(g,B,R,kh) });
   var bo=boQuaO_().boQua||{}; R.qua=[];
   quaDs_(B).forEach(function(r){ if(!r.on||!r.qua||!(r.moi>0)) return; var sl=quaSo_(r,GIO,B);
     R.qua.push({r:r,sl:sl,bo:!!bo[r.id]}); if(bo[r.id]) sl=0;
@@ -3755,6 +3748,15 @@ function apBacSi_(){
     else if(gT) GIO.splice(GIO.indexOf(gT),1) });
   var con={}; R.qua.forEach(function(q){ con[q.r.id]=1 }); GIO=GIO.filter(function(g){ return !(g.tang&&g.qd&&!con[g.qd]) });   // chủ vừa tắt/xoá quy định
   return R }
+/* giá bảng sỉ cho MỘT dòng: dùng chung giỏ Lên đơn và nút đổi đơn vị trong Sửa đơn */
+function apBacDong_(g,B,R,kh){ delete g.rg; var k=dongBac_(g.sku); if(!k||dungRieng_(g)||g.tay||!R[k]) return;
+    if(B[k].den&&today()>B[k].den) return;
+    var hs=g.hs||1, v=Math.round(R[k].b[1]*hs), combo=g.muc||laCombo_(g.dv), rg=!B[k].rieng?0:g.tuTai?g.gia:giaRgLe_(g.sku,kh)*hs;
+    if(g.gia0===undefined){ g.gia0=g.gia; g.goc0=g.goc }
+    if(rg&&hs>1&&!g.tuTai&&(rg>=v||combo&&g.goc0<=rg)) rg=0;   // mua nguyên bao mà giá riêng lẻ × số gói không rẻ hơn: theo bảng / combo
+    if(rg){ g.gia=g.goc=rg; delete g.bac; g.rg=1; return }   // 15/12 chủ: giá riêng là giá đã thoả thuận với khách (cả vận chuyển, con người) — không so với bảng. Số túi dòng này vẫn tính vào bậc cho các vị khác
+    if(combo&&g.goc0<=v){ g.gia=g.goc=g.goc0; delete g.bac; return }   // combo rẻ hơn bậc hiện tại → giữ giá combo
+    g.gia=v; g.goc=v; g.bac=R[k].b[2]; delete g.tuTai }   // giá riêng tải cũ không thắng bảng bậc (chủ 10/12)
 /* Quà theo quy định khi SỬA ĐƠN ĐÃ LƯU (12/12/2026). Đơn lưu không giữ mã quy định, nên so quà phải có trước/sau sửa rồi cộng trừ phần chênh:
    khách đã không lấy quà (đơn cũ 0 quà dù đủ điều kiện) thì không tự thêm; quà tặng thêm ngoài quy định giữ nguyên. GIỐNG NHAU ở index.html và quanly.html. */
 function quaSo_(r,ds,B){ var G=B[r.nhom], n=0; ds.forEach(function(g){ if(laTang_(g)||laTL_(g)) return; var sl=Number(g.sl)||0;
@@ -5451,7 +5453,7 @@ function veEdit(){
   box.innerHTML='<div class="edt"><h3>Đang sửa đơn '+esc(ED.ma)+'</h3>'+
     ED.dong.map(function(x,i){
       /* 10/12/2026 chủ: đơn vị nằm dưới tên "khó hiểu, thiếu logic" → đơn vị đứng ngay sau ô số lượng */
-      return '<div class="el"><div class="nm">'+tenMon_(x.ten)+nhanChiet_(x.ten,x.sku)+'<span class="skuNho">'+esc(skuHienNV_(x.sku))+'</span>'+tangHTML_(x,i,'edTang_')+'</div>'+
+      return '<div class="el"><div class="nm">'+tenMon_(x.ten)+nhanChiet_(x.ten,x.sku)+'<span class="skuNho">'+esc(skuHienNV_(x.sku))+'</span>'+edDvNut_(x,i)+tangHTML_(x,i,'edTang_')+'</div>'+
         '<div class="edSL"><input type="text" inputmode="decimal" value="'+x.sl+'" onchange="edSL('+i+',this.value)" title="Số lượng">'+
         '<span class="edDv">'+esc(x.dv)+(x.hs>1?'<small>= '+slSo_(x.hs*x.sl)+' '+esc(dvLe_(x.sku))+'</small>':'')+'</span></div>'+
         '<input class="g" value="'+x.gia.toLocaleString('vi-VN')+'" onchange="edGia('+i+',this.value)" title="Đơn giá"'+(dungRieng_(x)?' disabled':'')+'>'+
@@ -5481,7 +5483,19 @@ function veEdit(){
   box.classList.remove('hide'); henXem_('edGc');
 }
 function edSL(i,v){ if(ED.dong[i].tang) ED.quaTay[ED.dong[i].sku]=1; ED.dong[i].sl=slSo_(v)>0?slSo_(v):1;edLai()}
-function edGia(i,v){var x=ED.dong[i]; x.gia=so(v); delete x.cu0; edLai()}
+function edGia(i,v){var x=ED.dong[i]; x.gia=so(v); delete x.cu0; delete x.giaMay; edLai()}
+/* 30/12/2026 chủ: "nhân viên báo không thấy bán quy đổi tải". Từ khi kết quả tìm gom theo khung, Sửa đơn chỉ thêm được đơn vị lẻ → mỗi dòng có nút Túi / Combo / Tải như giỏ Lên đơn. */
+function edDvNut_(x,i){ var p=SP.filter(function(y){return y.sku===x.sku})[0], M=p&&!dungRieng_(x)?mucDv_(p):[]; if(M.length<2) return '';
+  return '<div class="opts" style="margin-top:4px" role="group" aria-label="Đơn vị bán">'+M.map(function(m,q){ var on=(x.hs||1)===m.sl;
+    return '<button type="button" class="opt" aria-pressed="'+on+'" style="padding:6px 12px;min-height:36px;font-size:13px'+(on?';background:var(--acc,#A86A33);color:var(--trenAcc)':'')+'" onclick="edDoiDv_('+i+','+q+')">'+esc(m.dv)+'</button>' }).join('')+'</div>' }
+/* Giá của dòng vừa đổi tính đúng các bước của giỏ Lên đơn (giá bảng → giá riêng theo tải → bảng sỉ theo tổng cả đơn). Dòng khác giữ nguyên giá. */
+function edDoiDv_(i,q){ var x=ED.dong[i], p=x&&SP.filter(function(y){return y.sku===x.sku})[0], m=p&&mucDv_(p)[q]; if(!m||(x.hs||1)===m.sl) return;
+  var c=x.dv0=x.dv0||{dv:x.dv,hs:x.hs||1,gia:x.gia,goc:x.goc,giaMay:x.giaMay};   // bấm nhầm rồi bấm lại đơn vị cũ: trả đúng giá đang có trong đơn
+  if(c.hs===m.sl){ Object.assign(x,c); return edLai() }
+  var k=KH[ED.sdt], g={sku:x.sku,ten:x.ten,dv:m.dv,hs:m.sl,sl:x.sl}; if(m.them) g.muc=1; g.gia=g.goc=giaDongKhach_(g,k).goc;
+  apGiaTai_(g,k); apBacDong_(g,bacDs_(),tinhBac_(ED.dong.map(function(y){ return y===x?g:y })),k);
+  x.dv=g.dv; x.hs=g.hs; x.gia=x.goc=g.gia; x.giaMay=1; delete x.cu0;   // giaMay: giá máy tính, lưu đơn không ghi thành giá riêng của khách
+  gopDong_(ED.dong,i); edLai() }
 function edTang_(i){ var x=ED.dong[i]; ED.quaTay[x.sku]=1; var bo=x.tang; datTang_(x,!bo,KH[ED.sdt]); delete x.cu0; if(bo) gopDong_(ED.dong,i); edLai() }
 function edXoa(i){ if(ED.dong.length<2){alert('Đơn phải còn ít nhất một sản phẩm.');return}
   if(ED.dong[i].tang) ED.quaTay[ED.dong[i].sku]=1;
@@ -5600,7 +5614,7 @@ function edLuu(){
   // gia sua tay -> nho lai cho khach, gia han 90 ngay
   var k=KH[d.sdt];
   if(k){ k.gia=k.gia||{};
-    ED.dong.forEach(function(x){ if(!(Number(x.gia)>0)||laTL_(x)) return; if(!laQdChinh_(x.sku,x.hs)) return; if(x.hs>1){ var kq=x.sku+'@'+x.hs;
+    ED.dong.forEach(function(x){ if(!(Number(x.gia)>0)||laTL_(x)||x.giaMay) return; if(!laQdChinh_(x.sku,x.hs)) return; if(x.hs>1){ var kq=x.sku+'@'+x.hs;
         if(x.gia!==x.goc) k.gia[kq]={gia:x.gia/x.hs,luc:today(),het:addD(today(),HAN),canDay:true}; return }
       var gr=giaRiengHan_(d.sdt,x.sku);
       if(x.gia===x.goc&&laGiaBangCu_(x.sku,x.gia,mocDon_(d))&&!(gr&&gr.gia===x.gia)) return;   // sửa đơn cũ mà không đụng dòng này: đừng ghi giá bảng cũ ngược vào giá riêng
@@ -7627,6 +7641,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261230i', ngay:'30/12/2026', ten:'Sửa đơn chọn được Tải, Combo', muc:[['sua','<b>Sửa đơn</b>: mỗi món có nút đổi đơn vị (Túi, Combo, Tải, Bao…) như lúc lên đơn.']]},
  {ban:'20261230e', ngay:'30/12/2026', ten:'Mã QR để trống nội dung', muc:[['sua','<b>Mã QR</b> không ghi sẵn nội dung nữa, ngân hàng tự điền tên người chuyển để kế toán dò ra khách.'],['moi','Trước khi xuất mã QR hoặc hình đơn, máy hỏi khách <b>CK Cty</b> hay <b>CK HKD</b>. CK Cty thì có mã, CK HKD thì không.']]},
  {ban:'20261230b', ngay:'30/12/2026', ten:'Người giao mới hiện ngay', muc:[['sua','<b>Xếp chuyến</b>: thêm shipper mới ở Nhân sự thì hộp Người giao và bản đồ đang mở tự hiện tên, không phải đóng mở lại.']]},
  {ban:'20261230a', ngay:'30/12/2026', ten:'Xếp chuyến dùng chung', muc:[['moi','<b>Danh sách chờ xếp chuyến</b> và các chuyến nay dùng chung mọi máy: bạn gom đơn ở máy này, quản lý mở máy của họ là thấy để sắp. Đơn đang gom dở tự gửi lên, không phải gom lại.']]},
