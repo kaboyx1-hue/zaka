@@ -943,7 +943,7 @@ function henChieu_(h,den){ return !!h&&(h.ca==='chieu'||!!h.hen&&h.hen.tu>=den) 
 function tachChanh_(dc){ var s=String(dc||''), m=s.match(/(^|\n)Chành: ([^\n]*)\s*$/); if(!m) return {dc:s.trim(),ch:null};
   var p=m[2].split(' — '); return {dc:s.slice(0,m.index).trim(),ch:{ten:p[0].trim(),dc:p.slice(1).join(' — ').trim()}} }
 </script>
-<script src="chung.js?v=c8d6f829a2"></script>
+<script src="chung.js?v=d050b4c715"></script>
 <script>
 function sang_(){ if(P) document.body.classList.toggle('sang',P.document.body.classList.contains('sang')) }
 window.addEventListener('message',function(e){ if(e.data&&e.data.type==='giao-dien') sang_() });

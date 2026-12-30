@@ -5176,7 +5176,7 @@ var XC_NAP=null;
 function xcTep_(f,co){ return new Promise(function(ok,loi){ if(window[co]) return ok(); var s=document.createElement('script'); s.src='xepchuyen/'+f+'?v='+APP_VER;
     s.onload=function(){ window[co]?ok():loi(new Error('tệp hỏng')) }; s.onerror=function(){ s.remove(); loi(new Error('không tải được, kiểm tra mạng')) }; document.head.appendChild(s) }) }
 var XC_CHUNG=null;
-function xcChung_(){ return XC_CHUNG||(XC_CHUNG=xcTep_('chung.js','XepChung').then(function(){ XepChung.noi({ biet:function(m){ return !!getDon(m) }, so:function(m){ return '#'+(soDon_(m)||m) }, ban:function(){ return !!window.ZakaXC&&ZakaXC.ban() },
+function xcChung_(){ return XC_CHUNG||(XC_CHUNG=xcTep_('chung.js','XepChung').then(function(){ XepChung.noi({ biet:function(m){ return !!getDon(m) }, huy:function(){ return HUY.map(function(h){ return h.ma }) }, so:function(m){ return '#'+(soDon_(m)||m) }, ban:function(){ return !!window.ZakaXC&&ZakaXC.ban() },
     moi:function(){ window.ZakaXC?ZakaXC.nhanMoi():xcThe_() }, bao:function(){ if(window.ZakaXC) ZakaXC.chungVe() }, gui:function(g){ return guiGoi(CFG.url||URL_DRIVE,Object.assign({may:CFG.ma,nv:CFG.ten,hanhdong:'xepchuyen'},g)).then(function(k){ return k.j }) } }) }).catch(function(e){ XC_CHUNG=null; throw e })) }
 function xcVer_(v){ if(v!==undefined) xcChung_().then(function(){ XepChung.ver_(v) }).catch(function(){}) }   // máy chủ báo bản chuyến đang có; máy chủ cũ không báo thì giữ như trước, chỉ trên máy này
 function xcNap_(){ return XC_NAP||(XC_NAP=xcChung_().then(function(){ return xcTep_('man.js','ZakaXC') }).catch(function(e){ XC_NAP=null; throw e })) }

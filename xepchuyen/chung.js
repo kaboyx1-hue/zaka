@@ -63,8 +63,8 @@
   var noi=null, dang=null, lai=false, hen=0, X={ver:'',luc:0,loi:'',cho:false};   // noi = {gui(goi)→Promise(trả lời), biet(ma), ban() màn đang dở tay, moi() kho vừa đổi}
   function bao(){ try{ noi&&noi.bao&&noi.bao(X) }catch(e){} }
   function conKhac(){ var g=doc(KGOC); return !giong(gop(g&&g.st,docMay(),g&&g.st,noi.biet),du(g&&g.st)) }
-  async function chay(kieu){ var g=doc(KGOC)||{lan:-1,st:null}, S={lan:g.lan,st:g.st}, huy=[], daBao={}, j;
-    if(kieu||g.lan<0){ j=await noi.gui({op:'doc'}); if(!j||!j.ok) throw new Error(j&&j.loi||'mất mạng'); S={lan:j.lan,st:j.st}; huy=j.huy||[] }
+  async function chay(kieu){ var g=doc(KGOC)||{lan:-1,st:null}, S={lan:g.lan,st:g.st}, huy=noi.huy?noi.huy():[], daBao={}, j;   // noi.huy: đơn chính máy này vừa huỷ, chưa kịp lên máy chủ
+    if(kieu||g.lan<0){ j=await noi.gui({op:'doc'}); if(!j||!j.ok) throw new Error(j&&j.loi||'mất mạng'); S={lan:j.lan,st:j.st}; huy=huy.concat(j.huy||[]) }
     for(var k=0;k<5;k++){
       if(noi.ban()){ lai=true; return false }   // đang mở hộp con hoặc đang gõ: để yên màn, lát nữa làm lại
       var may=docMay(), st=gop(g.st,may,S.st,noi.biet,huy), cu=g.st?du(g.st).tin:st.tin, tb=Object.keys(st.tin).filter(function(m){ return !cu[m]&&!daBao[m] }).map(function(m){ daBao[m]=1; return noi.so(m)+' đã huỷ nên rời danh sách.'+(st.tin[m]===2?' Đơn nằm trong tuyến đã chốt: báo người giao.':'') });   // tin huỷ nằm trong bản chung: máy nào cũng được báo, đúng một lần
@@ -72,7 +72,7 @@
       if(giong(st,du(S.st))){ ghi(KGOC,{lan:S.lan,st:st}); return true }
       j=await noi.gui({op:'ghi',lan:S.lan,st:st});
       if(j&&j.ok){ ghi(KGOC,{lan:j.lan,st:st}); X.ver=j.ver||X.ver; return true }
-      if(!j||!j.vaCham) throw new Error(j&&j.loi||'mất mạng'); S={lan:j.lan,st:j.st}; huy=j.huy||[] }
+      if(!j||!j.vaCham) throw new Error(j&&j.loi||'mất mạng'); S={lan:j.lan,st:j.st}; huy=huy.concat(j.huy||[]) }
     throw new Error('nhiều máy đang sửa cùng lúc') }
   /* kieu=1: hỏi máy chủ trước (mở màn, hoặc máy chủ báo có bản mới). Không thì chỉ gửi khi máy này có thay đổi. */
   function dongBo(kieu){ if(!noi||!X.cho) return Promise.resolve(false); if(dang){ lai=true; if(kieu) X.hoi=1; return dang }
