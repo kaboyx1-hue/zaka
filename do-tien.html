@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ZAKA · Dò tiền</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Trang dò tiền cho kế toán (30/12/2026): gõ số tiền khách chuyển, ra đơn và khách. CHỈ ĐỌC, không sửa đơn. Màu lấy đúng bộ của app nhân viên. */
+:root{--bg:#FCFAF5;--card:#FFFEFB;--c2:#F5F3EC;--line:#E7E1CF;--vien:#8982B6;--tx:#333B49;--tx2:#5F6877;--dam:#4A3F8F;--tren:#FFFEFA;--warnBg:#FBEFD3;--warn:#7A4A00;--okBg:#E3F3E6;--ok:#1F6B34;--badBg:#FBE4E1;--bad:#A3271B}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1713;--card:#182420;--c2:#1F2F28;--line:#2C4239;--vien:#5E7D6E;--tx:#E4EFE8;--tx2:#A3BBAE;--dam:#D9C48A;--tren:#1B1608;--warnBg:#3A2E12;--warn:#F2CF85;--okBg:#173524;--ok:#9FE0B4;--badBg:#40201C;--bad:#FFB4A8}}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--tx);font:400 16px/1.5 Manrope,system-ui,sans-serif;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line)}
+header div{flex:1;min-width:0}header b{display:block;color:var(--dam)}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1,h2{margin:0;font-size:20px;line-height:1.3;color:var(--dam)}h2{font-size:17px;margin:24px 0 0}
+p{margin:0}
+.phu{color:var(--tx2);font-size:14px}
+.the{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:12px}
+.cot{display:grid;gap:12px}
+.vao{max-width:420px;margin:12px auto 0}
+label{display:block;font-weight:600;margin-bottom:4px}
+input{width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--vien);border-radius:14px;background:var(--card)}
+#so{min-height:60px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.nut{min-height:44px;padding:8px 16px;border:1px solid var(--vien);border-radius:14px;background:var(--card);font-weight:600;cursor:pointer}
+.nut.chinh{background:var(--dam);border-color:var(--dam);color:var(--tren);min-height:52px;font-weight:700}
+.nut[aria-pressed=true]{background:var(--dam);border-color:var(--dam);color:var(--tren)}
+.nut[disabled]{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--vien);outline-offset:2px}
+.ky{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.ngay{display:grid;grid-template-columns:repeat(2,minmax(0,172px));gap:8px;width:100%}.ky label{font-size:14px;margin:0}.ky input{min-height:44px;padding:8px;font-size:16px}
+.bao{border-radius:14px;padding:12px;background:var(--badBg);color:var(--bad)}.bao:empty{display:none}
+.kh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}.kh b{font-size:18px;overflow-wrap:anywhere}
+.don{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.don+.don{margin-top:0}
+.don .tien{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.don .r{text-align:right}
+.nhan{display:inline-block;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:600;background:var(--badBg);color:var(--bad)}
+.nhan.da{background:var(--okBg);color:var(--ok)}.nhan.coc,.nhan.vi{background:var(--warnBg);color:var(--warn)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header hidden id="dau"><div><b id="dTen"></b><span class="phu" id="dBao" role="status"></span></div><button class="nut" id="nTai" onclick="tai()">Tải lại</button><button class="nut" onclick="thoat()">Thoát</button></header>
+<main>
+  <form id="vao" class="the cot vao" onsubmit="vao(event)">
+    <h1>Dò tiền khách chuyển</h1>
+    <div><label for="vMa">Mã máy</label><input id="vMa" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="NV05" required></div>
+    <div><label for="vMk">Mã đăng nhập</label><input id="vMk" type="password" autocomplete="current-password" required></div>
+    <div class="bao" id="vLoi" role="alert"></div>
+    <button class="nut chinh" id="vNut">Đăng nhập</button>
+    <p class="phu">Dùng mã giống khi vào app nhân viên. Đóng trang là phải đăng nhập lại.</p>
+  </form>
+  <div id="man" hidden>
+    <div class="the cot">
+      <div><label for="so">Số tiền khách chuyển</label><input id="so" inputmode="text" autocomplete="off" placeholder="4.680.000 hoặc 4tr680" oninput="ve()"><p class="phu" id="doc" role="status" style="margin-top:4px"></p></div>
+      <div class="ky" id="ky"></div>
+    </div>
+    <div class="bao" id="loi" role="alert" style="margin-top:12px"></div>
+    <div id="kq"></div>
+  </div>
+</main>
+<script>
+var API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.origin+'/exec':'https://script.google.com/macros/s/AKfycbwZuyw-OJizrNiMQgCxE9DI7aKsaTB548Uf6fV98eow-JWyBaVEfnkmh62QqaH8dqaRIA/exec';
+var DN=null, DON=[], KY={n:30,tu:'',den:''};
+function $(i){ return document.getElementById(i) }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';' }) }
+function tien(v){ return (Math.round(v)||0).toLocaleString('vi-VN')+'đ' }
+
+/* ═══ PHẦN TÍNH ═══ */
+// "4680000", "4.680.000", "4tr680", "4,68tr", "680k", "4680" (hiểu là nghìn) → số đồng; không hiểu → 0
+function docTien(s){ s=String(s||'').toLowerCase().replace(/\s|đ|vnd/g,'').replace(/triệu|trieu/,'tr').replace(/nghìn|nghin|ngàn|ngan/,'k'); var m;
+  if(m=/^(\d+)tr(\d{0,3})k?$/.exec(s)) return +m[1]*1e6+(m[2]?+(m[2]+'00').slice(0,3)*1e3:0);
+  if(m=/^(\d+)(?:[.,](\d+))?tr$/.exec(s)) return Math.round(+(m[1]+'.'+(m[2]||0))*1e6);
+  if(m=/^([\d.,]+)k$/.exec(s)) return +m[1].replace(/[.,]/g,'')*1e3;
+  if(!/^\d+$|^\d{1,3}([.,]\d{3})+$/.test(s)) return 0;
+  var n=+s.replace(/[.,]/g,''); return n<1e5&&!/[.,]/.test(s)?n*1e3:n }
+function conThu(d){ return d.tt==='DA'?0:d.tt==='COC'?Math.max(0,d.tong-(d.daTra||0)):d.tong }   // giống conThuDon của app
+function khach(d){ var s=String(d.sdt||'').replace(/\D/g,'').replace(/^0+/,''); return s&&s!=='9999999999'?s:'' }
+var TOI_DA=14;   // ponytail: mỗi khách chỉ ghép trong 14 đơn mới nhất của khoảng ngày (16.384 cách), đủ cho một lần chuyển
+// Một đơn khớp: đúng tổng đơn, đúng phần còn thiếu, hoặc đúng tiền cọc. Nhiều đơn: cùng số điện thoại, cộng lại đúng số tiền
+function do_(ds,A){ var le=[], ghep=[], theo={};
+  ds.forEach(function(d){ var c=conThu(d), v=c===A&&c!==d.tong?'phần còn thiếu':d.tong===A?'cả đơn':d.tt==='COC'&&d.daTra===A?'tiền cọc':''; if(v) le.push({ds:[d],vi:v}); var k=khach(d); if(k&&d.tong>0) (theo[k]=theo[k]||[]).push(d) });
+  Object.keys(theo).forEach(function(k){ var t=theo[k].sort(moi).slice(0,TOI_DA), ra=[];
+    // đơn đã thu tiền mặt thì không thể nằm trong lần chuyển khoản này
+    t=t.filter(function(d){ return !(d.tt==='DA'&&/tiền mặt/i.test(d.ttHt||'')) }); if(t.length<2) return;
+    var v=t.map(function(d){ return conThu(d)||d.tong });
+    for(var m=3;m<1<<t.length;m++){ if(!(m&(m-1))) continue; var s=0; for(var i=0;i<t.length&&s<=A;i++) if(m>>i&1) s+=v[i]; if(s===A) ra.push(t.filter(function(_,i){ return m>>i&1 })) }
+    // chưa thu xếp trước, rồi ít đơn trước; mỗi khách nêu tối đa 3 cách
+    ra.sort(function(a,b){ return daThu(a)-daThu(b)||a.length-b.length }).slice(0,3).forEach(function(g){ ghep.push({ds:g,vi:g.length+' đơn cộng lại'}) }) });
+  var xep=function(a,b){ return daThu(a.ds)-daThu(b.ds)||moi(a.ds[0],b.ds[0]) };
+  var gan=le.length||ghep.length?[]:ds.map(function(d){ var c=conThu(d)||d.tong; return {ds:[d],lech:A-c} }).filter(function(x){ return Math.abs(x.lech)<=Math.max(20000,A*.02) }).sort(function(a,b){ return Math.abs(a.lech)-Math.abs(b.lech) }).slice(0,5);
+  return {le:le.sort(xep),ghep:ghep.sort(xep),gan:gan} }
+function daThu(g){ return g.filter(function(d){ return d.tt==='DA' }).length }
+function moi(a,b){ return String(b.iso+b.ma).localeCompare(String(a.iso+a.ma)) }
+/* ═══ HẾT PHẦN TÍNH ═══ */
+
+function ngayVN(lui){ return new Date(Date.now()+7*36e5-(lui||0)*864e5).toISOString().slice(0,10) }
+function ngayHien(s){ return String(s||'').slice(0,10).split('-').reverse().join('/') }
+function trongKy(d){ var tu=KY.n?ngayVN(KY.n-1):KY.tu, den=KY.n?'':KY.den; return (!tu||d.iso>=tu)&&(!den||d.iso<=den) }
+function maHien(ma){ var m=/^(.*)-(\d{6})-(\d+)$/.exec(ma); return m&&m[3].length<4?m[1]+'-'+m[2]+'-'+('0'+(m[1].replace(/\D/g,'')||'0')).slice(-2)+'.'+m[3]:ma }   // giống maHien_ của app
+
+// ---------- Vào ----------
+async function hoi(q){ var r=await fetch(API+'?'+q+'&may='+encodeURIComponent(DN.may)+'&mk='+encodeURIComponent(DN.mk)+(DN.ten?'&nv='+encodeURIComponent(DN.ten):'')); return r.json() }
+async function vao(ev){ ev.preventDefault(); $('vNut').disabled=true; $('vLoi').textContent=''; DN={may:$('vMa').value.trim().toUpperCase(),mk:$('vMk').value.trim()};
+  try{ var j=await hoi('dn=1'); if(!j.ok||!j.ten) $('vLoi').textContent=j.loi||'Chưa vào được.'; else { DN.ten=j.ten; $('vMk').value=''; $('vao').hidden=true; $('dau').hidden=$('man').hidden=false; $('dTen').textContent=j.ten; veKy(); $('so').focus(); await tai() } }
+  catch(e){ $('vLoi').textContent='Không nối được máy chủ. Kiểm tra mạng rồi bấm lại.' } $('vNut').disabled=false }
+function thoat(loi){ DN=null; DON=[]; $('so').value=''; $('kq').innerHTML=''; $('dau').hidden=$('man').hidden=true; $('vao').hidden=false; $('vLoi').textContent=typeof loi==='string'?loi:'' }
+async function tai(){ var cua=DN; $('nTai').disabled=true; $('loi').textContent=''; $('dBao').textContent='Đang tải đơn…';
+  try{ var j=await hoi('don=1'); if(DN!==cua) return; if(j.canDN) return thoat(j.loi); if(!j.ok||!Array.isArray(j.don)) throw Error(j.loi||'máy chủ trả về sai');
+    DON=j.don.filter(function(d){ return !d.huy }); var d=new Date(); $('dBao').textContent=DON.length.toLocaleString('vi-VN')+' đơn, tải lúc '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2) }
+  catch(e){ if(DN!==cua) return; $('loi').textContent='Chưa tải được đơn mới ('+(e.message||e)+'). Bấm Tải lại.'; $('dBao').textContent=DON.length?'Đang xem bản tải trước':'Chưa có đơn' }
+  finally{ $('nTai').disabled=false } ve() }
+
+// ---------- Vẽ ----------
+function veKy(){ $('ky').innerHTML=[[7,'7 ngày'],[30,'30 ngày'],[60,'60 ngày'],[0,'Tất cả']].map(function(x){ return '<button type="button" class="nut" aria-pressed="'+(KY.n===x[0]&&!KY.tu&&!KY.den)+'" onclick="datKy('+x[0]+')">'+x[1]+'</button>' }).join('')+
+  '<div class="ngay"><label>Đơn từ ngày<br><input type="date" id="tu" value="'+KY.tu+'" onchange="datNgay()"></label><label>Đến ngày<br><input type="date" id="den" value="'+KY.den+'" onchange="datNgay()"></label></div>' }
+function datKy(n){ KY={n:n,tu:'',den:''}; veKy(); ve() }
+function datNgay(){ KY={n:0,tu:$('tu').value,den:$('den').value}; $('ky').querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed','false') }); ve() }
+function nhanTT(d){ return d.tt==='DA'?'<span class="nhan da">Đã thu'+(d.ttHt?', '+esc(d.ttHt):'')+'</span>':d.tt==='COC'?'<span class="nhan coc">Cọc '+tien(d.daTra)+', còn thu '+tien(conThu(d))+'</span>':'<span class="nhan">Chưa thu</span>' }
+function veO(x){ var d0=x.ds[0]; return '<section class="the"><div class="kh"><b>'+esc(d0.khach||'Khách lẻ')+'</b><span>'+(d0.sdt?esc(d0.sdt):'Không có số điện thoại')+'</span></div>'+
+  '<p style="margin-top:4px"><span class="nhan vi">'+(x.vi?'Khớp '+x.vi:x.lech>0?'Khách chuyển dư '+tien(x.lech):'Khách chuyển thiếu '+tien(-x.lech))+'</span></p>'+
+  x.ds.map(function(d){ return '<div class="don"><b>'+esc(maHien(d.ma))+'</b><span class="tien">'+tien(d.tong)+'</span><span class="phu">'+ngayHien(d.iso)+', '+esc(d.nv||d.may)+' lên đơn</span><span class="r">'+nhanTT(d)+'</span>'+(d.dc?'<span class="phu" style="grid-column:1/-1">'+esc(d.dc)+'</span>':'')+'</div>' }).join('')+'</section>' }
+function ve(){ var A=docTien($('so').value), kq=$('kq'), tho=$('so').value.trim(); $('doc').textContent=A?'Đang dò '+tien(A):tho?'Chưa hiểu số này. Gõ 4680000, 4.680.000 hoặc 4tr680.':'Gõ xong là hiện đơn khớp.';
+  if(!A||!DON.length){ kq.innerHTML=''; return }
+  var r=do_(DON.filter(trongKy),A), n=r.le.length+r.ghep.length, h='', ngoai=0;
+  if(!n){ var t=do_(DON,A); ngoai=t.le.length+t.ghep.length; h='<div class="the cot"><p><b>Không có đơn nào khớp đúng '+tien(A)+'</b> trong khoảng ngày đang chọn.</p>'+(ngoai?'<p>Ngoài khoảng ngày này có '+ngoai+' kết quả khớp.</p><button class="nut" onclick="datKy(0)">Xem tất cả các ngày</button>':'')+'</div>' }
+  if(r.le.length) h+='<h2>'+r.le.length+' đơn khớp</h2>'+r.le.slice(0,30).map(veO).join('')+(r.le.length>30?'<p class="phu" style="margin-top:12px">Còn '+(r.le.length-30)+' đơn nữa, thu hẹp khoảng ngày để xem.</p>':'');
+  if(r.ghep.length) h+='<h2>Một khách trả gộp nhiều đơn</h2><p class="phu">Máy cộng thử các đơn cùng số điện thoại. Hỏi lại khách trước khi ghi đã thu.</p>'+r.ghep.slice(0,20).map(veO).join('')+(r.ghep.length>20?'<p class="phu" style="margin-top:12px">Còn '+(r.ghep.length-20)+' cách ghép nữa, thu hẹp khoảng ngày để xem.</p>':'');
+  if(r.gan.length) h+='<h2>Gần đúng số tiền</h2>'+r.gan.map(veO).join('');
+  kq.innerHTML=h }
+</script>
+</body>
+</html>
