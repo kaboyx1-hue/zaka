@@ -170,7 +170,7 @@ main:has(> #pg-gia:not(.hide)){max-width:none}
    width:100%;margin:0 khi tab này đang mở để main giãn hết bề ngang thật,
    không phụ thuộc kích thước mặc định của iframe. */
 main:has(> #pg-ts:not(.hide)){max-width:none;width:100%;margin:0}
-main:has(> #pg-vc:not(.hide)){max-width:none;width:100%;margin:0}
+main:has(> #pg-vc:not(.hide)),main:has(> #pg-cg:not(.hide)){max-width:none;width:100%;margin:0}
 #pg-gia{padding:0 16px}
 #dsGia table{table-layout:fixed}
 #dsGia thead th,#dsGia tr:first-child th{position:sticky;top:0;z-index:5;background:var(--card)}
@@ -972,7 +972,7 @@ body.sang .kfThem{border-color:var(--line2);color:var(--tx2)}
 .quaBao{margin:8px 0;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--c2);font-size:13.5px;line-height:1.5}.quaBao.hoi{border-color:var(--warn)}.quaBao>div{margin-top:7px;display:flex;flex-wrap:wrap;gap:7px}.quaBao button{border:1px solid var(--warn);background:var(--card);color:var(--tx);font-weight:700;min-height:40px;padding:8px 12px;border-radius:8px}
 .kfX{float:right;background:transparent;border:0;color:var(--tx2);font-size:18px;cursor:pointer;padding:0 4px}
 /* 11/12/2026: hộp sửa ô/khung đang mở thì ẩn nút nổi Kỹ sư (ở 375px nó đè nút Ngừng bán) */
-body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}
+body:has(#kfSide:not(.trong):not(:empty)) #ksNut{display:none}@media(max-width:900px){body:has(#pg-cg:not(.hide)) #ksNut{display:none}}
 @media(max-width:600px){ main{padding-bottom:84px!important} }   /* chừa chỗ cho nút nổi ở đáy, nút cuối trang không bị che */
 /* 11/12/2026 chủ: "sắp xếp không nhất quán, thiếu bố cục, trật tự" → khung xếp DỌC, mỗi khung 1 hàng rộng hết; ô CÙNG MỘT CỠ ở mọi khung (210px, cao đều),
    lưới auto-fill nên cột ô thẳng hàng giữa các khung; nút + mùi/+ loại nhỏ gọn; cột nhãn cỡ cố định. Không dùng lưới nhiều cột khung (masonry). Điện thoại giữ 2 ô/hàng. */
@@ -1087,6 +1087,7 @@ body.sang .chip{background:#FFFEFB;border-color:#9C93C4}
 @media(min-width:761px){body.sang .side nav button[id^=tb-]{justify-content:flex-start}body.sang .side nav button[id^=tb-]>span:last-child:not(:first-child){margin-left:auto}
 body.sang .side nav button[id^=tb-]::before{content:"";width:16px;height:16px;flex:none;background:var(--c,#4A3F8F);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}}
 body.sang #tb-lam{--c:#77442A;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228%22/%3E%3C/svg%3E")}
+body.sang #tb-cg{--c:#2A4F8F;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M2 6h12v11H2zM14 10h4l4 4v3h-8zM6 20a2 2 0 100-4 2 2 0 000 4zM17.5 20a2 2 0 100-4 2 2 0 000 4z%22/%3E%3C/svg%3E")}
 body.sang #tb-so{--c:#6E5A1A;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1%22/%3E%3C/svg%3E")}
 body.sang #tb-kh{--c:#24685A;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223%22/%3E%3Cpath d=%22M3 19c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 5%22/%3E%3C/svg%3E")}
 body.sang #tb-in{--c:#2E6641;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 4v11M7 10l5 5 5-5M5 20h14%22/%3E%3C/svg%3E")}
@@ -1171,6 +1172,7 @@ table,td,header div,.spbd-truc span,.spbd-x span,.spbd-x small,.ns-st>span,.ns-l
     <button id="tb-lam" class="on" onclick="tab('lam')">Cần làm <span id="lamSo"></span></button>
     <button id="tb-bc" onclick="tab('bc')">Báo cáo</button>
     <button id="tb-so" onclick="tab('so')">Sổ cái</button>
+    <button id="tb-cg" onclick="tab('cg')">Chuyến giao</button>
     <button id="tb-kh" onclick="tab('kh')">Khách hàng</button>
     <button id="tb-gia" onclick="tab('gia')">Bảng giá</button>
     <button id="tb-ts" onclick="tab('ts')">Tính giá sàn</button>
@@ -1391,6 +1393,8 @@ table,td,header div,.spbd-truc span,.spbd-x span,.spbd-x small,.ns-st>span,.ns-l
        tren tung may, chua noi Sheet nhu ban cu. -->
   <iframe id="ifVc" src="truc.html" onload="baoSangToiChoVc()" style="width:100%;height:100%;border:0;border-radius:12px"></iframe>
 </section>
+
+<section id="pg-cg" class="hide" style="height:calc(100vh - 140px)"></section>
 
 <section id="pg-ns" class="hide">
   <div id="nsMsg"></div>
@@ -1735,7 +1739,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261229t';
+var APP_VER='20261230a';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3510,7 +3514,7 @@ napSangToi();
 function baoSangToiChoVc(){
   var f=$('ifVc')||{}; if(!f.contentWindow) f={contentWindow:{postMessage:function(){}}};
   f.contentWindow.postMessage({type:'giao-dien', sang:document.body.classList.contains('sang')}, '*');
-  var t=$('ifTs'); if(t&&t.contentWindow) t.contentWindow.postMessage({type:'giao-dien', sang:document.body.classList.contains('sang')}, '*');   /* 29/12: trang Tính giá sàn cũng theo sáng/tối */
+  ['ifTs','ifCg'].forEach(function(k){ var t=$(k); if(t&&t.contentWindow) t.contentWindow.postMessage({type:'giao-dien', sang:document.body.classList.contains('sang')}, '*') });   /* 29/12: trang Tính giá sàn cũng theo sáng/tối */
 }
 (function(){
   var doiGoc=doiSangToi, napGoc=napSangToi;
@@ -3919,6 +3923,7 @@ async function hoiNhanh(){
       VERQL={don:v.don||'',von:v.von||'',sv:v.sv||'',nv:v.nv||'',kt:v.kt||'',ship:v.ship||'',tk:v.tk||'',cp:v.cp||'',tg:v.tg||'',vc:v.vc||'',trv:v.trv||'',trn:v.trn||'',qt:v.qt||'',cd:v.cd||'',dn:v.dn||''};
       set('verql',VERQL);
     }
+    if(v.xc!==undefined){ XC_VER_QL=v.xc; xcHoi_() }
     if((v.cg||'')!==CG_VER_QL && await taiChuyenQL_()){ CG_VER_QL=v.cg||''; set('cgverql',CG_VER_QL); try{ veLam() }catch(eL){} }
     if((v.kh||'')!==KH_VER_QL) try{ await taiKenhKH_() }catch(eK){}
     try{ nhanChoNV_(v.cho) }catch(eC){}
@@ -4310,7 +4315,7 @@ function tab(t){
      nhịp: đổi tab hiện ra NGAY, rồi nhường cho trình duyệt vẽ xong màn hình,
      xong mới tính nội dung. Tổng thời gian y như cũ nhưng cảm giác nhanh hẳn
      vì tab phản hồi tức thì và có chữ "Đang tính…" trong lúc chờ. */
-  ['lam','in','bc','so','kh','gia','ts','vc','ns','cb','nk','vh'].forEach(function(x){
+  ['lam','in','bc','so','cg','kh','gia','ts','vc','ns','cb','nk','vh'].forEach(function(x){
     $('pg-'+x).classList.toggle('hide',x!==t);$('tb-'+x).classList.toggle('on',x===t)});
   if(t==='kh') dtChe('kh');   // mở tab Đối tác (kể cả từ chỗ khác bấm sang xem khách) luôn về phần Khách hàng
   var oCho={lam:'lamDs',bc:'bc',so:'dsSo',cb:'cb',kh:'khDs'}[t];
@@ -4321,10 +4326,15 @@ function veTab_(t){
   if(t==='lam')veLam();
   if(t==='bc')veBC(); if(t==='so')veSo(); if(t==='kh'){veKH();veNhaXe()} if(t==='nk')veNkNx_(); if(t==='gia'){veGia();vePhat();taiMayNV_()} if(t==='cb')veCB();
   if(t==='ts'){guiCatalogChoTs();guiTinhGiaChoTs();guiLuongShipperChoTs()}
-  if(t==='vc'){guiViecChoVc()}
+  if(t==='vc'){guiViecChoVc()} if(t==='cg') xcMoTab_();
   if(t==='ns'){veNV();veNhanSu();taiMayNV_()}  // guiNguoiPTChoVc() bo hang 23/09 — khong con ai ben truc.html nghe
   if(t==='vh'){veNV();veMayGui();veNhatKy();veKhaiTruong();nhacSaoLuu();veNvXemLS();veNguongHuyHieu();veCPCD();veGiaoCa();veQRQL();veNguoiPhuTrachQL()}
 }
+/* 30/12/2026 — Chuyến giao: cùng màn xếp chuyến với máy nhân viên (xepchuyen/ql.html), danh sách chờ + chuyến dùng chung qua máy chủ. Khung con chỉ nạp khi mở mục này. */
+var XC_VER_QL;
+function xcKhung_(){ var f=$('ifCg'); try{ return f&&f.contentWindow.XepChung||null }catch(e){ return null } }
+function xcHoi_(){ var X=xcKhung_(); if(X) XC_VER_QL===undefined?hoiNhanh():X.ver_(XC_VER_QL) }
+function xcMoTab_(){ if($('ifCg')) return xcHoi_(); $('pg-cg').innerHTML='<iframe id="ifCg" title="Chuyến giao" src="xepchuyen/ql.html?v='+APP_VER+'" style="width:100%;height:100%;border:0;border-radius:12px"></iframe>' }
 /* Gửi danh mục sản phẩm đang bán (SKU/tên/giá lẻ/giá vốn) cho tool tính giá
    sàn (tinh_gia.html, chạy trong iframe riêng) qua postMessage — không viết
    thẳng biến vào iframe vì file đó có thể mở lẻ ngoài quanly.html. */
@@ -10370,6 +10380,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261230a', ngay:'30/12/2026', ten:'Chuyến giao', muc:[['moi','Mục mới <b>Chuyến giao</b>: thấy ngay các đơn nhân viên đã gom ở máy của họ, mở bản đồ để sắp chuyến. Sắp ở máy nào thì máy kia cũng thấy.']]},
  {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Bấm một món ở Bảng giá → <b>Khai lô thanh lý</b> (hoặc Công cụ → Hàng thanh lý) để xem ai khai lô nào, còn mấy, sửa giá, dừng bán. Nhân viên cũng tự khai được; lô nào giá dưới vốn thì tab Cần làm báo. Không phải tạo mã mới; máy nhân viên hiện ô riêng, bán đủ số thì tự ẩn.']]},
  {ban:'20261229p', ngay:'29/12/2026', ten:'Loại khách và hạng khách lẻ', muc:[['moi','Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Báo cáo vẫn cộng chung thành Sỉ và có thêm bảng theo từng loại.'],['moi','Vận hành → <b>Hạng khách lẻ</b>: tự đặt tên hạng và mốc tiền mua 12 tháng gần nhất, thêm bớt hạng được; chọn máy bán tại quầy. Không ảnh hưởng giá.']]},
  {ban:'20261229d', ngay:'29/12/2026', ten:'Bảng giá: nút về đúng chỗ', muc:[['sua','Thay đổi bảng giá chưa kịp lưu <b>không còn mất</b> khi tải lại trang: máy tự gửi tiếp. Giá vốn lưu xong mới gửi giá cho nhân viên; lưu hỏng thì báo đỏ. Bản chụp trên máy nằm ở Công cụ → Bản sao lưu.'],['sua','Đổi mã sang mã của món ngừng bán không còn làm mất món.'],['moi','Thanh trên cùng đi theo khi cuộn: ô tìm, Thêm sản phẩm, Cập nhật bảng giá, Công cụ.'],['moi','Đổi mã ngay trong khung sửa món: bấm một món, bấm ✏ Đổi mã cạnh mã.'],['moi','Lọc gọn còn một hàng, bấm Lọc thêm để mở. Công cụ chia nhóm; việc xoá để riêng dưới cùng.']]},

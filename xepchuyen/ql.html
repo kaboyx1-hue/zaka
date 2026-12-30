@@ -1,0 +1,954 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZAKA · Chuyến giao</title>
+<!-- Trang con của máy quản lý (30/12/2026), do .claude/kiem-tra/xc/dung_xc.py ghép: cùng màn xếp chuyến man.js với máy nhân viên. Đơn đọc thẳng từ sổ của trang quản lý, không sửa đơn, không lấy giá vốn. Sửa ở nguồn rồi dựng lại. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap">
+<style>html.nenSang body:not(.sang){background:#FCFAF5}
+
+/* ══ BẢNG MÀU — ĐỒNG BỘ 09/09/2026 ══
+   Dùng CHUNG một bộ với máy quản lý (quanly.html): tối = "Xanh rêu", sáng =
+   "Mùn cưa". Trước đây máy nhân viên đi bộ xanh dương riêng nên hai app nhìn
+   như hai phần mềm khác nhau. Tên biến giữ y nguyên, chỉ đổi giá trị, nên
+   KHÔNG có dòng CSS nào bên dưới phải sửa theo.
+   Thêm mấy biến còn thiếu để khớp đủ với máy quản lý:
+     --bg2            nền chuyển sắc ở đáy trang
+     --acc2           màu phụ, dùng cho nút chuyển sắc
+     --brand/--brandTx thanh header đậm màu thương hiệu
+     --info           sắc xanh dương cho trạng thái, trước đây thiếu hẳn
+     --okBg…--infoBg  nền nhạt của 5 màu trạng thái. Trước đây file này gõ
+                      cứng #3a2d10 / #16241c / #2a2140 — chỉ hợp nền tối,
+                      sang chế độ sáng là chữ tối trên nền tối, không đọc nổi.
+     --shadow/--btnGlow đổ bóng thống nhất
+     --vien           file này (và cả quanly.html) đã lỡ dùng var(--vien) ở
+                      vài chỗ mà chưa bao giờ khai báo, nên viền đó không hề
+                      hiện ra. Nay trỏ về --line cho đúng ý ban đầu. ══ */
+:root{--bg:#0F1713;--bg2:#141F19;--card:#182420;--c2:#1F2F28;--line:#2C4239;--tx:#E4EFE8;--tx2:#93AC9E;
+--acc:#5FC896;--acc2:#7FAEDD;--brand:#1F5B44;--brandTx:#EAF8EF;
+--ok:#57D49B;--warn:#E7B75C;--bad:#E68B72;--pur:#A6A6EA;--info:#6FA9DE;
+--trenAcc:#03121f;--trenOk:#04241a;
+--okBg:#16301F;--badBg:#2E1E19;--warnBg:#2E2618;--purBg:#1F2140;--infoBg:#152C3C;
+--okInk:#57D49B;--warnInk:#E7B75C;--badInk:#E68B72;--purInk:#A6A6EA;--mutInk:#93AC9E;
+--vien:#2C4239;--shadow:0 10px 28px -14px rgba(0,0,0,.55);--btnGlow:0 6px 18px -8px rgba(95,200,150,.4)}
+/* 12/12/2026 chủ chọn "mẫu 5": nền dịu bớt lóa, điểm nhấn nâu cà phê (--dam), giá nâu đỏ (--gia). Chỉ chế độ sáng. */
+body.sang{--bg:#EDE4D3;--bg2:#E6DBC5;--card:#FAF4E8;--c2:#F0E6D2;--line:#DBCBAA;--tx:#35281A;--tx2:#705F47;--dam:#4A3423;--gia:#7A3B12;
+--acc:#8F5D2C;--acc2:#A65A73;--trenAcc:#FFF8EC;--trenOk:#FFF8EC;--brand:#4A3423;--brandTx:#FFF8EC;
+--ok:#35703F;--warn:#955808;--bad:#A4472C;--pur:#7A5398;--info:#2F6592;
+--okBg:#E5F0E2;--badBg:#F6E2DA;--warnBg:#F7EAD0;--purBg:#EEE4F3;--infoBg:#E3EDF5;
+--okInk:#2F6B3B;--warnInk:#8A5208;--badInk:#9A4128;--purInk:#6C4789;--mutInk:#645439;
+--vien:#DBCBAA;--shadow:0 10px 26px -16px rgba(120,90,40,.20);--btnGlow:0 6px 16px -8px rgba(190,138,85,.38)}
+body.sang{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* SỬA 09/09/2026: chặn cử chỉ vuốt-lùi-trang (edge-swipe-back) của trình duyệt.
+   Sidebar mới có nút nằm sát mép trái màn hình (bố cục dọc ≥761px) — một cú
+   chạm hơi kéo ngang trên nút đó có thể bị Chrome hiểu là "vuốt để quay lại
+   trang trước", khiến cả trang tải lại và app bị đưa về tab mặc định (trông
+   như "văng về trang chủ"). overscroll-behavior-x:none tắt hẳn cử chỉ này. */
+html{overscroll-behavior-x:none}
+body{margin:0;font:15px/1.55 "Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed;
+  color:var(--tx);overscroll-behavior-x:none}
+.hide{display:none!important}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 15px;transition:transform .08s,filter .12s}
+button{transition:scale .18s cubic-bezier(.34,1.56,.64,1),filter .12s,background-color .2s,color .2s}
+/* 29/09/2026 — nút mượt hơn (chủ duyệt demo): rê nở nhẹ, bấm lún rồi bật lại. Dùng thuộc tính "scale" riêng
+   (không phải transform) để không phá những nút đang dùng transform để canh vị trí. */
+@media (hover:hover){button:hover:not(:disabled){scale:1.03}nav button:hover{scale:1}}
+button:active:not(:disabled){scale:.95;transition-duration:.08s}
+.gonSong{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:gonSong .55s ease-out forwards;pointer-events:none}
+@keyframes gonSong{to{transform:scale(1);opacity:0}}
+button.daChep{background:#2f7d4f!important;color:#fff!important}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:hover,button:active{scale:1}.gonSong{display:none}}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--c2);color:var(--tx)}
+textarea{resize:vertical;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+label{display:block;font-size:12.5px;color:var(--tx2);margin:0 0 6px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.mt{margin-top:12px}
+/* NÚT ✕ Ở GÓC TRÊN MỖI BẢNG — thêm 10/09/2026. */
+dialog{position:relative}
+/* SỬA 24/09/2026 — dòng trên (cho nút ✕ bám góc) làm hộp thoại mở dạng nổi bị vẽ ở ĐẦU TRANG thay vì giữa
+   màn hình -> mở hộp nào (vd thu tiền) trang cũng nhảy lên đầu. Hộp đang nổi thì phải cố định giữa màn hình. */
+dialog:modal{position:fixed}
+.dlgX{position:absolute;top:10px;right:12px;width:34px;height:34px;flex:none;padding:0;
+  border-radius:50%;border:1px solid var(--line);background:var(--c2);color:var(--tx2);
+  font-size:16px;line-height:1;cursor:pointer;z-index:5}
+.quaBao{margin:8px 0;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:var(--c2);font-size:13.5px;line-height:1.5}.quaBao.hoi{border-color:var(--warn)}.quaBao>div{margin-top:7px;display:flex;flex-wrap:wrap;gap:7px}.quaBao button{border:1px solid var(--warn);background:var(--card);color:var(--tx);font-weight:700;min-height:40px;padding:8px 12px;border-radius:8px}
+.dlgX:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+dialog>h2:first-of-type,.dlgX+div>h2{padding-right:44px}
+/* SỬA 10/09/2026 — HÀNG NÚT TRONG BẢNG "BÁO CHO KỸ SƯ" BỊ ÉP DẸP.
+   Lớp .row bên máy nhân viên KHÔNG có xuống dòng: bốn cái nút chen nhau trên
+   một hàng, hai nút đầu bị bóp lại còn một chữ mỗi dòng và bị hai nút sau đè
+   lên. Nay hai hàng nút của hai bảng này dùng lưới riêng: hai cột trên máy
+   tính, một cột trên điện thoại, nút nào cần rộng thì kéo hết hàng. */
+#ksNutDay,#cnNut{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#ksNutDay>*,#cnNut>*{width:100%;min-width:0;white-space:normal;line-height:1.35}
+#ksNutDay .rong,#cnNut .rong,#ksNutDay>:only-child,#cnNut>:only-child{grid-column:1/-1}
+@media(max-width:560px){#ksNutDay,#cnNut{grid-template-columns:1fr}}
+.demo{background:var(--warnBg);color:var(--warn);padding:7px 14px;font-size:12px;text-align:center}
+#setup{max-width:400px;margin:7vh auto;padding:22px}
+#setup h1{font-size:21px;margin:0 0 4px}#setup p{color:var(--tx2);margin:0 0 20px;font-size:14px}
+/* 12/12/2026: nút trong hộp nổi chưa từng có màu riêng → trắng trơn ở chế độ tối, không biết nút nào là chính */
+dialog .btn2{background:var(--c2);color:var(--tx);border:1px solid var(--line)}dialog .btn{background:linear-gradient(135deg,var(--acc) 0%,var(--acc2) 100%);color:#fff;font-weight:700}
+.btn-main{width:100%;background:linear-gradient(135deg,var(--acc) 0%,var(--acc2) 100%);color:#fff;
+  font-weight:600;box-shadow:var(--btnGlow)}
+header{position:sticky;top:0;z-index:20;background:var(--brand);color:var(--brandTx);
+border-bottom:1px solid var(--line);box-shadow:var(--shadow);
+padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header .who b{display:block;font-size:15px}header .who{font-size:12px;color:var(--brandTx);opacity:.78}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--c2);color:var(--acc)}
+.pill.w{background:var(--badBg);color:var(--bad)}
+.btn-nho{background:var(--c2);color:var(--tx2);padding:5px 10px;font-size:11.5px;border-radius:8px}
+#setup select{width:100%}
+.pgsel{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pgsel input[type=checkbox]{width:19px;height:19px;accent-color:var(--acc)}
+.ttchon{display:flex;gap:7px;flex-wrap:wrap}
+#kenhHint .sm{margin-top:6px;line-height:1.5}.kenhDoi{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin:0 6px 0 2px;color:var(--tx);font-weight:600;cursor:pointer}.kenhDoi input{width:18px;height:18px;margin:0}
+#kenhChon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#kenhChon .ttb{padding-left:4px;padding-right:4px;white-space:normal;min-width:0}
+@media(max-width:700px){#kenhChon{grid-template-columns:repeat(3,minmax(0,1fr))}#kenhChon .ttb{min-height:44px}}
+#kenhKhoi.thieu .ttb{border-color:var(--bad)}#kenhKhoi.thieu #kenhHint{color:var(--bad);font-weight:600}#kenhKhoi.thieu #kenhHint .sm{color:inherit}
+.ttb{background:var(--c2);color:var(--tx2);padding:9px 13px;font-size:13px;border-radius:10px;
+  border:1px solid transparent;flex:1;white-space:nowrap}
+.ttb.on{background:var(--okBg);color:var(--ok);border-color:var(--ok);font-weight:600}
+.ttb.on[data-tt="CHUA"]{background:var(--warnBg);color:var(--warn);border-color:var(--warn)}
+.ttb.on[data-tt="COC"]{background:var(--purBg);color:var(--pur);border-color:var(--pur)}
+/* 11/12/2026 (mauchu): MỘT kiểu chip trạng thái cho cả app — cùng cỡ/bo/đệm, chữ thường; màu chỉ mang nghĩa:
+   xanh lá = đã thu · vàng = còn việc phải làm (còn thu, chưa in, chưa gửi, giao dở) · tím = cọc · đỏ = thiếu/sai/huỷ ·
+   viền xám = sự việc kỹ thuật (đã gửi, đã in, đã sửa). Chữ dùng --*Ink: chế độ sáng đậm hơn cho đủ tương phản. */
+.ttag,.tagin,.ck{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:0;line-height:1.5;padding:1px 8px;
+    border-radius:999px;white-space:nowrap;border:1px solid transparent;font-variant-numeric:tabular-nums;text-transform:none}
+.ttag.chua,.tagin.chua,.ck-thu{background:var(--warnBg);color:var(--warnInk)}
+.ttag.da,.ck-xong{background:var(--okBg);color:var(--okInk)}
+.ttag.coc,.ck-coc{background:var(--purBg);color:var(--purInk)}
+.tagin.da,.ck-nhat{background:transparent;color:var(--mutInk);border-color:var(--line)}
+.ck-can,.tagin.loi{background:var(--badBg);color:var(--badInk)}
+.intoolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.intoolbar select{width:auto;min-width:150px}
+
+/* ══ BẢN IN — TRẮNG ĐEN TUYỆT ĐỐI ══ */
+@page{size:A4 portrait;margin:0}
+/* Khổ giấy A5 riêng (in ngày 08/09/2026 theo yêu cầu chủ: máy nào nạp sẵn giấy
+   A5 thì in 2 đơn/tờ khổ A5 thay vì phải dùng A4) — dùng "named page" (page:)
+   để CHỈ đúng những tờ .trangA5 đổi sang khổ A5, các tờ A4 khác trong cùng lần
+   in (ví dụ đơn quá dài phải tách in riêng) không bị ảnh hưởng. Chrome hỗ trợ
+   thuộc tính page từ lâu, đúng trình duyệt app đang hướng dẫn dùng để in.
+   LỖI ĐÃ GẶP (08/09/2026): chỉ ghi "size:A5" không kèm hướng giấy — một số máy
+   in/driver tự suy ra hướng NGANG (landscape) thay vì dọc (portrait) như A4,
+   khiến bản in A5 bị dàn hàng ngang trong khi A4 vẫn dọc bình thường. Phải ghi
+   RÕ "portrait" để ép đúng hướng dọc, không phụ thuộc suy đoán của máy in. */
+@page a5Zaka{size:A5 portrait;margin:0}
+#inKhung{display:none}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*{display:none!important}
+  #inKhung{display:block!important}
+}
+/* Bố cục bản in — để ngoài @media print để ĐO ĐƯỢC trước khi in */
+#inKhung.dothu{display:block;position:fixed;left:-99999px;top:0;z-index:-1;background:#fff}
+.intrang{width:210mm;height:297mm;box-sizing:border-box;display:grid;
+    page-break-after:always;break-after:page;overflow:hidden}
+.intrang:last-child{page-break-after:auto;break-after:auto}
+/* Tờ khổ A5 — đè lại kích thước + gán khổ giấy in thật (page: a5Zaka) so với
+   .intrang mặc định (A4). Grid layout (mấy hàng/cột) vẫn dùng chung .n1/.n2 ở
+   dưới vì tỉ lệ khung mỗi ô không đổi, chỉ đổi kích thước tờ giấy tổng. */
+/* SỬA 10/09/2026 — GIẤY A5 VẪN NẠP DỌC, PHIẾU XOAY 90°.
+   Chủ báo: ép máy in chạy khổ A5 NẰM NGANG thì bản in bị lệch; để giấy dọc thì
+   in thẳng thớm. Nên từ bản này tờ giấy vẫn là A5 DỌC (148×210mm) đúng như máy
+   in muốn, còn phần nội dung được XOAY 90° bên trong tờ giấy.
+   Nhờ vậy mỗi phiếu vẫn đúng 105×148mm — BẰNG ĐÚNG ô của "4 phiếu / tờ A4",
+   tức khổ 10×15cm quen thuộc, không đổi một li nào so với khổ chuẩn.
+   Cách xoay: khung .xoay là một hộp 210×148mm (đúng chiều nằm ngang), xoay
+   quanh góc trên-trái rồi đẩy sang phải đúng 148mm để lọt khít vào tờ giấy dọc. */
+.trangA5{width:148mm;height:210mm;page:a5Zaka;display:block;position:relative;overflow:hidden}
+.trangA5 .xoay{position:absolute;top:0;left:0;width:210mm;height:148mm;
+    transform:translateX(148mm) rotate(90deg);transform-origin:top left;
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.trangA5 .xoay.x1{grid-template-columns:1fr}
+.trangA5 .xoay .phieu{font-size:8.4pt}
+.trangA5 .xoay.x1 .phieu{font-size:11pt}
+.n1{grid-template-columns:1fr;grid-template-rows:1fr}
+.n2{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.n1 .phieu{font-size:14pt}
+.n2 .phieu{font-size:11pt}
+.n4 .phieu{font-size:8.4pt}
+.phieu{box-sizing:border-box;overflow:hidden;border:1pt solid #000;margin:2.5mm;padding:3mm;
+    background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;line-height:1.25;
+    display:flex;flex-direction:column}
+.phieu *{color:#000!important;background:#fff!important;border-color:#000!important;
+    text-shadow:none!important;box-shadow:none!important;opacity:1!important}
+.ph-top{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1pt solid #000;padding-bottom:.35em;font-size:.85em}
+.ph-shop{font-weight:bold;font-size:1.15em;letter-spacing:.3px}
+.ph-ma{font-size:1.3em;font-weight:bold;letter-spacing:.4px;margin:.45em 0 .1em}
+.ph-lb{font-size:.72em;letter-spacing:1.6px;font-weight:bold;
+    border-top:1pt dashed #000;margin-top:.35em;padding-top:.35em}
+.ph-ten{font-size:1.75em;font-weight:bold;line-height:1.1;text-transform:uppercase;margin-top:.1em}
+.ph-sdt{font-size:1.5em;font-weight:bold;letter-spacing:1px}
+.ph-dc{font-size:1.08em;line-height:1.28;margin-top:.1em}
+.ph-tb{width:100%;border-collapse:collapse;font-size:1.3em;margin-top:.3em}
+.ph-tb th{border-bottom:1pt solid #000;text-align:left;padding:.22em .12em;
+    font-size:.62em;letter-spacing:.4px;font-weight:bold}
+.ph-tb td{border-bottom:1pt dotted #000;padding:.3em .12em;vertical-align:top;font-weight:bold}
+.ph-tb .c{text-align:center;font-weight:bold;padding-left:.4em;padding-right:.4em}.ph-tb td.c{font-size:1.45em;line-height:1.1}
+.ph-tb .r{text-align:right;white-space:nowrap}.ph-tb td.r{font-size:.78em;font-weight:normal}
+.ph-tb .dv{font-size:.72em;font-weight:normal}
+.ph-tb td .dv{white-space:nowrap}
+.ph-sum{margin-top:.35em;font-size:.95em}
+.ph-sum div{display:flex;justify-content:space-between;padding:.06em 0}
+.ph-cod{border:1.6pt solid #000;margin-top:.45em;padding:.32em .55em;
+    display:flex;justify-content:space-between;align-items:center}
+.ph-cod span{font-size:.85em;letter-spacing:1.2px;font-weight:bold}
+.ph-cod b{font-size:1.85em;letter-spacing:.3px}
+.ph-cod.ph-datra{border-width:2.5pt}
+.ph-cod.ph-datra b{font-size:1.25em;letter-spacing:1px}
+/* Đơn nhiều món phải chia nhiều tờ — thêm 10/09/2026 */
+.ph-tr{border:1pt solid #000;padding:0 .35em;font-size:.62em;letter-spacing:.5px;
+    vertical-align:middle;white-space:nowrap}
+.ph-cod.ph-tiep{border-style:dashed}
+.ph-gc{font-size:.88em;margin-top:.35em;font-style:italic}
+.phSoan .ph-tb td{vertical-align:middle}.phSoan .ph-tb td.o{width:2em;text-align:center}.phSoan .ph-tb td.o i{display:block;width:1em;height:1em;border:1.5pt solid #000;margin:0 auto}.phSoan .ph-tb td.dvt{text-align:center;white-space:nowrap;padding-left:.5em;padding-right:.5em}
+.ph-day{margin-top:auto;border-top:1pt solid #000;padding-top:.35em}.ph-day~.ph-ft{margin-top:.6em}.ph-tb{border-top:1pt dashed #000}
+.ph-ft{margin-top:auto;padding-top:.45em;border-top:1pt dashed #000;
+    font-size:.78em;display:flex;justify-content:space-between;align-items:flex-end}
+.ph-lh{font-weight:bold;letter-spacing:.3px}
+.ph-camon{margin-top:.4em;padding-top:.4em;border-top:1pt solid #000;
+    font-size:.8em;line-height:1.35;text-align:center}
+.pg-nhan{font-weight:bold;font-size:1.1em;letter-spacing:1px}
+.pg-loai{font-size:1.6em;font-weight:bold;letter-spacing:.5px;line-height:1.15;
+    border:1.6pt solid #000;padding:.4em .5em;text-align:center;margin-top:.2em}
+.pg-so{font-size:1.1em;margin-top:.45em;text-align:center}
+.pg-ky{margin-top:auto;padding-top:1em;display:flex;gap:6%;justify-content:space-between}
+.pg-ky>div{flex:1;text-align:center}
+.pg-kt{font-size:.78em;letter-spacing:1px;font-weight:bold}
+.pg-line{border-bottom:1pt solid #000;height:3.2em}
+.pg-nn{font-size:.75em;margin-top:.25em}
+
+nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;z-index:19;overflow-x:auto}
+nav button{flex:1;background:none;color:var(--tx2);border-radius:0;padding:11px 8px;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+main{padding:13px;padding-bottom:120px;max-width:900px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+h2{font-size:15px;margin:0 0 10px}
+.srow{display:flex;gap:8px}.srow input{flex:1}
+.plus{background:var(--ok);color:var(--trenOk);font-weight:700;font-size:20px;line-height:1;padding:0 16px;flex:none}
+#kqBox{max-height:max(326px,calc(100vh - 230px));overflow-y:auto;margin-top:9px;border:1px solid var(--line);border-radius:11px;padding:8px;background:var(--bg2)}
+#kqBox::-webkit-scrollbar{width:9px}#kqBox::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+#timBar{position:sticky;top:0;z-index:15;background:var(--card);
+  margin:-14px -14px 0;padding:14px 14px 4px;border-radius:14px 14px 0 0}
+#timBar.dinh{box-shadow:0 6px 14px rgba(0,0,0,.45);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:9px 0 2px}
+/* Thanh tab nhiều đơn nháp — mỗi tab 1 đơn đang gõ dở, có thể chốt nhiều khách */
+.tabnhap-bar{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;align-items:center}
+.tabnhap{background:var(--c2);color:var(--tx2);padding:7px 10px;border-radius:9px;font-size:13px;
+  white-space:nowrap;flex-shrink:0;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tabnhap.on{background:var(--acc);color:var(--trenAcc);font-weight:600}
+.tabnhap a{color:inherit;opacity:.6;text-decoration:none;font-weight:700;padding:0 2px}
+.tabnhap a:hover{opacity:1}
+.tabnhap a{opacity:.85;display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;margin:-6px -6px -6px 6px;font-size:22px;line-height:1;border-radius:8px}.tabnhap a:hover{background:rgba(0,0,0,.18)}
+.tabnhap-them{background:transparent;border:1px dashed var(--line);color:var(--tx2);
+  padding:6px 10px;border-radius:9px;font-size:13px;white-space:nowrap;flex-shrink:0}
+.chip{background:var(--c2);color:var(--tx2);border:1px solid transparent;padding:6px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap}
+.chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.henHang{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.henTen{font-size:12px;color:var(--tx2)}
+.henHang select,.henHang input[type=time]{width:auto;min-height:36px;padding:4px 8px;font-size:14px}.henHang [hidden]{display:none}.henGach{color:var(--tx2)}
+.henNhac{font-size:12.5px;color:var(--tx2);margin-top:4px;line-height:1.45}.henNhac:empty{display:none}.henChuyen{margin-left:4px}
+@media(max-width:700px){.henHang select,.henHang input[type=time],.henChuyen{min-height:44px}}
+.xepXe{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.xepXe ol{margin:6px 0 0;padding-left:22px}.xepXe li{margin:3px 0}.xepDo{color:var(--bad)}.xepVang{color:var(--warnInk)}
+.vdLoc{flex-wrap:wrap;align-items:center;padding-top:8px}
+.vdLoc .chip{border:1px solid #5E7D6E;color:var(--tx);background:transparent;font-weight:500}
+.vdLoc .chip small{font-size:12px;opacity:.85;margin-left:2px}
+.vdLoc .chip.on{background:var(--acc);border-color:var(--acc);color:var(--trenAcc);font-weight:700}.vdLoc .chip.on::before{content:'✓ '}
+.vdLoc .chip:focus-visible,.vdNut .btn-nho:focus-visible,button.vdBs:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+body.sang .vdLoc .chip{border-color:#8A7556}body.sang .vdLoc .chip.on{background:var(--dam);border-color:var(--dam);color:#FBF5E8}
+@media(max-width:700px){#pg-pg .vdLoc .chip,#pg-pg .vdNut .btn-nho{min-height:44px}}@media(max-width:700px){.vdLoc{flex-wrap:nowrap}.vdLoc>b{white-space:nowrap}}.vdLoc>b{margin-right:2px}.vdLoc .chip{min-height:36px}
+.vdDem{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin-top:8px}.vdNut{display:flex;flex-wrap:wrap;gap:6px}.vdNut .btn-nho{min-height:36px}
+button.vdBs{cursor:pointer;border:0;font:inherit;font-size:11.5px}
+.vdBsk{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 10px}.vdBsk input{flex:1 1 220px;min-width:0}
+.cnt{font-size:11.5px;color:var(--tx2);padding:2px 2px 7px}
+.sp{padding:10px 11px;border-radius:10px;background:var(--c2);margin-bottom:7px}
+.sp .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sp .n{font-size:14px;line-height:1.3}
+.sp .br{font-size:11px;color:var(--pur);font-weight:600;letter-spacing:.03em}
+.sp .v{font-size:11.5px;color:var(--tx2)}
+/* Bố cục 3 vùng cho mỗi thẻ sản phẩm — trái tên, giữa SKU/nhóm, phải giá */
+.sp3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp3 .sp-ten{flex:1 1 140px;min-width:0}
+.sp3 .sp-sku{flex:0 0 auto;width:70px;font-size:11.5px;color:var(--tx2);line-height:1.3}
+.sp3 .sp-gia{flex:0 0 auto}
+.opts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.spDau{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.spDau>.br{flex:1 1 auto;min-width:0;padding-top:4px}.spDau .n{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.spDau .bgNut{flex:0 0 auto;white-space:nowrap}   /* 11/12/2026 chủ: nút Đề nghị admin ở góc phải, ngang tên */
+.bgNut{background:var(--warnBg);color:var(--warnInk,var(--warn));border:1px solid var(--warn);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600}
+.khCo{width:100%;display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:start;padding:6px 0}.khCo>span{font-weight:700;font-size:13px;padding-top:9px}
+@media(min-width:601px){ .khCo>.opts,.khO{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px} .khCo>.opts>.opt,.khO>.opt{min-width:0;min-height:54px} .khO>.khCo{grid-column:1/-1} }   /* 11/12 chủ: ô khung CÙNG MỘT CỠ ở mọi khung, lưới thẳng cột (không giãn ô to) */
+/* 12/12 chủ "2 bên còn trống nhiều, expand ra được không", rồi "chỉ expand khoảng 25% không dàn hết": riêng tab Lên đơn rộng 900 → 1125px; ô lấp kín hàng, khung 1 cỡ chừa đúng cột nhãn cỡ để ô mọi khung bằng nhau và thẳng cột */
+@media(min-width:601px){ main:has(> #pg-new:not(.hide)){max-width:1125px;width:100%} #pg-new .khO:not(:has(> .khCo)){padding-left:66px} }
+@media(min-width:1180px){
+  #pg-new>.cKh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:14px;align-items:start}
+  .cKh>*{grid-column:1/-1}.cKh>.row{grid-column:span 5}.cKh>.cRong{grid-column:span 7}.cKh>.row:has(#sdt){grid-column:1/-1}
+  #pg-new .cTien>div{flex:1 1 20%!important}
+  .cKh>.card{margin-top:14px;margin-bottom:0}.cKh>.card+.card{margin-top:14px}
+}
+/* 12/12 chủ: ô bự không cần thiết → nhãn nằm cùng dòng giá, bỏ chiều cao tối thiểu 100px */
+.khO .opt{padding:7px 9px;line-height:1.35}.khO .oTen{display:block}.khO .opt b{display:inline-block;margin-right:5px}.khO .nhanDuoi{display:inline-flex;gap:3px;margin-top:0;vertical-align:2px}.khO .nhanDuoi>i{padding:1px 5px}.khCo>span>small{font-size:12px;margin-left:4px}@media(min-width:601px){.khCo>span>small{display:block;margin-left:0}}
+.dongTang{background:var(--warnBg)}.hoiTang{margin-top:5px;font-size:13px;color:var(--warnInk)}.nutTang{display:block;margin-top:5px}.hoiTang .btn-nho,.nutTang,.oTang .btn-nho{min-height:36px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--tx);background:var(--card);border:1px solid var(--tx2)}.oTang{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.oTang .ck,.el .nm .oTang .ck{display:inline-block;margin:0}.slTu{min-width:44px;text-align:center;font-size:15px}.bacKhoi{border-left:3px solid var(--acc);font-size:12.5px}
+#dlgBG .opt.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.edKhung .sp{margin:4px 0}
+.chietTag{display:inline-block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;line-height:1.35;padding:1px 5px;margin-left:6px;vertical-align:middle;border-radius:4px;background:#F3E7C6;color:#5A3E0B;border:1px solid #B8892E}
+.opt[data-mau]{border:1.5px solid var(--mv);background:color-mix(in srgb,var(--mv) 18%,var(--c2))}.coN{color:var(--mv)}
+.bgNutO{display:flex;gap:6px;flex:0 0 auto}@media(max-width:700px){.bgNutO{flex-direction:column}.bgNutO .bgNut{min-height:36px}}.opt.tlO small{font-size:13px}#dlgTL .opt{min-height:44px;padding-inline:14px}body:not(.sang) #dlgTL .btn-main{color:#08231A}body:not(.sang) #dlgTL input[type=date]{color-scheme:dark}.tlTen{color:var(--bad);font-weight:800;overflow-wrap:anywhere}.tlKhoi{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.tlKhoi .opts{margin-top:4px}.opt.tlO{border:2px dashed var(--bad)!important;background:var(--badBg)!important;text-align:left}.opt.tlO .tlTen{color:var(--bad)!important}.tlO .oTen{display:block}.tlLoi{color:var(--bad);font-weight:700;font-size:13px;margin-top:4px}
+#inKhung .tlTen{color:#000!important;border:1.5px solid #000;padding:0 3px}.ph-tl{border:2px solid #000;font-weight:800;text-align:center;padding:2px 4px;margin:4px 0}
+.opt.coChiet{position:relative}.opt.coChiet .chietTag{position:absolute;top:-8px;right:6px;margin:0}
+#inKhung .chietTag{background:#fff!important;color:#000!important;border:1.5px solid #000!important}
+.tuoiTag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;margin-left:6px;vertical-align:middle;border-radius:999px}
+.tuoiTag.t-con{background:#F6C9DC;color:#6E1D45}.tuoiTag.t-mecon{background:#E3D2F5;color:#45266A}.tuoiTag.t-lon{background:#CFE6D6;color:#1D4B2C}.tuoiTag.t-moi{background:#F4E3B5;color:#5B4210}
+.ctyTag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;margin-left:6px;vertical-align:middle;border-radius:4px;background:#D3E4F7;color:#123E6B;border:1px solid #6E9BCB}
+.pgb td.dgia{color:var(--tx2);font-size:13px;font-weight:500}.pgb td.ttien{color:var(--warnInk);font-size:17px;font-weight:800}
+.skuNho{display:block;width:fit-content;margin-top:4px;padding:2px 9px 0;height:20px;line-height:18px;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--warnInk);background:var(--warnBg);border-radius:999px;white-space:nowrap}.skuNho:empty{display:none}
+.nhanDuoi{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.nhanDuoi>i{margin:0!important}
+#inKhung .tuoiTag{background:#fff!important;color:#000!important;border:1px solid #000}
+.opt{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:8px 12px;font-size:13px;border-radius:9px;text-align:left}
+.opt b{color:var(--tx);display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.opt small{color:var(--tx2);font-size:11px}
+.opt:hover{border-color:var(--acc)}
+.line{background:var(--c2);border-radius:10px;padding:10px;margin-bottom:7px}
+.line .top{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px}
+.line .nm{font-size:13.5px;flex:1}
+.line .del{background:none;color:var(--bad);padding:0 5px;font-size:20px;line-height:1}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;padding:0;background:var(--card);color:var(--tx);font-size:18px}
+.qty input{width:52px;text-align:center;padding:6px}
+.pr{margin-left:auto;text-align:right}.pr input{width:104px;text-align:right;padding:6px;font-size:13px}
+.tt{font-weight:600;color:var(--tx);font-size:13.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+.dcwrap{position:relative}.dcwrap #dc{padding-right:112px}
+.dcnut{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--acc);color:var(--trenAcc);border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer}
+.dcdd{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.dcdd .hd{font-size:12px;color:var(--tx2);padding:6px 10px;background:var(--c2)}
+.dcdong{display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid var(--line)}
+.dcdong.chon{background:rgba(47,125,79,.16)}
+.dcdong .nd{flex:1;min-width:0;cursor:pointer}.dcdong .ct{font-size:12px;color:var(--tx2)}
+.dcdong .x{flex:none;border:1px solid var(--line);background:var(--card);color:var(--bad);border-radius:8px;padding:5px 9px;font-weight:700;cursor:pointer}
+.dctag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:5px;color:#fff;background:var(--acc)}
+.dctag.tu{background:var(--tx2)}
+.dchoi{border-top:1px dashed var(--bad);padding:8px 10px;font-size:13px}
+.mtag{font-size:.82em;font-weight:800;padding:1px 6px;border-radius:6px;border:1px solid;
+  letter-spacing:.02em;margin-right:1px}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:6px;display:inline-block;margin-top:5px}
+.tag.kh{background:var(--gkN);color:var(--gkC)}
+.bgKh{margin-top:6px}.bgKh>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:9px;background:#2a2440;color:var(--pur);font-size:13px;font-weight:600;cursor:pointer;list-style:none;user-select:none}
+.bgKh>summary::-webkit-details-marker{display:none}.bgKh>summary::after{content:'▾'}.bgKh[open]>summary::after{content:'▴'}.bgKh>summary:focus-visible{outline:2px solid var(--pur);outline-offset:2px}body.sang .bgKh>summary{background:#553A6B;color:#F6EDFB}
+.bgKh table{width:100%;max-width:560px;border-collapse:collapse;margin-top:8px;font-size:13.5px;font-weight:400}.bgKh table+table,.bgKh p+table{margin-top:16px}.bgKh p{margin:6px 0 0;max-width:560px;color:var(--tx2);font-size:12.5px;font-weight:400;line-height:1.45}.bgKh caption{text-align:left;font-weight:600;padding-bottom:4px}.bgKh th,.bgKh td{padding:6px 8px 6px 0;text-align:left;vertical-align:top;border-bottom:0;border-top:1px solid var(--line)}.bgKh th{color:var(--tx2);font-size:12px;font-weight:600}
+.bgKh :is(th,td):nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bgKh caption small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--tx)}.bgTagN{display:inline-block;font-style:normal;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;border-radius:4px;background:var(--bgN);color:var(--bgC);border:1px solid var(--bgV)}body{--bgN:#2E2546;--bgC:#D9C8FF;--bgV:#7A63B8}body.sang{--bgN:#553A6B;--bgC:#F6EDFB;--bgV:#553A6B}
+body{--gkN:#12393A;--gkC:#93E4DD;--gkV:#3E8F8A}body.sang{--gkN:#0F5C5A;--gkC:#E9FBF8;--gkV:#0F5C5A}
+.gkTag{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1.35;padding:1px 6px;border-radius:4px;background:var(--gkN);color:var(--gkC);border:1px solid var(--gkV)}.gkTag.lt{font-weight:600;border-style:dashed}body.sang .gkTag.lt{background:#E3F2F0;color:#0F5C5A}.sp-ten>.gkTag{margin-top:5px}.khO .oTen~small{display:inline-block;white-space:nowrap}
+.tag.qd{background:var(--okBg);color:var(--ok)}
+.tag.ls{background:var(--warnBg);color:var(--warn)}
+.opt .gbS{display:block;font-size:11.5px;color:var(--tx2);margin-top:1px}
+.gbS .re{color:var(--ok);font-weight:600}.gbS .cao{color:var(--bad);font-weight:600}
+.gbBot{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:600;background:var(--okBg);color:var(--ok);border-radius:8px;padding:3px 9px}
+.gbBot.cao{background:var(--badBg);color:var(--bad)}
+.tag.moi{background:var(--warnBg);color:var(--warn)}
+/* HUY HIỆU KHÁCH — thêm 12/09/2026. Namespace riêng ".badge" (không phải
+   ".tag") để không đụng .tag.moi ở trên (nghĩa khác hẳn — SP mới thêm). */
+.badge{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;letter-spacing:.02em;
+  padding:2px 7px;border-radius:999px;text-transform:uppercase;vertical-align:middle;margin-left:4px}
+.badge.moi{background:var(--infoBg);color:var(--info)}
+.badge.vip{background:linear-gradient(120deg,#f4d58d,#c9973a);color:#3a2a05}
+.badge.vvip{background:linear-gradient(120deg,#caa8f5,#7c4fd1);color:#fff}
+.badge.quen{background:var(--okBg);color:var(--ok)}
+.badge.si{background:var(--purBg);color:var(--pur)}
+.badge.breeder{background:#20361c;color:#8fd66a}
+body.sang #kqBox{background:#CBB896;border-color:#A4917A}body.sang .sp{background:#F8F2E5}
+body.sang .opt[data-mau]{background:color-mix(in srgb,var(--mv) 15%,#FCF7EC);border-color:color-mix(in srgb,var(--mv) 55%,#CDBE9C)}
+body.sang .khO .opt b{color:var(--gia)}body.sang .coN,body.sang .sp .n{color:var(--dam)}body.sang .sp .br{color:var(--mutInk)}body.sang .khO .opt small{color:#6A5A40}
+body.sang .sp .ck-nhat,body.sang .chip.on,body.sang .side nav button.on{background:var(--dam);border-color:var(--dam);color:#FBF5E8}
+body.sang .ls{background:var(--bg2);border-color:var(--line)}body.sang .pgh{background:var(--infoBg);color:var(--tx)}body.sang #kDs .hd[style*="2a2440"]{background:var(--purBg)!important}body.sang .chietTag{background:#5A3E0B;border-color:#5A3E0B;color:#FFF1CF}
+body.sang .tuoiTag.t-lon{background:#E6EFE3;color:#35593F}body.sang .tuoiTag.t-con{background:#F8E1EA;color:#7A2E52}body.sang .ctyTag{background:#EAF1F8;color:#2F567F;border-color:#BCD0E4}
+body.sang .bgNut{background:var(--card);color:var(--dam);border-color:#A9987F}body.sang #btnLuu:not(:disabled){background:var(--dam);color:#FBF5E8}
+body.sang .badge.breeder{background:#e9f3e0;color:#47702a}body.sang .mtag{filter:brightness(.62) saturate(1.2)}
+.total{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 13px;z-index:30}
+.total .in{max-width:1099px;margin:0 auto;display:flex;align-items:center;gap:9px}
+.total .sum{flex:1;min-width:0}.total .sum small{color:var(--tx2);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.total .sum b{font-size:19px;color:var(--tx);font-variant-numeric:tabular-nums}
+/* Nút in nổi — hiện ra khi đã tích chọn ít nhất 1 đơn, để khỏi phải kéo lên tận
+   đầu trang mới bấm In được lúc danh sách đơn dài, đơn đang tích lại nằm dưới
+   sâu. Mặc định trượt xuống ẩn dưới màn hình; khi có đơn được tích thì trượt
+   lên hiện ra, đứng nổi trên mọi nội dung, đi theo màn hình khi cuộn. */
+.fabin{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);
+  transition:transform .2s ease;z-index:35;display:flex;gap:8px;align-items:center;
+  background:var(--acc);color:var(--trenAcc);font-weight:700;padding:12px 20px;border-radius:999px;
+  box-shadow:0 10px 26px -8px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap;max-width:92vw}
+.fabin.hien{transform:translate(-50%,0)}
+.fabin{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 24px)}
+@media(max-width:600px){.fabin{flex-wrap:wrap;justify-content:center;white-space:normal;border-radius:18px;padding:10px 12px;width:92vw;box-sizing:border-box}.fabin>span{white-space:nowrap}}
+.fabin .fabx{background:rgba(0,0,0,.16);color:inherit;font-weight:700;padding:4px 9px;
+  border-radius:999px;font-size:12px;line-height:1}
+/* Nút thứ hai trên thanh nổi: in phiếu gửi nhà xe cho ĐÚNG những đơn đang tích —
+   thêm 12/09/2026. Nền đậm hơn nút ✕ để tách hẳn ra là một việc khác, không phải
+   nút phụ của "In N phiếu". */
+.fabin .fabnx{background:rgba(0,0,0,.28);color:inherit;font-weight:700;padding:6px 11px;
+  border-radius:999px;font-size:12.5px;line-height:1}
+.fabin .fabnx:hover{background:rgba(0,0,0,.4)}
+.total .go{background:var(--ok);color:var(--trenOk);font-weight:700;padding:12px 18px}
+.total .go:disabled{background:var(--line);color:var(--tx2)}
+.khbox{background:var(--c2);border-radius:10px;padding:10px 12px;margin-top:9px;font-size:13px}
+.khbox b{color:var(--acc)}
+/* Địa chỉ giao ở ĐẦU khung chi tiết đơn (tab Lịch sử) — thêm 12/09/2026 */
+.ct-dc{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--c2);
+  border-left:3px solid var(--acc);font-size:14px;line-height:1.45}
+.ct-dc b{color:var(--tx2);font-weight:600;font-size:12.5px;display:block;margin-bottom:1px}
+.nxO{position:relative}.nxO input{padding-right:44px}
+.nxMui{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:8px;background:transparent;color:var(--tx2);font-size:16px;cursor:pointer}
+.nxGoi{margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-height:260px;overflow:auto}
+.nxGoiD{padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:1px}.nxGoiD:first-child{border-top:0}
+.nxGoiD:hover,.nxGoiD.on{background:var(--c2)}
+.nxForm{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--c2)}
+@media(max-width:600px){.nxForm .row{flex-wrap:wrap}.nxForm .row>div{flex:1 1 100%}}
+.nxDong{padding:8px 4px;border-top:1px solid var(--line);cursor:pointer}.nxDong:hover{background:var(--c2)}
+.ct-dc .ctCh{margin-top:6px;padding:6px 10px;font-size:12.5px}
+.ct-dc.thieu{border-left-color:var(--warn);color:var(--warn)}
+.ls{margin-top:9px;background:#1b1730;border:1px solid #2f2750;border-radius:10px;padding:10px;font-size:12.5px}
+.ls .lsr{padding:5px 0;border-bottom:1px solid #2f2750;color:var(--pur)}
+.ls .lsr:last-child{border:0}
+.ls .lsi{color:var(--tx2);padding-left:8px;line-height:1.55}
+.pgc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;margin-bottom:14px;overflow:hidden}
+.pgh{background:#16324a;padding:14px 16px;border-bottom:2px solid var(--acc)}
+.pgh .ma{font-size:15px;color:var(--acc);font-weight:700;letter-spacing:.02em}
+.pgh .kh{font-size:22px;font-weight:800;line-height:1.25;margin-top:5px;color:#fff}
+.pgh .sdt{font-size:20px;font-weight:700;color:#dbe7f2;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin-top:2px}
+.pgh .dc{font-size:16px;font-weight:600;line-height:1.45;margin-top:6px;color:#dbe7f2}
+.pgh .gc{font-size:14px;color:var(--warn);margin-top:7px;font-weight:600}
+.pgb{padding:12px 16px}
+.pgb table{font-size:15px}
+.pgb th{font-size:12px;color:var(--tx2)}
+.pgb td{padding:10px 6px;font-weight:600}
+.pgb td.n{font-size:15.5px;line-height:1.35}
+.pgb td.sl{font-size:19px;font-weight:800;color:var(--acc);text-align:center}
+.pgf{background:var(--c2);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pgf .l{font-size:14px;color:var(--tx2)}
+.pgf .t{font-size:24px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
+.pga{padding:10px 16px 14px;display:flex;gap:8px;flex-wrap:wrap}
+/* Hàng lọc gọn + khối "In hàng loạt" gấp lại — thêm 10/09/2026, phiếu 32 & 33.
+   Trước đây phải kéo qua 8 nút và hai đoạn chữ dài mới tới đơn đầu tiên. */
+.hangloc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px}
+.hangloc .oloc{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.hangloc .oloc input{width:17px;height:17px;flex:none;accent-color:var(--warn);margin:0}
+.hangloc .mo-in{margin-left:auto;white-space:nowrap}
+.khoin{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.card.mo .khoin,.hangloc.mo+.khoin{display:block}
+.khoin .meo{margin-top:8px;opacity:.75;line-height:1.5}
+/* ═══ DÒNG ĐƠN GỌN — thêm 10/09/2026 theo phiếu 32 & 33 ═══
+   Một đơn = một dòng đọc lướt được: tên khách, mã, số món, tiền, trạng thái.
+   Bấm đâu trên dòng cũng bung chi tiết, không phải mò nút. */
+.dgon{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer;
+    background:var(--card);transition:background .12s}
+.dgon:hover{background:var(--c2)}
+.pgc.gon,.don.gon{margin-bottom:8px}
+.don .dgon{background:transparent;padding:11px 12px;border-radius:12px}
+.dgon>input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--acc);margin:0}
+.dg-giua{flex:1;min-width:0}
+.dg-ten{font-size:16.5px;font-weight:700;color:var(--tx);line-height:1.25;
+    display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.dg-sdt{font-size:14px;font-weight:500;color:var(--mutInk);font-variant-numeric:tabular-nums}
+.dg-phu{font-size:12.5px;color:var(--tx2);margin-top:2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dg-chip{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.dg-phai{flex:none;text-align:right;display:flex;align-items:center;gap:9px}
+.dg-tien{font-size:17px;font-weight:700;color:var(--tx);white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+.dg-mui{font-size:15px;color:var(--tx2);width:14px;text-align:center}
+.pgh2{padding:2px 15px 11px}
+.pgh2 .dc{font-size:15px;font-weight:600;line-height:1.45;color:var(--tx)}
+.chDong{color:var(--pur);font-weight:500;margin-top:2px}.chDong b{font-weight:700}.chanhO .row>div{min-width:0}@media(max-width:600px){.chanhO .row{flex-wrap:wrap}.chanhO .row>div{flex:1 1 100%}}
+.pgh2 .gc{font-size:13.5px;color:var(--warn);margin-top:6px;font-weight:600}
+/* Nút thao tác trong đơn — cùng một kiểu, chỉ khác màu chữ */
+.na{background:var(--c2);color:var(--tx2);padding:8px 14px;font-size:13px;font-weight:600;
+    border-radius:9px;border:1px solid var(--line)}
+.na-chinh{background:var(--acc);color:var(--trenAcc);border-color:transparent}
+.na-them{margin-left:auto}
+.pga-them{padding-top:0;border-top:1px dashed var(--line);margin:0 15px;padding-left:0;padding-right:0}
+@media(max-width:520px){
+  .dgon{padding:12px 12px;gap:9px}
+  .dg-ten{font-size:15.5px}
+  .dg-tien{font-size:15.5px}
+  .na{flex:1 1 46%}
+  .na-them{margin-left:0}
+}
+.ckNhan{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;line-height:1;color:var(--tx2);cursor:pointer;flex:none}
+.ckNhan.huy{color:var(--bad)}
+/* Khách theo sản phẩm (26/11/2026) */
+.khSeg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.khSeg button{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border:0;background:var(--card);color:var(--tx2);cursor:pointer}
+.khSeg button.on{background:var(--tx);color:var(--bg)}
+.ksGoiY{display:flex;flex-direction:column;margin-top:8px}
+.ksGoiY button{font:inherit;text-align:left;padding:8px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);cursor:pointer}
+.ksGoiY button:first-child{border-top:0}
+.ksLoc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.ksChip{font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.ksChip.on{background:var(--info);border-color:var(--info);color:#fff}
+.ksKpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.ksKpi div{background:var(--c2);border-radius:8px;padding:8px 10px}
+.ksKpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.ksTag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.ksTag.lau{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.ksTag.moi{color:#2B2100;background:#F5C518}
+@media (max-width:600px){.ksAn{display:none}}
+.edt{background:var(--card);border:1px solid var(--acc);border-radius:11px;padding:12px;margin-top:9px}
+.edt h3{font-size:12.5px;color:var(--acc);margin:0 0 9px;letter-spacing:.04em;text-transform:uppercase}
+.el{display:flex;gap:8px;align-items:center;background:var(--c2);border-radius:9px;padding:8px 9px;margin-bottom:6px}
+.el .nm{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.el .nm span{color:var(--tx);opacity:.9;font-size:13px;font-weight:500;display:block;margin-top:2px}
+.el input{width:66px;text-align:center;padding:6px;font-size:13px}
+.el input.g{width:96px;text-align:right}
+.edSL{display:flex;align-items:center;gap:6px}.edDv{font-weight:700;color:var(--acc);white-space:nowrap;display:flex;flex-direction:column;line-height:1.2;font-size:13px}.edDv small{font-weight:600;color:var(--warn);font-size:11.5px}
+@media(max-width:480px){.el{flex-wrap:wrap}.el .nm{flex-basis:100%}}
+.el .x{background:none;color:var(--bad);padding:0 4px;font-size:19px;line-height:1}
+.eadd{display:flex;gap:7px;margin:9px 0}
+.eres{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;margin-bottom:9px}
+.eres>div{padding:8px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line)}
+.eres>div:not(.edKhung):hover{background:var(--c2);color:var(--acc)}
+.eres>div:last-child{border:0}
+.eres>.edKhung{padding:4px;cursor:auto}.eres:has(.edKhung){max-height:min(420px,60vh)}   /* 12/12/2026: khung món trong Sửa đơn từng bị thụt nhiều lớp, điện thoại bóp méo */
+.lnk{color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lnk:hover{color:#7cc0ff}
+#dlgKH{max-width:640px}
+#dlgXem{max-width:760px}
+.hd{background:var(--c2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.hd .h1{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.hd .h1 b{color:var(--acc)}
+.don{background:var(--c2);border-radius:16px;padding:12px;margin-bottom:8px}
+.don .ma{font-weight:600;color:var(--acc);font-size:14px}
+.don .dt{font-size:12px;color:var(--tx2);margin-top:2px}
+.msg{padding:11px 13px;border-radius:16px;margin-bottom:11px;font-size:13.5px;line-height:1.5}
+.msg.ok{background:var(--okBg);color:var(--ok)}.msg.er{background:var(--badBg);color:var(--bad)}
+.msg.wa{background:var(--warnBg);color:var(--warn)}
+.empty{text-align:center;color:var(--tx2);padding:24px 12px;font-size:14px}
+.sm{font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.5}
+dialog{border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);background:var(--card);color:var(--tx);padding:18px;max-width:420px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--tx2);font-weight:500;font-size:11.5px}td.r,th.r{text-align:right}
+
+/* ══ Sidebar + topbar — cùng bố cục kiểu SaaS doanh nghiệp đã áp cho máy quản lý,
+   dùng lại cho máy nhân viên để đồng bộ 2 phía. KHÔNG đổi id/class nào JS đang dùng
+   (tab(), doiSangToi(), #tb-*, #pg-*, .total, .fabin...) — chỉ tổ chức lại vị trí
+   hiển thị của header/nav/main. Giữ nguyên bảng màu riêng của máy nhân viên (không
+   đụng tới --bg/--acc...). Ở điện thoại (≤760px, phần lớn nhân viên dùng máy này)
+   quay lại đúng thanh ngang cũ để không phá thao tác một tay. ══ */
+.app-shell{display:flex;min-height:100vh}
+.side{width:200px;flex:none;background:var(--card);border-right:1px solid var(--line);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;padding:12px 8px;position:sticky;top:0;
+  align-self:flex-start;height:100vh;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px;margin-bottom:6px;
+  border-bottom:1px solid var(--line)}
+.side-brand .mark{width:28px;height:28px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,var(--acc) 0%,var(--acc2) 100%);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.side-brand .nm{font-weight:700;font-size:14px;line-height:1.25}
+.side-brand .sub{font-size:10.5px;color:var(--tx2)}
+.side nav{display:flex;flex-direction:column;gap:2px;background:none;border:0;position:static;overflow:visible}
+.side nav button{flex:none;text-align:left;color:var(--tx2);border-radius:9px;padding:9px 10px;
+  font-size:13px;font-weight:500;white-space:normal;border-bottom:0;display:flex;align-items:center;
+  justify-content:space-between;gap:6px}
+.side nav button.on{color:var(--acc);background:color-mix(in srgb, var(--acc) 14%, transparent);
+  border-bottom:0;font-weight:600}
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main-col header{top:0}
+@media(min-width:761px){
+  .total{left:200px}
+  .fabin{left:calc(50% + 100px);max-width:calc(100vw - 232px)}
+}
+@media(max-width:760px){
+  .app-shell{flex-direction:column}
+  .side{position:static;height:auto;width:100%;flex-direction:row;overflow:visible;
+    border-right:0;border-bottom:1px solid var(--line);padding:0}
+  .side-brand{display:none}
+  .side nav{flex-direction:row;overflow-x:auto}
+  .side nav button{flex:1;text-align:center;padding:11px 8px;font-size:14px;white-space:nowrap}
+}
+/* ══ KỸ SƯ HỆ THỐNG ══ */
+#ksNut{position:fixed;left:12px;bottom:12px;z-index:9998;background:var(--card);color:var(--tx2);
+  border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:12.5px;
+  box-shadow:var(--shadow);opacity:.75}
+#ksNut:hover{opacity:1;color:var(--acc);border-color:var(--acc)}
+#ksNut.dangChi{background:var(--bad);color:#fff;opacity:1;border-color:var(--bad)}
+.ks-soi{outline:3px solid var(--warn)!important;outline-offset:2px;cursor:crosshair!important}
+body.ks-chi *{cursor:crosshair!important}
+#ksBang{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+  background:var(--c2);border:1px solid var(--line);border-radius:10px;padding:10px;
+  max-height:200px;overflow:auto;margin-top:8px}
+/* SỬA 09/09/2026 — CHẶN TRÀN NGANG TRÊN ĐIỆN THOẠI.
+   Thanh tab có bảy mục, không nhét vừa bề ngang điện thoại, mà lại đẩy cả
+   trang lệch sang phải thay vì tự cuộn trong thanh. Tab Danh bạ cũng bị đẩy
+   rộng ra 416px trên màn 390px, phải vuốt ngang mới đọc hết. Nay khoá bề
+   ngang từ khung ngoài rồi cho từng thẻ tự cuộn bên trong nếu bảng quá rộng. */
+@media(max-width:760px){
+  .app-shell,.main-col,main,section[id^="pg-"]{min-width:0;max-width:100%}
+  main{overflow-x:hidden}
+  .side{min-width:0}
+  .side nav{max-width:100%;-webkit-overflow-scrolling:touch}
+  .card,.don{overflow-x:auto}
+}
+/* SỬA 10/09/2026 — NÚT KỸ SƯ BỊ THANH THANH TOÁN ĐÈ LÊN.
+   Máy nhân viên có thanh "Lưu đơn / tổng tiền" dán cứng ở đáy màn hình, mà
+   nút Kỹ sư cũng dán ở đáy góc trái — hai cái chồng lên nhau, trên điện thoại
+   thì chữ đè chữ không đọc nổi. Nay đẩy nút Kỹ sư lên trên thanh đó.
+   (Máy quản lý không có thanh này nên giữ nguyên vị trí cũ.) */
+#ksNut{bottom:82px}
+@media(min-width:761px){ #ksNut{bottom:16px} .hKs{display:none} }
+.hbgNgan{display:none}
+/* SỬA 11/12/2026 — ĐIỆN THOẠI RỐI KHI MỞ LÊN (chủ: "chỉ mới mở được trên pc").
+   Thanh đầu vỡ 3 dòng, nút Kỹ sư nổi đè "Chọn sản phẩm"/"Lưu thay đổi", số
+   phiên bản đè tổng tiền, bảng Có gì mới chiếm gần hết màn. Trên điện thoại:
+   - thanh đầu 2 hàng: tên + 🛠 + ☀ ở hàng 1; giá/đẩy/Kết ca/Đổi người hàng 2;
+   - nút Kỹ sư vào thanh đầu (🛠); nút nổi chỉ còn hiện khi đang chỉ chỗ lỗi;
+   - số phiên bản nằm trong dải đệm dưới đáy thanh tổng tiền, không đè chữ;
+   - Có gì mới thành tấm trượt từ đáy, phần chữ cuộn trong khung thấp hơn.
+   Máy tính (≥761px) không đổi. */
+@media(max-width:760px){
+  #ksNut:not(.dangChi){display:none}
+  #ksNut.dangChi{left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;white-space:normal}
+  .total{padding:9px 13px calc(15px + env(safe-area-inset-bottom))}
+  #verBadge{bottom:calc(2px + env(safe-area-inset-bottom))!important;font-size:9.5px!important}
+}
+@media(max-width:560px){
+  header{flex-wrap:wrap;padding:8px 12px;gap:6px;justify-content:flex-start}
+  header .who{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px}
+  header .who b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  header .who .pill{flex:none}
+  header .hKs,#btnSangToi{order:1;flex:none;min-width:36px;min-height:32px;padding:6px 9px}
+  header::after{content:"";order:1;flex-basis:100%;height:0}
+  header #hBG,header #hDay,header .btn-nho:not(.hKs):not(#btnSangToi){order:2;white-space:nowrap;flex:none}
+  header #hBG,header #hDay{padding:5px 9px}
+  header .btn-nho:not(.hKs):not(#btnSangToi){min-height:30px}
+  .hbgDai{display:none}.hbgNgan{display:inline}
+  /* Khung sản phẩm: nhãn cỡ thành dòng tiêu đề nhỏ phía trên; ô vị chia đều bề ngang, 2 ô/hàng (3 nếu nhãn ngắn ≤12 chữ) */
+  .khO,.khCo>.opts{display:grid!important;grid-template-columns:1fr 1fr;gap:7px}
+  .khO.ngan,.khCo.ngan>.opts{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+  /* thẻ lồng thẻ (Đơn → Chọn sản phẩm → khung) ăn mất ~90px bề ngang: bớt đệm trên điện thoại */
+  main{padding-left:10px;padding-right:10px}.card{padding:14px}.card .card{padding:11px}#kqBox{padding:5px}
+  .khO>.khCo{grid-column:1/-1;grid-template-columns:1fr;gap:5px}
+  .khCo>span{padding-top:0;font-size:12.5px}
+  .khO .opt{min-width:0;padding:8px 10px}.khO .opt b{white-space:nowrap}
+  .khO.ngan .opt,.khCo.ngan .opt{padding:8px 6px}.khO.ngan .opt b,.khCo.ngan .opt b{font-size:13px}
+}
+@media(max-width:480px){
+  #dlgCN{width:100%;max-width:100%!important;margin:auto 0 0;border-radius:20px 20px 0 0;padding:14px 14px calc(12px + env(safe-area-inset-bottom));max-height:82vh}
+  #dlgCN h2{font-size:16px;margin:2px 0 10px!important}
+  #cnThan{max-height:40vh!important}
+  #cnNut{grid-template-columns:1fr 1fr!important;gap:8px;margin-top:10px}
+  #cnNut>*{padding:10px 8px;font-size:13.5px}
+}
+/* 12/12/2026: chữ báo màu vàng trên nền kem chỉ 2,9:1 → sẫm cùng tông, chỉ chế độ sáng */
+body.sang #choDB .msg.wa,body.sang #newMsg .msg.wa,body.sang #khInfo .khbox[style*="--warn"]{color:#7A4B06!important}
+/* 22/12 chủ (theo Quán Nhỏ POS): "chỉ muốn chuyển bảng đơn đang lên sang bên phải, còn sản phẩm trong khung vẫn giữ nguyên".
+   Máy tính / máy tính bảng (≥901px): giỏ + tổng tiền + Lưu đơn thành cột phải dính khi cuộn; khung chọn món bên trái giữ nguyên.
+   Điện thoại (≤900px): như cũ — giỏ phía dưới, thanh tổng tiền dán đáy. Chỉ bố cục, không đổi logic. */
+@media(min-width:901px){
+  /* Khối giỏ trong mã nằm lồng trong thẻ Khách hàng (thẻ đó không đóng thẻ) — không dời mã để điện thoại giữ y nguyên;
+     máy tính: #pg-new chừa lề phải, giỏ đặt tuyệt đối vào lề đó, phần bên trong dính khi cuộn. */
+  main:has(> #pg-new:not(.hide)){max-width:1800px;padding-bottom:28px}
+  #pg-new{position:relative;--gioW:clamp(340px,30vw,560px);padding-right:calc(var(--gioW) + 16px)}
+  #pg-new .gioCot{position:absolute;top:0;right:0;bottom:0;width:var(--gioW)}
+  .gioDinh{position:sticky;top:calc(var(--dau,0px) + 12px);max-height:calc(100vh - var(--dau,0px) - 24px);display:flex;flex-direction:column;gap:8px}
+  .gioDinh>.cGio{flex:1 1 auto;min-height:0;overflow:auto;margin:0!important}
+  .gioDinh>.total{position:static;flex:none;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .gioDinh .total .in{max-width:none}
+  #pg-new .gioDinh .cTien>div{flex:1 1 40%!important}
+  /* cột đơn hàng tách khỏi nền: tông navy, tổng tiền vàng (22/12) — đổi biến màu để mọi thứ bên trong theo */
+  .gioDinh>.cGio{--card:#16264A;--c2:#213761;--line:#3D598E;--tx2:#BAC8E4;--vien:#3D598E;background:var(--card);border:2px solid #5C7BB8}
+  .gioDinh>.cGio h2{color:#F5C518}
+  .gioDinh .pill:empty{display:none}
+  body.sang .gioDinh>.cGio{--card:#E6EDFA;--c2:#fff;--line:#A9BBDD;--tx2:#43526E;--vien:#A9BBDD;border-color:#1F3A68}
+  body.sang .gioDinh>.cGio h2{color:#1F3A68}
+  .gioDinh>.total{background:#14213D;border-color:#5C7BB8}
+  body.sang .gioDinh>.total{border-color:#14213D}
+  .gioDinh>.total .sum small{color:#C9D3E6}
+  .gioDinh>.total .sum b{color:#F5C518}
+  .gioDinh>.total .go,body.sang .gioDinh #btnLuu:not(:disabled){background:#F5C518;color:#14213D}
+  .gioDinh>.total .go:disabled{background:#2B3B5C;color:#C9D3E6}
+}
+.qrKhoi{margin-top:10px;text-align:center}.qrKhoi svg{width:240px;max-width:100%;border-radius:8px;display:block;margin:0 auto}.qrSo{font-weight:700;font-size:20px;margin-top:6px}.qrChep{margin-top:10px;background:#F5C518;color:#14213D;font-weight:700}
+#pg-new.dangXemLuu>:not(#tabNhap):not(#xemLuu){display:none}#pg-new.dangXemLuu{padding-right:0}
+.tabnhap.daLuu{border:1px solid var(--ok);white-space:nowrap}.pga .na-qr{font-weight:700;background:#F5C518;color:#14213D}
+#choThe{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding:12px;border:1px solid var(--tx2);border-radius:12px;background:var(--card)}#choThe[hidden]{display:none}#choThe .btn{width:auto;min-height:44px;margin:0}
+.chepHinh{background:#F8C8DC!important;color:#5C1F3A!important;border-color:#E9A6C3!important}   /* nút chép hình đơn: hồng pastel (chủ 22/12) */
+body:not(.coQR) .qrNut{display:none!important}
+/* ══ GIAO DIỆN SÁNG theo mẫu thẻ chủ duyệt 22/12 — chỉ body.sang, chế độ tối giữ nguyên ══ */
+body.sang{--bg:#FCFAF5;--bg2:#F5F1E6;--card:#FFFEFB;--c2:#F5F3EC;--line:#E7E1CF;--vien:#E7E1CF;--tx:#333B49;--tx2:#5F6877;--mutInk:#5F6877;--dam:#4A3F8F;--acc:#4A3F8F;--acc2:#8A5FB0;--trenAcc:#FFFEFA;--brand:#FCFAF5;--brandTx:#333B49;--gia:#7A3B12;--shadow:0 10px 26px -20px rgba(74,63,143,.25);--btnGlow:none;font-family:Manrope,system-ui,sans-serif;font-size-adjust:.5}
+body.sang button,body.sang input,body.sang select,body.sang textarea{font-family:inherit}
+body.sang input:not([type=checkbox]):not([type=radio]),body.sang select,body.sang textarea{border-radius:14px;background:#FFFEFB;border:1px solid var(--line)}
+body.sang input:focus,body.sang select:focus,body.sang textarea:focus{border-color:var(--dam);outline:2px solid #D5D0EE}
+body.sang .card,body.sang dialog{border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow)}
+body.sang button,body.sang input,body.sang select,body.sang textarea{border-radius:14px}
+body.sang input:not([type=checkbox]):not([type=radio]),body.sang select,body.sang textarea{background:#FFFEFB;border-color:var(--line)}
+body.sang input:focus,body.sang select:focus,body.sang textarea:focus{border-color:var(--dam);outline:2px solid #D5D0EE}
+body.sang .card,body.sang dialog{border-radius:22px;border-color:var(--line);box-shadow:var(--shadow)}
+body.sang h1,body.sang h2,body.sang h3{color:var(--dam)}
+body.sang header{background:#FCFAF5;color:var(--tx);border-bottom-color:var(--line);box-shadow:none}
+body.sang header .who{color:var(--tx2);opacity:1}body.sang header .who b{color:var(--dam)}
+body.sang header .pill{background:#ECEBF6;color:#4A3F8F}body.sang header .pill.w{background:var(--badBg);color:var(--badInk)}
+body.sang header .btn-nho{background:#FFFEFB;color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+body.sang .side{background:#FCFAF5;box-shadow:none}
+body.sang .side-brand .mark{background:#ECEBF6;color:#4A3F8F}
+body.sang .side nav button{color:var(--tx)}
+body.sang .side nav button.on{background:#ECEBF6;box-shadow:inset 0 0 0 1px #D5D0EE;color:#4A3F8F}
+@media(min-width:761px){body.sang .side nav button[id^=tb-]{justify-content:flex-start}body.sang .side nav button[id^=tb-]>span:last-child:not(:first-child){margin-left:auto}
+body.sang .side nav button[id^=tb-]::before{content:"";width:16px;height:16px;flex:none;background:var(--c,#4A3F8F);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}}
+body.sang .emoXe{display:none}body.sang a{color:var(--dam)}body.sang .plus{background:#4A3F8F;color:#FFFEFA}
+body.sang .tabnhap{background:#FFFEFB;box-shadow:inset 0 0 0 1px var(--line);color:var(--tx)}
+body.sang .tabnhap.on{background:#ECEBF6;box-shadow:inset 0 0 0 1px #B9B2E0;color:#4A3F8F}
+body.sang #chips .chip[data-n]{background:var(--nb);color:var(--nc);border-color:color-mix(in srgb,var(--nc) 30%,#FFF)}
+body.sang #chips .chip[data-n].on{background:var(--nc);border-color:var(--nc);color:#FFFDF7}
+body.sang .vdLoc .chip{border-color:#9C93C4}body.sang .chip.on,body.sang .vdLoc .chip.on{background:#ECEBF6;border-color:#4A3F8F;color:#4A3F8F}
+body.sang .khSeg button.on{background:#ECEBF6;color:#4A3F8F}
+body.sang .pgc,body.sang .ls,body.sang .don{border-color:var(--line);border-radius:18px;background:linear-gradient(135deg,#FFFEFB 45%,#F5F3FC)}
+body.sang .pgh,body.sang .pgf{background:#F5F3FC;color:var(--tx)}
+body.sang .dg-ten,body.sang .dg-tien{color:var(--dam)}
+body.sang .total{background:#FFFEFB;border-top-color:var(--line)}
+body.sang .total .sum small{color:var(--tx2)}body.sang .total .sum b{color:var(--gia)}
+body.sang #btnLuu:not(:disabled),body.sang .total .go:not(:disabled){background:#4A3F8F;color:#FFFEFA}
+body.sang .total .go:disabled{background:#ECEBF2;color:#5F6877}
+body.sang .fabin{background:#4A3F8F;color:#FFFEFA}
+@media(min-width:901px){body.sang .gioDinh>.cGio{--card:#FFFEFB;--c2:#F5F3EC;--line:#D5D0EE;--tx2:#5F6877;--vien:#D5D0EE;background:linear-gradient(135deg,#FFFEFB 55%,#F3F1FB);border-color:#D5D0EE}
+body.sang .gioDinh>.cGio h2{color:#4A3F8F}body.sang .gioDinh>.total{background:#FFFEFB;border-color:#D5D0EE}
+body.sang .gioDinh>.total .sum small{color:#5F6877}body.sang .gioDinh>.total .sum b{color:#7A3B12}
+body.sang .gioDinh>.total .go,body.sang .gioDinh #btnLuu:not(:disabled){background:#4A3F8F;color:#FFFEFA}body.sang .gioDinh>.total .go:disabled{background:#ECEBF2;color:#5F6877}}
+body.sang .opt[data-mau]{background:color-mix(in srgb,var(--mv) 15%,#FFFEFA);border-color:color-mix(in srgb,var(--mv) 55%,#D8D2C2)}
+body.sang #kqBox{background:#F8F5EC;border-color:var(--line)}
+/* chủ 23/12: "sao phần giao diện nãy tôi duyệt đâu rồi" — thẻ đậm lại như mẫu, chỗ nút giữ nguyên */
+body.sang .sp[data-n]{background:var(--hinhTo) no-repeat left 10px top 8px/76px 68px,linear-gradient(135deg,#FEFDFB 10%,var(--nb) 65%,var(--nm));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--nc) 42%,#FFF);border-radius:22px;padding-top:15px;padding-bottom:9px}
+body.sang .sp[data-n] .br{line-height:1.15}body.sang .sp[data-n] .sp-ten,body.sang .sp[data-n] .spDau{padding-left:80px}body.sang .sp[data-n] .sp-ten .spDau{padding-left:0}
+body.sang .sp[data-n] .sp-ten>.n,body.sang .sp[data-n] .sp-ten .n{font-size:20px;font-weight:800;line-height:1.1}
+@media(max-width:600px){body.sang .sp[data-n]{background-position:left 9px top 3px,0 0;background-size:29px 27px,auto;border-radius:18px;padding-top:3px}body.sang .sp[data-n] .sp-ten,body.sang .sp[data-n] .spDau{padding-left:0}body.sang .sp[data-n] .br{padding-left:33px;line-height:26px}body.sang .sp[data-n] .sp-ten .n{font-size:15px;line-height:1.15}}
+body.sang .sp[data-n] .n,body.sang .sp[data-n] .coN{color:var(--nc)}
+body.sang .sp[data-n] .br{color:var(--tx2)}
+body.sang .sp[data-n] .ck-nhat{background:var(--nm);border-color:var(--nm);color:var(--nc)}
+body.sang .sp[data-n] .opt:not([data-mau]){background:#FFFEFB;border-color:color-mix(in srgb,var(--nc) 28%,#FFF)}
+body.sang [data-n="all"]{--nc:#4A3F8F;--nb:#ECEBF6;--nm:#D5D0EE}
+body.sang [data-n="cat"]{--nc:#2F5578;--nb:#E7EFF8;--nm:#C6D8EC}
+body.sang [data-n="hat"]{--nc:#6E5A1A;--nb:#F8F3DC;--nm:#EDE3B4}
+body.sang [data-n="pate"]{--nc:#6B2F74;--nb:#F6E8F7;--nm:#E4C6E8}
+body.sang [data-n="cho"]{--nc:#77442A;--nb:#FAEDE4;--nm:#F0D2BF}
+body.sang [data-n="nho"]{--nc:#24685A;--nb:#E5F5F1;--nm:#C3E9E0}
+body.sang [data-n="pk"]{--nc:#2E6641;--nb:#E8F6EC;--nm:#C5EBD0}
+body.sang [data-n="soc"]{--nc:#8A3352;--nb:#FAE9EF;--nm:#F0C6D4}
+body.sang [data-n="khac"]{--nc:#50586A;--nb:#EEEFF2;--nm:#DADDE4}
+body.sang #tb-new{--c:#4A3F8F;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/svg%3E")}
+body.sang #tb-pg{--c:#2F5578;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M3 7h11v9H3zM14 10h4l3 3v3h-7%22/%3E%3Ccircle cx=%227%22 cy=%2218%22 r=%221.6%22/%3E%3Ccircle cx=%2217%22 cy=%2218%22 r=%221.6%22/%3E%3C/svg%3E")}
+body.sang #tb-gd{--c:#77442A;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228%22/%3E%3C/svg%3E")}
+body.sang #tb-list{--c:#6E5A1A;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1%22/%3E%3C/svg%3E")}
+body.sang #tb-kh{--c:#24685A;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223%22/%3E%3Cpath d=%22M3 19c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 5%22/%3E%3C/svg%3E")}
+body.sang #tb-out{--c:#2E6641;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 4v11M7 10l5 5 5-5M5 20h14%22/%3E%3C/svg%3E")}
+body.sang #tb-cp{--c:#8A3352;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x=%223%22 y=%226%22 width=%2218%22 height=%2213%22 rx=%223%22/%3E%3Cpath d=%22M3 10h18M15 15h2%22/%3E%3C/svg%3E")}
+body.sang #tb-cfg{--c:#50586A;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3Cpath d=%22M12 3v3M12 18v3M3 12h3M18 12h3M5.5 5.5l2 2M16.5 16.5l2 2M18.5 5.5l-2 2M7.5 16.5l-2 2%22/%3E%3C/svg%3E")}
+/* chủ 22/12: "phần context của đơn hàng, chữ quá nhỏ" — chỉ chữ trong khung Đơn hàng, nút giữ nguyên cỡ */
+body.sang .gioCot h2{font-size:17px}body.sang .gioCot .pill{font-size:13px}
+body.sang .gioCot .line .nm{font-size:17px;line-height:1.3}body.sang .gioCot .line .nm button{height:27px;padding-top:0!important;padding-bottom:0!important}@media(max-width:600px){body.sang .gioCot .line .nm{font-size:16px;line-height:1.22}body.sang .gioCot .line .tt{font-size:17px!important;margin-top:1px}body.sang .gioCot .line{padding:8px 9px;margin-bottom:5px}body.sang .gioCot .line .top{margin-bottom:4px}}
+body.sang .gioCot .line .nm .tag,body.sang .gioCot .line .nm i,body.sang .gioCot .line .nm .skuNho,body.sang .gioCot .line .nm [class*=Tag]{font-size:13px;line-height:1.3}
+body.sang .gioCot .line .gbBot{font-size:14px}
+body.sang .gioCot .line .edDv{font-size:15px}body.sang .gioCot .line .edDv small{font-size:13px}
+body.sang .gioCot .line .qty input{font-size:17px;height:37px}body.sang .gioCot .line .pr input{font-size:16px;height:34px}
+body.sang .gioCot .line .tt{font-size:18px;font-weight:800}body.sang .gioCot .line .qty button{flex:none}body.sang .gioCot .total .sum small{white-space:normal}@media(max-width:600px){body.sang .gioCot .line .qty{gap:3px}body.sang .gioCot .line .qty input{width:38px;padding:6px 2px}body.sang .gioCot .line .edDv{font-size:15px;min-width:0;white-space:nowrap}body.sang .gioCot .line .pr{flex:1 0 96px;min-width:96px}body.sang .gioCot .line .pr input{width:100%;font-size:15px!important;padding:6px}}@media(max-width:600px){body.sang .gioCot .total .sum small{font-size:13px!important;line-height:1.2}body.sang .gioCot .total .sum b{font-size:21px!important;line-height:1.2}}
+body.sang .gioCot label{font-size:14px}body.sang .gioCot .chanhO .sm,body.sang .gioCot .chanhO .sm a,body.sang .gioCot #chGoiY{font-size:13px}
+body.sang .gioCot .total .sum small{font-size:14px}body.sang .gioCot .total .sum b{font-size:22px}
+/* chủ 23/12: đẩy khung chọn món sát thanh mục, dồn chỗ trống cho cột Đơn hàng (chỉ màn hình rộng; dưới ~1600px giữ như cũ) */
+@media(min-width:901px){body.sang main:has(> #pg-new:not(.hide)){max-width:none;margin:0;width:100%}
+body.sang #pg-new:not(.dangXemLuu){--gioW:max(clamp(340px,30vw,560px),min(1100px,100% - 940px))}}
+@media(min-width:1700px){body.sang .gioCot h2{font-size:19px}body.sang .gioCot .line .nm{font-size:19px}body.sang .gioCot .line .tt{font-size:20px}
+body.sang .gioCot .line .nm .tag,body.sang .gioCot .line .nm i,body.sang .gioCot .line .nm .skuNho,body.sang .gioCot .line .nm [class*=Tag],body.sang .gioCot .line .edDv small{font-size:14px}
+body.sang .gioCot .line .edDv,body.sang .gioCot label{font-size:16px}body.sang .gioCot .line .pr input,body.sang .gioCot .line .qty input{font-size:18px}body.sang .gioCot .line .pr input{width:130px}
+body.sang .gioCot .total .sum small{font-size:15px}body.sang .gioCot .total .sum b{font-size:26px}}
+@media(min-width:2300px){body.sang .gioCot h2{font-size:23px}body.sang .gioCot .line .nm{font-size:23px}body.sang .gioCot .line .tt{font-size:24px}
+body.sang .gioCot .line .nm .tag,body.sang .gioCot .line .nm i,body.sang .gioCot .line .nm .skuNho,body.sang .gioCot .line .nm [class*=Tag],body.sang .gioCot .line .edDv small,body.sang .gioCot .pill,body.sang .gioCot .chanhO .sm,body.sang .gioCot .chanhO .sm a{font-size:17px}
+body.sang .gioCot .line .edDv,body.sang .gioCot label,body.sang .gioCot input{font-size:19px}body.sang .gioCot .line .pr input,body.sang .gioCot .line .qty input{font-size:21px;height:auto}body.sang .gioCot .line .pr input{width:160px}
+body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum b{font-size:32px}}
+
+html,body{height:auto;min-height:0}body{padding:12px;background:var(--bg)}</style></head><body>
+<div id="pgMsg"></div><div id="choThe" hidden></div>
+<script>
+var P=window.parent!==window&&window.parent.SO?window.parent:null, K='dql_', DON=[], SP=[], CFG={ma:'QUANLY',ten:'Quản lý'}, SHIP_CHINH=[], DON_DAU='';
+function $(i){ return document.getElementById(i) }
+function get(k,d){ return d }   // giờ ca, đội xe: dùng đúng số mặc định như máy nhân viên đang dùng, để hai máy tính ra một kết quả
+function getDon(ma){ return DON.filter(function(x){ return x.ma===ma })[0] }
+function bao(el,t,cl){ $(el).innerHTML=t?'<div class="msg '+(cl||'ok')+'">'+t+'</div>':'' }
+function dsChonIn(){ return [] }
+function napDon_(){ if(!P) return; var moc=addD_(-60), dau=P.SO.length+'|'+(P.VERQL&&P.VERQL.don)+'|'+P.SO.slice(0,60).map(function(d){ return d.ma+(d.sualan||0)+(d.huy?'h':'')+(d.tt||'') }).join(); SHIP_CHINH=(P.SHIP||[]).map(function(s){ return s.ten }).filter(Boolean);
+  if(dau===DON_DAU) return; DON_DAU=dau; DON=P.SO.filter(function(d){ return !d.huy&&d.iso>=moc }).map(function(d){ return {ma:d.ma,iso:d.iso,ngay:d.ngay,kenh:d.kenh,khach:d.khach,sdt:d.sdt,dc:d.dc,ghichu:d.gc||d.ghichu||'',tt:d.tt,may:d.may,nv:d.nv,
+    dong:(d.dong||[]).map(function(x){ return {sku:x.sku,ten:x.ten,sl:x.sl,dv:x.dv,hs:x.hs,tang:x.tang} })} }) }
+function addD_(n){ return new Date(Date.now()+7*36e5+n*864e5).toISOString().slice(0,10) }
+function xcThe_(){ var o=$('choThe'), n=((JSON.parse(localStorage.getItem('zaka_xc_cho'))||{}).ds||[]).length, k=((JSON.parse(localStorage.getItem('zaka_xc_tuxep'))||{}).c||[]).filter(function(c){ return c.chot&&c.tt!=='xong' }).length; o.hidden=false;
+  o.innerHTML='<span><b>Chờ xếp chuyến: '+n+' đơn</b>'+(k?'<br>'+k+' chuyến đã chốt':'')+'</span><button type="button" class="btn btn-main" onclick="ZakaXC.choMo_()">Mở danh sách</button>' }
+</script>
+<script>
+/* Chép từ index.html lúc dựng (loc_ham.js): chỉ các hàm đọc địa chỉ, quận, giờ hẹn mà màn xếp chuyến dùng */
+function laSi_(k){ return /^Sỉ/.test(String(k||'').normalize('NFC')) }
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function kd(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0111/g,'d').replace(/\u0110/g,'D').toLowerCase()}
+function soDon_(ma){
+  var m=/^(.*)-(\d{6})-(\d+)$/.exec(String(ma||'')); if(!m) return '';
+  if(m[3].length>=4) return m[3];   // mã kiểu mới (từ 14/10/2026): số đuôi đã gồm chữ số máy, vd 2585
+  var so=(m[1].replace(/\D/g,'')||'0'); so=('0'+so).slice(-2);
+  return so+'.'+m[3];
+}
+function isoDp(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2) }
+function today(){return isoDp(new Date())}
+var VD_PHUONG={}, VD_PH_RE;
+(function(G){ Object.keys(G).forEach(function(k){ G[k].split('|').forEach(function(p){ VD_PHUONG[p]=k }) });
+  VD_PH_RE=new RegExp('(?:PHƯỜNG\\s*|XÃ\\s*|(?:^|[\\s,])[PFX](?:\\.\\s*|\\s+))('+Object.keys(VD_PHUONG).sort(function(a,b){ return b.length-a.length }).join('|')+')(?![A-ZÀ-Ỹ])') })({
+  'Gò Vấp':'AN HỘI TÂY|AN HỘI ĐÔNG|AN NHƠN|GÒ VẤP|HẠNH THÔNG|THÔNG TÂY HỘI',
+  'Thủ Đức':'AN KHÁNH|BÌNH TRƯNG|CÁT LÁI|HIỆP BÌNH|LINH XUÂN|LONG BÌNH|LONG PHƯỚC|LONG TRƯỜNG|PHƯỚC LONG|TAM BÌNH|THỦ ĐỨC|TĂNG NHƠN PHÚ',
+  'Bình Tân':'AN LẠC|BÌNH HƯNG HÒA|BÌNH TRỊ ĐÔNG|BÌNH TÂN|TÂN TẠO',
+  'Thuận An':'AN PHÚ|BÌNH HÒA|LÁI THIÊU|THUẬN AN|THUẬN GIAO',
+  'Q12':'AN PHÚ ĐÔNG|THỚI AN|TRUNG MỸ TÂY|TÂN THỚI HIỆP|ĐÔNG HƯNG THUẬN',
+  'Q5':'AN ĐÔNG|CHỢ LỚN|CHỢ QUÁN',
+  'Q3':'BÀN CỜ|NHIÊU LỘC|XUÂN HÒA',
+  'Bình Thạnh':'BÌNH LỢI TRUNG|BÌNH QUỚI|BÌNH THẠNH|GIA ĐỊNH|THẠNH MỸ TÂY',
+  'Q6':'BÌNH PHÚ|BÌNH TIÊN|BÌNH TÂY|PHÚ LÂM',
+  'Q11':'BÌNH THỚI|HÒA BÌNH|MINH PHỤNG|PHÚ THỌ',
+  'Q8':'BÌNH ĐÔNG|CHÁNH HƯNG|PHÚ ĐỊNH',
+  'Tân Bình':'BẢY HIỀN|TÂN BÌNH|TÂN HÒA|TÂN SƠN|TÂN SƠN HÒA|TÂN SƠN NHẤT',
+  'Q1':'BẾN THÀNH|CẦU ÔNG LÃNH|SÀI GÒN|TÂN ĐỊNH',
+  'Phú Nhuận':'CẦU KIỆU|PHÚ NHUẬN|ĐỨC NHUẬN',
+  'Q10':'DIÊN HỒNG|HÒA HƯNG|VƯỜN LÀI',
+  'Dĩ An':'DĨ AN|ĐÔNG HÒA',
+  'Q4':'KHÁNH HỘI|VĨNH HỘI|XÓM CHIẾU',
+  'Q7':'PHÚ THUẬN|TÂN HƯNG|TÂN MỸ|TÂN THUẬN',
+  'Tân Phú':'PHÚ THẠNH|PHÚ THỌ HÒA|TÂN PHÚ|TÂN SƠN NHÌ|TÂY THẠNH',
+  '':'TÂN ĐÔNG HIỆP',
+  'Hóc Môn':'BÀ ĐIỂM|HÓC MÔN|XUÂN THỚI SƠN|ĐÔNG THẠNH',
+  'Bình Chánh':'BÌNH CHÁNH|BÌNH HƯNG|BÌNH LỢI|TÂN NHỰT|TÂN VĨNH LỘC|VĨNH LỘC',
+  'Cần Giờ':'BÌNH KHÁNH',
+  'Củ Chi':'BÌNH MỸ|CỦ CHI|PHÚ HÒA ĐÔNG',
+  'Nhà Bè':'HIỆP PHƯỚC|NHÀ BÈ'});
+var QUAN='Củ Chi|Hóc Môn|Q12|Thuận An|Dĩ An|Thủ Đức|Q9|Q2|Bình Thạnh|Gò Vấp|Phú Nhuận|Tân Bình|Tân Phú|Bình Tân|Q6|Q11|Q5|Q10|Q3|Q1|Q4|Q8|Bình Chánh|Q7|Nhà Bè|Cần Giờ'.split('|'),
+  QUAN_MAU='#fba962,#4d2b64,#aef2fe,#8d671d,#1e249e,#c2f6b6,#54360b,#7151d3,#20f6a5,#983e1b,#d8c7f9,#2672b7,#71102d,#afce00,#f695ee,#2e5072,#edee31,#80c7f8,#be296a,#2f6e1f,#b8c592,#77108b,#004b1e,#f6a3af,#82456f,#2fd8d0'.split(',');
+function quan_(d){   // '' = chưa rõ, không đoán. Đơn gửi nhà xe tính theo chỗ nhà xe, vì shipper chạy tới đó
+  var t=tachChanh_(d.dc), A=(t.ch?t.ch.dc:t.dc).normalize('NFC').toUpperCase().replace(/O([ÀÁẢÃẠ])/g,function(_,c){ return 'ÒÓỎÕỌ'['ÀÁẢÃẠ'.indexOf(c)]+'A' });
+  if(!t.ch) A=A.split(/(?:^|[\s,.–-])(?:NHÀ XE|CHÀNH XE|CHÀNH|XE)\s/).pop();
+  var ph=VD_PH_RE.exec(A); if(ph) A=A.replace(ph[0],' ');
+  var m=A.match(/(?:^|[^A-ZÀ-Ỹ])(?:QUẬN|QUAN|Q)\.?\s*0?(\d{1,2})(?!\d)/); if(m&&QUAN.indexOf('Q'+m[1])>=0) return 'Q'+m[1];
+  var khongDau=kd(A)===A.toLowerCase(), tim=khongDau?kd(A):A, cho=-1, q='';   // gõ không dấu cả địa chỉ thì so tên không dấu
+  QUAN.filter(function(k){ return !/^Q\d/.test(k) }).map(function(k){ return [k,k.toUpperCase()] }).concat([['Gò Vấp','GV'],['Thủ Đức','TĐ']]).forEach(function(k){
+    var re=new RegExp('(?:^|[^A-Za-zÀ-ỹ])'+(khongDau?kd(k[1]):k[1])+'(?![A-Za-zÀ-ỹ])','g'), x; while((x=re.exec(tim))) if(x.index>=cho){ cho=x.index; q=k[0] } });   // tên quận thường đứng cuối địa chỉ
+  if(q) return q;
+  q=ph?VD_PHUONG[ph[1]]:''; return QUAN.indexOf(q)>=0?q:'' }
+var QT_DUONG={}, QT_PH={}, QT_KD={d:{},p:{}}, QT_BO='|AN PHÚ|TÂN BÌNH|PHÚ THẠNH|TÂN PHÚ|TÂN ĐÔNG HIỆP|';
+(function(D,P){ function nap(G,B,K){ Object.keys(G).forEach(function(q){ G[q].split('|').forEach(function(t){ B[t]=q; var k=kd(t); K[k]=k in K&&K[k]!==q?'':q }) }) }
+  nap(D,QT_DUONG,QT_KD.d); nap(P,QT_PH,QT_KD.p);
+  Object.keys(VD_PHUONG).forEach(function(t){ var q=VD_PHUONG[t], k=kd(t); if(QT_BO.indexOf('|'+t+'|')>=0) q=''; QT_PH[t]=q; QT_KD.p[k]=k in QT_KD.p&&QT_KD.p[k]!==q?'':q }) })(
+{
+  'Thủ Đức':'A TERRO AVE|AN KHÁNH|AN LỘC|AN PHÚC|AN TƯ CÔNG CHÚA|ANH ĐÀO|B SUMMIT AVE|BIỆT THỰ PALM MARINA CITY NOVALAND|BÁT NÀN|BÌNH TRƯNG|BÙI QUỐC KHÁI|BÙI THIỆN NGỘ|BÙI TÁ HÁN|BÙI XƯƠNG TRẠCH|BƯNG ÔNG THÒAN|BẠCH ĐÔNG ÔN|BẰNG LĂNG|CAO ĐỨC LÂN|CHERRY BLOSSOM|CHÙA BỬU QUANG|CHƯƠNG DƯƠNG|CÔNG LÝ|CÔNG NGHỆ TÀI CHÍNH|CƯ XÁ ĐIỆN LỰC TRẦN NÃO|DIỆP MINH TUYỀN|DƯƠNG LÂM|DƯƠNG THANH|DƯƠNG VĂN AN|DƯƠNG VĂN CAM|DƯƠNG ĐÌNH HỘI|DẠ CẦU CÁ TRÊ LỚN|DẠ CẦU GIỒNG ÔNG TỐ|GIANG VĂN MINH|GÒ CÁT|GÒ DƯA|HIỆP BÌNH|HUY CẬN|HÀNG TRE|HÒANG THẾ THIỆN|HẢI ĐĂNG|HỒ BÁ PHẤN|HỒ THIÊN NGA|HỒ THỊ NHUNG|HỒ THỊ TƯ|HỒ VĂN TƯ|HỒNG KỲ|HỒNG ĐỨC|KHU D|KHU F|KHỔNG TỬ|KÈN HỒNG|LAN ANH|LINH TRUNG|LINH ĐÔNG|LIÊN PHƯỜNG|LONG PHƯỚC|LONG THUẬN|LÀNG TĂNG PHÚ|LÂM QUANG KY|LÂM VIÊN|LÃ XUÂN OAI|LÊ HIẾN MAI|LÊ HỮU KIỀU|LÊ PHỤNG HIỂU|LÊ THƯỚC|LÊ VĂN CHÍ|LÊ VĂN MIẾN|LÊ VĂN NINH|LÊ VĂN THỊNH|LÊ VĂN THỊNH NỐI DÀI|LÊ VĂN VIỆT|LÊ ĐÌNH QUẢN|LÒ LU|LÝ TẾ XUYÊN|LƯU ĐÌNH LỄ|LƯƠNG KHẢ SIÊU|MAN THIỆN|MASTERI CENTRE POINT|MUA SẮM RODEO|MUỒNG TÍM|MẠC HIỂN TÍCH|NAM CÔNG VIÊN|NAM HÒA|NGUYỄN AN|NGUYỄN BÁ HUÂN|NGUYỄN BÁ LUẬT|NGUYỄN BÁ LÂN|NGUYỄN CƠ THẠCH|NGUYỄN CỪ|NGUYỄN DUY HIỆU|NGUYỄN DUY TRINH|NGUYỄN HÒANG|NGUYỄN KHOA ĐĂNG|NGUYỄN MỘNG TUÂN|NGUYỄN QÚY CẢNH|NGUYỄN QÚY ĐỨC|NGUYỄN THANH SƠN|NGUYỄN THIỆN THÀNH|NGUYỄN THỊ NHUNG|NGUYỄN THỊ THÍCH|NGUYỄN THỊ ĐỊNH|NGUYỄN TRUNG NGUYỆT|NGUYỄN TRỌNG QUẢN|NGUYỄN TUYỂN|NGUYỄN TƯ NGHIÊM|NGUYỄN VĂN BÁ|NGUYỄN VĂN GIÁP|NGUYỄN VĂN HƯỞNG|NGUYỄN VĂN KỈNH|NGUYỄN VĂN LỊCH|NGUYỄN VĂN THẠNH|NGUYỄN VĂN TĂNG|NGUYỄN ĐÌNH THI|NGUYỄN ĐÔN TIẾT|NGUYỄN ĐĂNG GIAI|NGUYỄN ĐĂNG ĐẠO|NGUYỄN ĐỊA LÔ|NGUYỄN ĐỊA LỘ|NGUYỄN Ư DĨ|NGÃ TƯ BÌNH TRIỆU|NGÃ TƯ CÔNG NGHỆ|NGÔ CHÍ QUỐC|NGÔ QUANG HUY|PALM HEIGHTS|PHAN BÁ VÀNH|PHAN VĂN ĐÁNG|PHAN ĐẠT ĐỨC|PHƯỚC THIỆN|PHƯỢNG VỸ|PHẠM CÔNG TRỨ|PHẠM HY LƯỢNG|PHẠM THẬN DUẬT|PHẠM TRỌNG CẦU|PHẠM VĂN NGÔN|PHẠM ĐÔN LỄ|QUÁCH GIAI|QUỐC HƯƠNG|SONG HÀNH CAO TỐC|SONG HÀNH VÕ NGUYÊN GIÁP|SUỐI NHUM|SỬ HY NHAN|TAM BÌNH|TAM CHÂU|TAM HÀ|TAM ĐA|THANH NGA|THÁI LY|THÁI THUẬN|THÂN VĂN NHIẾP|THÍCH MẬT THỂ|THẠNH MỸ LỢI|THẢO ĐIỀN|THỦ THIÊM|THỦY LỢI|TINH THIỀU|TIÊN PHONG|TRÚC ĐƯỜNG|TRƯƠNG GIA MÔ|TRƯƠNG VĂN BANG|TRƯƠNG VĂN THÀNH|TRƯỜNG HANH|TRƯỜNG KHÁNH|TRƯỜNG LƯU|TRẦN BẠCH ĐẰNG|TRẦN LỰU|TRẦN NGỌC DIỆN|TRẦN NÃO|TRẦN QÚY KIÊN|TRẦN THỊ ĐIỆU|TRẦN TRỌNG KHIÊM|TRẦN VĂN SẮC|TRẦN ĐỨC THẢO|TRỊNH CÔNG SƠN|TRỊNH KHẮC LẬP|TRỤC CHÍNH|TUYẾT PHƯỢNG|TÂY HÒA|TĂNG NHƠN PHÚ|TẠ HIỆN|TỐ HỮU|TỐNG HỮU ĐỊNH|TỰ DO|VEN RẠCH CHIẾC|VÀNH ĐAI PHÍA ĐÔNG|VÀNH ĐAI SAM SUNG|VÀNH ĐAI TÂY|VÒNG XOAY MỸ THỦY|VÒNG XOAY NGÃ TƯ BÌNH PHƯỚC|VÒNG XOAY PHÚ HỮU|VÕ VĂN HÁT|VÕ VĂN NGÂN|VŨ PHƯƠNG ĐỀ|VŨ TÔNG PHAN|VẬN HÀNH|XUÂN QÙYNH|XUÂN THỦY|ÍCH THẠNH|ÚT TRÀ ÔN|ĐI CẦU SÀI GÒN|ĐINH CỦNG VIÊN|ĐINH THỊ THI|ĐÀM VĂN LỄ|ĐÌNH PHONG PHÚ|ĐÒAN CÔNG HỚN|ĐÒAN HỮU TRƯNG|ĐẢO KIM CƯƠNG|ĐẶNG BÌNH THÀNH|ĐẶNG HỮU PHỔ|ĐẶNG NGHIÊM|ĐẶNG NHƯ MAI|ĐẶNG THANH HIẾU|ĐẶNG THỊ RÀNH|ĐẶNG VĂN BI|ĐẶNG ĐÌNH TƯỚNG|ĐỒNG VĂN CỐNG|ĐỖ PHÁP THUẬN|ĐỖ QUANG|ĐỖ THẾ DIỆN|ĐỖ XUÂN HỢP|Ụ GHE',
+  'Gò Vấp':'AN HỘI|AN NHƠN|BÙI QUANG LÀ|BÙNG BINH NGUYỄN THÁI SƠN|HÙYNH KHƯƠNG AN|HẠNH THÔNG|LÊ HÒANG PHÁI|LÊ THỊ HỒNG|LÊ VĂN THỌ|NGUYỄN DUY CUNG|NGUYỄN TUÂN|NGUYỄN TƯ GIẢN|NGUYỄN VĂN BẢO|NGUYỄN VĂN DUNG|NGUYỄN VĂN KHỐI|NGUYỄN VĂN LƯỢNG|NGUYỄN VĂN NGHI|PHẠM HUY THÔNG|PHẠM VĂN CHIÊU|THÍCH BỬU ĐĂNG|THÔNG TÂY HỘI|TRƯƠNG MINH KÝ|TRẦN BÁ GIAO|TRẦN THỊ NGHỈ|TÚ MỠ|ĐỖ THÚC TỊNH',
+  'Q5':'AN ĐIỀM|BẠCH VÂN|CAO ĐẠT|CHIÊU ANH CÁC|CHÂU VĂN LIÊM|CÔNG TRƯỜNG AN ĐÔNG|GÒ CÔNG|HỌC LẠC|KIM BIÊN|KÝ HÒA|LÃO TỬ|LƯU XUÂN TÍN|LƯƠNG NHỮ HỌC|MẠC CỬU|MẠC THIÊN TÍCH|NGHĨA THỤC|NGUYỄN AN KHƯƠNG|NGUYỄN THI|NGUYỄN THỜI TRUNG|NGUYỄN VĂN ĐỪNG|NHIÊU TÂM|PHAN PHÚ TIÊN|PHÙ ĐỔNG THIÊN VƯƠNG|PHƯỚC HƯNG|PHẠM HỮU CHÍ|PHẠM ĐÔN|TRIỆU QUANG PHỤC|TRẦN TUẤN KHẢI|TRẦN XUÂN HÒA|TÂN HƯNG|VŨ CHÍ HIẾU|VẠN TƯỢNG|YẾT KIÊU|ĐẶNG THÁI THÂN',
+  'Bình Tân':'AO ĐÔI|BIA TRUYỀN THỐNG|BÌNH THÀNH|BÌNH TRỊ ĐÔNG|BÙI DƯƠNG LỊCH|BÙI HỮU DIÊN|BÙI TƯ TÒAN|BỜ BẮC SÔNG CHÙA|BỜ SÔNG|BỜ TUYẾN|CHIẾN LƯỢC|CHUI NGẦM CẦU NƯỚC LÊN|CỐNG HỘP|DƯƠNG TỰ QUÁN|GÒ XÒAI|HÒANG VĂN HỢP|HÙYNH THỊ NGẠN|HỒ VĂN LONG|LÂM HÒANH|LÊ CÔNG PHÉP|LÊ CƠ|LÊ NGUNG|LÊ VĂN QUỚI|LÊ ĐÌNH CẨN|LÔ TƯ|LỘ TẺ|MIẾU BÌNH ĐÔNG|MIẾU GÒ XÒAI|MÃ LÒ|NGUYỄN HỚI|NGUYỄN THỨC TỰ|NGUYỄN THỨC ĐƯỜNG|NGUYỄN TRIỆU LUẬT|NGUYỄN TRỌNG TRÍ|NGUYỄN VĂN CỰ|NƯỚC LÊN|PHAN CÁT TỰU|PHONG LAN|PHÙNG TÁ CHU|TRUNG TÂM|TRƯƠNG PHƯỚC PHAN|TRẦN THANH MẠI|TÂY LÂN|TÊN LỬA|TẠ MỸ DUẬT|VÀO Y TẾ KỸ THUẬT CAO|VÒNG XOAY AN LẠC|VƯƠNG VĂN HUỐNG|ĐÌNH TÂN KHAI|ĐÒAN PHÚ TỨ|ĐỖ NĂNG TẾ|ẤP CHIẾN LƯỢC',
+  'Bình Chánh':'BA DO ĐẾN SÁU THẬN|BÀ CẢ|BÀU GỐC|BÌNH HƯNG|BÔNG VĂN DÌA|BÔNG VĂN DĨA|BÙI THANH KHIẾT|BẢY TẤN|BỘ ĐỘI AN ĐIỀN|BỜ BAO HTX PHONG PHÚ|BỜ HUỆ|BỜ NHÀ THỜ|BỜ ĐẮP MỚI|CÔNG NGHỆ MỚI|DÂY THÉP|DƯƠNG THỊ THIỆT|DƯƠNG ĐÌNH CÚC|DẪN VÀO CAO TỐC HỒ CHÍ MINH TRUNG LƯƠNG|GIAO THÔNG HÀO|HÒANG PHAN THÁI|HÙYNH BÁ CHÁNH|HÙYNH THỊ BẢY|HÙYNH VĂN TRÍ|HƯNG NHƠN|KDC CITIZEN|KHUẤT VĂN BỨC|LÁNG CHÀ|LÊ BÁ TRINH|LÊ THỊ DUNG|LÊ THỊ NGAY|LƯƠNG NGANG|LẠI HÙNG CƯỜNG|NGUYỄN HỮU TRÍ|NGUYỄN THỊ DỮNG|NGUYỄN THỊ LÊ|NGUYỄN THỊ SƯA|NHÁNH RẼ DƯƠNG ĐÌNH CÚC|NÚT GIAO BÌNH THUẬN|NỮ DÂN CÔNG|PHAN THỊ KHAI|PHAN THỊ THÂU|TAM BỪU TỰ|THIÊN GIANG|THÁI THỊ CÒN|THẾ LỮ|THỚI HÒA|TRẦN HỮU NGHIỆP|TRẦN THỊ GIANG|TRỊNH NHƯ KHUÊ|TÂN LIÊM|TÂN LONG|TÂN NHIỄU|TÂN TÚC|VĂN TIẾN DŨNG|XÃ ĐÊ|XÒM GIỮA|XÓM HỐ|ÔNG ĐỒ|ĐA PHƯỚC|ĐINH VĂN ƯỚC|ĐINH ĐỨC THIỆN|ĐÊ BAO KHU A|ĐÌNH BÌNH ĐIỀN|ĐÒAN NGUYỄN TUẤN',
+  'Q12':'BA DU|BA DU NỐI DÀI|CHUNG THỊ MINH|DƯƠNG THỊ GIANG|DƯƠNG THỊ MƯỜI|DƯƠNG THỊ MẠNH|GIANG CỰ VỌNG|HÀ THỊ KHIÊM|HÙYNH TẤN CHÙA|KHU DU LỊCH BẾN XƯA|KHU TRUNG TÂM|LÂM THỊ HỐ|LÊ QUANG HÒA|LÊ THỊ NHO|LÊ THỊ ÁNH|NAM ĐÌNH|NGUYỄN THÀNH VĨNH|NGUYỄN THỊ CĂN|NGUYỄN THỊ GẠCH|NGUYỄN THỊ KIÊU|NGUYỄN THỊ KIỂU|NGUYỄN THỊ NHUẦN|NGUYỄN THỊ THƠI|NGUYỄN THỊ TRÀNG|NGUYỄN THỊ XINH|NGUYỄN THỊ ĐẶNG|NGUYỄN TRÁC|NGUYỄN VĂN QUÁ|NGUYỄN VĂN VÂN|PHAN VĂN HÙM|PHI VÂN|THẨM THỆ HÀ|TRƯƠNG THỊ HOA|TRƯƠNG THỊ NGÀO|TRẦN THỊ BẢY|TRẦN THỊ CỜ|TRẦN THỊ DO|TRẦN THỊ NĂM|TRẦN VĂN LẮM|VEN SÔNG|VÀO CHÙA PHÁP THẠNH|VÀO CẦU BA TẤN|VÕ CÂY DƯƠNG|VÕ THỊ LIỄU|VÕ THỊ PHẢI|VÕ THỊ THỪA|ĐÌNH HANH PHÚ|ĐÌNH QUỚI AN|ĐÔNG BẮC',
+  'Tân Bình':'BA GIA|BÀNH VĂN TRÂN|BÀU BÀNG|BÀU CÁT|BÌNH GIÃ|BÙI THẾ MỸ|BẢY HIỀN|BẾN CÁT|CA VĂN THỈNH|CHÂU VĨNH TẾ|CHỬ ĐỒNG TỬ|CÙ CHÍNH LAN|CƯ XÁ TỰ DO|DÂN TRÍ|DẪN VÀO BÃI ĐẬU XE HAI BÁNH|GIẢI PHÓNG|GÒ CẨM ĐỆM|HIỆP NHẤT|HÀ BÁ TƯỜNG|HÒANG BẬT ĐẠT|HÒANG KẾ VIÊM|HÒANG VIỆT|HƯNG HÓA|LONG HƯNG|LÊ BÌNH|LÊ DUY NHUẬN|LÊ MINH XUÂN|LÊ TRUNG NGHĨA|LÊ TẤN QUỐC|LÊ VĂN HUÂN|LƯU NHÂN CHÚ|LỘC HƯNG|MAI LÃO BẠNG|NGHĨA HÒA|NGHĨA HƯNG|NGHĨA PHÁT|NGUYỄN BÁ TUYỂN|NGUYỄN BẶC|NGUYỄN CHÁNH SẮT|NGUYỄN CẢNH DỊ|NGUYỄN HIẾN LÊ|NGUYỄN MINH HÒANG|NGUYỄN QUANG BÍCH|NGUYỄN THANH TUYỀN|NGUYỄN TRỌNG LỘI|NGUYỄN TỬ NHA|NGUYỄN VĂN MẠI|NGUYỄN VĂN VỸ|NGUYỄN ĐÌNH KHƠI|NGUYỄN ĐỨC THUẬN|NGÔ BỆ|NGÔ THỊ THU MINH|NHẤT CHI MAI|NI SƯ HÙYNH LIÊN|NÚI THÀNH|NĂM CHÂU|NỘI KHU BIỆT THỰ HỒNG LONG|PHAN BÁ PHIẾN|PHAN SÀO NAM|PHAN THÚC DUYỆN|PHAN VĂN SỬU|PHÚ HÒA|PHÚ LỘC|PHẠM CỰ LƯỢNG|PHẠM VĂN HAI|QUÁCH VĂN TUẤN|QUẢNG HIỀN|SAO MAI|SÔNG THƯƠNG|SƠN CANG|SƠN HƯNG|SẦM SƠN|THÀNH MỸ|THÂN NHÂN TRUNG|THÉP MỚI|THÍCH MINH NGUYỆT|THĂNG LONG|TIỀN GIANG|TRUNG LANG|TRÀ KHÚC|TRƯƠNG HÒANG THANH|TRẦN MAI NINH|TRẦN QUỐC HÒAN|TRẦN THỊ TRỌNG|TRẦN TRIỆU LUẬT|TRẦN VĂN DƯ|TÁI THIẾT|TÂN CANH|TÂN HẢI|TÂN SƠN HÒA|TÂN THỌ|TÂN TIẾN|TÂN TRANG|TÂN TRỤ|TÂN XUÂN|TỨ HẢI|TỰ CƯỜNG|TỰ LẬP|VÂN CÔI|VÕ THÀNH TRANG|VĂN CHUNG|XUÂN DIỆU|XUÂN HỒNG|YÊN THẾ|ÚT TỊCH|ĐINH ĐIỀN|ĐÔNG SƠN|ĐẶNG LỘ|ĐẶNG MINH TRỨ|ĐỒ SƠN|ĐỒNG XÒAI|ẤP BẮC',
+  'Q8':'BA TƠ|BÙI MINH TRỰC|BÙI ĐIỀN|BẾN CẦN GIUỘC|BẾN Ụ CÂY|CĂN HỘ SUNSHINE AVENUE|DÃ TƯỢNG|DẠ NAM|HÒAI THANH|HÒANG KIM GIAO|HÒANG MINH ĐẠO|HÙYNH THỊ PHỤNG|HƯNG PHÚ|HỒ THÀNH BIÊN|LÊ BÔI|LÊ NINH|LÊ QUYÊN|LÊ THÀNH PHƯƠNG|LƯU QÚY KỲ|MAI HẮC ĐẾ|MỄ CỐC|NGUYỄN SĨ CỐ|NGUYỄN ĐỨC NGỮ|PHONG PHÚ|PHÚ ĐỊNH|PHẠM ĐỨC SƠN|THANH LOAN|TRẦN THỊ NƠI|TUY LÝ VƯƠNG|TÁM DANH|TÙNG THIỆN VƯƠNG|ÂU DƯƠNG LÂN|ĐÀO CAM MỘC|ĐÌNH AN TÀI|ĐẶNG CHẤT|ĐẶNG THÚC LIÊNG|ĐỖ NGỌC QUANG|ƯU LONG',
+  'Q7':'BERTRAND RUSSELL|BÙI BẰNG ĐÒAN|BÙI VĂN BA|BẾ VĂN CẤM|BẾN NGHÉ|CAO THỊ CHÍNH|CAO TRIỀU PHÁT|CHUYÊN DÙNG CHÍNH|DẠ CẦU ÔNG LỚN|DẪN CẦU PHÚ MỸ|GÒ Ô MÔI|HÀ HUY TẬP|HÒANG TRỌNG MẬU|HÒANG VĂN THÁI|KHU MỸ HƯNG|KHU MỸ PHƯỚC|KHU PHỐ MỸ GIA|KHU PHỐ MỸ HÀO|KHU PHỐ MỸ HÒANG|KHU PHỐ MỸ QUANG|LUTHER KING|LÂM VĂN BỀN|LÊ THỊ CHỢ|LÊ VĂN THIÊM|LÔ A KDC BỘ CÔNG AN|LÔ B|LÔ D|LÔ E|LÝ LONG TƯỜNG|LÝ PHỤC MAN|LƯU TRỌNG LƯ|MAI VĂN VĨNH|NGUYỄN CAO|NGUYỄN KHẮC VIỆN|NGUYỄN LƯƠNG BẰNG|NGUYỄN PHAN CHÁNH|NGUYỄN THỊ XIẾU|NGUYỄN VĂN QÙY|NGUYỄN VĂN TƯỞNG|NGUYỄN ĐỔNG CHI|NGUYỄN ĐỨC CẢNH|NGÔ THỊ BÌ|NGÔ THỊ NHẠN|NỘI BỘ RMIT|NỘI BỘ TRƯỜNG ĐẠI HỌC TÔN ĐỨC THẮNG|NỘI BỘ VFIS|NỘI KHU CHATEAU|NỘI KHU NAM ĐÔ|NỘI KHU RIVIERA POINT|NỘI KHU TRUNG TÂM SC VIVO CITY|NỘI KHU ĐẠI HỌC CẢNH SÁT NHÂN DÂN|PHAN HUY THỰC|PHAN KHIÊM ÍCH|PHAN VĂN CHƯƠNG|PHÚ THUẬN|PHẠM THIỀU|PHẠM THÁI BƯỜNG|PHẠM THỊ BA|PHẠM VĂN NGHỊ|THUNG LŨNG XANH|TIỂU NAM|TRẦN TRỌNG CUNG|TRẦN VĂN KHÁNH|TRẦN VĂN TRÀ|TRẦN XUÂN SỌAN|TÂN MỸ|TÂN PHÚ|TÂN THUẬN|TÂN THUẬN TÂY|TÂN TRÀO|TÔN DẬT TIÊN|VÕ THỊ NHỜ|VÕ THỊ ĐẶNG|VƯỜN ƯƠM A|VƯỜN ƯƠM B|XUỐNG HẦM GỞI XE|ĐÀO TRÍ|ĐÔ ĐỐC TUYẾT|ĐẶNG ĐỨC THUẬT',
+  'Q10':'BÀ HẠT|BẠCH MÃ|BỬU LONG|DƯƠNG QUANG TRUNG|HÒANG DƯ KHƯƠNG|HỒ BÁ KIỆN|HỒNG LĨNH|NGUYỄN NGỌC LỘC|NỘI BỘ KỲ HÒA|TAM ĐẢO|THẤT SƠN|TRẦN THIỆN CHÁNH|VÀO BÃI XE VẠN HẠNH MALL',
+  'Q6':'BÀ LÀI|BÌNH TIÊN|BÌNH TÂY|BÙNG BINH PHÚ LÂM|BẾN PHÚ LÂM|BỬU ĐÌNH|CAO VĂN LẦU|CHỢ LỚN|CƯ XÁ PHÚ LÂM D|LÒ GỐM|LÔ B CƯ XÁ PHÚ LÂM B|LÔ P CƯ XÁ PHÚ LÂM A|LÔ Q CƯ XÁ PHÚ LÂM A|LÔ V CƯ XÁ PHÚ LÂM D|LÝ CHIÊU HÒANG|NGUYỄN VĂN LUÔNG|NGUYỄN XUÂN PHỤNG|NGUYỄN ĐÌNH CHI|PHẠM VĂN CHÍ|TRẦN VĂN KIỂU|VĂN THÂN',
+  'Bình Thạnh':'BÌNH LỢI|BÌNH QUỚI|BÙI ĐÌNH TÚY|DIÊN HỒNG|HÙYNH ĐÌNH HAI|MÊ LINH|NGUYỄN CỬU VÂN|NGUYỄN GIA TRÍ|NGUYỄN HUY LƯỢNG|NGUYỄN VĂN LẠC|NGUYỄN VĂN THƯƠNG|NGUYỄN XUÂN ÔN|NGUYỄN XÍ|NGÃ TƯ HÀNG XANH|NGÔ TẤT TỐ|NƠ TRANG LONG|NỘI BỘ KHU DU LỊCH VĂN THÁNH|PHAN HUY ÔN|PHAN VĂN HÂN|PHÚ MỸ|THANH ĐA|TRẦN QUANG LONG|TRẦN TRỌNG KIM|TRẦN VĂN KHÊ|TRẦN VĂN KỶ|TÂN CẢNG|TẦM VU|UNG VĂN KHIÊM|VÕ DUY NINH|VÕ OANH|VŨ NGỌC PHAN|VŨ TÙNG|YÊN ĐỖ|ĐẶNG THÙY TRÂM',
+  'Củ Chi':'BÌNH MỸ|HÙYNH THỊ DẦN|PHẠM THỊ TRÂM|TRẦN THỊ TRÒ',
+  'Dĩ An':'BÌNH THUNG|BẢO VỆ TUYẾN ỐNG NƯỚC THÔ|CHIÊU LIÊU|CÂY DA XỀ|HÒANG CÁM|LEONARDO DA VINCI|LÊ VĂN MẦM|LÊ VĂN TIÊN|LỒ Ô|MARIE CURIE|MẠCH THỊ LIỄU|NGUYỄN PHONG SẮC|NGUYỄN THỊ CHẠY|NGUYỄN THỊ KHẮP|NGUYỄN THỊ PHỐ|NGUYỄN THỊ ÚT|NGUYỄN VĂN SIÊU|NGÔ THÌ NHẬM|SƯƠNG NGUYỆT ÁNH|THOMAS EDISON|THÁNH GIÓNG|TRẦN THỊ DƯƠNG|TÂN AN|TÂN HÒA|VÀM SUỐI|VÀNH ĐAI KTX KHU B|VŨNG THIỆN|VŨNG VIỆT|WILLIAM SHAKESPEARE|ĐÒAN THỊ KIA|ĐÔNG AN|ĐÔNG MINH|ĐÔNG THẠNH|ĐÔNG TÁC|ĐÔNG YÊN|ĐẶNG VĂN MÂY|ỐNG NƯỚC THÔ',
+  'Hóc Môn':'BÙI THỊ LÙNG|BỜ BAO RẠCH BẾN ĐÁ|CAO THỊ CÁCH|DƯƠNG B|DƯƠNG CÔNG KHI|DƯỜNG B|HÀ THỊ THẮNG|HÙYNH THỊ MÀI|HÙYNH THỊ NA|LIÊN XÃ|LIÊN XÃ THỊ TRẤN TÂN HIỆP|LÊ THỊ HÀ|LÊ THỊ KIM|LÊ THỊ LƠ|LÊ THỊ MY|LÊ THỊ RI|LÊ THỊ TAM|LÊ VĂN PHIÊN|LÝ THỊ NÊ|MỸ HUỀ|NGUYỄN THỊ AI|NGUYỄN THỊ BẢY|NGUYỄN THỊ CHUỒI|NGUYỄN THỊ DỄ|NGUYỄN THỊ HUÊ|NGUYỄN THỊ NGÂU|NGUYỄN THỊ NUÔI|NGUYỄN THỊ PHA|NGUYỄN THỊ SÁNG|NGUYỄN THỊ SÓC|NGUYỄN THỊ THỬ|NGUYỄN THỊ ĐIỆP|NGUYỄN THỊ ĐÀNH|NGUYỄN VĂN BỨA|NHÀ VUÔNG|NHÁNH SÁU ĐÔ|PHẠM THỊ GIÂY|PHẠM THỊ HY|SỎI ĐỎ|THÁI THỊ GIỮ|TRƯƠNG THỊ NHƯ|TRẦN THỊ BỐC|TRẦN THỊ NHỜ|TRẦN THỊ ĐỪNG|TRẦN VĂN MƯỜI|TRỊNH THỊ MIẾNG|TÂY BẮC LÂN|VÕ THỊ HỒI|VÕ THỊ LÙNG|VÕ THỊ ĐẦY|XUÂN THỚI THƯỢNG|ĐỒNG BÀ CANH|ẤP MỚI MỸ HUỀ|ẤP ĐÌNH',
+  'Q1':'BÙI VIỆN|BẾN CHƯƠNG DƯƠNG|CAO BÁ NHẠ|CÂY ĐIỆP|CÔNG TRƯỜNG CÔNG XÃ PARIS|CÔNG TRƯỜNG LAM SƠN|CÔNG TRƯỜNG MÊ LINH|CÔNG TRƯỜNG QUÁCH THỊ TRANG|DẪN HẦM SÔNG SÀI GÒN|HÙYNH KHƯƠNG NINH|HẢI TRIỀU|HỒ HẢO HỚN|LÊ ANH XUÂN|LÊ CÔNG KIỀU|LÊ DUẨN|LÊ THÁNH TÔN|LÊ VĂN HƯU|LÝ TỰ TRỌNG|LÝ VĂN PHỨC|MAI THỊ LỰU|MẠC THỊ BƯỞI|NAM QUỐC CANG|NGUYỄN CƯ TRINH|NGUYỄN CẢNH CHÂN|NGUYỄN KHẮC NHU|NGUYỄN PHI KHANH|NGUYỄN SIÊU|NGUYỄN THÀNH Ý|NGUYỄN THỊ NGHĨA|NGUYỄN TRUNG NGẠN|NGUYỄN VĂN CHIÊM|NGUYỄN VĂN TRÁNG|NGÔ VĂN NĂM|PHAN LIÊM|PHAN NGỮ|PHAN TÔN|PHẠM KHẮC|SƯƠNG NGUYỆT ANH|THI SÁCH|THÁI VĂN LUNG|THẠCH THỊ THANH|TRƯƠNG HÁN SIÊU|TRẦN NHẬT DUẬT|TRẦN QÚY KHÓACH|TRẦN ĐÌNH XU|TRỊNH VĂN CẤN|TÔN THẤT ĐẠM|ĐÔNG DU|ĐẶNG DUNG|ĐẶNG TẤT|ĐỀ THÁM|ĐỒNG KHỞI|ĐỖ QUANG ĐẨU',
+  'Phú Nhuận':'BÙI VĂN THÊM|CHIẾN THẮNG|CƯ XÁ NGUYỄN VĂN TRỖI|CẨM BÁ THƯỚC|HOA CAU|HOA CÚC|HOA MAI|HOA ĐÀO|HÙYNH VĂN BÁNH|HỒ VĂN HUÊ|LÊ TỰ TÀI|MAI VĂN NGỌC|NGUYỄN THỊ HÙYNH|NGUYỄN ĐÌNH CHÍNH|NHIÊU TỨ|PHAN TÂY HỒ|PHÙNG VĂN CUNG|THÍCH QUẢNG ĐỨC|TRƯƠNG QUỐC DUNG|TRẦN HỮU TRANG|ĐÀO DUY ANH',
+  'Tân Phú':'BÙI XUÂN PHÁI|CAO VĂN NGỌC|CHU THIÊN|CÁCH MẠNG|DIỆP MINH CHÂU|DÂN TỘC|DƯƠNG KHUÊ|DƯƠNG THIỆU TƯỚC|DƯƠNG VĂN DƯƠNG|DƯƠNG ĐỨC HIỀN|GÒ DẦU|HOA BẰNG|HÀ THỊ ĐÁT|HÀN MẶC TỬ|HÒANG NGỌC PHÁCH|HÒANG THIỀU HOA|HÒANG VĂN HÒE|HÒANG XUÂN HÒANH|HÙYNH THIỆN LỘC|HÙYNH VĂN CHÍNH|HÙYNH VĂN GẤM|HÙYNH VĂN MỘT|LÊ CAO LÃNG|LÊ CẢNH TUÂN|LÊ KHÔI|LÊ LIỄU|LÊ LÂM|LÊ LĂNG|LÊ LỘ|LÊ NIỆM|LÊ QUANG CHIỂU|LÊ QUỐC TRINH|LÊ SAO|LÊ SÁT|LÊ THIỆT|LÊ THẬN|LÊ VĂN PHAN|LÊ VĨNH HÒA|LÊ ĐÌNH THÁM|LÊ ĐÌNH THỤ|LÊ ĐẠI|LÝ THÁI TÔNG|LÝ TUỆ|LƯU CHÍ HIẾU|LƯƠNG MINH NGUYỆT|LƯƠNG THẾ VINH|LƯƠNG TRÚC ĐÀM|LỐI RA|NGHIÊM TỎAN|NGUYỄN CHÍCH|NGUYỄN CỬU ĐÀM|NGUYỄN DỮ|NGUYỄN HÁO VĨNH|NGUYỄN HẬU|NGUYỄN HỮU DẬT|NGUYỄN HỮU TIẾN|NGUYỄN LÝ|NGUYỄN LỘ TRẠCH|NGUYỄN MỸ CA|NGUYỄN NGHIÊM|NGUYỄN NGỌC NHỰT|NGUYỄN NHỮ LÃM|NGUYỄN QUANG DIÊU|NGUYỄN QÚY ANH|NGUYỄN SÁNG|NGUYỄN SÚY|NGUYỄN THIỆU LÂU|NGUYỄN THẾ TRUYỆN|NGUYỄN VĂN TỐ|NGUYỄN VĂN VỊNH|NGUYỄN XUÂN KHÓAT|NGUYỄN ĐỖ CUNG|NGỤY NHƯ KON TUM|NỘI KHU BRILLIANT|PHAN THỊ HÀNH|PHAN VĂN NĂM|PHÙNG CHÍ KIÊN|PHÚ THỌ HÒA|PHẠM NGỌC|PHẠM NGỌC THẢO|PHẠM QÚY THÍCH|PHẠM VĂN XẢO|PHẠM VẤN|QUÁCH VŨ|QUÁCH ĐÌNH BẢO|SƠN KỲ|TRẦN QUANG QUÁ|TRẦN THỊ SA|TRẦN THỦ ĐỘ|TRẦN VĂN CẨN|TRẦN VĂN GIÁP|TRỊNH LỖI|TRỊNH THỊ THO|TRỊNH ĐÌNH THẢO|TÂN QÚY|TÂN THẠNH|TÂY SƠN|VÕ CÔNG TỒN|VÕ VĂN DŨNG|VŨ TRỌNG PHỤNG|YÊN ĐỔ|ÍCH THIỆN|ĐINH LIỆT|ĐÀM THẬN HUY|ĐÒAN GIỎI|ĐÒAN HỒNG PHƯỚC|ĐÔ ĐỐC CHẤN|ĐÔ ĐỐC LONG|ĐÔ ĐỐC LỘC|ĐÔ ĐỐC THỦ|ĐỖ CÔNG TƯỜNG|ĐỖ NHUẬN|ĐỖ THỊ TÂM|ĐỖ ĐỨC DỤC|Ỷ LAN',
+  'Q4':'BẾN THƯƠNG KHẨU|KHÁNH HỘI|LÊ QUỐC HƯNG|LÊ THẠCH|LÊ VĂN LINH|NGUYỄN HỮU HÀO|NGUYỄN THẦN HIẾN|NỘI KHU DEL LA SOL|NỘI KHU THE GOLDVIEW|TRƯƠNG ĐÌNH HỢI|TÂN VĨNH|TÔN THẤT THUYẾT|VĨNH HỘI|VĨNH KHÁNH|XÓM CHIẾU|ĐÒAN NHƯ HÀI|ĐÒAN VĂN BƠ',
+  'Thuận An':'BỜ BAO SÔNG SG|BỜ BAO VEN SÔNG SÀI GÒN|CHÂU VĂN TIẾP|CÂY ME|GIA LONG|HỒ VĂN MÊN|KP BÌNH ĐÁNG|NGUYỄN CÔNG HỒNG|NGUYỄN VĂN LỘNG|NGUYỄN VĂN TIẾT|PHAN CHÂU TRINH|PHAN THANH GIẢN|QUẢNG HÒA XƯƠNG|ĐÔNG CUNG CẢNH|ĐÔNG NHÌ|ĐỖ HỮU VỊ|ĐỖ THÀNH NHÂN',
+  'Q3':'CHUNG CƯ TRẦN QUỐC THẢO|CÔNG TRƯỜNG QUỐC TẾ|KỲ ĐỒNG|LÊ NGÔ CÁT|NGUYỄN GIA THIỀU|NGUYỄN SƠN HÀ|NGUYỄN THỊ DIỆU|SƯ THIỆN CHIẾU|TRƯƠNG QUYỀN|TRẦN QUỐC THẢO|TRẦN VĂN ĐANG|VÕ VĂN TẦN',
+  'Q11':'CÔNG CHÚA NGỌC HÂN|GIÁC VIÊN|HUYỆN TỌAI|HÀN HẢI NGUYÊN|LÃNH BINH THĂNG|LÊ THỊ BẠCH CÁT|LÊ TUNG|NGUYỄN VĂN PHÚ|QUÂN SỰ|TRẦN QÚY|TUỆ TĨNH|TÔN THẤT HIỆP|TỔNG LUNG|VÒNG XOAY NHÀ THỜ PHÚ BÌNH|XÓM ĐẤT|ÔNG ÍCH KHIÊM|ĐẶNG MINH KHIÊM|ĐỘI CUNG',
+  'Nhà Bè':'DƯƠNG CÁT LỢI|DƯƠNG THỊ NĂM|HOA ANH ĐÀO|HOA LỘC VỪNG|HÒANG LAN|HÙYNH THỊ ĐỒNG|LÊ THỊ KỈNH|LÊ THỊ TÁM|LÔ ĐẤT|NGUYỄN BÌNH|NGUYỄN THỊ HƯƠNG|NGUYỄN VĂN RÀNG|NGUYỄN VĂN TẠO|NGÔ QUANG THẮM|PHẠM THỊ KỲ|PHẠM THỊ QUY|TRẦN THỊ LIỀN|TRẦN THỊ TAO|TÁM PHÀM|ĐÀO TÔNG NGUYÊN|ĐẶNG NHỮ LÂM'},
+{
+  'Bình Tân':'AN LẠC A|BÌNH HƯNG HÒA A|BÌNH HƯNG HÒA B|BÌNH TRỊ ĐÔNG A|BÌNH TRỊ ĐÔNG B|TÂN TẠO A',
+  'Thủ Đức':'AN LỢI ĐÔNG|BÌNH CHIỂU|BÌNH THỌ|BÌNH TRƯNG TÂY|BÌNH TRƯNG ĐÔNG|HIỆP BÌNH CHÁNH|HIỆP BÌNH PHƯỚC|HIỆP PHÚ|LINH CHIỂU|LINH TRUNG|LINH TÂY|LINH ĐÔNG|LONG THẠNH MỸ|PHƯỚC BÌNH|PHƯỚC LONG A|PHƯỚC LONG B|TAM PHÚ|THẠNH MỸ LỢI|THẢO ĐIỀN|THỦ THIÊM|TRƯỜNG THẠNH|TRƯỜNG THỌ|TĂNG NHƠN PHÚ A|TĂNG NHƠN PHÚ B',
+  'Bình Chánh':'AN PHÚ TÂY|HƯNG LONG|LÊ MINH XUÂN|PHONG PHÚ|PHẠM VĂN HAI|TÂN KIÊN|TÂN QÚY TÂY|TÂN TÚC|VĨNH LỘC A|VĨNH LỘC B|ĐA PHƯỚC',
+  'Thuận An':'AN SƠN|BÌNH NHÂM|HƯNG ĐỊNH|VĨNH PHÚ',
+  'Dĩ An':'BÌNH AN|BÌNH THẮNG',
+  'Q7':'BÌNH THUẬN|PHÚ MỸ|TÂN KIỂNG|TÂN PHONG|TÂN QUY|TÂN THUẬN TÂY|TÂN THUẬN ĐÔNG',
+  'Q1':'BẾN NGHÉ|CÔ GIANG|CẦU KHO|NGUYỄN CƯ TRINH|NGUYỄN THÁI BÌNH|PHẠM NGŨ LÃO|ĐA KAO',
+  'Q12':'HIỆP THÀNH|THẠNH LỘC|THẠNH XUÂN|TÂN CHÁNH HIỆP|TÂN HƯNG THUẬN|TÂN THỚI NHẤT',
+  'Tân Phú':'HIỆP TÂN|HÒA THẠNH|PHÚ TRUNG|SƠN KỲ|TÂN QÚY|TÂN THÀNH|TÂN THỚI HÒA',
+  'Q8':'HƯNG PHÚ|RẠCH ÔNG|XÓM CỦI',
+  'Nhà Bè':'LONG THỚI|NHƠN ĐỨC|PHÚ XUÂN|PHƯỚC KIỂN|PHƯỚC LỘC',
+  'Hóc Môn':'NHỊ BÌNH|THỚI TAM THÔN|TRUNG CHÁNH|TÂN HIỆP|TÂN THỚI NHÌ|TÂN XUÂN|XUÂN THỚI THƯỢNG|XUÂN THỚI ĐÔNG',
+  'Củ Chi':'TÂN PHÚ TRUNG|TÂN THẠNH ĐÔNG',
+  'Q3':'VÕ THỊ SÁU'});
+var QT_TINH=/HÀ NỘI|(^|\s)HN$|HẢI PHÒNG|ĐÀ NẴNG|CẦN THƠ|AN GIANG|KIÊN GIANG|RẠCH GIÁ|RẠCH SỎI|PHÚ QUỐC|BẠC LIÊU|CÀ MAU|SÓC TRĂNG|TRÀ VINH|VĨNH LONG|BẾN TRE|TIỀN GIANG|MỸ THO|ĐỒNG THÁP|CAO LÃNH|SA ĐÉC|LONG AN|TÂN AN|TÂY NINH|ĐỒNG NAI|BIÊN HÒA|LONG KHÁNH|LONG THÀNH|NHƠN TRẠCH|(?:^|[^P]\s|[^\s])BÌNH PHƯỚC|VŨNG TÀU|BÀ RỊA|ĐẤT ĐỎ|PHÚ MỸ|RẠCH DỪA|BÌNH THUẬN|PHAN THIẾT|NINH THUẬN|KHÁNH HÒA|NHA TRANG|PHÚ YÊN|BÌNH ĐỊNH|QUY NHƠN|QUẢNG (?:NAM|NGÃI|BÌNH|TRỊ|NINH)|(?:^|[^H]\s)GIA LAI|KON ?TUM|ĐẮK|ĐẮC|ĐAK|DAK|BUÔN M|LÂM ĐỒNG|ĐÀ LẠT|BẢO LỘC|HUẾ|NGHỆ AN|HÀ TĨNH|THANH HÓA|NAM ĐỊNH|LONG XUYÊN|CHÂU ĐỐC|THỦ DẦU MỘT|BÌNH DƯƠNG|TÂN UYÊN|BẾN CÁT/;
+var QT_GHE=/(^|[\s(])(GHÉ|TỰ BOOK|BOOK XE|TỰ LẤY|LẤY TẠI|VÔ KHO)(?![A-ZÀ-Ỹ])/;
+var QT_TACH=/(?:^|[\s,.(–-])(?:NHÀ XE|CHÀNH XE|CHÀNH|XE)\s(?!VỀ |ĐẬU |CHẠY|HƠI|GIAO |SAU |TRƯỚC |VAN(?:\s|$)|ĐẾN |VÔ |RA |- |0\d{8}|MIỀN |ANH TƯ(?![A-ZÀ-Ỹ]))/;
+var QT_XE={hien:'Q5'};
+function qtHoa_(s){ return String(s||'').normalize('NFKC').toUpperCase().replace(/O([ÀÁẢÃẠ])/g,function(_,c){ return 'ÒÓỎÕỌ'['ÀÁẢÃẠ'.indexOf(c)]+'A' }).replace(/U([ỲÝỶỸỴ])/g,function(_,c){ return 'ÙÚỦŨỤ'['ỲÝỶỸỴ'.indexOf(c)]+'Y' })
+  .replace(/(^|[^A-ZÀ-Ỹ])VVK(?![A-ZÀ-Ỹ])/g,'$1VÕ VĂN KIỆT').replace(/(\d+[A-Z]?)\s*-\s*\d+[A-Z]?(?=\s+[A-ZÀ-Ỹ]{2})/g,'$1').replace(/\s+/g,' ').trim() }
+function qtPhan_(dc){ var t=tachChanh_(dc), r=[], b=qtHoa_(t.dc).split(QT_TACH); if(t.ch) r.push({A:qtHoa_(t.ch.ten+' — '+t.ch.dc).replace(/^XE /,''),xe:1});
+  if(b.length>1) r.push({A:b[b.length-1],xe:1}); return r.length?r:[{A:b[0],xe:0}] }
+function qtCuoi_(s){ var x; do{ x=s; s=s.replace(/[(,.\-–\s]*(TP\.?\s*HCM|TPHCM|TP\.?\s*HỒ CHÍ MINH|HCM|HỒ CHÍ MINH|HO CHI MINH|VIỆT NAM|TP|THÀNH PHỐ|CŨ|\))[\s.,)]*$/,'').trim() }while(s!==x); return s }
+function qtKhongDau_(s){ return kd(s)===s.toLowerCase() }
+function qtNha_(A){ if(/CHUNG CƯ|CĂN HỘ|BLOCK|(^|\s)CC /.test(A)) return null;   // số nhà + tên đường
+  var m=A.match(/(?:^|[\s,.(:])(?:SỐ |HẺM )?([A-Z]?\d+[A-Z]*(?:[\/\-.]\d*[A-Z]*)*)[\s,]+(?:ĐƯỜNG |Đ\.? |ĐG )?([A-ZÀ-Ỹ][A-ZÀ-Ỹ ]*)/); if(!m) return null; var w=m[2].trim().split(' '); return w.length>1?{so:m[1],w:w}:null }
+var QT_SAU=/^(F|P|Q|TP|PHƯỜNG|QUẬN|XÃ|HUYỆN|KP|KHU|KDC|ẤP|TỔ|HCM|TPHCM|HỒ|THÀNH|NHÀ|GẦN|ĐỐI|CŨ|SĐT|TT|GỬI)$/;
+function qtTenQuan_(k){ return QUAN.filter(function(q){ return !/^Q\d/.test(q)&&kd(q)===k })[0]||'' }
+function qtTat_(A){ // viết tắt, thiếu dấu ở CUỐI địa chỉ: QGV, BTHẠNH, BINH TÂN, PHÚ NHUẠN
+  var s=qtCuoi_(A), k=' '+kd(s).replace(/[.,\-–]/g,' ').replace(/\s+/g,' ').trim(), m=k.match(/ (?:q ?)?(gv|gvap|govap|tbinh|tanbinh|tphu|tanphu|pnhuan|phunhuan|bthanh|binhthanh|btan|binhtan|bchanh|binhchanh|hmon|hocmon|nbe|nhabe|tduc|thuduc)$/);
+  if(m) return {gv:'Gò Vấp',gvap:'Gò Vấp',tbinh:'Tân Bình',tphu:'Tân Phú',pnhuan:'Phú Nhuận',bthanh:'Bình Thạnh',btan:'Bình Tân',bchanh:'Bình Chánh',hmon:'Hóc Môn',nbe:'Nhà Bè',tduc:'Thủ Đức'}[m[1]]||QUAN.filter(function(q){ return kd(q).replace(/ /g,'')===m[1] })[0]||'';
+  var w=k.trim().split(' '), g=s.split(/[\s.,\-–]+/); return w.length>2&&!(g.slice(-2).join(' ') in QT_PH)?qtTenQuan_(w.slice(-2).join(' ')):'' }
+function qtPhuong_(A){ // tên phường không ghi chữ phường: đứng CUỐI, trước nó còn số nhà và tên đường (để không nhầm tên đường thành phường)
+  var s=qtCuoi_(A.replace(/\([^()]*\)?\s*$/,'')), kh=qtKhongDau_(s), B=kh?QT_KD.p:QT_PH, w=(kh?kd(s):s).split(/[\s,.\-–()]+/).filter(Boolean), n, t, tr;
+  for(n=4;n>0;n--){ if(w.length<n+3) continue; t=w.slice(-n).join(' '); if(!(t in B)) continue; tr=w.slice(0,-n);
+    return /\d/.test(tr.join(''))&&tr.some(function(y){ return !/\d/.test(y)&&!/^(so|duong|hem|kp|to|ap|f|p|phuong|xa)$/.test(kd(y)) })?B[t]:'' } return '' }
+function qtPhuongCu_(A){ // PHƯỜNG / F / P / XÃ + tên phường cũ, ở bất kỳ đâu
+  var re=/(?:PHƯỜNG|XÃ|THỊ TRẤN|(?:^|[\s,])(?:P|F|TT))[.\s]\s*([A-ZÀ-Ỹ ]+)/g, m, n, w; while((m=re.exec(A))){ w=m[1].trim().split(' '); for(n=4;n>0;n--) if(w.length>=n&&QT_PH[w.slice(0,n).join(' ')]) return QT_PH[w.slice(0,n).join(' ')] } return '' }
+function qtDuong_(A){ var d=qtNha_(A); if(!d) return ''; var kh=qtKhongDau_(A), B=kh?QT_KD.d:QT_DUONG, W=kh?QT_KD.p:QT_PH, n, t, c;
+  for(n=Math.min(6,d.w.length);n>1;n--){ t=d.w.slice(0,n).join(' '); if(kh) t=kd(t); if(!(t in B)) continue; c=d.w.slice(n);   // chữ còn lại phải là phường/quận/chữ dẫn, không thì tên đường đang bị đọc cụt
+    return !c.length||QT_SAU.test(c[0])||[1,2,3,4].some(function(z){ var v=c.slice(0,z).join(' '); return (kh?kd(v):v) in W||qtTenQuan_(kd(v)) })?B[t]:'' } return '' }
+function qtKhoa_(A){ var d=qtNha_(A); return d&&/^\d/.test(d.so)?kd(d.so+' '+d.w.slice(0,/^(THỊ|VĂN|THI|VAN)$/.test(d.w[1])?3:2).join(' ')):'' }
+function qtTenXe_(p){ if(!p.xe) return ''; var t=p.A.split(/\s*(?:[\d(:,–—\-]|ĐỊA CHỈ|(?:^|\s)(?:SỐ|VỀ|GỬI|BÁO|LÊ HỒNG|GIAO|QUẬN|Q|TRẠM|BX|BXMĐ|BẾN)(?=[\s\d]|$))/)[0].trim(); return t.indexOf(' ')>0||kd(t) in QT_XE?kd(t):'' }
+function qtGoc_(A){ return quan_({dc:A.replace(/(^|\s)(NHÀ XE|CHÀNH XE|CHÀNH|XE)(?=\s)/g,'$1')}) }
+function qtSo_(ds){ var S={n:{},x:{}}; function ghi(M,k,q){ if(k) M[k]=k in M&&M[k]!==q?'':q }
+  ds.forEach(function(d){ if(!d.dc) return; var P=qtPhan_(d.dc), q='', i; for(i=0;i<P.length&&!q;i++){ q=qtGoc_(P[i].A); if(!q) continue; q=qtChung_(q); ghi(S.n,qtKhoa_(P[i].A),q); ghi(S.x,qtTenXe_(P[i]),q) } }); return S }
+function qtChung_(q){ return q==='Q2'||q==='Q9'?'Thủ Đức':q }
+function quanThem_(d,S){ var P=qtPhan_(d.dc), i, r; if(QT_GHE.test(qtHoa_(d.dc))) return '';
+  for(i=0;i<P.length;i++){ r=qtMot_(P[i],S); if(r) return r } return '' }
+function qtMot_(p,S){ var A=p.A, r=[], u=[]; if(!QT_TINH.test(A)) r=[qtGoc_(A),qtTat_(A),qtPhuong_(A),qtPhuongCu_(A),qtDuong_(A)];
+  r.push(/(BX|BẾN XE) ?(MIỀN ĐÔNG|MĐ) CŨ|BXMĐ CŨ/.test(A)?'Bình Thạnh':/(BX|BẾN XE) ?MIỀN TÂY/.test(A)?'Bình Tân':'', S.n[qtKhoa_(A)]||'', QT_XE[qtTenXe_(p)]||S.x[qtTenXe_(p)]||'');
+  r.filter(Boolean).forEach(function(q){ q=qtChung_(q); if(u.indexOf(q)<0) u.push(q) }); return u.length===1?u[0]:'' }
+var VD_KHU=[['TÂN PHÚ','Tân Phú'],['TÂN BÌNH','Tân Bình'],['GÒ VẤP','Gò Vấp'],['PHÚ NHUẬN','Phú Nhuận'],['ĐỨC NHUẬN','Phú Nhuận'],['BÌNH THẠNH','Bình Thạnh'],
+  ['NHÀ BÈ','Nhà Bè'],['BÌNH CHÁNH','Bình Chánh'],['BÌNH TÂN','Bình Tân'],['THỦ ĐỨC','Thủ Đức'],['VƯỜN LÀI','Q10'],['PHÚ THỌ','Q11'],['CHỢ LỚN','Q5']];
+function vdMon_(d){ return (d.dong||[]).map(function(x){ return {sku:x.sku,ten:x.ten,sl:x.sl,dv:x.dv,hs:x.hs} }) }
+function vdInfo_(d){ var Z=window.ZakaXep, dc=String(d.dc||'').trim(), o={cach:'',khu:'',kg:null};
+  if(Z&&Z.choDuoc) try{ o.kg=Z.choDuoc(vdMon_(d)).kg }catch(e){}
+  if(!dc){ o.cach='Thiếu địa chỉ'; return o }
+  if(tachChanh_(dc).ch||(Number(d.phiChanh)||0)>0){ o.cach='Gửi chành'; return o }   // chủ 22/12: có phí chành là gửi chành
+  if(Z&&Z.khu) try{ var k=Z.khu(dc); if(k&&k.cach){ o.cach=k.cach; o.khu=k.khu||'';
+    if(o.cach==='Xe máy'&&Z.loaiXe) o.cach=Z.loaiXe(vdMon_(d),get('bgdoixe',{})||{})||o.cach;   // loại xe nhỏ nhất chở được đơn, cùng ngưỡng sức chở với xep() (Đội xe máy chủ gửi; trống thì mặc định ZakaXep)
+    return o } }catch(e){}
+  var A=dc.normalize('NFC').toUpperCase();
+  if(/TỰ BOOK|BOOK XE/.test(A)){ o.cach='Khách tự book'; return o }
+  if(/(^|\s)XE |NHÀ XE|CHÀNH/.test(A)){ o.cach='Gửi chành'; return o }
+  var k2=VD_KHU.filter(function(w){ return A.indexOf(w[0])>=0 })[0], m=A.match(/(?:^|[^A-Z0-9À-Ỹ])(?:Q|QUẬN)\.?\s*(\d{1,2})(?!\d)/);
+  o.cach='Xe máy'; o.khu=k2?k2[1]:m?'Q'+Number(m[1]):'chưa rõ khu vực'; return o }
+function henDon_(gc){ var t=String(gc||'').normalize('NFC'); if(!/hẹn\s*:/i.test(t)) return null;   // chỉ "Hẹn:" (có hai chấm) mới là giờ hẹn; "khách hẹn mai lấy" không tính
+  var G='(\\d{1,2})(?:\\s*[:hg.]\\s*(\\d{2})?)?', so=function(h,m){ h=+h; m=+(m||0); return h<=24&&m<60&&h+m/60<=24?h+m/60:null },
+      chu=function(x){ var p=Math.round(x*60); return Math.floor(p/60)+':'+('0'+p%60).slice(-2) },
+      m=t.match(new RegExp('hẹn\\s*:\\s*(?:từ\\s*)?'+G+'\\s*(?:-|–|đến)\\s*'+G,'i'));
+  if(m){ var a=so(m[1],m[2]), b=so(m[3],m[4]); if(a!=null&&b!=null&&a<b) return {hen:{tu:a,den:b},chu:chu(a)+'–'+chu(b)}; return {sai:1} }
+  m=t.match(new RegExp('hẹn\\s*:\\s*sau\\s*'+G+'(?![\\d])','i'));   // 22/12: "Hẹn: sau 10:00" = từ 10:00 tới hết ngày
+  if(m){ var s=so(m[1],m[2]); if(s!=null) return {hen:{tu:s,den:24},chu:'sau '+chu(s)} }
+  m=t.match(new RegExp('hẹn\\s*:\\s*(?:trước\\s*)?'+G+'(?![\\d])','i'));
+  if(m){ var h=so(m[1],m[2]); if(h!=null) return {hen:h,chu:'trước '+chu(h)} }
+  m=t.match(/hẹn\s*:\s*(?:ca\s*|buổi\s*)?(sáng|chiều)/i); if(m){ var c=m[1].toLowerCase(); return {ca:c==='chiều'?'chieu':'sang',chu:c} }   // chỉ hẹn buổi, không giờ
+  return {sai:1} }
+function henChieu_(h,den){ return !!h&&(h.ca==='chieu'||!!h.hen&&h.hen.tu>=den) }
+function tachChanh_(dc){ var s=String(dc||''), m=s.match(/(^|\n)Chành: ([^\n]*)\s*$/); if(!m) return {dc:s.trim(),ch:null};
+  var p=m[2].split(' — '); return {dc:s.slice(0,m.index).trim(),ch:{ten:p[0].trim(),dc:p.slice(1).join(' — ').trim()}} }
+</script>
+<script src="chung.js?v=c8d6f829a2"></script>
+<script>
+function sang_(){ if(P) document.body.classList.toggle('sang',P.document.body.classList.contains('sang')) }
+window.addEventListener('message',function(e){ if(e.data&&e.data.type==='giao-dien') sang_() });
+(function(){ sang_(); if(!P) return bao('pgMsg','Mở mục này từ trang quản lý, thẻ Chuyến giao.','wa'); napDon_(); setInterval(napDon_,2000);
+  XepChung.noi({ biet:function(m){ return !!getDon(m) }, so:function(m){ return '#'+(soDon_(m)||m) }, bao:function(){ window.ZakaXC&&ZakaXC.chungVe() }, ban:function(){ return !!window.ZakaXC&&ZakaXC.ban() }, moi:function(){ window.ZakaXC?ZakaXC.nhanMoi():xcThe_() },
+    gui:function(g){ var C=P.QCFG; if(!C.url||!C.key) return Promise.reject(new Error('chưa có link và mật khẩu quản lý')); return P.fetch(C.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:C.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'xepchuyen'},g))}).then(function(r){ return r.json() }) } });
+  var s=document.createElement('script'); s.src='man.js?v='+encodeURIComponent(P.APP_VER); s.onload=function(){ xcThe_(); P.xcHoi_&&P.xcHoi_(); ZakaXC.choMo_() }; s.onerror=function(){ bao('pgMsg','Chưa tải được màn xếp chuyến. Kiểm tra mạng rồi mở lại.','bad') }; document.body.appendChild(s) })();
+</script></body></html>

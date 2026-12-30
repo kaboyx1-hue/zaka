@@ -1306,7 +1306,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261229t';
+var APP_VER='20261230a';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -2327,7 +2327,7 @@ async function dongBo(im){
     if(v.nv!==VER.nv){ if(await taiNV(v.nv)) doi.push('danh sách nhân viên') }
     if(v.bg!==VER.bg||bgThieu_()){ var k=await taiGia(v.bg); if(k) doi.push(k) }
     guiBanLaiCho_();
-    DN_MAY_CHU=('dn' in v); guiDeNghi_();
+    DN_MAY_CHU=('dn' in v); guiDeNghi_(); xcVer_(v.xc);
     if(v.kh!==VER.kh){ if(await taiKH(v.kh)) doi.push('danh bạ khách') }
     if(v.gr!==VER.gr){ if(await taiGR(v.gr)) doi.push('giá riêng khách') }
     if(choDB&&!chuaCoDB_()){ set('ver',VER); coDB_() }
@@ -5169,11 +5169,17 @@ function henChuyen_(id){ var o=$(id), g=henDoan_(o&&o.value); if(!g) return; $('
   $('henA_'+id).value=g.a!=null&&g.a>=0?henGio_(g.a):''; $('henB_'+id).value=g.b!=null&&g.b>=0?henGio_(g.b):''; henDoi_(id);
   var h=henDon_(o.value); if(g.mo) henNhac_(id,'Giờ trong ghi chú chưa rõ sáng hay chiều. Chọn giờ ở ô hẹn.'); else if(h&&!h.sai) henNhac_(id,'Đã ghi "Hẹn: '+esc(h.chu)+'". Kiểm lại trước khi lưu.');
   var f=$(g.mo||!$('henA_'+id).value&&g.kieu!=='sang'&&g.kieu!=='chieu'?'henA_'+id:'henK_'+id); if(f) f.focus() }
-/* XẾP CHUYẾN (28/12): toàn bộ màn nằm ở xepchuyen/man.js, chỉ tải khi bấm. Không gọi máy chủ, không sửa đơn, chỉ ghi localStorage khoá zaka_xc_*.
+/* XẾP CHUYẾN (28/12): toàn bộ màn nằm ở xepchuyen/man.js, chỉ tải khi bấm. Không sửa đơn, chỉ ghi localStorage khoá zaka_xc_*.
+   30/12: danh sách chờ + chuyến dùng chung mọi máy (chủ: "nhân viên đã gộp các đơn trong ngày giơ tôi vào sắp mà khong thấy") — xepchuyen/chung.js so kho này với máy chủ, tải lúc mở app để đơn đang gom dở tự lên.
    Tệp thiếu hay lỗi thì chỉ báo một dòng; lên đơn, lưu đơn, Vận đơn không phụ thuộc gì vào đây. */
 var XC_NAP=null;
-function xcNap_(){ return XC_NAP||(XC_NAP=new Promise(function(ok,loi){ var s=document.createElement('script'); s.src='xepchuyen/man.js?v='+APP_VER;
-    s.onload=function(){ window.ZakaXC?ok():loi(new Error('tệp hỏng')) }; s.onerror=function(){ s.remove(); loi(new Error('không tải được, kiểm tra mạng')) }; document.head.appendChild(s) }).catch(function(e){ XC_NAP=null; throw e })) }
+function xcTep_(f,co){ return new Promise(function(ok,loi){ if(window[co]) return ok(); var s=document.createElement('script'); s.src='xepchuyen/'+f+'?v='+APP_VER;
+    s.onload=function(){ window[co]?ok():loi(new Error('tệp hỏng')) }; s.onerror=function(){ s.remove(); loi(new Error('không tải được, kiểm tra mạng')) }; document.head.appendChild(s) }) }
+var XC_CHUNG=null;
+function xcChung_(){ return XC_CHUNG||(XC_CHUNG=xcTep_('chung.js','XepChung').then(function(){ XepChung.noi({ biet:function(m){ return !!getDon(m) }, so:function(m){ return '#'+(soDon_(m)||m) }, ban:function(){ return !!window.ZakaXC&&ZakaXC.ban() },
+    moi:function(){ window.ZakaXC?ZakaXC.nhanMoi():xcThe_() }, bao:function(){ if(window.ZakaXC) ZakaXC.chungVe() }, gui:function(g){ return guiGoi(CFG.url||URL_DRIVE,Object.assign({may:CFG.ma,nv:CFG.ten,hanhdong:'xepchuyen'},g)).then(function(k){ return k.j }) } }) }).catch(function(e){ XC_CHUNG=null; throw e })) }
+function xcVer_(v){ if(v!==undefined) xcChung_().then(function(){ XepChung.ver_(v) }).catch(function(){}) }   // máy chủ báo bản chuyến đang có; máy chủ cũ không báo thì giữ như trước, chỉ trên máy này
+function xcNap_(){ return XC_NAP||(XC_NAP=xcChung_().then(function(){ return xcTep_('man.js','ZakaXC') }).catch(function(e){ XC_NAP=null; throw e })) }
 function xcGoi_(viec){ if(!window.ZakaXC) bao('pgMsg','Đang mở xếp chuyến…','wa'); xcNap_().then(function(){ if(/Đang mở xếp chuyến/.test($('pgMsg').textContent)) bao('pgMsg','',''); ZakaXC[viec]() }).catch(function(e){ bao('pgMsg','Chưa mở được xếp chuyến ('+esc(e&&e.message||e)+'). Các phần khác của app vẫn dùng bình thường.','bad') }) }
 function xcThe_(){ try{ var o=$('choThe'), c=JSON.parse(localStorage.getItem('zaka_xc_cho'))||{}, t=JSON.parse(localStorage.getItem('zaka_xc_tuxep'))||{};   // chỉ đọc kho riêng của xếp chuyến
     var n=(c.ds||[]).filter(function(m){ return getDon(m)&&!((c.co||{})[m]||{}).khoa }).length, k=(t.c||[]).filter(function(x){ return x.chot }).length; o.hidden=!n&&!k;
@@ -7602,6 +7608,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261230a', ngay:'30/12/2026', ten:'Xếp chuyến dùng chung', muc:[['moi','<b>Danh sách chờ xếp chuyến</b> và các chuyến nay dùng chung mọi máy: bạn gom đơn ở máy này, quản lý mở máy của họ là thấy để sắp. Đơn đang gom dở tự gửi lên, không phải gom lại.']]},
  {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Có hàng móp, rách, cận date: bấm <b>+ Thanh lý</b> trên thẻ món, điền giá, số lượng, dấu nhận biết. Lưu xong bán được ngay, không cần tạo mã mới. Nhớ viết mã lô máy cấp lên hàng.'],['moi','Món có hàng thanh lý hiện thêm ô viền đỏ <b>THANH LÝ</b> kèm mã lô, dấu nhận biết, giá và số còn lại. Bấm đúng ô đó khi khách lấy hàng thanh lý; ô thường vẫn là hàng mới, giá thường.'],['moi','Đơn, phiếu soạn hàng, phiếu giao và hình chép đều ghi rõ <b>THANH LÝ</b> + mã lô để lấy đúng hàng.']]},
  {ban:'20261229p', ngay:'29/12/2026', ten:'Chọn loại khách khi lên đơn', muc:[['moi','Đơn mới phải chọn <b>Loại khách</b> rồi mới lưu được. Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Khách cũ thì máy điền sẵn theo hồ sơ; chọn khác hồ sơ thì máy hỏi có đổi hồ sơ không.'],['moi','Máy bán tại quầy đặt sẵn <b>Khách lẻ vãng lai</b>, khỏi phải chọn.'],['moi','Khách lẻ hiện ngay <b>hạng</b> theo tiền mua 12 tháng gần nhất. Loại khách và hạng không làm đổi giá.']]},
  {ban:'20261229b', ngay:'29/12/2026', ten:'Hình chép đơn có ghi chú', muc:[['sua','Chép hình đơn và Chép chữ nay có đủ <b>ghi chú</b> của đơn, ghi đậm trong ô vàng. Chép nhiều đơn cũng có.']]},
