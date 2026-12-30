@@ -499,8 +499,8 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px) grayscale(
 .lr-o.lr-kq{border:2px solid var(--ok)}
 .kpi select{width:auto;padding:1px 4px;font-size:12px;margin-left:4px}
 /* 15/12/2026 chủ: "chữ bị tràn, zoom lên hoặc thu nhỏ là co rút" — lưới tự xuống dòng theo bề rộng thật của khung, số co theo bề rộng ô (có sàn) */
-.kpi.kpi7{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-.vatBang td,.vatBang th{padding:8px 6px}.vatBang .r{font-variant-numeric:tabular-nums;white-space:nowrap}.vatBang button.vatN{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px 0 0;background:none;border:0;color:var(--tx);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}.vatBang button.vatN span{color:var(--tx2)}.vatBang span.vatN{display:inline-flex;align-items:center;min-height:44px;color:var(--tx2)}.vatTong td{font-weight:700;border-top:2px solid var(--line)}.vatX td{background:color-mix(in srgb,var(--warn) 8%,transparent)}.vatCuon{max-height:320px;overflow:auto;background:var(--c2);border-radius:10px;padding:4px 10px}.vatCuon td:first-child{white-space:normal;overflow-wrap:anywhere}.vatCuon code{font-size:13px;color:var(--tx2)}.vatNhac{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border-left:4px solid var(--warn);background:var(--c2);border-radius:0 10px 10px 0}
+.kpi.kpi7{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.vatBang>tbody>tr>td{padding:4px 6px;vertical-align:middle}.vatBang th{padding:8px 6px}.vatBang .r{font-variant-numeric:tabular-nums;white-space:nowrap}.vatBang button.vatN{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px 0 0;background:none;border:0;color:var(--tx);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}.vatBang button.vatN span{color:var(--tx2)}.vatBang span.vatN{display:inline-flex;align-items:center;min-height:44px;color:var(--tx2)}.vatTong td{font-weight:700;border-top:2px solid var(--line)}.vatX td{background:color-mix(in srgb,var(--warn) 8%,transparent)}.vatCuon{max-height:320px;overflow:auto;background:var(--c2);border-radius:10px;padding:4px 10px}.vatCuon td:first-child{white-space:normal;overflow-wrap:anywhere}.vatCuon code{font-size:13px;color:var(--tx2)}@media(max-width:480px){.vatBang>tbody>tr>td,.vatBang th{padding-left:3px;padding-right:3px}.vatBang th{white-space:normal!important;letter-spacing:0!important}.vatBang>tbody>tr>td.r{font-size:14px;letter-spacing:-.01em}.vatBang button.vatN{padding:0;gap:3px}}.vatNhac{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border-left:4px solid var(--warn);background:var(--c2);border-radius:0 10px 10px 0}
 @media(max-width:480px){.kpi.kpi7{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi7>div{container-type:inline-size;min-width:0}
 .kpi7 b{display:block;white-space:nowrap;font-size:clamp(15px,11cqi,24px)!important}
@@ -4613,7 +4613,7 @@ function veBC(){
     '<div><small>Lãi gộp</small><b style="color:var(--ok)">'+tien(lai)+'</b> '+huyHieu_(lai,truocLai)+
       (truocLai?'<span class="sm" style="display:block;opacity:.65">kỳ trước <span style="white-space:nowrap">'+tien(truocLai)+'</span></span>':'')+'</div>'+
     '<div><small>Biên lãi</small><b>'+(hang?(lai/hang*100).toFixed(1):0)+'%</b></div>'+
-    '<div><small>VAT phải nộp (ước tính)</small><b style="color:var(--warn)">'+tien(thueTong.vatRong)+'</b><span class="sm" style="display:block;opacity:.65">8%, 10%, xem khung Thuế VAT</span></div>'+
+    '<div><small>VAT phải nộp (ước tính)</small><b style="color:var(--warn)">'+tien(thueTong.vatRong)+'</b><span class="sm" style="display:block">chia theo mức ở khung Thuế VAT</span></div>'+
     '<div class="k-ok"><small>Lãi sau chi phí và VAT</small><b style="color:'+(sauR>=0?'var(--ok)':'var(--bad)')+'">'+tien(sauR)+'</b></div></div></div>'+
     (function(){   // 15/12/2026 chủ: một hình dễ hiểu từ doanh thu tới phần còn lãi (thay hàng ô Lãi ròng; 30/12 bỏ TNDN). Công thức lãi ròng giữ như 28/10.
       var cd=cdR, nThieu=Object.keys((vatNhom_(ok).x||{mon:{}}).mon).length;
@@ -4629,7 +4629,7 @@ function veBC(){
               Object.keys(cd.khoan).map(function(id){return esc(CPCD[id].ten||'(chưa đặt tên)')+' '+tien(cd.khoan[id])}).join(' · ')+'</div>':'')
           : '<div class="sm mt">Chưa nhập chi phí cố định (tiền nhà, lương…) — vào tab <b>Vận hành</b> → "Chi phí cố định hằng tháng".</div>')+
       '</div>' })()+
-    veBieuDo_(ok)+'<div class="card">'+
+    (ok.length?vatKhung_(ok):'')+veBieuDo_(ok)+'<div class="card">'+
     '<div class="kpi mt"><div'+(ok.length?' class="kpiclick" onclick="xemBCNhom(\'ghiNhan\',\'đơn đã ghi nhận doanh thu\')"':'')+'>'+
       '<small>Số đơn ghi nhận'+(ok.length?' <span class="mui">↗</span>':'')+'</small><b>'+ok.length+'</b> '+
       huyHieu_(ok.length,truocDon)+'</div>'+
@@ -4723,7 +4723,6 @@ function veBC(){
           '<td>'+esc(k)+'</td><td class="r">'+tkht[k].don+'</td><td class="r">'+tien(tkht[k].tong)+'</td></tr>'}).join('')+
       '</table></div>';
   }
-  if(ok.length) h+=vatKhung_(ok);
   if(HIEN_CHI_PHI_BC && chiPhiTrongKy.length){
     h+='<div class="card"><h2>Chi tiết chi phí <a href="#" class="lnk" style="font-size:13px;font-weight:400" '+
       'onclick="toggleChiPhiBC();return false">Đóng lại</a></h2>'+
