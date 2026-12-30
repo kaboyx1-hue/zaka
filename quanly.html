@@ -500,6 +500,7 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px) grayscale(
 .kpi select{width:auto;padding:1px 4px;font-size:12px;margin-left:4px}
 /* 15/12/2026 chủ: "chữ bị tràn, zoom lên hoặc thu nhỏ là co rút" — lưới tự xuống dòng theo bề rộng thật của khung, số co theo bề rộng ô (có sàn) */
 .kpi.kpi7{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.vatBang td,.vatBang th{padding:8px 6px}.vatBang .r{font-variant-numeric:tabular-nums;white-space:nowrap}.vatBang button.vatN{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px 0 0;background:none;border:0;color:var(--tx);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}.vatBang button.vatN span{color:var(--tx2)}.vatBang span.vatN{display:inline-flex;align-items:center;min-height:44px;color:var(--tx2)}.vatTong td{font-weight:700;border-top:2px solid var(--line)}.vatX td{background:color-mix(in srgb,var(--warn) 8%,transparent)}.vatCuon{max-height:320px;overflow:auto;background:var(--c2);border-radius:10px;padding:4px 10px}.vatCuon td:first-child{white-space:normal;overflow-wrap:anywhere}.vatCuon code{font-size:13px;color:var(--tx2)}.vatNhac{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border-left:4px solid var(--warn);background:var(--c2);border-radius:0 10px 10px 0}
 @media(max-width:480px){.kpi.kpi7{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi7>div{container-type:inline-size;min-width:0}
 .kpi7 b{display:block;white-space:nowrap;font-size:clamp(15px,11cqi,24px)!important}
@@ -1739,7 +1740,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261230o';
+var APP_VER='20261230q';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3311,46 +3312,56 @@ function tinhLaiToanBoSO(){
    cách tính cũ). Có gán thuế suất = áp DÙNG CHUNG mức đó cho cả đầu ra lẫn đầu
    vào (đơn giản hoá đã thống nhất với chủ — không tách riêng 2 mức khác nhau).
    Đây là số ƯỚC TÍNH tham khảo nội bộ, không phải số khai thuế chính thức. */
-function tinhThueDong(x){
-  var p=GIA[skuChinh(x.sku)];
-  var vat = (p && p.vat!==null && p.vat!==undefined && p.vat!=='') ? Number(p.vat) : null;
-  var banRa = x.thanhTien || (x.gia*x.sl) || 0;
-  var von = x.tongVon || 0;
-  if(!vat){
-    return {vat:null,doanhThuChuaVAT:banRa,vatDauRa:0,vonChuaVAT:von,vatDauVao:0,vatRong:0,laiGopThat:banRa-von};
-  }
-  var heso=1+vat/100;
-  var doanhThuChuaVAT=banRa/heso, vatDauRa=banRa-doanhThuChuaVAT;
-  var vonChuaVAT=von/heso, vatDauVao=von-vonChuaVAT;
-  return {vat:vat,doanhThuChuaVAT:doanhThuChuaVAT,vatDauRa:vatDauRa,vonChuaVAT:vonChuaVAT,vatDauVao:vatDauVao,
+/* 30/12/2026 chủ: "loại phần tính của thuế tndn, chỉ giữ phần vat 8% và 10% và mặt hàng ko chịu thuế".
+   Mức 8% hết hiệu lực sau 31/12/2026 (NQ 204/2025/QH15, NĐ 174/2025): món khai 8 tính 10% cho đơn từ 01/01/2027, đơn trước đó giữ 8%.
+   Được gia hạn thì chỉ sửa ngày ở VAT8_HET. Trống = chưa khai (khác 0 = không chịu thuế). */
+var VAT8_HET='2026-12-31';
+function vatKhai_(sku){ var p=GIA[skuChinh(sku)], v=p?p.vat:null; return v===null||v===undefined||v===''||!isFinite(Number(v))?null:Number(v) }
+function vatMuc_(sku,iso){ var v=vatKhai_(sku); return v===8&&String(iso||'')>VAT8_HET?10:v }
+function tinhThueDong(x,iso){
+  var vat=vatMuc_(x.sku,iso), banRa=x.thanhTien||(x.gia*x.sl)||0, von=x.tongVon||0, heso=1+(vat||0)/100;
+  var doanhThuChuaVAT=banRa/heso, vatDauRa=banRa-doanhThuChuaVAT, vonChuaVAT=von/heso, vatDauVao=von-vonChuaVAT;
+  return {vat:vat,banRa:banRa,doanhThuChuaVAT:doanhThuChuaVAT,vatDauRa:vatDauRa,vonChuaVAT:vonChuaVAT,vatDauVao:vatDauVao,
     vatRong:vatDauRa-vatDauVao,laiGopThat:doanhThuChuaVAT-vonChuaVAT};
 }
-/* 15/12/2026 chủ: "chưa có lãi sau thuế và tndn". Thuế suất TNDN chung mọi máy QL (CAI_DAT_QL 'tndn'), mặc định 20%. */
-function tndnSuat_(){ var v=Number(get('tndn',20)); return [15,17,20].indexOf(v)>=0?v:20 }
-function vongTien_(dt,ds){   // ds: [{ten,v,mau,bam}] — phần tiền; dt = doanh thu. Lãi sau thuế ≤ 0 thì không vẽ phần lãi, giữa vòng ghi Lỗ.
+function vongTien_(dt,ds){   // ds: [{ten,v,mau,bam}] — phần tiền; dt = doanh thu. Phần cuối (lãi) ≤ 0 thì không vẽ phần lãi, giữa vòng ghi Lỗ.
   var lai=ds[ds.length-1], lo=lai.v<=0, pt=ds.filter(function(x){ return x.v>0&&!(lo&&x===lai) }), tong=pt.reduce(function(a,x){ return a+x.v },0)||1, d100=dt||1;
   var ph=pt.map(function(x){ return x.v/d100*1000 }), tr=ph.map(Math.floor), du=(lo?Math.round(tong/d100*1000):1000)-tr.reduce(function(a,b){ return a+b },0);
   ph.map(function(x,i){ return [x-tr[i],i] }).sort(function(a,b){ return b[0]-a[0] }).slice(0,Math.max(0,du)).forEach(function(x){ tr[x[1]]++ });   // làm tròn để tổng đúng 100,0đ
   var so=function(n){ return (n/10).toFixed(1).replace('.',',')+'đ' }, C=2*Math.PI*40, k=0, gap=pt.length>1?1:0;
   var cung=pt.map(function(x,i){ var dai=x.v/tong*C, s='<circle class="vg-p" data-i="'+i+'" cx="50" cy="50" r="40" fill="none" stroke="'+x.mau+'" stroke-width="15" stroke-dasharray="'+Math.max(.4,dai-gap).toFixed(3)+' '+(C-Math.max(.4,dai-gap)).toFixed(3)+'" stroke-dashoffset="'+(-k).toFixed(3)+'" onmouseenter="vgSang_(this,'+i+')" onmouseleave="vgSang_(this,-1)"><title>'+esc(x.ten)+': '+tien(x.v)+'</title></circle>'; k+=dai; return s }).join('');
   var giua=lo?'<text x="50" y="45" text-anchor="middle" font-size="7" fill="var(--tx2)">Lỗ</text><text x="50" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="var(--bad)">'+so(Math.round(-lai.v/d100*1000))+'</text>'
-    :'<text x="50" y="45" text-anchor="middle" font-size="6.5" fill="var(--tx2)">Lãi sau thuế</text><text x="50" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)">'+so(tr[pt.indexOf(lai)])+'</text>';
+    :'<text x="50" y="45" text-anchor="middle" font-size="6.5" fill="var(--tx2)">Còn lãi</text><text x="50" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)">'+so(tr[pt.indexOf(lai)])+'</text>';
   return '<div class="vg"><svg viewBox="0 0 100 100" role="img" aria-label="100 đồng bán ra chia về đâu"><g transform="rotate(-90 50 50)">'+cung+'</g>'+giua+'</svg><div class="vg-l">'+
     pt.map(function(x,i){ return '<div data-i="'+i+'" onmouseenter="vgSang_(this,'+i+')" onmouseleave="vgSang_(this,-1)"'+(x.bam?' onclick="'+x.bam+'"':'')+'><i style="background:'+x.mau+'"></i><span>'+esc(x.ten)+'</span><b>'+so(tr[i])+'</b><small>'+tien(x.v)+'</small></div>' }).join('')+
-    (lo?'<div><i style="background:transparent;border:1px dashed var(--bad)"></i><span>Lỗ sau thuế</span><b style="color:var(--bad)">− '+so(Math.round(-lai.v/d100*1000))+'</b><small>'+tien(lai.v)+'</small></div>':'')+'</div></div>';
+    (lo?'<div><i style="background:transparent;border:1px dashed var(--bad)"></i><span>Lỗ</span><b style="color:var(--bad)">− '+so(Math.round(-lai.v/d100*1000))+'</b><small>'+tien(lai.v)+'</small></div>':'')+'</div></div>';
 }
 function vgSang_(el,i){ var g=el.closest('.vg'); g.classList.toggle('sang',i>=0); g.querySelectorAll('[data-i]').forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-i')==i) }) }
 function tinhThueDon(d){
   var t={doanhThuChuaVAT:0,vatDauRa:0,vatDauVao:0,vatRong:0,laiGopThat:0};
   (d.dong||[]).forEach(function(x){
-    var r=tinhThueDong(x);
+    var r=tinhThueDong(x,d.iso);
     t.doanhThuChuaVAT+=r.doanhThuChuaVAT; t.vatDauRa+=r.vatDauRa; t.vatDauVao+=r.vatDauVao;
     t.vatRong+=r.vatRong; t.laiGopThat+=r.laiGopThat;
   });
-  t.tndn=Math.max(0,t.laiGopThat)*tndnSuat_()/100;
-  t.loiNhuanSauThue=t.laiGopThat-t.tndn;
   return t;
 }
+/* Khung VAT ở Báo cáo: mỗi mức một dòng, cộng lại đúng bằng doanh thu ghi nhận. Bấm một dòng thì xem được từng món. */
+var VAT_MO='';
+function vatNhom_(ds){ var N={}; ds.forEach(function(d){ (d.dong||[]).forEach(function(x){ var r=tinhThueDong(x,d.iso), k=r.vat===null?'x':String(r.vat), sk=skuChinh(x.sku), n=N[k]=N[k]||{k:k,dt:0,chua:0,ra:0,vao:0,rong:0,tu8:0,mon:{}}, m=n.mon[sk]=n.mon[sk]||{sku:sk,ten:(GIA[sk]||{}).ten||x.ten,dt:0,rong:0};
+    n.dt+=r.banRa; n.chua+=r.doanhThuChuaVAT; n.ra+=r.vatDauRa; n.vao+=r.vatDauVao; n.rong+=r.vatRong; m.dt+=r.banRa; m.rong+=r.vatRong; if(r.vat===10&&vatKhai_(x.sku)===8) n.tu8+=r.banRa }) }); return N }
+function vatTen_(k){ return k==='x'?'Chưa khai VAT':k==='0'?'Không chịu thuế':k+'%' }
+function vatMoRa_(k){ VAT_MO=VAT_MO===k?'':k; veBC(); var e=document.querySelector('.vatN[aria-expanded=true]')||document.querySelector('.vatBang button'); if(e) e.focus({preventScroll:true}) }
+function vatKhaiO_(){ LOC_CS={}; tab('gia'); csChon_('vat','x') }
+function vatKhung_(ds){ var N=vatNhom_(ds), ks=['8','10','0'].concat(Object.keys(N).filter(function(k){ return ['8','10','0','x'].indexOf(k)<0 }).sort(function(a,b){ return a-b })), t={dt:0,chua:0,ra:0,vao:0,rong:0,mon:0}; if(N.x) ks.push('x');
+  Object.keys(N).forEach(function(k){ ['dt','chua','ra','vao','rong'].forEach(function(f){ t[f]+=N[k][f] }); t.mon+=Object.keys(N[k].mon).length });
+  var dong=ks.map(function(k){ var n=N[k], so=n?Object.keys(n.mon).length:0, mo=VAT_MO===k&&so, L=!mo?'':'<tr class="vatCt"><td colspan="4"><div class="vatCuon"><table>'+Object.keys(n.mon).map(function(m){ return n.mon[m] }).sort(function(a,b){ return b.dt-a.dt }).map(function(m){ return '<tr><td>'+esc(m.ten)+' <code>'+esc(m.sku)+'</code></td><td class="r">'+tien(m.dt)+'</td></tr>' }).join('')+'</table></div></td></tr>';
+    return '<tr'+(k==='x'?' class="vatX"':'')+'><td>'+(so?'<button type="button" class="vatN" aria-expanded="'+!!mo+'" onclick="vatMoRa_(\''+k+'\')">'+vatTen_(k)+'<span aria-hidden="true">'+(mo?'▴':'▾')+'</span></button>':'<span class="vatN">'+vatTen_(k)+'</span>')+'</td><td class="r">'+so+'</td><td class="r">'+tien(n?n.dt:0)+'</td><td class="r"><b>'+(k==='x'?'chưa tính':tien(n?n.rong:0))+'</b></td></tr>'+L }).join('');
+  return '<div class="card" id="vatKhung"><h2>Thuế VAT (ước tính)</h2><table class="vatBang"><tr><th>Mức</th><th class="r">Số món</th><th class="r">Doanh thu</th><th class="r">VAT phải nộp</th></tr>'+dong+
+    '<tr class="vatTong"><td>Cộng</td><td class="r">'+t.mon+'</td><td class="r">'+tien(t.dt)+'</td><td class="r">'+tien(t.rong)+'</td></tr></table>'+
+    (N.x?'<div class="vatNhac"><span><b>'+Object.keys(N.x.mon).length+' món đã bán chưa khai VAT</b>, doanh thu '+tien(N.x.dt)+'. Số VAT phải nộp ở trên chưa có phần này.</span><button type="button" class="btn" onclick="vatKhaiO_()">Khai ở Bảng giá</button></div>':'')+
+    (N['10']&&N['10'].tu8?'<div class="sm mt">Dòng 10% có '+tien(N['10'].tu8)+' của món khai 8%: mức 8% chỉ áp dụng tới hết 31/12/2026, đơn từ 01/01/2027 tính 10%. Không phải sửa Bảng giá.</div>':'')+
+    '<div class="sm mt">Doanh thu chưa VAT '+tien(t.chua)+'. VAT đầu ra '+tien(t.ra)+' trừ VAT đầu vào '+tien(t.vao)+'. Chỉ để xem trong cửa hàng, không phải số khai thuế. Món có mặt ở hai mức thì đếm ở cả hai dòng.</div></div>' }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 /* SỬA 11/09/2026 — CHỮ Đ KHÔNG ĐƯỢC BỎ DẤU, GÕ "dau nanh" KHÔNG RA "đậu nành".
@@ -4510,7 +4521,7 @@ function veBC(){
   var choGN=tinhDuoc.filter(function(d){return !daGhiNhan(d)});
   if(!SO.length){$('bc').innerHTML='<div class="card"><div class="empty">Chưa có đơn nào. Sang tab Nạp đơn.</div></div>';return}
   var hang=0,von=0,ship=0,giam=0,phiChanh=0,shipShop=0,kenh={},loaiSi={},nv={},br={},sp={},shp={},htt={},tkht={};
-  var thueTong={doanhThuChuaVAT:0,vatDauRa:0,vatDauVao:0,vatRong:0,laiGopThat:0,tndn:0,loiNhuanSauThue:0};
+  var thueTong={doanhThuChuaVAT:0,vatDauRa:0,vatDauVao:0,vatRong:0,laiGopThat:0};
   ok.forEach(function(d){
     hang+=d.tienHang;von+=d.von;ship+=d.ship;giam+=d.giam;phiChanh+=(d.phiChanh||0);shipShop+=(d.shipShop||0);
     var th=tinhThueDon(d);
@@ -4584,7 +4595,7 @@ function veBC(){
     return esc(d.khach||'(khách lẻ)')+' '+tien(f(d)) }).join(' · ') };
   BC_NHOM={daThu:daThuDs.map(function(d){return d.ma}),no:noDs.map(function(d){return d.ma}),ghiNhan:ok.map(function(d){return d.ma}),choGN:choGN.map(function(d){return d.ma}),huy:huy.map(function(d){return d.ma})};
   var khR=KY==='tuychinh'?[TU_NGAY||khoangKy_('tatca')[0], DEN_NGAY||'']:khoangKy_(KY), cdR=cpCoDinhKy_(khR[0],khR[1]),
-      rongR=lai-phiChanh-shipShop-tongChiPhi-cdR.tong, suR=tndnSuat_(), truocR=rongR-thueTong.vatRong, tnR=Math.max(0,truocR)*suR/100, sauR=truocR-tnR;
+      rongR=lai-phiChanh-shipShop-tongChiPhi-cdR.tong, sauR=rongR-thueTong.vatRong;
   var h='<div class="bcGd"></div>'+
     '<div class="card"><div class="chips" style="margin:-4px 0 12px">'+
     KYS_CHUNG.map(function(k){return '<button class="chip'+(KY===k[0]?' on':'')+'" onclick="datKy(\''+k[0]+'\')">'+k[1]+'</button>'}).join('')+
@@ -4602,20 +4613,17 @@ function veBC(){
     '<div><small>Lãi gộp</small><b style="color:var(--ok)">'+tien(lai)+'</b> '+huyHieu_(lai,truocLai)+
       (truocLai?'<span class="sm" style="display:block;opacity:.65">kỳ trước <span style="white-space:nowrap">'+tien(truocLai)+'</span></span>':'')+'</div>'+
     '<div><small>Biên lãi</small><b>'+(hang?(lai/hang*100).toFixed(1):0)+'%</b></div>'+
-    '<div><small>Lãi trước thuế</small><b'+(truocR<0?' style="color:var(--bad)"':'')+'>'+tien(truocR)+'</b><span class="sm" style="display:block;opacity:.65">đã trừ chi phí, VAT</span></div>'+
-    '<div><small>Thuế TNDN<select aria-label="Thuế suất TNDN" onchange="set(\'tndn\',Number(this.value));veBC()">'+[15,17,20].map(function(x){ return '<option value="'+x+'"'+(x===suR?' selected':'')+'>'+x+'%</option>' }).join('')+'</select></small><b>'+tien(tnR)+'</b></div>'+
-    '<div class="k-ok"><small>Lãi sau thuế</small><b style="color:'+(sauR>=0?'var(--ok)':'var(--bad)')+'">'+tien(sauR)+'</b></div></div></div>'+
-    (function(){   // 15/12/2026 chủ: một hình dễ hiểu từ doanh thu tới lãi sau thuế (thay hàng ô Lãi ròng). Công thức lãi ròng giữ như 28/10.
-      var cd=cdR, thieu={};
-      ok.forEach(function(d){ (d.dong||[]).forEach(function(x){ var g=GIA[skuChinh(x.sku)]; if(!g||g.vat===null||g.vat===undefined||g.vat==='') thieu[skuChinh(x.sku)]=1 }) });
-      var nThieu=Object.keys(thieu).length;
+    '<div><small>VAT phải nộp (ước tính)</small><b style="color:var(--warn)">'+tien(thueTong.vatRong)+'</b><span class="sm" style="display:block;opacity:.65">8%, 10%, xem khung Thuế VAT</span></div>'+
+    '<div class="k-ok"><small>Lãi sau chi phí và VAT</small><b style="color:'+(sauR>=0?'var(--ok)':'var(--bad)')+'">'+tien(sauR)+'</b></div></div></div>'+
+    (function(){   // 15/12/2026 chủ: một hình dễ hiểu từ doanh thu tới phần còn lãi (thay hàng ô Lãi ròng; 30/12 bỏ TNDN). Công thức lãi ròng giữ như 28/10.
+      var cd=cdR, nThieu=Object.keys((vatNhom_(ok).x||{mon:{}}).mon).length;
       var cpG=phiChanh+shipShop+tongChiPhi+cd.tong;
       return '<div class="card lr"><h2 style="margin-bottom:12px">100 đồng bán ra chia về đâu</h2>'+
         vongTien_(hang,[{ten:'Giá vốn',v:von,mau:'color-mix(in srgb,var(--tx2) 75%,var(--c2))'},{ten:'Chi phí',v:cpG,mau:'var(--info)',bam:chiPhiTrongKy.length?'toggleChiPhiBC()':''},
-          {ten:'VAT phải nộp (ước tính)',v:thueTong.vatRong,mau:'var(--warn)'},{ten:'Thuế TNDN '+suR+'%',v:tnR,mau:'var(--bad)'},{ten:'Lãi sau thuế',v:sauR,mau:'var(--ok)'}])+
+          {ten:'VAT phải nộp (ước tính)',v:thueTong.vatRong,mau:'var(--warn)'},{ten:'Lãi sau chi phí và VAT',v:sauR,mau:'var(--ok)'}])+
         (cpG?'<div class="sm mt">Chi phí gồm: chành xe '+tien(phiChanh)+' · ship shop chịu '+tien(shipShop)+' · chi phí phát sinh '+tien(tongChiPhi)+' · chi phí cố định '+tien(cd.tong)+'.</div>':'')+
         '<div class="sm mt">VAT phải nộp ước tính theo thuế suất của từng món ở Bảng giá: (giá bán − vốn) × VAT/(1+VAT), vì giá bán và vốn đều đã gồm VAT.'+
-        (nThieu?' <b style="color:var(--warn)">'+nThieu+' món đã bán chưa có VAT</b> nên tính như 0%.':'')+' TNDN thật tính theo cả năm, số này để tham khảo. Khoản bằng 0 không vẽ.</div>'+
+        (nThieu?' <b style="color:var(--warn)">'+nThieu+' món đã bán chưa khai VAT</b> nên chưa tính VAT cho các món đó.':'')+' Khoản bằng 0 không vẽ.</div>'+
         (Object.keys(CPCD).length
           ? (cd.tong?'<div class="sm mt">Chi phí cố định chia đều theo ngày trong kỳ (tới hôm nay): '+
               Object.keys(cd.khoan).map(function(id){return esc(CPCD[id].ten||'(chưa đặt tên)')+' '+tien(cd.khoan[id])}).join(' · ')+'</div>':'')
@@ -4715,17 +4723,7 @@ function veBC(){
           '<td>'+esc(k)+'</td><td class="r">'+tkht[k].don+'</td><td class="r">'+tien(tkht[k].tong)+'</td></tr>'}).join('')+
       '</table></div>';
   }
-  if(thueTong.vatDauRa||thueTong.vatDauVao){
-    h+='<div class="card"><h2>Thuế (ước tính)</h2>'+
-      '<div class="sm" style="margin-bottom:6px">Tham khảo nội bộ — tính từ thuế suất VAT đã gán ở tab Bảng giá, không phải số khai thuế chính thức. Sản phẩm chưa gán thuế suất coi như 0%, không tính vào đây.</div>'+
-      '<div class="kpi"><div><small>Doanh thu chưa VAT</small><b>'+tien(thueTong.doanhThuChuaVAT)+'</b></div>'+
-      '<div><small>VAT đầu ra</small><b>'+tien(thueTong.vatDauRa)+'</b></div>'+
-      '<div><small>VAT đầu vào</small><b>'+tien(thueTong.vatDauVao)+'</b></div></div>'+
-      '<div class="kpi mt"><div><small>VAT ròng phải nộp</small><b style="color:var(--warn)">'+tien(thueTong.vatRong)+'</b></div>'+
-      '<div><small>Lãi gộp thật</small><b>'+tien(thueTong.laiGopThat)+'</b></div></div>'+
-      '<div class="sm mt">Thuế TNDN và lãi sau thuế (đã trừ chi phí) xem ở khung <b>Lãi ròng</b> phía trên.</div>'+
-      '</div>';
-  }
+  if(ok.length) h+=vatKhung_(ok);
   if(HIEN_CHI_PHI_BC && chiPhiTrongKy.length){
     h+='<div class="card"><h2>Chi tiết chi phí <a href="#" class="lnk" style="font-size:13px;font-weight:400" '+
       'onclick="toggleChiPhiBC();return false">Đóng lại</a></h2>'+
@@ -5328,14 +5326,14 @@ function ctDon(ma){
     '<th class="r">Giá bán</th><th class="r">Thành tiền</th><th class="r">Giá vốn</th><th class="r">Lãi</th>'+
     '<th class="r">VAT</th><th class="r">VAT ròng</th></tr>'+
     d.dong.map(function(x){
-      var th=tinhThueDong(x);
+      var th=tinhThueDong(x,d.iso);
       return '<tr><td>'+esc(x.ten)+'<div class="sm" style="opacity:.7"><code>'+esc(x.sku||'')+'</code>'+(skuChinh(x.sku)!==x.sku?' → '+esc(skuChinh(x.sku)):'')+(GIA[skuChinh(x.sku)]?(GIA[skuChinh(x.sku)].ngung?' · <b style="color:var(--warn)">ngừng bán</b>':''):' · <b style="color:var(--bad)">không có trong bảng giá</b>')+'</div></td><td>'+esc(x.dv)+
       '</td><td class="r">'+x.sl+'</td>'+
       (tgGiaoCua(d)==='DU'?'':'<td class="r" style="color:var(--warn)">'+daGiaoDong(d,x)+'</td>')+
       '<td class="r">'+tien(x.gia)+'</td><td class="r">'+tien(x.thanhTien||x.gia*x.sl)+
       '</td><td class="r">'+tien(x.von)+
       '</td><td class="r" style="color:var(--ok)">'+tien(x.lai)+'</td>'+
-      '<td class="r">'+(th.vat!=null?th.vat+'%':'<span class="sm">chưa gán</span>')+'</td>'+
+      '<td class="r">'+(th.vat===0?'<span class="sm">không chịu</span>':th.vat!=null?th.vat+'%':'<span class="sm">chưa khai</span>')+'</td>'+
       '<td class="r">'+(th.vat!=null?tien(th.vatRong):'—')+'</td></tr>'}).join('')+'</table>'+
     (function(){
       var t=tinhThueDon(d);
@@ -5345,9 +5343,7 @@ function ctDon(ma){
         '<div class="sm" style="margin-top:4px">Doanh thu chưa VAT: <b>'+tien(t.doanhThuChuaVAT)+'</b>'+
         ' · VAT đầu ra: <b>'+tien(t.vatDauRa)+'</b> · VAT đầu vào: <b>'+tien(t.vatDauVao)+'</b>'+
         ' · <b style="color:var(--warn)">VAT ròng phải nộp: '+tien(t.vatRong)+'</b></div>'+
-        '<div class="sm" style="margin-top:4px">Lãi gộp thật (đã bóc VAT cả 2 vế): <b>'+tien(t.laiGopThat)+'</b>'+
-        ' · TNDN ước tính ('+tndnSuat_()+'%): <b>'+tien(t.tndn)+'</b>'+
-        ' · <b style="color:var(--ok)">Lợi nhuận sau thuế ước tính: '+tien(t.loiNhuanSauThue)+'</b></div></div>';
+        '<div class="sm" style="margin-top:4px">Lãi của đơn sau VAT (chưa trừ chành, ship): <b>'+tien(t.laiGopThat)+'</b></div></div>';
     })()+
     ((d.dot||[]).length?'<div class="sm" style="margin-top:7px"><b style="color:var(--tx)">Các đợt giao:</b><br>'+
       d.dot.map(function(o){return '• Đợt '+o.n+': '+o.so+' món · '+esc(o.luc||'')+' · '+esc(o.nguoi||'')+
@@ -10380,6 +10376,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261230q', ngay:'30/12/2026', ten:'Báo cáo chỉ còn VAT', muc:[['sua','Báo cáo bỏ phần thuế thu nhập doanh nghiệp. Số cuối là <b>Lãi sau chi phí và VAT</b>.'],['moi','Khung <b>Thuế VAT</b> chia rõ 8%, 10%, không chịu thuế và chưa khai. Bấm vào từng dòng để xem món nào.'],['moi','Món khai 8%: đơn từ 01/01/2027 tự tính 10%, đơn cũ giữ 8%, không phải sửa Bảng giá.']]},
  {ban:'20261230o', ngay:'30/12/2026', ten:'Sửa cân thức ăn thường sỉ', muc:[['sua','<b>Xếp chuyến</b>: Thức ăn thường sỉ 1kg tính đúng 1 kg mỗi túi (trước tính nửa kg).']]},
  {ban:'20261230j', ngay:'30/12/2026', ten:'Đơn hẹn chiều', muc:[['sua','<b>Xếp chuyến</b>: đơn ghi <b>Hẹn: chiều</b> được nhận đúng là đơn buổi chiều, máy không xếp đi buổi sáng nữa.']]},
  {ban:'20261230e', ngay:'30/12/2026', ten:'Mã QR để trống nội dung', muc:[['sua','Gõ số ở các ô (giá, số tài khoản…) không còn bị màn mã PIN nghe nhầm.'],['sua','<b>Mã QR</b> không ghi sẵn nội dung nữa, ngân hàng tự điền tên người chuyển để kế toán dò ra khách.']]},
