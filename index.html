@@ -1306,7 +1306,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261230a';
+var APP_VER='20261230b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -7608,6 +7608,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261230b', ngay:'30/12/2026', ten:'Người giao mới hiện ngay', muc:[['sua','<b>Xếp chuyến</b>: thêm shipper mới ở Nhân sự thì hộp Người giao và bản đồ đang mở tự hiện tên, không phải đóng mở lại.']]},
  {ban:'20261230a', ngay:'30/12/2026', ten:'Xếp chuyến dùng chung', muc:[['moi','<b>Danh sách chờ xếp chuyến</b> và các chuyến nay dùng chung mọi máy: bạn gom đơn ở máy này, quản lý mở máy của họ là thấy để sắp. Đơn đang gom dở tự gửi lên, không phải gom lại.']]},
  {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Có hàng móp, rách, cận date: bấm <b>+ Thanh lý</b> trên thẻ món, điền giá, số lượng, dấu nhận biết. Lưu xong bán được ngay, không cần tạo mã mới. Nhớ viết mã lô máy cấp lên hàng.'],['moi','Món có hàng thanh lý hiện thêm ô viền đỏ <b>THANH LÝ</b> kèm mã lô, dấu nhận biết, giá và số còn lại. Bấm đúng ô đó khi khách lấy hàng thanh lý; ô thường vẫn là hàng mới, giá thường.'],['moi','Đơn, phiếu soạn hàng, phiếu giao và hình chép đều ghi rõ <b>THANH LÝ</b> + mã lô để lấy đúng hàng.']]},
  {ban:'20261229p', ngay:'29/12/2026', ten:'Chọn loại khách khi lên đơn', muc:[['moi','Đơn mới phải chọn <b>Loại khách</b> rồi mới lưu được. Khách sỉ chia 3 loại: Sỉ hamster, Sỉ mèo chó, Sỉ tổng hợp. Khách cũ thì máy điền sẵn theo hồ sơ; chọn khác hồ sơ thì máy hỏi có đổi hồ sơ không.'],['moi','Máy bán tại quầy đặt sẵn <b>Khách lẻ vãng lai</b>, khỏi phải chọn.'],['moi','Khách lẻ hiện ngay <b>hạng</b> theo tiền mua 12 tháng gần nhất. Loại khách và hạng không làm đổi giá.']]},
