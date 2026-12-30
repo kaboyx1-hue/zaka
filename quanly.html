@@ -1739,7 +1739,7 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261230b';
+var APP_VER='20261230e';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
 (function(){
@@ -3550,11 +3550,11 @@ var TK=get('tk',[]);       // danh sách tài khoản nhận chuyển khoản: {
 var CPCD=get('cpcd',{});
 /* 23/12/2026: tài khoản nhận của mã QR — chỉ máy quản lý đặt, CAI_DAT_QL 'qrtk' phát xuống máy NV kèm bảng giá. */
 /* 29/12/2026: mã QR XEM THỬ ngay sau khi Lưu, để chủ quét bắt gõ nhầm số trước khi khách chuyển tiền. Hai hàm dưới CHÉP Y HỆT index.html (cùng cách dựng mã như máy nhân viên). */
-var QR_ND='Thanh toan don hang';
+/* Chủ 30/12: để trống nội dung cho ngân hàng tự điền tên người chuyển, kế toán mới dò được (trước ghi sẵn "Thanh toan don hang"). */
 function vietQR_(bin,stk,tien){
   var f=function(i,v){return i+('0'+v.length).slice(-2)+v};
   var p=f('00','01')+f('01','12')+f('38',f('00','A000000727')+f('01',f('00',bin)+f('01',stk))+f('02','QRIBFTTA'))+
-    f('53','704')+f('54',String(tien))+f('58','VN')+f('62',f('08',QR_ND))+'6304', c=0xFFFF;
+    f('53','704')+f('54',String(tien))+f('58','VN')+'6304', c=0xFFFF;
   for(var i=0;i<p.length;i++){ c^=p.charCodeAt(i)<<8; for(var j=0;j<8;j++) c=(c&0x8000?(c<<1)^0x1021:c<<1)&0xFFFF }
   return p+('000'+c.toString(16).toUpperCase()).slice(-4);
 }
@@ -10380,6 +10380,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261230e', ngay:'30/12/2026', ten:'Mã QR để trống nội dung', muc:[['sua','<b>Mã QR</b> không ghi sẵn nội dung nữa, ngân hàng tự điền tên người chuyển để kế toán dò ra khách.']]},
  {ban:'20261230b', ngay:'30/12/2026', ten:'Người giao mới hiện ngay', muc:[['sua','<b>Xếp chuyến</b>: thêm shipper mới ở Nhân sự thì hộp Người giao và bản đồ đang mở tự hiện tên, không phải đóng mở lại.']]},
  {ban:'20261230a', ngay:'30/12/2026', ten:'Chuyến giao', muc:[['moi','Mục mới <b>Chuyến giao</b>: thấy ngay các đơn nhân viên đã gom ở máy của họ, mở bản đồ để sắp chuyến. Sắp ở máy nào thì máy kia cũng thấy.']]},
  {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Bấm một món ở Bảng giá → <b>Khai lô thanh lý</b> (hoặc Công cụ → Hàng thanh lý) để xem ai khai lô nào, còn mấy, sửa giá, dừng bán. Nhân viên cũng tự khai được; lô nào giá dưới vốn thì tab Cần làm báo. Không phải tạo mã mới; máy nhân viên hiện ô riêng, bán đủ số thì tự ẩn.']]},

@@ -1141,6 +1141,13 @@ body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum
 <!-- Đánh dấu ĐÃ THU nhanh (nút ở thẻ đơn) — trước đây dùng prompt() của trình
      duyệt liệt kê 4 gợi ý bằng chữ, giờ đổi thành dropdown thật chỉ 2 lựa chọn
      theo đúng yêu cầu chủ: Tiền mặt hoặc Chuyển khoản. */ -->
+<dialog id="dlgHoiCK" aria-labelledby="hoiCKTen">
+  <button class="dlgX" onclick="document.getElementById('dlgHoiCK').close()" title="Đóng">✕</button>
+  <h2 id="hoiCKTen" style="margin:0 40px 4px 0">Khách chuyển khoản vào đâu?</h2>
+  <p class="sm" style="margin:0 0 12px">Chỉ để quyết định có kèm mã QR hay không, không đổi thanh toán của đơn.</p>
+  <button type="button" class="btn btn-main" style="width:100%;min-height:48px" onclick="traLoiCK_(true)">CK Cty, kèm mã QR</button>
+  <button type="button" class="btn" style="width:100%;min-height:48px;margin-top:8px" onclick="traLoiCK_(false)">CK HKD, không có mã</button>
+</dialog>
 <dialog id="dlgQR">
   <button class="dlgX" onclick="document.getElementById('dlgQR').close()" title="Đóng">✕</button>
   <h2 style="margin:0 0 4px">Quét để chuyển khoản</h2>
@@ -1306,7 +1313,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261230b';
+var APP_VER='20261230e';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -4304,7 +4311,16 @@ function canhGio_(){
   var h=document.querySelector('header'); if(h&&h.offsetHeight) document.documentElement.style.setProperty('--dau',h.offsetHeight+'px');
   if(!GIO_OB&&p&&window.ResizeObserver){ GIO_OB=new ResizeObserver(canhGio_); GIO_OB.observe(p); setInterval(veTabNhap,30000) }
 }
-function moQRDon_(ma){ var d=getDon(ma); if(!d) return; veQR_($('qrLon'),'CK Cty',conThuDon(d)); $('dlgQR').showModal() }
+function moQRDon_(ma){ var d=getDon(ma); if(d) moQR_([d]) }
+/* Chủ 30/12: "trước khi bấm in mã QR thêm lớp hỏi ck hkd hay cty thì mới xuất bill có QR hay không". Chỉ hỏi để xuất hình, KHÔNG đổi hình thức thanh toán của đơn.
+   Đơn đã ghi rõ CK Cty / CK HKD, đã thu đủ, hoặc máy chưa có tài khoản thì khỏi hỏi. */
+var HOI_CK=null;
+function hoiCK_(ds,xong){ if(!(qrTK_()||{})['CK Cty']||!ds.some(function(d){return conThuDon(d)>0})) return xong(false);
+  if(ds.some(function(d){return d.ttHt==='CK HKD'})) return xong(false); if(ds.every(function(d){return d.ttHt==='CK Cty'})) return xong(true);
+  HOI_CK=xong; $('dlgHoiCK').showModal() }
+function traLoiCK_(cty){ var f=HOI_CK; HOI_CK=null; $('dlgHoiCK').close(); if(f) f(cty) }
+function moQR_(ds){ hoiCK_(ds,function(cty){ if(!cty) return alert('CK HKD không kèm mã QR. Muốn gửi bill thì bấm Chép hình đơn, hình sẽ không có mã.');
+  veQR_($('qrLon'),'CK Cty',ds.reduce(function(a,d){return a+conThuDon(d)},0)); $('dlgQR').showModal() }) }
 /* Các nút trên thanh chọn đơn (chủ 22/12): một đơn thì y như trên thẻ; nhiều đơn thì gộp. */
 function fabNhan_(nut){ var t=nut.textContent; setTimeout(function(){ nut.textContent=t },2500) }
 function fabQR_(mas){
@@ -4313,7 +4329,7 @@ function fabQR_(mas){
   var hkd=ds.filter(function(d){return d.ttHt==='CK HKD'}); if(hkd.length){ alert('Đơn CK HKD không dùng mã QR: '+hkd.map(function(d){return maHien_(d.ma)}).join(', ')); return }
   var tong=ds.reduce(function(a,d){return a+conThuDon(d)},0);
   if(!(tong>0)){ alert('Các đơn đang chọn đã thu đủ.'); return }
-  veQR_($('qrLon'),'CK Cty',tong); $('dlgQR').showModal();
+  moQR_(ds);
 }
 /* Phường/xã mới → khu cũ, tính từ ranh giới OpenStreetMap (ODbL, © OpenStreetMap contributors), ≥85% diện tích. Khoá '' = vắt nhiều khu: ghi tên phường. */
 var VD_PHUONG={}, VD_PH_RE;
@@ -4476,7 +4492,10 @@ function ghepHinh_(the,dau){
 }
 function fabHinh_(mas,nut){
   var ds=mas.map(getDon).filter(Boolean); if(!ds.length) return;
-  var cv=ds.length>1?ghepHinh_(xepQuan_(ds).map(function(x){return {cv:veAnhDon_(x.d,true),q:x.q}}),ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0))):veAnhDon_(ds[0]);
+  if(ds.length>1) return chepHinh_(ghepHinh_(xepQuan_(ds).map(function(x){return {cv:veAnhDon_(x.d,true),q:x.q}}),ds.length+' đơn · Tổng '+tien(ds.reduce(function(a,d){return a+(d.tong||0)},0))),nut);
+  hoiCK_(ds,function(cty){ chepHinh_(veAnhDon_(ds[0],!cty),nut) });
+}
+function chepHinh_(cv,nut){
   fabNhan_(nut);
   var cho=$('qrLon'); cho.innerHTML='';   // máy không cho chép thì ảnh hiện trong hộp này
   chepAnh_(nut,cv,cho);
@@ -6653,11 +6672,11 @@ function veShipperList(){
    Đơn cũ ghi "Chuyển khoản" (trước 15/09) giữ nguyên y hệt, không viết lại. */
 /* Mã VietQR (chuẩn NAPAS 247) tạo ngay trên máy, không gọi dịch vụ ngoài. Tài khoản đọc từ cài đặt 'qrtk'
    {'CK Cty':{bin,stk,ten}} — KHÔNG ghi cứng số tài khoản vào mã (repo công khai). Chưa cài thì không hiện gì. */
-var QR_ND='Thanh toan don hang';
+/* Chủ 30/12: để trống nội dung cho ngân hàng tự điền tên người chuyển, kế toán mới dò được (trước ghi sẵn "Thanh toan don hang"). */
 function vietQR_(bin,stk,tien){
   var f=function(i,v){return i+('0'+v.length).slice(-2)+v};
   var p=f('00','01')+f('01','12')+f('38',f('00','A000000727')+f('01',f('00',bin)+f('01',stk))+f('02','QRIBFTTA'))+
-    f('53','704')+f('54',String(tien))+f('58','VN')+f('62',f('08',QR_ND))+'6304', c=0xFFFF;
+    f('53','704')+f('54',String(tien))+f('58','VN')+'6304', c=0xFFFF;
   for(var i=0;i<p.length;i++){ c^=p.charCodeAt(i)<<8; for(var j=0;j<8;j++) c=(c&0x8000?(c<<1)^0x1021:c<<1)&0xFFFF }
   return p+('000'+c.toString(16).toUpperCase()).slice(-4);
 }
@@ -6705,7 +6724,7 @@ function veQR_(el,ht,tienQR){
   var M=qrMaTran_(vietQR_(tk.bin,tk.stk,tienQR)); if(!M){ el.innerHTML=''; return }
   var d=''; M.forEach(function(h,r){h.forEach(function(x,c){ if(x) d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z' })});
   el.innerHTML='<svg viewBox="0 0 57 57" role="img" aria-label="Mã QR chuyển khoản '+tien(tienQR)+'"><rect width="57" height="57" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'+
-    '<div class="qrSo">'+tien(tienQR)+'</div><div class="sm">'+esc(tk.ten)+'<br>ACB · '+esc(tk.stk)+' · '+QR_ND+'</div><button type="button" class="btn qrChep" onclick="chepQR_(this)">📋 Chép hình</button>';
+    '<div class="qrSo">'+tien(tienQR)+'</div><div class="sm">'+esc(tk.ten)+'<br>ACB · '+esc(tk.stk)+'</div><button type="button" class="btn qrChep" onclick="chepQR_(this)">📋 Chép hình</button>';
   el.qrDl={M:M,tk:tk,tien:tienQR};
 }
 /* Vẽ lại đúng ô mã (tiêu đề, mã, số tiền, tên) thành ảnh PNG rồi chép vào bộ nhớ tạm — dán Ctrl+V vào khung chat là gửi. */
@@ -6714,7 +6733,7 @@ function veAnhQR_(q){
   var chu=function(px,dam){g.font=(dam?'700 ':'400 ')+px+'px "Be Vietnam Pro",sans-serif'};
   chu(20); var dong=[''];
   q.tk.ten.split(' ').forEach(function(t){ var n=dong.length-1, thu=(dong[n]+' '+t).trim(); if(dong[n]&&g.measureText(thu).width>W-60) dong.push(t); else dong[n]=thu });
-  dong.push('ACB · '+q.tk.stk+' · '+QR_ND);
+  dong.push('ACB · '+q.tk.stk);
   cv.width=W; cv.height=640+dong.length*28;
   g.fillStyle=mau.getPropertyValue('--card').trim()||'#fff'; g.fillRect(0,0,W,cv.height);
   g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=mau.getPropertyValue('--tx').trim()||'#000';
@@ -6765,7 +6784,7 @@ function veAnhDon_(d,boQR){   // boQR: hình nhiều đơn gửi quản lý khô
     if(conThu<=0) dong('Đã thanh toán',26,1,tx);
     if(M){ y+=10; if(that){ var x0=(W-456)/2; g.fillStyle='#fff'; g.fillRect(x0,y,456,456); g.fillStyle='#000';
         M.forEach(function(h,r){h.forEach(function(o,c){ if(o) g.fillRect(x0+(c+4)*8,y+(r+4)*8,8,8) })}) } y+=490;
-      dong(tk.ten,20,0,tx,1); dong('ACB · '+tk.stk+' · '+QR_ND,20,0,tx,1) }
+      dong(tk.ten,20,0,tx,1); dong('ACB · '+tk.stk,20,0,tx,1) }
     return y+14;
   };
   cv.width=W; cv.height=4000; var cao=ve(false);   // lượt 1 đo chiều cao, lượt 2 vẽ
@@ -6776,9 +6795,9 @@ function veAnhDon_(d,boQR){   // boQR: hình nhiều đơn gửi quản lý khô
 function chuDon_(d){
   var conThu=conThuDon(d);
   return 'Đơn '+maHien_(d.ma)+': '+d.dong.map(function(x){return x.ten+' x'+x.sl+' '+x.dv+(laTang_(x)?' (tặng)':'')}).join(', ')+(d.ghichu?'. Ghi chú: '+d.ghichu:'')+
-    '. Tổng '+tien(d.tong)+(conThu>0?'. Còn phải thu '+tien(conThu)+'. Nội dung chuyển khoản: '+QR_ND:'. Đã thanh toán')+'.';
+    '. Tổng '+tien(d.tong)+(conThu>0?'. Còn phải thu '+tien(conThu):'. Đã thanh toán')+'.';
 }
-function chepHinhDon_(ma,nut){ var d=getDon(ma); if(d) chepAnh_(nut,veAnhDon_(d),nut.parentNode) }
+function chepHinhDon_(ma,nut){ var d=getDon(ma); if(d) hoiCK_([d],function(cty){ chepAnh_(nut,veAnhDon_(d,!cty),nut.parentNode) }) }
 function chepChuDon_(ma,nut){
   var d=getDon(ma); if(!d) return; var t=chuDon_(d), xong=function(){ nut.textContent='✓ Đã chép chữ' }, hong=function(){ prompt('Chép đoạn này:',t) };
   try{ navigator.clipboard.writeText(t).then(xong,hong) }catch(e){ hong() }
@@ -7608,6 +7627,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261230e', ngay:'30/12/2026', ten:'Mã QR để trống nội dung', muc:[['sua','<b>Mã QR</b> không ghi sẵn nội dung nữa, ngân hàng tự điền tên người chuyển để kế toán dò ra khách.'],['moi','Trước khi xuất mã QR hoặc hình đơn, máy hỏi khách <b>CK Cty</b> hay <b>CK HKD</b>. CK Cty thì có mã, CK HKD thì không.']]},
  {ban:'20261230b', ngay:'30/12/2026', ten:'Người giao mới hiện ngay', muc:[['sua','<b>Xếp chuyến</b>: thêm shipper mới ở Nhân sự thì hộp Người giao và bản đồ đang mở tự hiện tên, không phải đóng mở lại.']]},
  {ban:'20261230a', ngay:'30/12/2026', ten:'Xếp chuyến dùng chung', muc:[['moi','<b>Danh sách chờ xếp chuyến</b> và các chuyến nay dùng chung mọi máy: bạn gom đơn ở máy này, quản lý mở máy của họ là thấy để sắp. Đơn đang gom dở tự gửi lên, không phải gom lại.']]},
  {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Có hàng móp, rách, cận date: bấm <b>+ Thanh lý</b> trên thẻ món, điền giá, số lượng, dấu nhận biết. Lưu xong bán được ngay, không cần tạo mã mới. Nhớ viết mã lô máy cấp lên hàng.'],['moi','Món có hàng thanh lý hiện thêm ô viền đỏ <b>THANH LÝ</b> kèm mã lô, dấu nhận biết, giá và số còn lại. Bấm đúng ô đó khi khách lấy hàng thanh lý; ô thường vẫn là hàng mới, giá thường.'],['moi','Đơn, phiếu soạn hàng, phiếu giao và hình chép đều ghi rõ <b>THANH LÝ</b> + mã lô để lấy đúng hàng.']]},
