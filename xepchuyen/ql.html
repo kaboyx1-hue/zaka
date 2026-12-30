@@ -762,7 +762,7 @@ body.sang .gioCot .line .nm .tag,body.sang .gioCot .line .nm i,body.sang .gioCot
 body.sang .gioCot .line .edDv,body.sang .gioCot label,body.sang .gioCot input{font-size:19px}body.sang .gioCot .line .pr input,body.sang .gioCot .line .qty input{font-size:21px;height:auto}body.sang .gioCot .line .pr input{width:160px}
 body.sang .gioCot .total .sum small{font-size:18px}body.sang .gioCot .total .sum b{font-size:32px}}
 
-html,body{height:auto;min-height:0}body{padding:12px;background:var(--bg)}</style></head><body>
+html,body{height:auto;min-height:0}body{padding:12px;background:var(--bg)}.sm,.txCongCu small{font-size:13px!important}</style></head><body>
 <div id="pgMsg"></div><div id="choThe" hidden></div>
 <script>
 var P=window.parent!==window&&window.parent.SO?window.parent:null, K='dql_', DON=[], SP=[], CFG={ma:'QUANLY',ten:'Quản lý'}, SHIP_CHINH=[], DON_DAU='';
@@ -945,7 +945,7 @@ function tachChanh_(dc){ var s=String(dc||''), m=s.match(/(^|\n)Chành: ([^\n]*)
 </script>
 <script src="chung.js?v=d050b4c715"></script>
 <script>
-function sang_(){ if(P) document.body.classList.toggle('sang',P.document.body.classList.contains('sang')) }
+function sang_(){ if(!P) return; var b=document.body.classList, cu=b.contains('sang'); b.toggle('sang',P.document.body.classList.contains('sang')); if(cu!==b.contains('sang')&&window.ZakaXC) ZakaXC.doiMau() }   // bản đồ tô màu lúc vẽ: đổi sáng/tối thì vẽ lại
 window.addEventListener('message',function(e){ if(e.data&&e.data.type==='giao-dien') sang_() });
 (function(){ sang_(); if(!P) return bao('pgMsg','Mở mục này từ trang quản lý, thẻ Chuyến giao.','wa'); napDon_(); setInterval(napDon_,2000);
   window.XC_QL=1; XepChung.noi({ biet:function(m){ return !!getDon(m) }, so:function(m){ return '#'+(soDon_(m)||m) }, bao:function(){ window.ZakaXC&&ZakaXC.chungVe() }, ban:function(){ return !!window.ZakaXC&&ZakaXC.ban() }, moi:function(){ window.ZakaXC?ZakaXC.nhanMoi():xcThe_() },
