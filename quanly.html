@@ -10082,7 +10082,7 @@ async function pinGo_(){
 }
 // gõ bằng bàn phím máy tính
 document.addEventListener('keydown',function(e){
-  var k=$('pinKhung'); if(!k||k.style.display==='none') return;
+  var k=$('pinKhung'); if(!k||k.style.display==='none'||$('khoa').style.display==='none') return;   // 30/12: đã mở khoá rồi mà vẫn nghe → gõ 6 số ở ô nào cũng bị gửi đi thử làm PIN
   if(/^[0-9]$/.test(e.key)){ pinPhim_(e.key); var b=document.querySelector('#pinPhim button[aria-label="'+e.key+'"]');
     if(b){ b.classList.add('bam'); setTimeout(function(){ b.classList.remove('bam') },120) } }
   else if(e.key==='Backspace'){ if(PIN_GO) pinPhim_('x') }
@@ -10380,7 +10380,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
- {ban:'20261230e', ngay:'30/12/2026', ten:'Mã QR để trống nội dung', muc:[['sua','<b>Mã QR</b> không ghi sẵn nội dung nữa, ngân hàng tự điền tên người chuyển để kế toán dò ra khách.']]},
+ {ban:'20261230e', ngay:'30/12/2026', ten:'Mã QR để trống nội dung', muc:[['sua','Gõ số ở các ô (giá, số tài khoản…) không còn bị màn mã PIN nghe nhầm.'],['sua','<b>Mã QR</b> không ghi sẵn nội dung nữa, ngân hàng tự điền tên người chuyển để kế toán dò ra khách.']]},
  {ban:'20261230b', ngay:'30/12/2026', ten:'Người giao mới hiện ngay', muc:[['sua','<b>Xếp chuyến</b>: thêm shipper mới ở Nhân sự thì hộp Người giao và bản đồ đang mở tự hiện tên, không phải đóng mở lại.']]},
  {ban:'20261230a', ngay:'30/12/2026', ten:'Chuyến giao', muc:[['moi','Mục mới <b>Chuyến giao</b>: thấy ngay các đơn nhân viên đã gom ở máy của họ, mở bản đồ để sắp chuyến. Sắp ở máy nào thì máy kia cũng thấy.']]},
  {ban:'20261229t', ngay:'29/12/2026', ten:'Hàng thanh lý', muc:[['moi','Bấm một món ở Bảng giá → <b>Khai lô thanh lý</b> (hoặc Công cụ → Hàng thanh lý) để xem ai khai lô nào, còn mấy, sửa giá, dừng bán. Nhân viên cũng tự khai được; lô nào giá dưới vốn thì tab Cần làm báo. Không phải tạo mã mới; máy nhân viên hiện ô riêng, bán đủ số thì tự ẩn.']]},
