@@ -791,6 +791,8 @@ h3{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercas
 body.sang{--ink:#333B49;--ink-2:#5F6877;--ink-3:#5F6877;--page:#FCFAF5;--card:#FFFEFB;--line:#E7E1CF;--line-2:#D5D0EE;--r:14px;font-family:Manrope,system-ui,sans-serif;font-size-adjust:.5}
 body.sang h1,body.sang h2,body.sang h3{color:#4A3F8F}
 body.sang button,body.sang input,body.sang select,body.sang textarea{font-family:inherit}
+.thieuVon{display:none;color:var(--bad,#c62828);font-size:13px}
+input:placeholder-shown+.thieuVon{display:block}
 </style><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 </head>
 <body>
@@ -940,7 +942,7 @@ body.sang button,body.sang input,body.sang select,body.sang textarea{font-family
             <div><label for="siDv">Đơn vị bán nhỏ nhất</label><input id="siDv" value="túi"></div>
           </div>
           <div class="fgrid two" style="margin-top:10px">
-            <div><label for="siVon">Giá vốn / đơn vị ₫</label><input id="siVon" type="number" value="39000" step="500" min="0"></div>
+            <div><label for="siVon">Giá vốn / đơn vị ₫</label><input id="siVon" type="number" step="500" min="0" placeholder="Gõ giá vốn"><small class="thieuVon">Chưa có giá vốn nên số lãi chưa đúng.</small></div>
             <div><label for="siDg">Đóng gói thêm / đơn vị ₫</label><input id="siDg" type="number" value="0" step="100" min="0"></div>
           </div>
           <div style="margin-top:10px"><label for="siDgVat">Chi phí đóng gói trên</label>
@@ -1093,8 +1095,8 @@ body.sang button,body.sang input,body.sang select,body.sang textarea{font-family
         <header><h2>Sản phẩm &amp; giá vốn</h2></header>
         <div class="body">
           <div class="fgrid two">
-            <div class="field"><label for="vonT">Vốn/thùng Tofu (đ)</label><input id="vonT" type="number" value="277600" step="1000"></div>
-            <div class="field"><label for="vonC">Vốn/thùng Cassava (đ)</label><input id="vonC" type="number" value="312000" step="1000"></div>
+            <div class="field"><label for="vonT">Vốn/thùng Tofu (đ)</label><input id="vonT" type="number" step="1000" placeholder="Gõ giá vốn"><small class="thieuVon">Chưa có giá vốn nên số lãi chưa đúng.</small></div>
+            <div class="field"><label for="vonC">Vốn/thùng Cassava (đ)</label><input id="vonC" type="number" step="1000" placeholder="Gõ giá vốn"><small class="thieuVon">Chưa có giá vốn nên số lãi chưa đúng.</small></div>
           </div>
           <div class="fgrid two" style="margin-top:10px">
             <div class="field"><label for="dongGoi">Đóng gói/thùng (đ)</label><input id="dongGoi" type="number" value="0" step="500"></div>
@@ -2070,7 +2072,7 @@ function siPtMau_(){ return [
   {id:'chanh',ten:'Chành xe / nhà xe',loai:'kg',bat:1,kmMax:0,donGia:1400,toiThieu:40000,boc:0,nangHa:0,pNl:0,bh:0,cau:0,maxKgKien:0,ct:'khong',vatDv:0,tg:24},
   {id:'cp',ten:'Chuyển phát (theo kiện)',loai:'kien',bat:1,kmMax:0,donGia:22000,kgDau:3,dKg:4500,toiThieu:0,boc:0,nangHa:0,pNl:0,bh:0.5,cau:0,maxKgKien:30,ct:'vat',vatDv:VAT_NAY_,tg:48}
 ]}
-var SI_S = {ten:'BYS Cát sạn 2kg', dv:'túi', von:39000, dg:0, dgVat:'0',
+var SI_S = {ten:'BYS Cát sạn 2kg', dv:'túi', von:'', dg:0, dgVat:'0',
   qc:[{ten:'thùng',sl:8,kg:17,d:40,r:22.5,c:24.3},{ten:'bao lớn',sl:12,kg:25.5,d:65,r:42,c:22},{ten:'túi lẻ',sl:1,kg:2.1,d:26,r:18,c:8}],
   qcChon:0, sl:10, theo:'kien', km:10, ghep:2, veRong:'1',
   tiers:[{ten:'Min',margin:15,gia:null},{ten:'Max',margin:34,gia:null}], chon:1,

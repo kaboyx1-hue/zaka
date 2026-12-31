@@ -15,7 +15,13 @@
 <script>/* 28/12 chủ: mở trang thấy giao diện tối 1 giây rồi mới đổi sang. Máy để SÁNG: đánh dấu ngay từ đầu trang để khung hình đầu đã sáng,
    thẻ <script> ngay sau <body> chuyển dấu này thành body.sang. napSangToi() vẫn chạy như cũ. */
 try{ if(localStorage.getItem('dql_sangtoi')==='"sang"') document.documentElement.classList.add('nenSang') }catch(e){}</script>
-<style>html.nenSang body:not(.sang){background:#FCFAF5}</style>
+<style>html.nenSang body:not(.sang){background:#FCFAF5}
+#khoaBao{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#c62828;color:#fff;padding:12px 16px;font-size:14px;line-height:1.5}
+#khoaBao[hidden]{display:none}
+#khoaBao>div{flex:1 1 260px;min-width:0}
+#khoaBao p{margin:0}
+#khoaBao button{min-height:44px;padding:0 20px;background:#fff;color:#b71c1c;border:0;border-radius:8px;font-size:14px;font-weight:700}
+</style>
 <style>
 /* ══ Bảng màu — chốt theo bản duyệt 2026-09-08: tối = "Xanh rêu" (mặc định :root),
    sáng = "Mùn cưa" (body.sang). Thêm 2 biến mới --brand/--brandTx (màu thương hiệu
@@ -1187,6 +1193,7 @@ table,td,header div,.spbd-truc span,.spbd-x span,.spbd-x small,.ns-st>span,.ns-l
 </aside>
 <div class="main-col">
 <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="flex:1"><b>Máy chủ — sổ cái, lãi lỗ, giá vốn</b><div>Chỉ chủ dùng. Nhân viên không có file này.</div></div><button id="btnCanDuyet" onclick="moCanDuyet_()" title="Món nhân viên thêm, thiếu giá vốn, mã gần giống">📥 Cần duyệt <span id="cdSo" style="display:none">0</span></button><button id="btnSangToi" onclick="doiSangToi()" title="Đổi chế độ sáng/tối" style="background:var(--c2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:18px;cursor:pointer;flex-shrink:0">☀</button></header>
+<div id="khoaBao" role="alert" hidden></div>
 <main>
 
 <section id="pg-lam">
@@ -1740,9 +1747,11 @@ setTimeout(function(){
    phải bỏ qua mọi bộ nhớ đệm. Nếu bản trên server có APP_VER khác bản đang
    chạy thì tự tải lại với tham số ngẫu nhiên để chắc chắn lấy bản mới.
    Chỉ tự tải lại TỐI ĐA 1 LẦN mỗi phiên, tránh lặp vô hạn khi mất mạng. */
-var APP_VER='20261230r';
+var APP_VER='20261231b';
 /* 16/11/2026: mọi lần máy quản lý GỬI lên Sheet đều kèm số phiên bản (máy chủ chặn bản cũ ghi bảng giá) và tên máy
    (ghi vào NHAT_KY để biết máy nào làm gì). Gắn ở một chỗ duy nhất thay vì sửa từng lệnh gửi. */
+/* 31/12/2026: kèm thẻ máy (cấp lúc mở đúng PIN) — người lạ gõ sai mật khẩu nhiều lần không khoá được máy này. */
+function theQL_(){ return (typeof get==='function'&&get('pinthe',''))||'' }
 (function(){
   var f0=window.fetch; if(!f0) return;
   window.fetch=function(u,o){
@@ -1753,9 +1762,11 @@ var APP_VER='20261230r';
           g.qlver=APP_VER;
           var tm=''; try{ tm=(typeof get==='function')?get('tenmay',''):'' }catch(e){}
           if(tm) g.tenmay=tm;
+          g.tb=theQL_();
           o=Object.assign({},o,{body:JSON.stringify(g)});
         }
       }
+      if(typeof u==='string' && /[?&]key=/.test(u)) u+='&tb='+encodeURIComponent(theQL_());
     }catch(e){}
     return f0.call(this,u,o);
   };
@@ -3917,12 +3928,28 @@ function cdDay_(){
     if(so===CD_SO && !loi) CD_CHO_DAY=false;   // gửi lỗi: vẫn coi là còn chờ (không để lần kéo về hay tự tải lại đè mất), 30 giây sau tự gửi lại   // không còn thay đổi nào mới hơn đang chờ
   });
 }
+/* Dải đỏ: có người gõ sai mã 5 lần (máy chủ giữ danh sách, mọi máy quản lý cùng thấy; bấm Đã xem ở một máy là hết ở mọi máy) */
+function veKhoaBao_(ds){
+  var e=$('khoaBao'); if(!e||!ds) return; e.hidden=!ds.length; if(!ds.length){ e.dataset.den=''; return }
+  var den=String(Math.max.apply(null,ds.map(function(x){return x.id}))); if(e.dataset.den===den) return; e.dataset.den=den;   // không vẽ lại mỗi 20 giây, kẻo mất nút đang bấm
+  e.innerHTML='<div>'+ds.slice().reverse().map(function(x){ return '<p><b>'+(x.quen?'Máy quen':'Máy lạ')+' gõ sai '+esc(x.cua)+(x.ai?' của '+esc(x.ai):'')+' 5 lần</b>'+(x.so>1?', '+x.so+' đợt':'')+', gần nhất '+esc(x.luc)+'.</p>' }).join('')+
+    '<p>'+(ds.some(function(x){return !x.quen})?'Cửa bị gõ sai tự khoá 15 phút với máy lạ, máy quen vẫn vào được. Không phải người nhà thì nên đổi mã đó.':'Máy đó tự khoá 15 phút, có thể chỉ là gõ nhầm.')+'</p></div>'+
+    '<button type="button" onclick="xemKhoaBao_(this)">Đã xem</button>';
+}
+async function xemKhoaBao_(b){
+  b.disabled=true; b.textContent='Đang lưu…';
+  try{
+    var j=await (await fetch(QCFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:QCFG.key,may:'QUANLY',nv:'QUAN LY',hanhdong:'xemkhoa',den:Number($('khoaBao').dataset.den)})})).json();
+    if(!j.ok) throw 0; $('khoaBao').dataset.den=''; veKhoaBao_(j.khoaBao);
+  }catch(e){ b.disabled=false; b.textContent='Chưa lưu được, bấm lại' }
+}
 async function hoiNhanh(){
   if(!QCFG.url||!QCFG.key) return;
   try{
     var r=await fetch(QCFG.url+'?tt=1&may=QUANLY&key='+encodeURIComponent(QCFG.key));
     var j=JSON.parse(await r.text());
     if(!j.ok) return;
+    veKhoaBao_(j.khoaBao);
     var v=j.ver||{};
     var doi = v.don!==VERQL.don || v.von!==VERQL.von || v.sv!==VERQL.sv ||
               v.nv!==VERQL.nv || v.kt!==VERQL.kt || v.ship!==VERQL.ship || v.tk!==VERQL.tk ||
@@ -3947,6 +3974,7 @@ async function hoiNhanh(){
 }
 
 function apDungKeoVe(j, luc){
+  if(j) veKhoaBao_(j.khoaBao);
   if(j&&j.phieuKS) { PHIEU_NV=j.phieuKS; set('phieunv',PHIEU_NV) }
   /* SỬA 10/09/2026 — nhận danh sách sản phẩm nhân viên tự thêm, chờ chủ duyệt. */
   if(j&&j.spcd){ SPCD=j.spcd; set('spcd',SPCD) }
@@ -10375,6 +10403,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261231b', ngay:'31/12/2026', ten:'Báo khi có người gõ sai mã', muc:[['moi','Ai gõ sai mật khẩu, mã PIN hay mã nhân viên <b>5 lần</b> thì cửa đó khoá 15 phút, và máy quản lý hiện <b>dải đỏ</b> ghi rõ lúc nào, cửa nào. Máy của bạn vẫn vào được bình thường.']]},
  {ban:'20261230r', ngay:'30/12/2026', ten:'Báo cáo chỉ còn VAT', muc:[['sua','Báo cáo bỏ phần thuế thu nhập doanh nghiệp. Số cuối là <b>Lãi sau chi phí và VAT</b>.'],['moi','Khung <b>Thuế VAT</b> chia rõ 8%, 10%, không chịu thuế và chưa khai. Bấm vào từng dòng để xem món nào.'],['moi','Món khai 8%: đơn từ 01/01/2027 tự tính 10%, đơn cũ giữ 8%, không phải sửa Bảng giá.'],['moi','<b>Tính giá sàn</b>: tới 01/01/2027, các ô VAT 8% tự thành 10%, kể cả số đã lưu.']]},
  {ban:'20261230o', ngay:'30/12/2026', ten:'Sửa cân thức ăn thường sỉ', muc:[['sua','<b>Xếp chuyến</b>: Thức ăn thường sỉ 1kg tính đúng 1 kg mỗi túi (trước tính nửa kg).']]},
  {ban:'20261230j', ngay:'30/12/2026', ten:'Đơn hẹn chiều', muc:[['sua','<b>Xếp chuyến</b>: đơn ghi <b>Hẹn: chiều</b> được nhận đúng là đơn buổi chiều, máy không xếp đi buổi sáng nữa.']]},

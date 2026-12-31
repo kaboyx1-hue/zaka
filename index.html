@@ -1313,7 +1313,7 @@ if(THIEU_SEED.length) setTimeout(function(){
    chan trinh duyet phai tai file MOI, khong dung lai ban cu dang cache.
    Chi tu-reload TOI DA 1 LAN moi phien, tranh vong lap neu vi ly do gi
    do khong doc duoc ban moi (mat mang...). */
-var APP_VER='20261230o';
+var APP_VER='20261231b';
 /* Nhãn phiên bản LUÔN HIỆN trên màn hình (góc dưới trái, chữ nhỏ mờ) — để biết
    ngay upload lên có thật sự ăn hay chưa, khỏi phải mở "Chẩn đoán máy này". */
 (function(){
@@ -1960,17 +1960,21 @@ function timNvdsCu_(may,key){
   var co=function(v){return v.key!=null&&String(v.key)===key};
   return nv.find(function(v){return v.ma===may&&co(v)})||nv.find(co)||null;
 }
-/* Trả {ok,ten} | {sai} | {khoa,loi} | {khongHoiDuoc}. */
+/* Thẻ máy: máy chủ cấp khi đăng nhập đúng. Có thẻ thì người lạ gõ sai mã ở nơi khác không làm khoá máy này.
+   Dùng chung với truc.html và do-tien.html trên cùng trình duyệt nên khoá không có tiền tố K. */
+function theMay_(){ try{ return localStorage.getItem('zaka_tb')||'' }catch(e){ return '' } }
+/* Trả {ok,ten} | {sai,conLan} | {khoa,loi} | {khongHoiDuoc}. */
 async function dnMayChu_(may,key){
   var url=CFG.url||URL_DRIVE; if(!url||!navigator.onLine) return {khongHoiDuoc:true};
   var ac=(typeof AbortController!=='undefined')?new AbortController():null;
   var hen=setTimeout(function(){ if(ac) ac.abort() },15000);
   try{
-    var r=await fetch(url+'?dn=1&may='+encodeURIComponent(may)+'&mk='+encodeURIComponent(key),ac?{signal:ac.signal}:{});
+    var r=await fetch(url+'?dn=1&may='+encodeURIComponent(may)+'&mk='+encodeURIComponent(key)+'&tb='+encodeURIComponent(theMay_()),ac?{signal:ac.signal}:{});
     var j; try{ j=JSON.parse(await r.text()) }catch(e){ return {khongHoiDuoc:true} }  // máy chủ bản cũ
+    if(j.tb) try{ localStorage.setItem('zaka_tb',j.tb) }catch(e){}
     if(j.ok&&j.ten) return {ok:true,ten:j.ten};
     if(j.khoa) return {khoa:true,loi:j.loi};
-    if(j.sai) return {sai:true};
+    if(j.sai) return {sai:true,conLan:j.conLan};
     return {khongHoiDuoc:true};
   }catch(e){ return {khongHoiDuoc:true} }
   finally{ clearTimeout(hen) }
@@ -1996,7 +2000,7 @@ async function dangNhap(){
       if(!x && coMaCu && navigator.onLine){ bao('sErr','Mã không đúng hoặc chưa được duyệt. Thử lại.','er');$('sKey').value='';$('sKey').focus(); return }
       if(!x){ bao('sErr','Chưa hỏi được máy chủ, và máy này chưa từng đăng nhập bằng mã này. Kiểm tra mạng rồi thử lại.','er'); return }
     }
-    if(!x){bao('sErr','Mã không đúng hoặc chưa được duyệt. Thử lại.','er');$('sKey').value='';$('sKey').focus();return}
+    if(!x){bao('sErr','Mã không đúng hoặc chưa được duyệt. '+(kq.conLan>0?'Còn '+kq.conLan+' lần thử.':'Thử lại.'),'er');$('sKey').value='';$('sKey').focus();return}
     MK_PHIEN=key;
     CFG.ten=x.ten; CFG.ma=may; CFG.url=CFG.url||URL_DRIVE; set('cfg',CFG);
     $('sKey').value=''; $('sErr').innerHTML=''; $('setup').classList.add('hide'); vaoApp();
@@ -2064,6 +2068,7 @@ function vaoApp(){
   veChoDB_();
   setTimeout(function(){ dongBo(false); veChoDB_() },800);
   setTimeout(kiemTraTrongTron_, 4000);
+  if(!theMay_()&&MK_PHIEN) setTimeout(function(){ if(MK_PHIEN) dnMayChu_(CFG.ma,MK_PHIEN) },2000);   // vừa tự lên bản mới, không qua màn đăng nhập: xin thẻ máy
 }
 /* ═══ KHÔNG BAO GIỜ ĐỂ MÀN HÌNH TRỐNG MÀ KHÔNG NÓI GÌ — thêm 10/09/2026 ═══
    Vào được rồi mà bảng giá trống và cũng chẳng có đơn nào thì chắc chắn có
@@ -2151,7 +2156,7 @@ async function guiGoi(url,goi){
   // Chưa đăng nhập: trả về dạng "bị từ chối" để nơi gọi GIỮ NGUYÊN hàng đợi.
   // Không được đi tiếp xuống nhánh gửi mù (no-cors) — nhánh đó coi như đã gửi.
   if(!MK_PHIEN) return {doc:true,j:{ok:false,loi:'Chưa đăng nhập — dữ liệu vẫn giữ trên máy, đăng nhập xong sẽ tự gửi.'}};
-  goi.mk=MK_PHIEN;
+  goi.mk=MK_PHIEN; goi.tb=theMay_();
   try{
     var r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify(goi)});
@@ -2321,7 +2326,7 @@ async function dongBo(im){
   DANGDB=true;
   try{
     var cho=tinhCho_(); CHO_BAO=cho.n;
-    var r=await fetch(url+'?tt=1&may='+encodeURIComponent(CFG.ma)+'&nv='+encodeURIComponent(CFG.ten||'')+'&mk='+encodeURIComponent(MK_PHIEN)+
+    var r=await fetch(url+'?tt=1&may='+encodeURIComponent(CFG.ma)+'&nv='+encodeURIComponent(CFG.ten||'')+'&mk='+encodeURIComponent(MK_PHIEN)+'&tb='+encodeURIComponent(theMay_())+
       '&app='+encodeURIComponent(APP_VER)+'&bgv='+encodeURIComponent(VER.bg||'')+'&cho='+cho.n+'&chotuoi='+cho.tuoi);   // 26/11/2026: cho máy quản lý biết máy này đang chạy bản nào, giữ bảng giá nào
     var j=JSON.parse(await r.text());
     if(!j.ok){ if(j.canDN) dangNhapLai_(j.loi); if(im)bao('cfgMsg','Máy chủ từ chối: '+esc(j.loi||''),'er'); return }
@@ -2395,7 +2400,7 @@ async function hoi(tham){
   var url=CFG.url||URL_DRIVE;
   // nv=1 (danh sách để dựng ô chọn máy) là lượt duy nhất được hỏi khi chưa đăng nhập
   if(!MK_PHIEN && tham.indexOf('nv=1')!==0) return {ok:false,loi:'Chưa đăng nhập'};
-  var r=await fetch(url+'?'+tham+'&may='+encodeURIComponent(CFG.ma)+'&nv='+encodeURIComponent(CFG.ten||'')+'&mk='+encodeURIComponent(MK_PHIEN));
+  var r=await fetch(url+'?'+tham+'&may='+encodeURIComponent(CFG.ma)+'&nv='+encodeURIComponent(CFG.ten||'')+'&mk='+encodeURIComponent(MK_PHIEN)+'&tb='+encodeURIComponent(theMay_()));
   var j=JSON.parse(await r.text());
   if(j&&j.canDN) dangNhapLai_(j.loi);
   return j;
@@ -6889,7 +6894,7 @@ async function dayChiPhi(im){
   if(!chuaGui.length){ if(im) bao('cpMsg','Không có khoản nào chờ gửi.','wa'); return }
   try{
     var r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({may:CFG.ma,nv:CFG.ten,mk:MK_PHIEN,hanhdong:'chiphi',
+      body:JSON.stringify({may:CFG.ma,nv:CFG.ten,mk:MK_PHIEN,tb:theMay_(),hanhdong:'chiphi',
         chiphi:chuaGui.map(function(x){return {ma:x.ma,ngay:x.ngay,iso:x.iso,may:x.may,nv:x.nv,muc:x.muc,tien:x.tien,gc:x.gc||''}})})});
     var j=JSON.parse(await r.text());
     if(!j.ok) throw new Error(j.loi||'Sheet từ chối');
@@ -7641,6 +7646,7 @@ function ksTaiVe(){
    bên trong máy. Mỗi dòng bắt đầu bằng động từ. Ngắn.
    ═══════════════════════════════════════════════════════════════════════ */
 var CAP_NHAT=[
+ {ban:'20261231b', ngay:'31/12/2026', ten:'Khoá khi gõ sai mã', muc:[['moi','Gõ sai mã đăng nhập <b>5 lần</b> thì máy đó khoá 15 phút. Đơn trong máy vẫn còn, hết khoá tự gửi. Người lạ gõ sai ở máy khác không làm khoá máy này.']]},
  {ban:'20261230o', ngay:'30/12/2026', ten:'Sửa cân thức ăn thường sỉ', muc:[['sua','<b>Xếp chuyến</b>: Thức ăn thường sỉ 1kg tính đúng 1 kg mỗi túi (trước tính nửa kg).']]},
  {ban:'20261230j', ngay:'30/12/2026', ten:'Đơn hẹn chiều', muc:[['sua','<b>Xếp chuyến</b>: đơn ghi <b>Hẹn: chiều</b> được nhận đúng là đơn buổi chiều, máy không xếp đi buổi sáng nữa.']]},
  {ban:'20261230i', ngay:'30/12/2026', ten:'Sửa đơn chọn được Tải, Combo', muc:[['sua','<b>Sửa đơn</b>: mỗi món có nút đổi đơn vị (Túi, Combo, Tải, Bao…) như lúc lên đơn.']]},

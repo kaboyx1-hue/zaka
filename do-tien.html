@@ -102,7 +102,7 @@ function trongKy(d){ var tu=KY.n?ngayVN(KY.n-1):KY.tu, den=KY.n?'':KY.den; retur
 function maHien(ma){ var m=/^(.*)-(\d{6})-(\d+)$/.exec(ma); return m&&m[3].length<4?m[1]+'-'+m[2]+'-'+('0'+(m[1].replace(/\D/g,'')||'0')).slice(-2)+'.'+m[3]:ma }   // giống maHien_ của app
 
 // ---------- Vào ----------
-async function hoi(q){ var r=await fetch(API+'?'+q+'&may='+encodeURIComponent(DN.may)+'&mk='+encodeURIComponent(DN.mk)+(DN.ten?'&nv='+encodeURIComponent(DN.ten):'')); return r.json() }
+async function hoi(q){ var r=await fetch(API+'?'+q+'&may='+encodeURIComponent(DN.may)+'&mk='+encodeURIComponent(DN.mk)+'&tb='+encodeURIComponent(localStorage.getItem('zaka_tb')||'')+(DN.ten?'&nv='+encodeURIComponent(DN.ten):'')); var j=await r.json(); if(j.tb) localStorage.setItem('zaka_tb',j.tb); return j }   // thẻ máy: xem theMay_ ở index.html
 async function vao(ev){ ev.preventDefault(); $('vNut').disabled=true; $('vLoi').textContent=''; DN={may:$('vMa').value.trim().toUpperCase(),mk:$('vMk').value.trim()};
   try{ var j=await hoi('dn=1'); if(!j.ok||!j.ten) $('vLoi').textContent=j.loi||'Chưa vào được.'; else { DN.ten=j.ten; $('vMk').value=''; $('vao').hidden=true; $('dau').hidden=$('man').hidden=false; $('dTen').textContent=j.ten; veKy(); $('so').focus(); await tai() } }
   catch(e){ $('vLoi').textContent='Không nối được máy chủ. Kiểm tra mạng rồi bấm lại.' } $('vNut').disabled=false }

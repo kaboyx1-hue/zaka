@@ -849,17 +849,21 @@ function dnTuUrl_() {
     return ma ? { ma: ma } : null;
   } catch (e) { return null }
 }
+/* The may: xem theMay_ o index.html (dung chung khoa zaka_tb). */
+function theMay_() { try { return localStorage.getItem('zaka_tb') || '' } catch (e) { return '' } }
 function dnThamSo_(dn) {
   if (dn.ma) return 'ma=' + encodeURIComponent(dn.ma);
-  return 'code=' + encodeURIComponent(dn.code || '') + '&mk=' + encodeURIComponent(dn.mk || '');
+  return 'code=' + encodeURIComponent(dn.code || '') + '&mk=' + encodeURIComponent(dn.mk || '') + '&tb=' + encodeURIComponent(theMay_());
 }
-async function nvDocViec_(dn) {
-  const r = await fetch(API_TRUC + '?trucnv=1&' + dnThamSo_(dn));
-  return await r.json();
+async function nvDocViec_(dn, goTay) {   // goTay: co nguoi vua go ma -> sai lan nao dem lan do, dung thi duoc cap the may
+  const r = await fetch(API_TRUC + '?trucnv=1&' + dnThamSo_(dn) + (goTay ? '&go=1' : ''));
+  const kq = await r.json();
+  if (kq.tb) try { localStorage.setItem('zaka_tb', kq.tb) } catch (e) {}
+  return kq;
 }
 async function nvGhiViec_(dn, viec) {
   const goi = Object.assign({ may: 'LINK', hanhdong: 'trucnv', viec: viec },
-    dn.ma ? { ma: dn.ma } : { code: dn.code, mk: dn.mk });
+    dn.ma ? { ma: dn.ma } : { code: dn.code, mk: dn.mk, tb: theMay_() });
   const r = await fetch(API_TRUC, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(goi),
@@ -2072,14 +2076,14 @@ function LoginNV({ onVao, dangTuVao, loiTuVao }) {
   const [code, setCode] = useState('');
   const [mk, setMk] = useState('');
   const [dang, setDang] = useState(false);
-  const [loi, setLoi] = useState(loiTuVao || '');
+  const [loi, setLoi] = useState('');
 
   async function vao() {
     if (!code.trim() || !mk.trim()) { setLoi('Nhập cả mã đăng nhập và mật khẩu.'); return; }
     setDang(true); setLoi('');
     try {
       const dn = { code: code.trim(), mk: mk.trim() };
-      const kq = await nvDocViec_(dn);
+      const kq = await nvDocViec_(dn, true);
       if (!kq || !kq.ok) { setLoi((kq && kq.loi) || 'Không vào được.'); setDang(false); return; }
       onVao(dn, kq);
     } catch (e) {
@@ -2109,7 +2113,7 @@ function LoginNV({ onVao, dangTuVao, loiTuVao }) {
       h('input', { type: 'password', value: mk, autoComplete: 'current-password',
         onChange: e => setMk(e.target.value),
         onKeyDown: e => { if (e.key === 'Enter') vao() } }),
-      loi && h('div', { className: 'dn-loi' }, loi),
+      (loi || loiTuVao) && h('div', { className: 'dn-loi' }, loi || loiTuVao),
       h('button', { className: 'btn primary', style: { marginTop: 12, width: '100%' },
         disabled: dang, onClick: vao }, dang ? 'Đang kiểm…' : 'Vào việc của tôi'),
       h('div', { className: 'dn-ghi' }, 'Quên mật khẩu thì hỏi chủ — chủ đặt lại được trong phần mềm quản lý.')));
@@ -2324,7 +2328,8 @@ function App() {
     dangThuVao.current = true;
     nvDocViec_(dnNV).then(kq => {
       if (kq && kq.ok) { dnLuu_(dnNV); apDungCuaNV_(kq); return; }
-      dnXoa_(); setDnNV(null); setLoiVaoNV((kq && kq.loi) || 'Cần đăng nhập lại.');
+      if (!kq || !(kq.khoa || kq.ban)) dnXoa_();   // dang khoa / may chu ban thi giu ma da nho, lan sau tu vao
+      setDnNV(null); setLoiVaoNV((kq && kq.loi) || 'Cần đăng nhập lại.');
       dangThuVao.current = false;
     }).catch(() => {
       setLoiVaoNV('Không nối được mạng. Kiểm tra đường truyền rồi thử lại.');
